@@ -286,7 +286,8 @@ async function pull(){
  since=r.now;slow=false;if(r.ver&&r.ver!=='__BUILD__')newVer=true;if(r.docs.length||mode!=='db'){mode='db';render()}maybeReload()}
 let newVer=false;
 function maybeReload(){if(!newVer)return;const a=document.activeElement;if($('#modal').classList.contains('on')||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))){$('#banner').textContent=t('newVer');return}location.reload()}
-function startPoll(){clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pull().catch(()=>{slow=true;render()})},15000)}
+// Workers check every 60 s, bosses and PMs every 15 s (keeps the daily request count low as the team grows).
+function startPoll(){clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pull().catch(()=>{slow=true;render()})},isWorker()?60000:15000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='db')pull().catch(()=>{})});
 const send=(k,body)=>q(k,()=>api('/api/doc',body)).then(()=>pull()).catch(e=>{if(e.message!=='login'){console.error(e);toast(e.code==='uidtaken'?t('uidTaken'):e.code==='uid'?t('uidBad'):t('saveErr'));since=0;for(const c in state)state[c]={};pull().catch(()=>{})}});
 const store={
