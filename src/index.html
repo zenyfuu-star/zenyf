@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zenyf</title>
+<meta name="claude:search" content="A crew scheduling and attendance app for site work teams. Bosses and project managers assign workers to sites each day in groups with a time and note, paste or generate the daily WhatsApp roster, view a monthly attendance grid of man-days and calculate wages with day rates, half days, overtime and site-specific rates. Black, gold and deep navy app with a gold shield logo, a name-and-password login screen and five interface languages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&family=Orbitron:wght@700&family=Rajdhani:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081224);--card:light-dark(#f3f5f9,#0e1d36);--line:light-dark(#dde2ea,#1d3358);--ink:light-dark(#0b1630,#eef2f8);--mute:light-dark(#566176,#94a5c2);--navy:#060a12;--teal:#d4a531;--tealInk:light-dark(#8a6212,#f0c75e);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#b91c1c,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark],:root[data-theme=dark] body{color-scheme:dark!important;--bg:#081224;--card:#0e1d36;--line:#1d3358;--ink:#eef2f8;--mute:#94a5c2;--tealInk:#f0c75e;--warn:#fbbf24;--bad:#f87171}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#081224;--card:#0e1d36;--line:#1d3358;--ink:#eef2f8;--mute:#94a5c2;--tealInk:#f0c75e;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito Sans','PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans Bengali','Noto Naskh Arabic',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="gated">
+<style>
+#gate{position:fixed;inset:0;z-index:40;display:flex;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#05070d,#0b1a33);color:#fff;border-bottom:3px solid #d4a531;transition:transform 1.4s cubic-bezier(.7,0,.2,1);box-shadow:0 10px 40px #000a}
+#gate .gin{margin:auto;display:grid;justify-items:center;gap:12px;text-align:center;padding:20px;transition:transform .45s ease,filter .45s ease}
+#gate .glogo img{display:block;width:min(46vw,210px);height:auto;filter:drop-shadow(0 0 22px #d4a53155)}
+#gate b{font-family:'Orbitron','Nunito Sans',system-ui,sans-serif;font-size:clamp(22px,5vw,30px);font-weight:700;letter-spacing:.08em;line-height:1;color:#f0c75e}
+#gate small{color:#d4b25e;font-weight:600;font-size:13px}
+#gate form{display:grid;gap:10px;width:min(320px,80vw);margin-top:6px}
+#gate [hidden]{display:none!important}
+#gate input{background:#0f2040;border:1px solid #2b4677;color:#fff;font-family:'Rajdhani','Nunito Sans','PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-size:18px;font-weight:600;letter-spacing:.06em;text-align:center}
+#gate input:focus{border-color:#d4a531;box-shadow:0 0 0 1px #d4a531}
+#gate #lgo{font-family:'Rajdhani','Nunito Sans',system-ui,sans-serif;font-size:18px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#gate input::placeholder{color:#b9c6dd;font-weight:500;letter-spacing:.08em}
+#gate #lerr,#gate #serr{color:#f87171;font-weight:700;font-size:14px;min-height:1.3em}
+#gate #serr.ok{color:#86efac}
+#gate.su .glogo img{width:min(24vw,96px)}
+#gate .lnk{background:none;border:0;color:#f0c75e;text-decoration:underline;min-height:40px;font-weight:600}
+#gate .alt{background:#0f2040;border:1px solid #d4a531;color:#f0c75e}
+#gate .gl{display:grid;gap:4px;font-size:13px;color:#b9c6dd;text-align:start}
+#gate.go .gin{transform:scale(1.08);filter:brightness(1.2)}
+#gate.open{transform:translateY(-100%)}
+@keyframes gpulse{50%{opacity:.35}}
+body.gated{overflow:hidden}
+body.enter header,body.enter #main{animation:grise 1.3s .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grise{from{opacity:0;transform:translateY(48px)}}
+</style>
+<div id="gate"><div class="gin"><span class="glogo"></span><b>Zenyf</b><form id="login" autocomplete="on"><input id="lu" name="u" autocomplete="username webauthn" autocapitalize="none" required><input id="lp" name="p" type="password" autocomplete="current-password" required><button class="btn pri" id="lgo"></button><button type="button" class="btn alt" id="pkgo" hidden></button><span id="lerr" role="alert"></span><button type="button" class="lnk" id="tosu"></button><small id="gateHint"></small></form>
+<form id="signup" hidden autocomplete="on"><input id="sfn" autocomplete="name" required><input id="suid" autocomplete="username" autocapitalize="none" required><input id="spw" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required><input id="spw2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required><input id="sph" type="tel" autocomplete="tel"><label class="gl"><span id="sbdl"></span><input id="sbd" type="date"></label><button class="btn pri" id="sgo"></button><span id="serr" role="alert"></span><button type="button" class="lnk" id="toli"></button></form></div></div>
+<style>
+header{background:linear-gradient(180deg,#05070d,#0b1a33);color:#fff;border-bottom:2px solid #d4a531}
+.top{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.brand{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
+.greet{flex:1;text-align:center;line-height:1.25}
+.greet b{display:block;font-size:19px;font-weight:800}
+.greet small{display:block;font-size:13px;font-weight:600;color:#d4b25e}
+@media(max-width:560px){.greet{order:5;flex-basis:100%;padding-bottom:2px}.brand{margin-inline-end:auto}}
+.brand .logo{height:46px;width:auto;flex:none;display:block}
+.brand small{display:block;font-size:12px;font-weight:600;color:#d4b25e;letter-spacing:0}
+.top select{width:auto;background:#0f2040;border:1px solid #2b4677;color:#fff;border-radius:10px;padding:8px 10px;min-height:40px;font-size:15px;max-width:44vw}
+nav{max-width:1240px;margin:auto;padding:8px 12px 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#c3cde0;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px #d4a531}
+.hb{width:44px;height:44px;border-radius:12px;background:#0f2040;border:1px solid #2b4677;display:grid;place-content:center;gap:5px}
+.pb svg{width:22px;height:22px;fill:none;stroke:#f0c75e;stroke-width:2;stroke-linecap:round}
+.hb span{display:block;width:20px;height:2px;border-radius:2px;background:#f0c75e}
+.note{max-width:1240px;margin:auto;padding:0 16px;font-size:13px;color:#9aa9c4}
+.note p{margin:4px 0 0}
+#banner:empty{display:none}
+#banner{background:light-dark(#fff7e6,#1f1a0c);color:var(--warn);padding:10px 16px;font-size:14px;text-align:center}
+</style>
+<header>
+ <div class="top">
+  <a class="brand" href="#sites" data-act="home" aria-label="Zenyf"><img class="logo" src="/logo.png" alt="">
+
+</a>
+  <div id="greet" class="greet"><b></b><small></small></div>
+  <select id="who" aria-label="Acting as"></select>
+  <button id="meBtn" class="hb pb" data-act="profile" aria-label="Profile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+  <button id="menuBtn" class="hb" data-act="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+ </div>
+ <nav id="tabs"></nav>
+</header>
+<div id="banner"></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:18px 16px 80px}
+h2{font-size:28px;line-height:1.1;margin:4px 0 12px;font-weight:800}
+h3{font-size:18px;margin:22px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:44px;font-weight:700}
+.btn.pri{background:linear-gradient(180deg,#f0c75e,#c9971f);border-color:#b8860b;color:#1a1204}
+.btn.ghost{background:none}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;font-size:16px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--teal)}
+.datebox{display:flex;gap:6px;align-items:center}
+.datebox input{width:auto}
+.dow{font-weight:800;font-size:20px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mute);font-size:15px;margin:-4px 0 14px}
+.stats b{color:var(--ink);font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;align-items:start}
+.grp{background:var(--card);border:1px solid var(--line);border-top:3px solid #d4a531;border-radius:16px;overflow:hidden}
+.gh{display:flex;gap:10px;align-items:flex-start;padding:12px 12px 8px}
+.code{flex:none;color:#fff;font-weight:800;border-radius:9px;padding:3px 9px;font-size:15px}
+.gt{flex:1}
+.gt b{font-size:17px}
+.gt .time{color:var(--tealInk);font-weight:800;margin-inline-start:6px}
+.gt p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ic{background:none;border:0;min-width:44px;min-height:44px;border-radius:10px;color:var(--mute);font-size:18px}
+.ppl{list-style:none;margin:0;padding:0 6px 6px}
+.ppl li button{display:flex;width:100%;gap:8px;align-items:center;background:none;border:0;border-radius:10px;padding:8px 8px;min-height:44px;text-align:start}
+.ppl li button:hover{background:light-dark(#e9edf5,#152a4d)}
+.ppl .n{color:var(--mute);width:1.6em;flex:none;text-align:end}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;background:light-dark(#e3e9f5,#1b2f55);color:light-dark(#1e3a8a,#a8c1ff)}
+.tag.ot{background:light-dark(#fbefcc,#3a2d0b);color:var(--tealInk)}
+.add{display:block;width:calc(100% - 12px);margin:0 6px 8px;border:1px dashed var(--line);background:none;border-radius:10px;min-height:42px;color:var(--tealInk);font-weight:700}
+.pool{margin-top:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:40px;font-weight:600}
+.chip.st{border-style:dashed}
+.empty{color:var(--mute);padding:20px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.hint{color:var(--mute);font-size:14px}
+</style>
+<main id="main"><p class="hint">Loading…</p></main>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--mute);font-weight:700;font-size:13px}
+td.num,th.num{text-align:end;font-variant-numeric:tabular-nums}
+.att td{padding:3px 2px;text-align:center;font-size:12px}
+.att th{padding:4px 2px;text-align:center;font-size:12px}
+.att td:first-child,.att th:first-child{text-align:start;padding-inline:6px;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1}
+.cell{display:inline-block;min-width:30px;border-radius:5px;padding:2px 3px;color:#fff;font-weight:800;font-size:11px}
+.cell.s{background:none;color:var(--warn);border:1px dashed var(--warn)}
+.att .we{background:light-dark(#f3f5f9,#0c1930)}
+tfoot td{font-weight:800}
+.bars{display:grid;gap:8px;max-width:640px}
+.brow{display:grid;grid-template-columns:7em 1fr 4em;gap:10px;align-items:center;font-size:14px}
+.brow i{display:block;height:14px;border-radius:7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;min-height:42px;font-weight:700}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#f0c75e,#c9971f);color:#1a1204}
+.pay tbody tr.w{cursor:pointer}
+.pay tr.d td{color:var(--mute);font-size:13px;padding-inline-start:22px;border-bottom:0}
+.pay .big{font-size:30px;font-weight:800;margin:6px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card h4{margin:0 0 4px;font-size:17px;display:flex;gap:8px;align-items:center}
+.card p{margin:2px 0;color:var(--mute);font-size:14px}
+.card .btn{margin-top:8px;min-height:40px;padding:6px 12px}
+.off{opacity:.55}
+.card[data-act]{cursor:pointer;transition:border-color .15s,background .15s}
+.card[data-act]:hover{border-color:#d4a531;background:light-dark(#eef1f7,#132545)}
+</style>
+
+<style>
+#modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+#modal.on{display:flex}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 24px}
+@media(min-width:700px){#modal{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.f{display:grid;gap:12px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.f label small{font-weight:400;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts .sp{margin-inline-end:auto}
+.pick{display:grid;gap:2px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
+.pick label{display:flex;gap:10px;align-items:center;padding:8px;font-weight:600;border-radius:8px}
+.pick label small{color:var(--mute);font-weight:400}
+textarea{min-height:220px;font-size:15px;line-height:1.4}
+.prev{font-size:14px;display:grid;gap:8px}
+.prev div{background:var(--card);border-radius:10px;padding:8px 10px}
+.new{color:var(--warn);font-weight:700}
+.menu h4{margin:18px 0 8px;font-size:15px;color:var(--mute)}
+.menu .seg{display:flex;flex-wrap:wrap;width:100%}
+.menu .seg button{flex:1 1 auto}
+#toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92vw;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const L={
+zh:{clock:'打卡',cIn:'上班',cOut:'下班',cInBtn:'上班打卡',cOutBtn:'下班打卡',cDone:'已打卡',cAlready:'今天已经打过了',lLock:'错太多次了，请 10 分钟后再试',lNoPw:'这个账号还没有密码，请找 GM 设定。',chPw:'更改我的密码',logout:'登出',newPw2:'再输入一次新密码',pwDiff:'两次输入的密码不一样',pwOk:'密码已更新',pwSet:'设定密码',enter:'点击进入',lUser:'名字',lPass:'密码',lGo:'登入',lBad:'名字或密码不对',lWait:'资料还在加载，请稍等',lHint:'密码由 GM 设定，忘记了请找 GM。',newPw:'新密码',newPwHint:'留空 = 不改',settings:'设置',lang:'语言',appearance:'外观',thSys:'跟随系统',thLight:'日',thDark:'夜',fontSize:'字体大小',fsS:'小',fsM:'标准',fsL:'大',fsXL:'特大',done:'完成',sub:'排班 · 出勤 · 工钱',tSchedule:'排班',tAttend:'出勤',tPay:'工钱',tSites:'工地',tPeople:'人员',boss:'GM',admin:'管理员',pm:'PM',today:'今天',unassigned:'未安排',off:'休息',leave:'请假',mc:'病假 MC',absent:'缺席',sOff:'休',sLeave:'假',sMc:'MC',sAbsent:'缺',full:'全天',half:'半天',ot:'加班 OT（小时）',copyPrev:'复制前一天',copiedN:'已从 {d} 复制 {n} 人',nothingToCopy:'过去 7 天没有可以复制的排班',search:'搜索名字',people:'人',manday:'人天',noWorkers:'还没有工人，请到“人员”新增。',pmHint:'你是 PM：只能安排到你负责的工地。',month:'月份',r1:'1–15 日',r2:'16 日–月底',rAll:'整月',worker:'工人',days:'人天',otH:'OT 小时',wage:'日薪合计',otPay:'加班费',total:'合计',grand:'应付总额',copyTable:'复制表格（贴到 Excel）',copied:'已复制',bySite:'按工地',edit:'编辑',save:'保存',cancel:'取消',del:'删除',siteName:'工地名称',siteCode:'简称（WhatsApp 用，例如 MY88）',location:'地点 / 备注',sitePm:'负责 PM',siteRate:'本工地统一日薪 (RM)',siteRateHint:'留空 = 用每个工人自己的日薪',active:'进行中',closed:'已结束',newSite:'新增工地',newWorker:'新增工人',newStaff:'新增 GM / PM',supervisors:'主管',supervisor:'主管',wkr:'工人',newSup:'新增主管',level:'级别',name:'名字',phone:'电话',trade:'职位',rate:'日薪 (RM)',otRate:'加班时薪 (RM)',otRateHint:'留空 = 日薪 ÷ 8 × 1.5',siteRates:'某个工地另外的日薪',addRate:'+ 加一个工地价钱',role:'身份',workers:'工人',staff:'GM 和 PM',clearSample:'清除示例数据',sampleNote:'现在看到的是示例数据（用你 16/12 的 WhatsApp 排班做的，日薪是假设的）。',confirmDel:'确定删除？',confirmClear:'删除全部示例工地、人员和出勤记录？',offline:'共享数据库没有连上：现在是试用模式，资料只在这个页面，刷新就会消失。',slow:'暂时连不上数据，看到的可能不是最新。',proto:'原型：右上角切换身份只是为了试用。正式版会用账号登入，工人也能自己打卡。',bossOnly:'只有 GM 可以看工钱。',noPm:'未指定',dayTotal:'每日人天',siteMonth:'本期各工地人天',saveErr:'保存失败，请再试一次',newGroup:'+ 新工作组',group:'工作组',label:'组别 / 班次（例如 A、morning、night）',time:'时间',gNote:'工作内容 / 备注',addPpl:'+ 加人',pasteWA:'粘贴 WhatsApp',makeWA:'生成 WhatsApp',waPasteHint:'把每天发在群里的排班整段贴进来。名单里认不出的名字和工地会自动新增。',read:'读取',apply:'套用到 {d}',newName:'新人',newSiteTag:'新工地',nothingRead:'看不懂这段文字，请确认格式：工地 + 时间一行，下面 1.名字 2.名字。',waOut:'这是今天的排班文字，复制后贴到 WhatsApp 群。',copy:'复制',moveTo:'安排到',status:'状态',delGroup:'删除这个组',ppl:'{n} 人',grpCount:'{n} 组',working:'{n} 人在开工',notSet:'{n} 人未安排',showAll:'显示已安排的人',noGroups:'这天还没有排班。可以粘贴 WhatsApp、复制前一天，或新增工作组。',site:'工地',addedN:'已加 {n} 人',none:'—',actingAs:'以此身份试用：',pickSite:'先到“工地”新增工地',rangeLbl:'期间',perDay:'日薪',noData:'这段期间没有出勤记录。',rowHint:'点一行可以看按工地的明细。',tMe:'我的工作',noPlan:'还没有安排',upcoming:'接下来几天',monthSum:'本月出勤',team:'同组',date:'日期',effort:'工作量',adj:'调整',adjNew:'+ 调整工钱',adjTitle:'调整工钱',adjType:'类型',deduct:'扣钱',bonus:'加钱',adjAmt:'金额 (RM)',adjWhy:'原因',adjWhyPh:'例如：迟到、早走、奖金',uidL:"用户 ID",signup:"还没有账号？注册",fullName:"全名（依身份证）",pw6:"6 位数密码",pw6b:"再输入一次密码",birthday:"生日",suGo:"提交注册",suDone:"已提交！等 GM 批准后，就可以用用户 ID 和密码登入。",back:"返回登入",pkLogin:"用指纹 / 面容登入",pkFail:"没有成功，请改用用户 ID 和密码登入",pending:"你的注册还在等 GM 批准",uidTaken:"这个用户 ID 已经有人用了",uidBad:"用户 ID 要 3–20 个英文字母、数字、_ 或 .",pw6Bad:"密码要刚好 6 位数字",profile:"个人资料",email:"电邮",emerg:"紧急联络人",emergPhone:"紧急联络电话",curPw:"现在的密码",curPwHint:"改用户 ID 或密码时要填",oldBad:"现在的密码不对",saved:"已保存",pkTitle:"指纹 / 面容登入",pkAdd:"在这台设备启用指纹 / 面容",pkNone:"还没有启用",pkOk:"已启用，下次可以直接用指纹或面容登入",pkNo:"这台设备或浏览器不支持",pkDel:"移除",pendTitle:"等待批准的注册",approveAs:"批准为",newWkOpt:"新工人",newPmOpt:"新 PM",newAdmOpt:"新 Admin",newGmOpt:"新 GM",approve:"批准",reject:"拒绝",approved:"已批准",displayName:"显示名字（排班用）",lHint:"第一次用？先注册，GM 批准后就能登入。"},
+en:{clock:'Clock in / out',cIn:'In',cOut:'Out',cInBtn:'Clock in',cOutBtn:'Clock out',cDone:'Done',cAlready:'Already recorded today',lLock:'Too many tries. Try again in 10 minutes.',lNoPw:'This account has no password yet. Ask a GM to set one.',chPw:'Change my password',logout:'Log out',newPw2:'Type the new password again',pwDiff:'The two passwords don’t match',pwOk:'Password updated',pwSet:'Set password',enter:'Tap to enter',lUser:'Name',lPass:'Password',lGo:'Log in',lBad:'Wrong name or password',lWait:'Still loading, please wait a moment',lHint:'Your GM sets your password. Forgot it? Ask your GM.',newPw:'New password',newPwHint:'Leave empty to keep the current one',settings:'Settings',lang:'Language',appearance:'Appearance',thSys:'System',thLight:'Light',thDark:'Dark',fontSize:'Text size',fsS:'Small',fsM:'Normal',fsL:'Large',fsXL:'Extra large',done:'Done',sub:'Schedule · attendance · wages',tSchedule:'Schedule',tAttend:'Attendance',tPay:'Wages',tSites:'Sites',tPeople:'People',boss:'GM',admin:'Admin',pm:'PM',today:'Today',unassigned:'Not assigned',off:'Rest day',leave:'Leave',mc:'Sick (MC)',absent:'Absent',sOff:'Off',sLeave:'LV',sMc:'MC',sAbsent:'AB',full:'Full day',half:'Half day',ot:'OT (hours)',copyPrev:'Copy previous day',copiedN:'Copied {n} people from {d}',nothingToCopy:'Nothing to copy from the last 7 days',search:'Search name',people:'ppl',manday:'man-days',noWorkers:'No workers yet. Add them under People.',pmHint:'As PM you can only assign people to your own sites.',month:'Month',r1:'1st–15th',r2:'16th–end',rAll:'Whole month',worker:'Worker',days:'Man-days',otH:'OT hrs',wage:'Day pay',otPay:'OT pay',total:'Total',grand:'Total to pay',copyTable:'Copy table (paste into Excel)',copied:'Copied',bySite:'By site',edit:'Edit',save:'Save',cancel:'Cancel',del:'Delete',siteName:'Site name',siteCode:'Short code (used in WhatsApp, e.g. MY88)',location:'Location / notes',sitePm:'PM in charge',siteRate:'Site daily rate (RM)',siteRateHint:'Leave empty to use each worker’s own rate',active:'Active',closed:'Closed',newSite:'New site',newWorker:'New worker',newStaff:'New GM / PM',supervisors:'Supervisors',supervisor:'Supervisor',wkr:'Worker',newSup:'New supervisor',level:'Level',name:'Name',phone:'Phone',trade:'Position',rate:'Daily rate (RM)',otRate:'OT rate per hour (RM)',otRateHint:'Empty = daily rate ÷ 8 × 1.5',siteRates:'Different daily rate at a site',addRate:'+ Add a site rate',role:'Role',workers:'Workers',staff:'GMs & PMs',clearSample:'Clear sample data',sampleNote:'You are looking at sample data (built from your 16/12 WhatsApp roster; rates are made up).',confirmDel:'Delete this?',confirmClear:'Delete all sample sites, people and attendance?',offline:'Shared database not connected: trial mode. Changes stay on this page and are lost on refresh.',slow:'Can’t reach the data yet; what you see may be out of date.',proto:'Prototype: switching identity (top right) is only for trying it out. The real version will use logins, and workers will clock in themselves.',bossOnly:'Only GMs can see wages.',noPm:'Not set',dayTotal:'Man-days per day',siteMonth:'Man-days by site',saveErr:'Could not save. Please try again.',newGroup:'+ New work group',group:'Work group',label:'Group / shift (e.g. A, morning, night)',time:'Time',gNote:'Job / note',addPpl:'+ Add people',pasteWA:'Paste WhatsApp',makeWA:'Make WhatsApp text',waPasteHint:'Paste the roster you send to the group. Names and sites it doesn’t know are added automatically.',read:'Read',apply:'Apply to {d}',newName:'new',newSiteTag:'new site',nothingRead:'Couldn’t read that. Expected: a site + time line, then 1.Name 2.Name below it.',waOut:'Today’s roster text. Copy it and paste into the WhatsApp group.',copy:'Copy',moveTo:'Assign to',status:'Status',delGroup:'Delete this group',ppl:'{n} ppl',grpCount:'{n} groups',working:'{n} working',notSet:'{n} not assigned',showAll:'Show people already assigned',noGroups:'Nothing planned for this day yet. Paste WhatsApp, copy the previous day, or add a work group.',site:'Site',addedN:'Added {n}',none:'—',actingAs:'Acting as:',pickSite:'Add a site under Sites first',rangeLbl:'Period',perDay:'Day rate',noData:'No attendance in this period.',rowHint:'Tap a row to see the breakdown by site.',tMe:'My work',noPlan:'Nothing planned yet',upcoming:'Coming days',monthSum:'This month',team:'With',date:'Date',effort:'Effort',adj:'Adjust.',adjNew:'+ Adjust pay',adjTitle:'Adjust pay',adjType:'Type',deduct:'Deduct',bonus:'Add',adjAmt:'Amount (RM)',adjWhy:'Reason',adjWhyPh:'e.g. late, left early, bonus',uidL:"User ID",signup:"No account yet? Sign up",fullName:"Full name (as per IC)",pw6:"6-digit password",pw6b:"Type the password again",birthday:"Birthday",suGo:"Sign up",suDone:"Sent! You can log in with your user ID and password once a GM approves you.",back:"Back to log in",pkLogin:"Log in with fingerprint / face",pkFail:"That didn’t work. Please use your user ID and password.",pending:"Your sign-up is still waiting for GM approval",uidTaken:"That user ID is already taken",uidBad:"User ID: 3–20 letters, numbers, _ or .",pw6Bad:"Password must be exactly 6 digits",profile:"My profile",email:"Email",emerg:"Emergency contact",emergPhone:"Emergency phone",curPw:"Current password",curPwHint:"Needed to change your user ID or password",oldBad:"Current password is wrong",saved:"Saved",pkTitle:"Fingerprint / face log-in",pkAdd:"Turn on fingerprint / face on this device",pkNone:"Not turned on yet",pkOk:"Done. Next time you can log in with your fingerprint or face.",pkNo:"This device or browser can’t do this",pkDel:"Remove",pendTitle:"Sign-ups waiting for approval",approveAs:"Approve as",newWkOpt:"New worker",newPmOpt:"New PM",newAdmOpt:"New Admin",newGmOpt:"New GM",approve:"Approve",reject:"Reject",approved:"Approved",displayName:"Display name (used in rosters)",lHint:"First time? Sign up, then log in once a GM approves you."},
+ms:{clock:'Punch kad',cIn:'Masuk',cOut:'Keluar',cInBtn:'Punch masuk',cOutBtn:'Punch keluar',cDone:'Berjaya',cAlready:'Sudah direkod hari ini',lLock:'Terlalu banyak cubaan. Cuba lagi dalam 10 minit.',lNoPw:'Akaun ini belum ada kata laluan. Minta GM tetapkan.',chPw:'Tukar kata laluan saya',logout:'Log keluar',newPw2:'Taip kata laluan baru sekali lagi',pwDiff:'Kedua-dua kata laluan tidak sama',pwOk:'Kata laluan dikemas kini',pwSet:'Tetapkan kata laluan',pm:'PM',sMc:'MC',none:'—',enter:'Tekan untuk masuk',lUser:'Nama',lPass:'Kata laluan',lGo:'Log masuk',lBad:'Nama atau kata laluan salah',lWait:'Masih memuatkan, sila tunggu',lHint:'GM tetapkan kata laluan anda. Lupa? Tanya GM.',newPw:'Kata laluan baru',newPwHint:'Kosong = tidak ditukar',settings:'Tetapan',lang:'Bahasa',appearance:'Paparan',thSys:'Ikut sistem',thLight:'Cerah',thDark:'Gelap',fontSize:'Saiz tulisan',fsS:'Kecil',fsM:'Biasa',fsL:'Besar',fsXL:'Sangat besar',done:'Siap',sub:'Jadual · kehadiran · gaji',tSchedule:'Jadual',tAttend:'Kehadiran',tPay:'Gaji',tSites:'Tapak',tPeople:'Kakitangan',boss:'GM',admin:'Admin',today:'Hari ini',unassigned:'Belum diagih',off:'Hari rehat',leave:'Cuti',mc:'Cuti sakit (MC)',absent:'Tidak hadir',sOff:'RH',sLeave:'CT',sAbsent:'TH',full:'Sehari',half:'Separuh hari',ot:'OT (jam)',copyPrev:'Salin hari sebelum',copiedN:'{n} orang disalin dari {d}',nothingToCopy:'Tiada jadual untuk disalin dalam 7 hari lepas',search:'Cari nama',people:'org',manday:'hari-orang',noWorkers:'Belum ada pekerja. Tambah di Kakitangan.',pmHint:'Sebagai PM, anda hanya boleh agih ke tapak anda sendiri.',month:'Bulan',r1:'1–15hb',r2:'16hb–akhir',rAll:'Sebulan',worker:'Pekerja',days:'Hari-orang',otH:'Jam OT',wage:'Gaji harian',otPay:'Bayaran OT',total:'Jumlah',grand:'Jumlah perlu dibayar',copyTable:'Salin jadual (tampal ke Excel)',copied:'Disalin',bySite:'Ikut tapak',edit:'Ubah',save:'Simpan',cancel:'Batal',del:'Padam',siteName:'Nama tapak',siteCode:'Kod ringkas (untuk WhatsApp, cth. MY88)',location:'Lokasi / catatan',sitePm:'PM bertanggungjawab',siteRate:'Kadar harian tapak (RM)',siteRateHint:'Kosong = guna kadar setiap pekerja',active:'Aktif',closed:'Tamat',newSite:'Tapak baru',newWorker:'Pekerja baru',newStaff:'GM / PM baru',supervisors:'Penyelia',supervisor:'Penyelia',wkr:'Pekerja',newSup:'Penyelia baru',level:'Tahap',name:'Nama',phone:'Telefon',trade:'Jawatan',rate:'Gaji harian (RM)',otRate:'Kadar OT sejam (RM)',otRateHint:'Kosong = gaji harian ÷ 8 × 1.5',siteRates:'Kadar harian lain di tapak',addRate:'+ Tambah kadar tapak',role:'Peranan',workers:'Pekerja',staff:'GM & PM',clearSample:'Padam data contoh',sampleNote:'Ini data contoh (dari jadual WhatsApp 16/12; kadar gaji rekaan).',confirmDel:'Padam ini?',confirmClear:'Padam semua tapak, orang dan kehadiran contoh?',offline:'Pangkalan data kongsi tidak bersambung: mod percubaan. Perubahan hilang bila muat semula.',slow:'Data belum dapat dicapai; mungkin bukan yang terkini.',proto:'Prototaip: tukar identiti (atas kanan) hanya untuk mencuba. Versi sebenar guna log masuk dan pekerja punch kad sendiri.',bossOnly:'Hanya GM boleh lihat gaji.',noPm:'Belum ditetapkan',dayTotal:'Hari-orang sehari',siteMonth:'Hari-orang ikut tapak',saveErr:'Gagal simpan. Cuba lagi.',newGroup:'+ Kumpulan kerja baru',group:'Kumpulan kerja',label:'Kumpulan / syif (cth. A, morning, night)',time:'Masa',gNote:'Kerja / catatan',addPpl:'+ Tambah orang',pasteWA:'Tampal WhatsApp',makeWA:'Jana teks WhatsApp',waPasteHint:'Tampal jadual yang dihantar ke kumpulan. Nama dan tapak baru akan ditambah sendiri.',read:'Baca',apply:'Guna untuk {d}',newName:'baru',newSiteTag:'tapak baru',nothingRead:'Tidak dapat dibaca. Format: baris tapak + masa, kemudian 1.Nama 2.Nama.',waOut:'Teks jadual hari ini. Salin dan tampal ke kumpulan WhatsApp.',copy:'Salin',moveTo:'Agih ke',status:'Status',delGroup:'Padam kumpulan ini',ppl:'{n} org',grpCount:'{n} kumpulan',working:'{n} bekerja',notSet:'{n} belum diagih',showAll:'Tunjuk yang sudah diagih',noGroups:'Belum ada jadual hari ini. Tampal WhatsApp, salin hari sebelum, atau tambah kumpulan.',site:'Tapak',addedN:'{n} ditambah',actingAs:'Mencuba sebagai:',pickSite:'Tambah tapak dahulu di Tapak',rangeLbl:'Tempoh',perDay:'Kadar harian',noData:'Tiada kehadiran dalam tempoh ini.',rowHint:'Tekan satu baris untuk lihat pecahan ikut tapak.',tMe:'Kerja saya',noPlan:'Belum ada jadual',upcoming:'Hari akan datang',monthSum:'Bulan ini',team:'Bersama',date:'Tarikh',effort:'Usaha',adj:'Pelarasan',adjNew:'+ Laras gaji',adjTitle:'Laras gaji',adjType:'Jenis',deduct:'Potong',bonus:'Tambah',adjAmt:'Jumlah (RM)',adjWhy:'Sebab',adjWhyPh:'cth. lewat, balik awal, bonus',uidL:"ID pengguna",signup:"Belum ada akaun? Daftar",fullName:"Nama penuh (ikut IC)",pw6:"Kata laluan 6 digit",pw6b:"Taip kata laluan sekali lagi",birthday:"Tarikh lahir",suGo:"Daftar",suDone:"Dihantar! Anda boleh log masuk dengan ID dan kata laluan selepas GM luluskan.",back:"Kembali ke log masuk",pkLogin:"Log masuk dengan cap jari / muka",pkFail:"Tidak berjaya. Sila guna ID dan kata laluan.",pending:"Pendaftaran anda masih menunggu kelulusan GM",uidTaken:"ID pengguna ini sudah digunakan",uidBad:"ID pengguna: 3–20 huruf, nombor, _ atau .",pw6Bad:"Kata laluan mesti tepat 6 digit",profile:"Profil saya",email:"E-mel",emerg:"Waris / orang untuk dihubungi",emergPhone:"Telefon kecemasan",curPw:"Kata laluan sekarang",curPwHint:"Perlu untuk tukar ID atau kata laluan",oldBad:"Kata laluan sekarang salah",saved:"Disimpan",pkTitle:"Log masuk cap jari / muka",pkAdd:"Hidupkan cap jari / muka di peranti ini",pkNone:"Belum dihidupkan",pkOk:"Siap. Lain kali boleh log masuk dengan cap jari atau muka.",pkNo:"Peranti atau pelayar ini tidak menyokong",pkDel:"Buang",pendTitle:"Pendaftaran menunggu kelulusan",approveAs:"Luluskan sebagai",newWkOpt:"Pekerja baru",newPmOpt:"PM baru",newAdmOpt:"Admin baru",newGmOpt:"GM baru",approve:"Lulus",reject:"Tolak",approved:"Diluluskan",displayName:"Nama paparan (untuk jadual)",lHint:"Kali pertama? Daftar dulu, kemudian log masuk selepas GM luluskan."},
+bn:{clock:'হাজিরা',cIn:'ঢোকা',cOut:'বের হওয়া',cInBtn:'কাজ শুরু',cOutBtn:'কাজ শেষ',cDone:'হয়েছে',cAlready:'আজ আগেই রেকর্ড হয়েছে',lLock:'অনেকবার ভুল হয়েছে। ১০ মিনিট পরে চেষ্টা করুন।',lHint:'পাসওয়ার্ড GM সেট করেন। ভুলে গেলে GM-কে বলুন।',lNoPw:'এই অ্যাকাউন্টে এখনো পাসওয়ার্ড নেই। GM-কে সেট করতে বলুন।',chPw:'আমার পাসওয়ার্ড বদলান',logout:'লগ আউট',newPw2:'নতুন পাসওয়ার্ড আবার লিখুন',pwDiff:'দুটি পাসওয়ার্ড মেলেনি',pwOk:'পাসওয়ার্ড আপডেট হয়েছে',pwSet:'পাসওয়ার্ড সেট করুন',lUser:'নাম',lPass:'পাসওয়ার্ড',lGo:'লগ ইন',lBad:'নাম বা পাসওয়ার্ড ভুল',lWait:'লোড হচ্ছে, একটু অপেক্ষা করুন',newPw:'নতুন পাসওয়ার্ড',newPwHint:'খালি রাখলে আগেরটাই থাকবে',sMc:'MC',supervisors:'সুপারভাইজার',supervisor:'সুপারভাইজার',wkr:'শ্রমিক',newSup:'নতুন সুপারভাইজার',level:'পদ',waPasteHint:'গ্রুপে পাঠানো সময়সূচি এখানে পেস্ট করুন। অচেনা নাম ও সাইট নিজে থেকে যোগ হবে।',nothingRead:'পড়া গেল না। প্রথমে সাইট + সময়ের লাইন, তারপর 1.নাম 2.নাম।',waOut:'আজকের সময়সূচির লেখা। কপি করে WhatsApp গ্রুপে পেস্ট করুন।',showAll:'যাদের কাজ দেওয়া হয়েছে তাদেরও দেখান',noGroups:'এই দিনের জন্য এখনো কিছু ঠিক হয়নি।',none:'—',actingAs:'হিসেবে:',pickSite:'আগে সাইট যোগ করুন',rowHint:'সাইট অনুযায়ী হিসাব দেখতে একটি সারিতে ট্যাপ করুন।',tMe:'আমার কাজ',noPlan:'এখনো কিছু ঠিক হয়নি',upcoming:'সামনের দিনগুলো',monthSum:'এই মাস',team:'সঙ্গে',date:'তারিখ',effort:'কাজের পরিমাণ',adj:'সমন্বয়',adjNew:'+ মজুরি সমন্বয়',adjTitle:'মজুরি সমন্বয়',adjType:'ধরন',deduct:'কাটা',bonus:'যোগ',adjAmt:'পরিমাণ (RM)',adjWhy:'কারণ',adjWhyPh:'যেমন: দেরি, আগে চলে যাওয়া, বোনাস',enter:'প্রবেশ করতে ট্যাপ করুন',settings:'সেটিংস',lang:'ভাষা',appearance:'চেহারা',thSys:'সিস্টেম',thLight:'হালকা',thDark:'গাঢ়',fontSize:'লেখার আকার',fsS:'ছোট',fsM:'সাধারণ',fsL:'বড়',fsXL:'খুব বড়',done:'সম্পন্ন',sub:'সময়সূচি · উপস্থিতি · মজুরি',tSchedule:'সময়সূচি',tAttend:'উপস্থিতি',tPay:'মজুরি',tSites:'সাইট',tPeople:'লোকজন',boss:'GM',admin:'অ্যাডমিন',pm:'পিএম',today:'আজ',unassigned:'কাজ দেওয়া হয়নি',off:'বিশ্রাম',leave:'ছুটি',mc:'অসুস্থ (MC)',absent:'অনুপস্থিত',sOff:'বি',sLeave:'ছু',sAbsent:'অ',full:'পুরো দিন',half:'অর্ধ দিন',ot:'OT (ঘণ্টা)',copyPrev:'আগের দিন কপি',copiedN:'{d} থেকে {n} জন কপি হয়েছে',nothingToCopy:'গত ৭ দিনে কপি করার কিছু নেই',search:'নাম খুঁজুন',people:'জন',manday:'জন-দিন',noWorkers:'এখনো কোনো শ্রমিক নেই।',pmHint:'পিএম হিসেবে আপনি শুধু নিজের সাইটে লোক দিতে পারবেন।',month:'মাস',r1:'১–১৫',r2:'১৬–শেষ',rAll:'পুরো মাস',worker:'শ্রমিক',days:'জন-দিন',otH:'OT ঘণ্টা',wage:'দৈনিক মজুরি',otPay:'OT টাকা',total:'মোট',grand:'মোট দেয়',copyTable:'টেবিল কপি (Excel-এ পেস্ট)',copied:'কপি হয়েছে',bySite:'সাইট অনুযায়ী',edit:'সম্পাদনা',save:'সংরক্ষণ',cancel:'বাতিল',del:'মুছুন',siteName:'সাইটের নাম',siteCode:'সংক্ষিপ্ত কোড (WhatsApp-এর জন্য)',location:'অবস্থান / নোট',sitePm:'দায়িত্বে পিএম',siteRate:'সাইটের দৈনিক রেট (RM)',siteRateHint:'খালি = প্রত্যেকের নিজের রেট',active:'চলমান',closed:'শেষ',newSite:'নতুন সাইট',newWorker:'নতুন শ্রমিক',newStaff:'নতুন GM / পিএম',name:'নাম',phone:'ফোন',trade:'কাজের ধরন',rate:'দৈনিক মজুরি (RM)',otRate:'ঘণ্টাপ্রতি OT (RM)',otRateHint:'খালি = দৈনিক ÷ ৮ × ১.৫',siteRates:'কোনো সাইটে আলাদা রেট',addRate:'+ সাইট রেট যোগ',role:'ভূমিকা',workers:'শ্রমিক',staff:'GM ও পিএম',clearSample:'নমুনা ডেটা মুছুন',sampleNote:'এটি নমুনা ডেটা।',confirmDel:'এটি মুছবেন?',confirmClear:'সব নমুনা ডেটা মুছবেন?',offline:'শেয়ার করা ডেটাবেস সংযুক্ত নয়: ট্রায়াল মোড।',slow:'ডেটা এখনো পাওয়া যাচ্ছে না।',proto:'প্রোটোটাইপ: পরিচয় বদল শুধু পরীক্ষার জন্য।',bossOnly:'শুধু GM মজুরি দেখতে পারেন।',noPm:'নির্ধারিত নয়',dayTotal:'প্রতিদিনের জন-দিন',siteMonth:'সাইট অনুযায়ী জন-দিন',saveErr:'সংরক্ষণ হয়নি, আবার চেষ্টা করুন।',newGroup:'+ নতুন কাজের দল',group:'কাজের দল',label:'দল / শিফট',time:'সময়',gNote:'কাজ / নোট',addPpl:'+ লোক যোগ',pasteWA:'WhatsApp পেস্ট',makeWA:'WhatsApp টেক্সট',read:'পড়ুন',apply:'{d}-এ প্রয়োগ',newName:'নতুন',newSiteTag:'নতুন সাইট',copy:'কপি',moveTo:'যেখানে কাজ',status:'অবস্থা',delGroup:'দল মুছুন',ppl:'{n} জন',grpCount:'{n} দল',working:'{n} জন কাজে',notSet:'{n} জন বাকি',site:'সাইট',addedN:'{n} জন যোগ',rangeLbl:'সময়কাল',perDay:'দৈনিক রেট',noData:'এই সময়ে কোনো উপস্থিতি নেই।',uidL:"ইউজার আইডি",signup:"অ্যাকাউন্ট নেই? রেজিস্টার করুন",fullName:"পুরো নাম (পাসপোর্ট / আইডি অনুযায়ী)",pw6:"৬ সংখ্যার পাসওয়ার্ড",pw6b:"পাসওয়ার্ড আবার লিখুন",birthday:"জন্মতারিখ",phone:"ফোন",suGo:"রেজিস্টার",suDone:"পাঠানো হয়েছে! GM অনুমোদন দিলে ইউজার আইডি ও পাসওয়ার্ড দিয়ে লগ ইন করতে পারবেন।",back:"লগ ইনে ফিরে যান",pkLogin:"আঙুলের ছাপ / মুখ দিয়ে লগ ইন",pkFail:"হয়নি। ইউজার আইডি ও পাসওয়ার্ড দিয়ে চেষ্টা করুন।",pending:"আপনার রেজিস্ট্রেশন এখনো GM-এর অনুমোদনের অপেক্ষায়",uidTaken:"এই ইউজার আইডি আগেই নেওয়া হয়েছে",uidBad:"ইউজার আইডি: ৩–২০টি ইংরেজি অক্ষর, সংখ্যা, _ বা .",pw6Bad:"পাসওয়ার্ড ঠিক ৬টি সংখ্যা হতে হবে",profile:"আমার প্রোফাইল",email:"ইমেইল",emerg:"জরুরি যোগাযোগের ব্যক্তি",emergPhone:"জরুরি ফোন",curPw:"বর্তমান পাসওয়ার্ড",curPwHint:"আইডি বা পাসওয়ার্ড বদলাতে লাগবে",oldBad:"বর্তমান পাসওয়ার্ড ভুল",saved:"সংরক্ষিত",pkTitle:"আঙুলের ছাপ / মুখ দিয়ে লগ ইন",pkAdd:"এই ফোনে আঙুলের ছাপ / মুখ চালু করুন",pkNone:"এখনো চালু নেই",pkOk:"হয়েছে। পরের বার আঙুলের ছাপ বা মুখ দিয়ে ঢুকতে পারবেন।",pkNo:"এই ফোন বা ব্রাউজারে হয় না",pkDel:"মুছুন",displayName:"দেখানো নাম",lHint:"প্রথমবার? আগে রেজিস্টার করুন, GM অনুমোদন দিলে লগ ইন করুন।"},
+ur:{clock:'حاضری',cIn:'آمد',cOut:'روانگی',cInBtn:'کام شروع',cOutBtn:'کام ختم',cDone:'ہو گیا',cAlready:'آج پہلے ہی درج ہو چکا',lLock:'بہت زیادہ کوششیں۔ 10 منٹ بعد دوبارہ کوشش کریں۔',lHint:'پاس ورڈ GM سیٹ کرتا ہے۔ بھول جائیں تو GM سے پوچھیں۔',lNoPw:'اس اکاؤنٹ کا ابھی پاس ورڈ نہیں ہے۔ GM سے سیٹ کروائیں۔',chPw:'میرا پاس ورڈ بدلیں',logout:'لاگ آؤٹ',newPw2:'نیا پاس ورڈ دوبارہ لکھیں',pwDiff:'دونوں پاس ورڈ ایک جیسے نہیں',pwOk:'پاس ورڈ اپ ڈیٹ ہو گیا',pwSet:'پاس ورڈ سیٹ کریں',lUser:'نام',lPass:'پاس ورڈ',lGo:'لاگ ان',lBad:'نام یا پاس ورڈ غلط ہے',lWait:'لوڈ ہو رہا ہے، تھوڑا انتظار کریں',newPw:'نیا پاس ورڈ',newPwHint:'خالی چھوڑیں تو پرانا رہے گا',sMc:'MC',supervisors:'سپروائزر',supervisor:'سپروائزر',wkr:'مزدور',newSup:'نیا سپروائزر',level:'درجہ',waPasteHint:'گروپ میں بھیجا گیا شیڈول یہاں پیسٹ کریں۔ نئے نام اور سائٹس خود شامل ہو جائیں گے۔',nothingRead:'پڑھا نہیں جا سکا۔ پہلے سائٹ + وقت کی لائن، پھر 1.نام 2.نام۔',waOut:'آج کے شیڈول کا متن۔ کاپی کر کے WhatsApp گروپ میں پیسٹ کریں۔',showAll:'جنہیں کام مل چکا ہے انہیں بھی دکھائیں',noGroups:'اس دن کے لیے ابھی کچھ طے نہیں ہوا۔',none:'—',actingAs:'بطور:',pickSite:'پہلے سائٹ شامل کریں',rowHint:'سائٹ کے لحاظ سے تفصیل دیکھنے کے لیے قطار پر ٹیپ کریں۔',tMe:'میرا کام',noPlan:'ابھی کچھ طے نہیں',upcoming:'اگلے دن',monthSum:'اس مہینے',team:'ساتھ',date:'تاریخ',effort:'کام کی مقدار',adj:'ترمیم',adjNew:'+ اجرت میں ترمیم',adjTitle:'اجرت میں ترمیم',adjType:'قسم',deduct:'کٹوتی',bonus:'اضافہ',adjAmt:'رقم (RM)',adjWhy:'وجہ',adjWhyPh:'مثلاً: دیر، جلدی جانا، بونس',enter:'داخل ہونے کے لیے ٹیپ کریں',settings:'ترتیبات',lang:'زبان',appearance:'ظاہری شکل',thSys:'سسٹم',thLight:'ہلکا',thDark:'گہرا',fontSize:'لکھائی کا سائز',fsS:'چھوٹا',fsM:'عام',fsL:'بڑا',fsXL:'بہت بڑا',done:'ہو گیا',sub:'شیڈول · حاضری · اجرت',tSchedule:'شیڈول',tAttend:'حاضری',tPay:'اجرت',tSites:'سائٹس',tPeople:'لوگ',boss:'GM',admin:'ایڈمن',pm:'پی ایم',today:'آج',unassigned:'کام نہیں دیا گیا',off:'آرام',leave:'چھٹی',mc:'بیمار (MC)',absent:'غیر حاضر',sOff:'آ',sLeave:'چ',sAbsent:'غ',full:'پورا دن',half:'آدھا دن',ot:'OT (گھنٹے)',copyPrev:'پچھلا دن کاپی',copiedN:'{d} سے {n} افراد کاپی ہوئے',nothingToCopy:'پچھلے 7 دنوں میں کچھ نہیں',search:'نام تلاش کریں',people:'افراد',manday:'یومِ کار',noWorkers:'ابھی کوئی مزدور نہیں۔',pmHint:'بطور پی ایم آپ صرف اپنی سائٹس پر لوگ لگا سکتے ہیں۔',month:'مہینہ',r1:'1–15',r2:'16–آخر',rAll:'پورا مہینہ',worker:'مزدور',days:'یومِ کار',otH:'OT گھنٹے',wage:'یومیہ اجرت',otPay:'OT رقم',total:'کل',grand:'کل ادائیگی',copyTable:'ٹیبل کاپی (Excel میں پیسٹ)',copied:'کاپی ہو گیا',bySite:'سائٹ کے لحاظ سے',edit:'ترمیم',save:'محفوظ کریں',cancel:'منسوخ',del:'حذف',siteName:'سائٹ کا نام',siteCode:'مختصر کوڈ (WhatsApp کے لیے)',location:'مقام / نوٹ',sitePm:'ذمہ دار پی ایم',siteRate:'سائٹ کا یومیہ ریٹ (RM)',siteRateHint:'خالی = ہر ایک کا اپنا ریٹ',active:'جاری',closed:'ختم',newSite:'نئی سائٹ',newWorker:'نیا مزدور',newStaff:'نیا GM / پی ایم',name:'نام',phone:'فون',trade:'کام کی قسم',rate:'یومیہ اجرت (RM)',otRate:'فی گھنٹہ OT (RM)',otRateHint:'خالی = یومیہ ÷ 8 × 1.5',siteRates:'کسی سائٹ پر الگ ریٹ',addRate:'+ سائٹ ریٹ',role:'کردار',workers:'مزدور',staff:'GM اور پی ایم',clearSample:'نمونہ ڈیٹا حذف کریں',sampleNote:'یہ نمونہ ڈیٹا ہے۔',confirmDel:'یہ حذف کریں؟',confirmClear:'تمام نمونہ ڈیٹا حذف کریں؟',offline:'مشترکہ ڈیٹا بیس منسلک نہیں: آزمائشی موڈ۔',slow:'ابھی ڈیٹا تک رسائی نہیں۔',proto:'پروٹو ٹائپ: شناخت بدلنا صرف آزمانے کے لیے۔',bossOnly:'صرف GM اجرت دیکھ سکتے ہیں۔',noPm:'مقرر نہیں',dayTotal:'روزانہ یومِ کار',siteMonth:'سائٹ کے لحاظ سے یومِ کار',saveErr:'محفوظ نہیں ہوا، دوبارہ کوشش کریں۔',newGroup:'+ نیا کام کا گروپ',group:'کام کا گروپ',label:'گروپ / شفٹ',time:'وقت',gNote:'کام / نوٹ',addPpl:'+ لوگ شامل کریں',pasteWA:'WhatsApp پیسٹ',makeWA:'WhatsApp متن',read:'پڑھیں',apply:'{d} پر لاگو کریں',newName:'نیا',newSiteTag:'نئی سائٹ',copy:'کاپی',moveTo:'یہاں لگائیں',status:'حالت',delGroup:'گروپ حذف کریں',ppl:'{n} افراد',grpCount:'{n} گروپ',working:'{n} کام پر',notSet:'{n} باقی',site:'سائٹ',addedN:'{n} شامل',rangeLbl:'مدت',perDay:'یومیہ ریٹ',noData:'اس مدت میں کوئی حاضری نہیں۔',uidL:"یوزر آئی ڈی",signup:"اکاؤنٹ نہیں؟ رجسٹر کریں",fullName:"پورا نام (پاسپورٹ / آئی ڈی کے مطابق)",pw6:"6 ہندسوں کا پاس ورڈ",pw6b:"پاس ورڈ دوبارہ لکھیں",birthday:"تاریخ پیدائش",phone:"فون",suGo:"رجسٹر کریں",suDone:"بھیج دیا گیا! GM کی منظوری کے بعد یوزر آئی ڈی اور پاس ورڈ سے لاگ ان کریں۔",back:"لاگ ان پر واپس",pkLogin:"انگوٹھے / چہرے سے لاگ ان",pkFail:"نہیں ہوا۔ یوزر آئی ڈی اور پاس ورڈ استعمال کریں۔",pending:"آپ کی رجسٹریشن ابھی GM کی منظوری کی منتظر ہے",uidTaken:"یہ یوزر آئی ڈی پہلے سے لی جا چکی ہے",uidBad:"یوزر آئی ڈی: 3–20 انگریزی حروف، ہندسے، _ یا .",pw6Bad:"پاس ورڈ ٹھیک 6 ہندسوں کا ہونا چاہیے",profile:"میری پروفائل",email:"ای میل",emerg:"ہنگامی رابطہ",emergPhone:"ہنگامی فون",curPw:"موجودہ پاس ورڈ",curPwHint:"آئی ڈی یا پاس ورڈ بدلنے کے لیے ضروری",oldBad:"موجودہ پاس ورڈ غلط ہے",saved:"محفوظ ہو گیا",pkTitle:"انگوٹھے / چہرے سے لاگ ان",pkAdd:"اس فون پر انگوٹھا / چہرہ چالو کریں",pkNone:"ابھی چالو نہیں",pkOk:"ہو گیا۔ اگلی بار انگوٹھے یا چہرے سے لاگ ان کریں۔",pkNo:"یہ فون یا براؤزر یہ نہیں کر سکتا",pkDel:"ہٹائیں",displayName:"دکھایا جانے والا نام",lHint:"پہلی بار؟ پہلے رجسٹر کریں، GM کی منظوری کے بعد لاگ ان کریں۔"}
+};
+const GR={
+zh:{morn:['早安，{n}！','{n}，早上好！','早啊，{n}！','嘿 {n}，早！','早安呀，{n}，睡得好吗？','{n}，早晨！准备开工了吗？'],aft:['午安，{n}！','{n}，下午好！','嘿 {n}，下午好！','{n}，午饭吃了吗？','下午好呀，{n}！','{n}，欢迎回来！'],eve:['晚上好，{n}！','{n}，辛苦一天了！','嘿 {n}，晚上好！','{n}，还在忙呀？','晚上好呀，{n}！','{n}，欢迎回来！'],night:['{n}，这么晚还没睡？','夜深了，{n}！','{n}，夜猫子模式开启！','嘿 {n}，熬夜辛苦了！'],ask:['今天过得怎样？','最近好吗？','今天大家都到齐了吗？','准备好安排今天的人手了吗？','今天的工地还顺利吗？','记得喝水，休息一下哦。','今天有什么新消息吗？','今天也辛苦你了。']},
+en:{morn:['Good morning, {n}!','Morning, {n}!','Rise and shine, {n}!','Hey {n}, good morning!','Top of the morning, {n}!','Morning {n}, ready to roll?'],aft:['Good afternoon, {n}!','Hey {n}, good afternoon!','Afternoon, {n}!','Welcome back, {n}!','Had lunch yet, {n}?','Hi {n}, hope lunch was good!'],eve:['Good evening, {n}!','Evening, {n}!','Hey {n}, long day?','Welcome back, {n}!','Still at it, {n}?','Hi {n}, nearly done for today?'],night:['Burning the midnight oil, {n}?','Up late, {n}?','Hey night owl {n}!','Late one tonight, {n}?'],ask:['How’s your day going?','How ya doing?','Did everyone turn up today?','Ready to sort out the crew?','How are the sites looking?','Don’t forget to take a break.','What’s new today?','Thanks for keeping things moving.']},
+ms:{morn:['Selamat pagi, {n}!','Pagi, {n}!','Hai {n}, selamat pagi!','Pagi {n}, dah sarapan?','Selamat pagi {n}, jom mula!','Pagi yang cerah, {n}!'],aft:['Selamat tengah hari, {n}!','Hai {n}, selamat petang!','Dah makan, {n}?','Selamat kembali, {n}!','Petang, {n}!','Hai {n}, apa cerita?'],eve:['Selamat malam, {n}!','Hai {n}, penat hari ini?','Selamat kembali, {n}!','Masih bekerja, {n}?','Malam, {n}!','Hai {n}, hampir habis hari ini?'],night:['Dah lewat malam, {n}!','Belum tidur lagi, {n}?','Hai {n}, burung hantu malam ni!','Kerja lewat, {n}?'],ask:['Hari ini macam mana?','Apa khabar?','Semua orang datang hari ini?','Sedia nak susun pekerja?','Tapak semua okay?','Jangan lupa rehat sekejap.','Ada berita baru hari ini?','Terima kasih, kerja bagus!']}};
+let gRoll={a:0,b:0};
+function rollGreet(){const last=(ls('gLast')||'-1,-1').split(',').map(Number);let a,b;do{a=Math.floor(Math.random()*24)}while(a%6===last[0]%6);do{b=Math.floor(Math.random()*8)}while(b===last[1]);gRoll={a,b};ls('gLast',a+','+b)}
+
+
+
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem('crew.'+k);localStorage.setItem('crew.'+k,v)}catch(e){return null}};
+let lang=ls('lang')||'en';
+const t=(k,o)=>{let s=(L[lang]&&L[lang][k])??L.en[k]??L.zh[k]??k;if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dmy=s=>{const[a,b,c]=s.split('-');return c+'/'+b+'/'+a};
+const uid=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,9));
+const money=n=>'RM '+(Math.round(n*100)/100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kuala_Lumpur'});
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const COLORS=['#0d9488','#2563eb','#d97706','#dc2626','#7c3aed','#db2777','#059669','#0284c7','#65a30d','#c2410c'];
+const hue=id=>{const k=Object.keys(state.sites).sort();const i=k.indexOf(id);if(i>=0)return COLORS[i%COLORS.length];let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const ST=['off','leave','mc','absent'];
+const STS={off:'sOff',leave:'sLeave',mc:'sMc',absent:'sAbsent'};
+
+/* ---------- sample data (used to seed / trial mode) ---------- */
+function makeSample(T){
+ const S=(id,name,code,pm,rate)=>[id,{name,code,loc:'',pm:pm||'',rate:rate||0,active:true,sample:true}];
+ const sites=Object.fromEntries([S('s_my352','MY352','My352',''),S('s_my115','MY115','MY115',''),S('s_kul21','KUL21','Kul21','st_kuan'),S('s_my88','MY88','My88','st_kuan')]);
+ const staff={st_kuan:{name:'DEV',role:'dev',phone:''}};
+ const names=[['Gabriel','IT / Network',180],['Jing Ti','Survey',170],['Arshad','Cabling',120],['Safuan','Cabling',120],['Khairil','Cabling',120],['Anam','Cabling',110],['Amri','Cabling',110],['Danish Haikal','Cabling',110],['Arrifudin','Cabling',110],['Akid','Helper',100],['Hazim','Helper',100],['Wafi','Helper',100],['Nabil','Helper',100],['Ahmad','Helper',100],['Hao Ger','Supervisor',160],['Fahmi','Cabling',120],['Hakim','Cabling',120],['Syamil','Cabling',110],['Saw','Installation',150],['Raimi','Installation',130],['Amirul Aiman','Installation',120],['Iskandar','Installation',120],['Mamat','Installation',120],['Justin Lee','Termination',150],['Jia Siang','Termination',140],['Shamizan','Termination',130],['Ashar','Termination',130]];
+ const workers={};const W={};
+ names.forEach(([n,tr,r])=>{const id='w_'+n.toLowerCase().replace(/[^a-z]/g,'');W[n]=id;workers[id]={name:n,phone:'',trade:tr,rate:r,ot:0,siteRates:{},active:true,sample:true}});
+ workers[W['Jing Ti']].siteRates={s_my115:200};
+ const G=(site,label,time,note,o,ppl)=>({g:{site,label,time,note,o},ppl:ppl.map(p=>W[p])});
+ const plan=[G('s_my352','B','9:00','Acelink (need bring computer)',1,['Gabriel']),G('s_my115','','9:00','Site survey',2,['Jing Ti']),G('s_kul21','morning','','',3,['Arshad','Safuan','Khairil','Anam','Amri','Danish Haikal','Arrifudin','Akid','Hazim','Wafi','Nabil','Ahmad','Hao Ger']),G('s_kul21','night','','',4,['Fahmi','Hakim','Syamil']),G('s_my88','','9:00','Installation team',5,['Saw','Raimi','Amirul Aiman','Iskandar','Mamat']),G('s_my88','A','','',6,['Justin Lee','Jia Siang','Shamizan','Ashar'])];
+ const days={};let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let i=13;i>=0;i--){
+  const d=addD(T,-i);if(pd(d).getDay()===0)continue;
+  const groups={},entries={};
+  plan.forEach((p,k)=>{const gid='g'+(k+1);groups[gid]={...p.g};p.ppl.forEach((w,ix)=>{
+   let e={g:gid,d:1,ot:0,i:ix};
+   if(i>0){const r=rnd();if(r<.025)e={st:'mc'};else if(r<.045)e={st:'leave'};else if(r<.1)e.d=.5;}
+   if(e.g&&p.g.label==='night')e.ot=2;
+   if(e.g&&i>0&&rnd()<.12)e.ot=(e.ot||0)+2;
+   entries[w]=e})});
+  if(i>0&&pd(d).getDay()===6){delete groups.g1;delete groups.g2;entries[W['Gabriel']]={st:'off'};entries[W['Jing Ti']]={st:'off'}}
+  days[d]={date:d,groups,entries,sample:true};
+ }
+ return {sites,workers,staff,days};
+}
+
+/* ---------- state + store ---------- */
+const state={sites:{},workers:{},staff:{},days:{},punch:{},pending:{}};
+let db=null,mode='loading',slow=false,me=ls('me')||'';
+let tab=(location.hash.slice(1)||'sites');
+let date=today(),month=today().slice(0,7),range='all';
+const loaded=new Set();
+const queues={};
+const q=(k,fn)=>(queues[k]=(queues[k]||Promise.resolve()).then(fn,fn));
+function merge(a,b){for(const k in b){const v=b[k];if(v===null)delete a[k];else if(v&&typeof v==='object'&&!Array.isArray(v)){a[k]=merge(a[k]&&typeof a[k]==='object'?a[k]:{},v)}else a[k]=v}return a}
+const fail=e=>{console.error(e);toast(t('saveErr'))};
+let since=0,pollT=null;
+const api=async(path,body)=>{const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin'}:{credentials:'same-origin'});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&path!=='/api/login'&&path!=='/api/session'){location.reload();throw new Error('login')}
+ if(!r.ok){const er=new Error(j.error||('http '+r.status));er.code=j.error;er.status=r.status;throw er}return j};
+async function pull(){
+ const r=await api('/api/sync?since='+since);
+ for(const d of r.docs){const c=state[d.col]||(state[d.col]={});if(d.del)delete c[d.id];else c[d.id]=d.data}
+ since=r.now;slow=false;if(r.docs.length||mode!=='db'){mode='db';render()}}
+function startPoll(){clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pull().catch(()=>{slow=true;render()})},15000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='db')pull().catch(()=>{})});
+const send=(k,body)=>q(k,()=>api('/api/doc',body)).then(()=>pull()).catch(e=>{if(e.message!=='login'){console.error(e);toast(e.code==='uidtaken'?t('uidTaken'):e.code==='uid'?t('uidBad'):t('saveErr'));since=0;for(const c in state)state[c]={};pull().catch(()=>{})}});
+const store={
+ put(col,id,obj){state[col][id]=obj;render();return send(col+id,{op:'set',col,id,data:obj})},
+ del(col,id){delete state[col][id];render();return send(col+id,{op:'delete',col,id})},
+ day(d,patch){state.days[d]=merge(state.days[d]||{date:d,groups:{},entries:{}},JSON.parse(JSON.stringify(patch)));render();return send('day'+d,{op:'update',col:'days',id:d,data:patch})}
+};
+
+/* ---------- roles ---------- */
+const meP=()=>state.staff[me];
+const meW=()=>state.staff[me]?null:state.workers[me];
+const isWorker=()=>!!meW();
+const roleL=r=>r==='dev'?'DEV':t(r==='admin'?'admin':r==='boss'?'boss':'pm');
+const isBoss=()=>!Object.keys(state.staff).length||['boss','dev'].includes(meP()?.role);
+const isAdm=()=>meP()?.role==='admin';
+const canSite=sid=>isBoss()||(state.sites[sid]?.pm===me);
+const dayOf=d=>{const x=state.days[d]||{};return{groups:x.groups||{},entries:x.entries||{}}};
+const liveEntry=(day,wid)=>{const e=day.entries[wid];if(!e)return null;if(e.g&&!day.groups[e.g])return null;return e};
+const canEntry=(day,e)=>isBoss()||!e||(e.g?canSite(day.groups[e.g].site):true);
+const sortedSites=()=>Object.entries(state.sites).sort((a,b)=>(b[1].active!==false)-(a[1].active!==false)||String(a[1].code||a[1].name).localeCompare(b[1].code||b[1].name));
+const activeWorkers=()=>Object.entries(state.workers).filter(([,w])=>w.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+const siteCode=sid=>state.sites[sid]?.code||state.sites[sid]?.name||'?';
+const groupsSorted=day=>Object.entries(day.groups).filter(([,g])=>g).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+
+/* ---------- pay ---------- */
+function rateFor(w,sid){const o=w.siteRates?.[sid];if(num(o)>0)return num(o);const s=state.sites[sid];if(num(s?.rate)>0)return num(s.rate);return num(w.rate)}
+const otRateFor=(w,sid)=>num(w.ot)>0?num(w.ot):rateFor(w,sid)/8*1.5;
+function period(){const[y,m]=month.split('-').map(Number);const last=new Date(y,m,0).getDate();const a=range==='r2'?16:1,b=range==='r1'?15:last;return{a:month+'-'+pad(a),b:month+'-'+pad(b),y,m,last}}
+function payroll(a,b){
+ const rows={};
+ for(const[d,x]of Object.entries(state.days)){if(d<a||d>b)continue;const day={groups:x.groups||{},entries:x.entries||{}};
+  for(const wid in day.entries){const e=liveEntry(day,wid);const w=state.workers[wid];if(!e||!e.g||!w)continue;const sid=day.groups[e.g].site;
+   const r=rows[wid]||(rows[wid]={days:0,ot:0,base:0,otp:0,adj:0,adjs:[],sites:{}});const dd=num(e.d)||1,ot=num(e.ot);
+   const base=rateFor(w,sid)*dd,otp=otRateFor(w,sid)*ot;r.days+=dd;r.ot+=ot;r.base+=base;r.otp+=otp;
+   const s=r.sites[sid]||(r.sites[sid]={days:0,ot:0,pay:0,rate:rateFor(w,sid)});s.days+=dd;s.ot+=ot;s.pay+=base+otp}
+  for(const[k,j]of Object.entries(x.adj||{})){if(!j||!state.workers[j.w])continue;const r=rows[j.w]||(rows[j.w]={days:0,ot:0,base:0,otp:0,adj:0,adjs:[],sites:{}});r.adj+=num(j.amt);r.adjs.push({d,k,...j})}}
+ return rows}
+
+/* ---------- WhatsApp ---------- */
+function waText(d){
+ const day=dayOf(d);let out=dmy(d)+' \n'+DOW[pd(d).getDay()]+'\n';
+ for(const[gid,g]of groupsSorted(day)){
+  const ppl=activeIds(day,gid);
+  out+='\n'+[siteCode(g.site),g.label,g.time].filter(Boolean).join(' ')+'\n';
+  if(g.note)out+=g.note+'\n';
+  out+='\n'+ppl.map((w,i)=>(i+1)+'.'+state.workers[w].name).join('\n')+'\n';
+ }
+ return out+'\n\n@all'}
+const activeIds=(day,gid)=>Object.keys(day.entries).filter(w=>{const e=liveEntry(day,w);return e&&e.g===gid&&state.workers[w]}).sort((a,b)=>(day.entries[a].i??999)-(day.entries[b].i??999)||state.workers[a].name.localeCompare(state.workers[b].name));
+function parseWA(text){
+ const out={date:null,groups:[]};let cur=null;
+ for(let line of text.split(/\r?\n/)){
+  line=line.replace(/[*_~]/g,'').trim();if(!line)continue;
+  let m=line.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);
+  if(m&&!out.groups.length){const y=m[3].length===2?'20'+m[3]:m[3];out.date=y+'-'+pad(m[2])+'-'+pad(m[1]);continue}
+  if(/^(mon|tue|wed|thu|fri|sat|sun|isnin|selasa|rabu|khamis|jumaat|sabtu|ahad|星期|周|礼拜)/i.test(line)&&!cur)continue;
+  if(/^@/.test(line))continue;
+  m=line.match(/^(\d+)\s*[.)、:\-]\s*(.*)$/);
+  if(m){if(cur&&m[2].trim())cur.names.push(m[2].trim());continue}
+  const h=line.match(/^([A-Za-z]{2,}\s?\d+[A-Za-z]?)(?=\s|$|\()\s*(.*)$/);
+  if(h&&(!cur||cur.names.length)){
+   let rest=h[2];const tm=rest.match(/(\d{1,2}[:.]\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm))/i);let time='';
+   if(tm){time=tm[1].replace('.',':');rest=rest.replace(tm[0],'')}
+   cur={code:h[1].replace(/\s+/,''),label:rest.trim(),time,note:'',names:[]};out.groups.push(cur);continue}
+  if(cur&&!cur.names.length)cur.note=(cur.note?cur.note+' ':'')+line;
+ }
+ return out}
+const sha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('zenyfuu:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p:'+s}};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9À-￿]/g,'');
+
+/* ---------- UI helpers ---------- */
+let toastT;function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+let onSub=null;
+function modal(html,sub){$('#sheet').innerHTML=html;$('#modal').classList.add('on');onSub=sub;const f=$('#sheet').querySelector('input:not([type=checkbox]),textarea,select');if(f&&!matchMedia('(pointer:coarse)').matches)f.focus()}
+function close(){$('#modal').classList.remove('on');onSub=null;if(pend){pend=false;render()}}
+const copyTxt=async s=>{try{await navigator.clipboard.writeText(s);toast(t('copied'))}catch(e){toast('⚠ '+t('copy'))}};
+const seg=(name,val,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-seg="${name}" data-v="${v}" aria-pressed="${String(v)===String(val)}">${esc(l)}</button>`).join('')}</div>`;
+
+/* ---------- views ---------- */
+function vSchedule(){
+ const day=dayOf(date),groups=groupsSorted(day),ws=activeWorkers();
+ if(!Object.keys(state.sites).length&&!ws.length)return `<h2>${t('tSchedule')}</h2><div class="empty">${t('pickSite')}</div>`;
+ let working=0,unset=[],stat={off:[],leave:[],mc:[],absent:[]};
+ for(const[wid]of ws){const e=liveEntry(day,wid);if(!e)unset.push(wid);else if(e.g)working++;else if(stat[e.st])stat[e.st].push(wid)}
+ const isToday=date===today();
+ let h=`<div class="bar"><div class="datebox"><button class="btn" data-act="dPrev" aria-label="prev">‹</button><input type="date" id="dpick" value="${date}"><button class="btn" data-act="dNext" aria-label="next">›</button>${isToday?'':`<button class="btn ghost" data-act="dToday">${t('today')}</button>`}</div><span class="dow">${DOW[pd(date).getDay()]}</span></div>`;
+ h+=`<div class="stats"><span><b>${groups.length}</b> ${t('grpCount',{n:''}).trim()}</span><span><b>${working}</b> ${t('working',{n:''}).trim()}</span><span><b>${unset.length}</b> ${t('notSet',{n:''}).trim()}</span></div>`;
+ const ro=isAdm();
+ h+=`<div class="bar">${ro?'':`<button class="btn pri" data-act="newGroup">${t('newGroup')}</button><button class="btn" data-act="pasteWA">${t('pasteWA')}</button>`}<button class="btn" data-act="makeWA" ${groups.length?'':'disabled'}>${t('makeWA')}</button>${ro?'':`<button class="btn" data-act="copyPrev">${t('copyPrev')}</button>`}</div>`;
+ if(!isBoss()&&!ro)h+=`<p class="hint">${t('pmHint')}</p>`;
+ if(!groups.length)h+=`<div class="empty">${t('noGroups')}</div>`;
+ h+='<div class="grid">'+groups.map(([gid,g])=>{
+  const ids=activeIds(day,gid),ed=canSite(g.site);
+  return `<section class="grp"><div class="gh"><span class="code" style="background:${hue(g.site)}">${esc(siteCode(g.site))}</span><div class="gt"><b>${esc(g.label||'')}</b>${g.time?`<span class="time">${esc(g.time)}</span>`:''}${g.note?`<p>${esc(g.note)}</p>`:''}<p>${t('ppl',{n:ids.length})}</p></div>${ed?`<button class="ic" data-act="editGroup" data-g="${gid}" aria-label="${t('edit')}">✎</button>`:''}</div>
+  <ol class="ppl">${ids.map((w,i)=>{const e=day.entries[w];return `<li><button data-act="entry" data-w="${w}" ${ed?'':'disabled'}><span class="n">${i+1}.</span><span>${esc(state.workers[w].name)}</span>${num(e.d)===.5?`<span class="tag">½</span>`:''}${(()=>{const pu=state.punch[date+'_'+w];return pu&&pu.in?`<span class="tag">${hm(pu.in)}–${pu.out?hm(pu.out):''}</span>`:''})()}${num(e.ot)?`<span class="tag ot">OT ${num(e.ot)}h</span>`:''}</button></li>`}).join('')}</ol>
+  ${ed?`<button class="add" data-act="addPpl" data-g="${gid}">${t('addPpl')}</button>`:''}</section>`}).join('')+'</div>';
+ h+=`<div class="pool"><h3>${t('unassigned')} · ${unset.length}</h3><div class="chips">${unset.map(w=>`<button class="chip" data-act="entry" data-w="${w}" ${ro?'disabled':''}>${esc(state.workers[w].name)}</button>`).join('')||`<span class="hint">${t('none')}</span>`}</div>`;
+ for(const s of ST)if(stat[s].length)h+=`<h3>${t(s)} · ${stat[s].length}</h3><div class="chips">${stat[s].map(w=>`<button class="chip st" data-act="entry" data-w="${w}" ${ro?'disabled':''}>${esc(state.workers[w].name)}</button>`).join('')}</div>`;
+ h+='</div>';
+ if(!ws.length)h+=`<p class="hint">${t('noWorkers')}</p>`;
+ return h}
+
+function vAttend(){
+ const{y,m,last}=period();const ws=activeWorkers();
+ const ds=[...Array(last)].map((_,i)=>month+'-'+pad(i+1));
+ const tot={},siteT={};
+ let body=ws.map(([wid,w])=>{let sum=0,ot=0;const cells=ds.map(d=>{const day=dayOf(d);const e=liveEntry(day,wid);const we=(pd(d).getDay()===0?' class="we"':'')+(isBoss()?` data-act="att" data-d="${d}" data-w="${wid}" style="cursor:pointer"`:'');
+   if(!e)return `<td${we}></td>`;
+   if(e.st)return `<td${we}><span class="cell s">${esc(t(STS[e.st]))}</span></td>`;
+   const sid=day.groups[e.g].site,dd=num(e.d)||1;sum+=dd;ot+=num(e.ot);tot[d]=(tot[d]||0)+dd;siteT[sid]=(siteT[sid]||0)+dd;
+   return `<td${we}><span class="cell" style="background:${hue(sid)}" title="${esc(siteCode(sid))}">${esc(siteCode(sid).slice(0,6))}${dd===.5?'½':''}</span></td>`}).join('');
+  return `<tr><td><b>${esc(w.name)}</b></td>${cells}<td class="num"><b>${sum}</b></td><td class="num">${ot||''}</td></tr>`}).join('');
+ const mx=Math.max(1,...Object.values(siteT));
+ return `<div class="bar"><h2 style="margin:0 auto 0 0">${t('tAttend')}</h2><label class="datebox">${t('month')} <input type="month" id="mpick" value="${month}"></label></div>
+ <div class="scroll"><table class="att"><thead><tr><th>${t('worker')}</th>${ds.map(d=>`<th${pd(d).getDay()===0?' class="we"':''}>${+d.slice(8)}<br><small>${DOW[pd(d).getDay()].slice(0,2)}</small></th>`).join('')}<th class="num">${t('days')}</th><th class="num">OT</th></tr></thead><tbody>${body}</tbody>
+ <tfoot><tr><td>${t('dayTotal')}</td>${ds.map(d=>`<td>${tot[d]||''}</td>`).join('')}<td class="num">${Object.values(tot).reduce((a,b)=>a+b,0)}</td><td></td></tr></tfoot></table></div>
+ <h3>${t('siteMonth')}</h3><div class="bars">${Object.entries(siteT).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="brow"><b>${esc(siteCode(s))}</b><i style="width:${v/mx*100}%;background:${hue(s)}"></i><span>${v} ${t('manday')}</span></div>`).join('')||`<p class="hint">${t('noData')}</p>`}</div>`}
+
+let openRow=null;
+function vPay(){
+ if(!isBoss())return `<h2>${t('tPay')}</h2><div class="empty">${t('bossOnly')}</div>`;
+ const{a,b}=period();const rows=payroll(a,b);const ids=Object.keys(rows).sort((x,y)=>state.workers[x].name.localeCompare(state.workers[y].name));
+ let G={days:0,ot:0,base:0,otp:0,adj:0};ids.forEach(i=>{for(const k in G)G[k]+=rows[i][k]});
+ const tb=ids.map(i=>{const r=rows[i],w=state.workers[i];const det=openRow===i?Object.entries(r.sites).map(([s,x])=>`<tr class="d"><td colspan="7">${esc(siteCode(s))} · ${x.days} ${t('manday')} × ${money(x.rate)}${x.ot?` · OT ${x.ot}h × ${money(otRateFor(w,s))}`:''} = ${money(x.pay)}</td></tr>`).join('')+r.adjs.sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0).map(j=>`<tr class="d"><td colspan="7">${dmy(j.d)} · ${esc(j.why||t('adj'))} · <b>${money(j.amt)}</b> <button class="btn ghost" data-act="editAdj" data-d="${j.d}" data-k="${j.k}">${t('edit')}</button></td></tr>`).join(''):'';
+  return `<tr class="w" data-act="row" data-w="${i}"><td><b>${esc(w.name)}</b> <small class="hint">${esc(w.trade||'')}</small></td><td class="num">${r.days}</td><td class="num">${r.ot||''}</td><td class="num">${money(r.base)}</td><td class="num">${r.otp?money(r.otp):''}</td><td class="num">${r.adj?money(r.adj):''}</td><td class="num"><b>${money(r.base+r.otp+r.adj)}</b></td></tr>${det}`}).join('');
+ return `<div class="bar"><h2 style="margin:0 auto 0 0">${t('tPay')}</h2><label class="datebox">${t('month')} <input type="month" id="mpick" value="${month}"></label>${seg('range',range,[['r1',t('r1')],['r2',t('r2')],['all',t('rAll')]])}</div>
+ <p class="hint">${dmy(a)} – ${dmy(b)} · ${t('grand')}</p><div class="pay"><div class="big">${money(G.base+G.otp+G.adj)}</div>
+ <div class="bar"><button class="btn pri" data-act="editAdj" data-w="${openRow||''}">${t('adjNew')}</button><button class="btn" data-act="copyPay">${t('copyTable')}</button></div>
+ ${ids.length?`<div class="scroll"><table><thead><tr><th>${t('worker')}</th><th class="num">${t('days')}</th><th class="num">${t('otH')}</th><th class="num">${t('wage')}</th><th class="num">${t('otPay')}</th><th class="num">${t('adj')}</th><th class="num">${t('total')}</th></tr></thead><tbody>${tb}</tbody><tfoot><tr><td>${t('total')}</td><td class="num">${G.days}</td><td class="num">${G.ot||''}</td><td class="num">${money(G.base)}</td><td class="num">${money(G.otp)}</td><td class="num">${G.adj?money(G.adj):''}</td><td class="num">${money(G.base+G.otp+G.adj)}</td></tr></tfoot></table></div><p class="hint">${t('rowHint')}</p>`:`<div class="empty">${t('noData')}</div>`}</div>`}
+
+function vSites(){
+ const day=dayOf(today());const cnt={};for(const w in day.entries){const e=liveEntry(day,w);if(e?.g){const s=day.groups[e.g].site;cnt[s]=(cnt[s]||0)+1}}
+ return `<div class="bar"><h2 style="margin:0 auto 0 0">${t('tSites')}</h2>${isBoss()?`<button class="btn pri" data-act="editSite">+ ${t('newSite')}</button>`:''}</div>
+ <div class="cards">${sortedSites().map(([id,s])=>`<div class="card ${s.active===false?'off':''}"${isBoss()?` data-act="editSite" data-id="${id}" role="button" tabindex="0" aria-label="${esc(t('edit')+' '+s.name)}"`:''}><h4><span class="code" style="background:${hue(id)}">${esc(s.code||'')}</span>${esc(s.name)}</h4><p>${t('sitePm')}: ${esc(state.staff[s.pm]?.name||t('noPm'))}</p>${s.loc?`<p>${esc(s.loc)}</p>`:''}<p>${t('today')}: ${cnt[id]||0} ${t('people')}${num(s.rate)?` · ${t('perDay')} ${money(s.rate)}`:''} · ${s.active===false?t('closed'):t('active')}</p></div>`).join('')}</div>`}
+
+const isSup=w=>w?.lvl?w.lvl==='sup':/supervisor/i.test(w?.trade||'');
+const supN=sup=>Object.values(state.workers).filter(w=>w.active!==false&&isSup(w)===sup).length;
+function wTable(sup,b){
+ const list=Object.entries(state.workers).filter(([,w])=>isSup(w)===sup).sort((x,y)=>(y[1].active!==false)-(x[1].active!==false)||x[1].name.localeCompare(y[1].name));
+ if(!list.length)return `<p class="hint">${t('none')}</p>`;
+ return `<div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('trade')}</th><th>${t('phone')}</th>${b?`<th class="num">${t('rate')}</th><th></th>`:''}</tr></thead><tbody>${list.map(([id,w])=>`<tr class="${w.active===false?'off':''}"><td><b>${esc(w.name)}</b></td><td>${esc(w.trade||'')}</td><td>${esc(w.phone||'')}</td>${b?`<td class="num">${num(w.rate)?money(w.rate):''}${Object.keys(w.siteRates||{}).length?' *':''}</td><td><button class="btn ghost" data-act="editWorker" data-id="${id}">${t('edit')}</button></td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function vPeople(){
+ const b=isBoss();const anySample=['sites','workers','staff','days'].some(c=>Object.values(state[c]).some(x=>x?.sample));
+ const pend=Object.entries(state.pending||{});
+ const freeW=Object.entries(state.workers).filter(([,w])=>!w.uid&&w.active!==false).sort((x,y)=>x[1].name.localeCompare(y[1].name));
+ const pendH=b&&pend.length?`<div class="bar"><h2 style="margin:0 auto 0 0">${t('pendTitle')} · ${pend.length}</h2></div><div class="cards" style="margin-bottom:22px">${pend.map(([id,p])=>{const guess=freeW.find(([,w])=>norm(p.fullName).includes(norm(w.name))||norm(w.name).includes(norm(p.fullName)));return `<div class="card"><h4>${esc(p.fullName)}</h4><p>ID: <b>${esc(p.uid)}</b>${p.phone?' · '+esc(p.phone):''}${p.birthday?' · '+esc(dmy(p.birthday)):''}</p><label class="hint">${t('approveAs')}<select>${opt('w:',t('newWkOpt'),!guess)}${freeW.map(([wid,w])=>opt('w:'+wid,'= '+w.name,guess&&guess[0]===wid)).join('')}${opt('s:pm',t('newPmOpt'))}${opt('s:admin',t('newAdmOpt'))}${opt('s:boss',t('newGmOpt'))}</select></label><div class="acts" style="margin-top:8px"><button class="btn pri" data-act="approve" data-id="${id}">${t('approve')}</button><button class="btn bad" data-act="reject" data-id="${id}">${t('reject')}</button></div></div>`}).join('')}</div>`:'';
+ return `${pendH}${anySample?`<div class="card" style="margin-bottom:16px"><p>${t('sampleNote')}</p>${b?`<button class="btn bad" data-act="clearSample">${t('clearSample')}</button>`:''}</div>`:''}
+ <div class="bar"><h2 style="margin:0 auto 0 0">${t('supervisors')} · ${supN(true)}</h2>${b?`<button class="btn pri" data-act="editWorker" data-lvl="sup">+ ${t('newSup')}</button>`:''}</div>
+ ${wTable(true,b)}
+ <div class="bar" style="margin-top:22px"><h2 style="margin:0 auto 0 0">${t('workers')} · ${supN(false)}</h2>${b?`<button class="btn pri" data-act="editWorker">+ ${t('newWorker')}</button>`:''}</div>
+ ${wTable(false,b)}<div hidden>
+ <div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('trade')}</th><th>${t('phone')}</th>${b?`<th class="num">${t('rate')}</th><th></th>`:''}</tr></thead><tbody>
+ ${Object.entries(state.workers).sort((x,y)=>(y[1].active!==false)-(x[1].active!==false)||x[1].name.localeCompare(y[1].name)).map(([id,w])=>`<tr class="${w.active===false?'off':''}"><td><b>${esc(w.name)}</b></td><td>${esc(w.trade||'')}</td><td>${esc(w.phone||'')}</td>${b?`<td class="num">${num(w.rate)?money(w.rate):''}${Object.keys(w.siteRates||{}).length?' *':''}</td><td><button class="btn ghost" data-act="editWorker" data-id="${id}">${t('edit')}</button></td>`:''}</tr>`).join('')}
+ </tbody></table></div></div>
+ <div class="bar" style="margin-top:22px"><h2 style="margin:0 auto 0 0">${t('staff')}</h2>${b?`<button class="btn pri" data-act="editStaff">+ ${t('newStaff')}</button>`:''}</div>
+ <div class="cards">${Object.entries(state.staff).map(([id,s])=>`<div class="card"><h4>${esc(s.name)}</h4><p>${roleL(s.role)}${s.phone?' · '+esc(s.phone):''}</p><p>${sortedSites().filter(([,x])=>x.pm===id).map(([,x])=>esc(x.code||x.name)).join(', ')}</p>${b?`<button class="btn" data-act="editStaff" data-id="${id}">${t('edit')}</button>`:''}</div>`).join('')}</div>`}
+
+function vMe(){
+ const w=meW();if(!w)return '';const T=today();
+ const one=d=>{const day=dayOf(d),e=liveEntry(day,me);
+  if(!e)return `<p>${t('noPlan')}</p>`;
+  if(e.st)return `<p><b>${esc(t(e.st))}</b></p>`;
+  const g=day.groups[e.g],s=state.sites[g.site]||{};
+  const mates=activeIds(day,e.g).filter(x=>x!==me).map(x=>esc(state.workers[x].name));
+  return `<h4><span class="code" style="background:${hue(g.site)}">${esc(siteCode(g.site))}</span>${esc(g.label||s.name||'')}${g.time?`<span class="tag ot">${esc(g.time)}</span>`:''}</h4>${g.note?`<p>${esc(g.note)}</p>`:''}${s.loc?`<p>${esc(s.loc)}</p>`:''}${num(e.d)===.5?`<p>${t('half')}</p>`:''}${num(e.ot)?`<p>OT ${num(e.ot)}h</p>`:''}${mates.length?`<p>${t('team')}: ${mates.join(', ')}</p>`:''}`};
+ let up='';for(let i=1;i<=6;i++){const d=addD(T,i);if(liveEntry(dayOf(d),me))up+=`<div class="card"><p><b>${dmy(d)} · ${DOW[pd(d).getDay()]}</b></p>${one(d)}</div>`}
+ let md=0,ot=0;const rs=[];
+ for(let d=T.slice(0,8)+'01';d<=T;d=addD(d,1)){const day=dayOf(d),e=liveEntry(day,me);if(!e)continue;
+  if(e.g){const dd=num(e.d)||1,sid=day.groups[e.g].site;md+=dd;ot+=num(e.ot);rs.push(`<tr><td>${dmy(d)}</td><td><span class="cell" style="background:${hue(sid)}">${esc(siteCode(sid))}</span></td><td class="num">${dd}</td><td class="num">${num(e.ot)||''}</td></tr>`)}
+  else rs.push(`<tr><td>${dmy(d)}</td><td><span class="cell s">${esc(t(STS[e.st]))}</span></td><td></td><td></td></tr>`)}
+ const pu=state.punch[T+'_'+me]||{};
+ return `<h2>${t('tMe')}</h2><p class="hint">${t('today')} · ${dmy(T)} · ${DOW[pd(T).getDay()]}</p><div class="card clock" style="max-width:560px"><h4>${t('clock')}</h4><p>${t('cIn')}: <b>${pu.in?hm(pu.in):'—'}</b> · ${t('cOut')}: <b>${pu.out?hm(pu.out):'—'}</b></p><div class="acts" style="margin-top:8px">${pu.in?'':`<button class="btn pri" data-act="punch" data-v="in">${t('cInBtn')}</button>`}${pu.in&&!pu.out?`<button class="btn pri" data-act="punch" data-v="out">${t('cOutBtn')}</button>`:''}</div></div><div class="card" style="max-width:560px;margin-top:10px">${one(T)}</div>
+ <h3>${t('upcoming')}</h3>${up?`<div class="cards">${up}</div>`:`<p class="hint">${t('noPlan')}</p>`}
+ <h3>${t('monthSum')}</h3><div class="stats"><span><b>${md}</b> ${t('effort')}</span><span><b>${ot}</b> ${t('otH')}</span></div>
+ ${rs.length?`<div class="scroll"><table><thead><tr><th>${t('date')}</th><th>${t('site')}</th><th class="num">${t('effort')}</th><th class="num">OT</th></tr></thead><tbody>${rs.reverse().join('')}</tbody></table></div>`:`<p class="hint">${t('noData')}</p>`}`}
+
+const VIEWS={me:vMe,schedule:vSchedule,attendance:vAttend,wages:vPay,sites:vSites,people:vPeople};
+const TABS=[['sites','tSites'],['schedule','tSchedule'],['attendance','tAttend'],['wages','tPay'],['people','tPeople']];
+
+let pend=false;
+function render(force){
+ const a=document.activeElement;
+ if(!force&&($('#modal').classList.contains('on')||(a&&a.closest('#main')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))){pend=true;return}
+ pend=false;
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ur'?'rtl':'ltr';
+ {const hr=new Date().getHours(),nm=(meP()||state.workers[me])?.name||t('boss');const k=hr<5?'night':hr<12?'morn':hr<18?'aft':'eve';const P=GR[lang]||GR.en;const top=P[k];$('#greet b').textContent=top[gRoll.a%top.length].split('{n}').join(nm);$('#greet small').textContent=P.ask[gRoll.b%P.ask.length]}
+ const st=Object.entries(state.staff);
+ if(st.length&&!state.staff[me]&&!state.workers[me]){me=(st.find(([,s])=>s.role==='dev')||st.find(([,s])=>s.role==='boss')||st[0])[0]}
+ if(isWorker())tab='me';else if(isAdm()){if(!['schedule','attendance'].includes(tab))tab='attendance'}else if(!VIEWS[tab]||tab==='me')tab='sites';
+ $('#tabs').innerHTML=(isWorker()?[['me','tMe']]:isAdm()?[['schedule','tSchedule'],['attendance','tAttend']]:TABS.filter(([k])=>k!=='wages'||isBoss())).map(([k,l])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${t(l)}</a>`).join('');
+ {$('#who').innerHTML='';$('#who').hidden=true}
+ $('#banner').textContent=slow?t('slow'):'';$('#meBtn').hidden=!(state.staff[me]||state.workers[me]);
+ if(mode==='loading'){$('#main').innerHTML='<p class="hint">Loading…</p>';return}
+ $('#main').innerHTML=VIEWS[tab]();
+}
+
+/* ---------- forms ---------- */
+const opt=(v,l,sel,dis)=>`<option value="${esc(v)}" ${sel?'selected':''} ${dis?'disabled':''}>${esc(l)}</option>`;
+function fGroup(gid){
+ const day=dayOf(date);const g=gid?day.groups[gid]:{site:'',label:'',time:'9:00',note:''};
+ const sites=sortedSites().filter(([id,s])=>s.active!==false&&canSite(id));
+ if(!sites.length){toast(t('pickSite'));return}
+ modal(`<h3>${t('group')} · ${dmy(date)}</h3><form class="f" id="F"><label>${t('site')}<select name="site">${sites.map(([id,s])=>opt(id,(s.code||'')+' · '+s.name,id===g.site)).join('')}</select></label>
+ <div class="two"><label>${t('label')}<input name="label" value="${esc(g.label)}"></label><label>${t('time')}<input name="time" value="${esc(g.time)}" placeholder="9:00"></label></div>
+ <label>${t('gNote')}<input name="note" value="${esc(g.note)}"></label>
+ <div class="acts">${gid?`<button type="button" class="btn bad sp" data-act="delGroup" data-g="${gid}">${t('delGroup')}</button>`:'<span class="sp"></span>'}<button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ fd=>{const id=gid||uid();const o=gid?g.o:Math.max(0,...Object.values(day.groups).map(x=>x?.o||0))+1;store.day(date,{groups:{[id]:{site:fd.site,label:fd.label.trim(),time:fd.time.trim(),note:fd.note.trim(),o}}});close()})}
+function fEntry(wid){
+ const day=dayOf(date),e=liveEntry(day,wid)||{},w=state.workers[wid];
+ if(isAdm()||!canEntry(day,liveEntry(day,wid)))return;
+ const cur=e.g?'g:'+e.g:(e.st||'');
+ const gs=groupsSorted(day);
+ modal(`<h3>${esc(w.name)} <small class="hint">${dmy(date)}</small></h3><form class="f" id="F"><label>${t('moveTo')}<select name="to">${opt('',t('unassigned'),!cur)}${gs.map(([gid,g])=>opt('g:'+gid,[siteCode(g.site),g.label,g.time].filter(Boolean).join(' ')+(g.note?' — '+g.note:''),cur==='g:'+gid,!canSite(g.site))).join('')}${ST.map(s=>opt(s,t(s),cur===s)).join('')}</select></label>
+ <div class="two"><label>${t('full')} / ${t('half')}${seg('d',num(e.d)||1,[[1,t('full')],[.5,t('half')]])}</label><label>${t('ot')}<input name="ot" type="number" inputmode="decimal" min="0" step="0.5" value="${num(e.ot)||''}"></label></div>
+ <input type="hidden" name="d" value="${num(e.d)||1}">
+ <div class="acts"><span class="sp"></span><button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ fd=>{let v=null;if(fd.to.startsWith('g:'))v={g:fd.to.slice(2),d:num(fd.d)||1,ot:num(fd.ot)};else if(fd.to)v={st:fd.to};store.day(date,{entries:{[wid]:v}});close()})}
+function fAdd(gid){
+ const day=dayOf(date);let showAll=false;
+ const draw=()=>{const list=activeWorkers().filter(([id])=>{const e=liveEntry(day,id);return showAll?(!e||e.g!==gid)&&canEntry(day,e):!e});
+  $('#pick').innerHTML=list.map(([id,w])=>{const e=liveEntry(day,id);const where=e?(e.g?siteCode(day.groups[e.g].site)+' '+(day.groups[e.g].label||''):t(e.st)):'';return `<label data-n="${esc(norm(w.name))}"><input type="checkbox" name="w" value="${id}"> ${esc(w.name)} <small>${esc(w.trade||'')} ${esc(where)}</small></label>`}).join('')||`<p class="hint">${t('none')}</p>`;filt()};
+ const filt=()=>{const s=norm($('#psearch').value);for(const l of $('#pick').children)if(l.dataset)l.hidden=!!s&&!(l.dataset.n||'').includes(s)};
+ const g=day.groups[gid];
+ modal(`<h3>${t('addPpl').replace('+','').trim()} · ${esc(siteCode(g.site))} ${esc(g.label||'')}</h3><form class="f" id="F"><input id="psearch" placeholder="${t('search')}" autocomplete="off"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="pall"> ${t('showAll')}</label><div class="pick" id="pick"></div>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ (fd,f)=>{const ids=[...f.querySelectorAll('input[name=w]:checked')].map(x=>x.value);if(ids.length){const base=activeIds(day,gid).length;const en={};ids.forEach((id,i)=>en[id]={g:gid,d:1,ot:0,i:base+i});store.day(date,{entries:en});toast(t('addedN',{n:ids.length}))}close()});
+ draw();$('#psearch').oninput=filt;$('#pall').onchange=e=>{showAll=e.target.checked;draw()}}
+function fSite(id){
+ const s=id?state.sites[id]:{name:'',code:'',loc:'',pm:'',rate:0,active:true};
+ modal(`<h3>${id?t('edit'):t('newSite')}</h3><form class="f" id="F"><div class="two"><label>${t('siteName')}<input name="name" required value="${esc(s.name)}"></label><label>${t('siteCode')}<input name="code" required value="${esc(s.code)}"></label></div>
+ <label>${t('location')}<input name="loc" value="${esc(s.loc)}"></label>
+ <label>${t('sitePm')}<select name="pm">${opt('',t('noPm'),!s.pm)}${Object.entries(state.staff).map(([k,v])=>opt(k,v.name+' · '+roleL(v.role),k===s.pm)).join('')}</select></label>
+ <label>${t('siteRate')}<input name="rate" type="number" inputmode="decimal" min="0" step="1" value="${num(s.rate)||''}"><small>${t('siteRateHint')}</small></label>
+ <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="active" ${s.active!==false?'checked':''}> ${t('active')}</label>
+ <div class="acts">${id?`<button type="button" class="btn bad sp" data-act="delDoc" data-c="sites" data-id="${id}">${t('del')}</button>`:'<span class="sp"></span>'}<button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ (fd)=>{store.put('sites',id||uid(),{...s,name:fd.name.trim(),code:fd.code.trim(),loc:fd.loc.trim(),pm:fd.pm,rate:num(fd.rate),active:!!fd.active});close()})}
+function fWorker(id,lv){
+ const w=id?state.workers[id]:{name:'',phone:'',trade:'',lvl:lv==='sup'?'sup':'wk',rate:0,ot:0,siteRates:{},active:true};
+ const sr=Object.entries(w.siteRates||{});
+ const row=(sid,v)=>`<div class="two srow"><select name="srs">${opt('','—',!sid)}${sortedSites().map(([k,s])=>opt(k,s.code||s.name,k===sid)).join('')}</select><input name="srv" type="number" inputmode="decimal" min="0" value="${v||''}" placeholder="RM"></div>`;
+ modal(`<h3>${id?t('edit'):t('newWorker')}</h3><form class="f" id="F"><div class="two"><label>${t('displayName')}<input name="name" required value="${esc(w.name)}"></label><label>${t('level')}<select name="lvl">${opt('wk',t('wkr'),!isSup(w))}${opt('sup',t('supervisor'),isSup(w))}</select></label></div>
+ <div class="two"><label>${t('fullName')}<input name="fullName" value="${esc(w.fullName||'')}"></label><label>${t('uidL')}<input name="uid" value="${esc(w.uid||'')}" autocapitalize="none" autocomplete="off"></label></div>
+ <div class="two"><label>${t('trade')}<input name="trade" value="${esc(w.trade)}"></label><label>${t('phone')}<input name="phone" type="tel" value="${esc(w.phone)}"></label></div>
+ <div class="two"><label>${t('rate')}<input name="rate" type="number" inputmode="decimal" min="0" value="${num(w.rate)||''}"></label><label>${t('otRate')}<input name="ot" type="number" inputmode="decimal" min="0" step="0.5" value="${num(w.ot)||''}"><small>${t('otRateHint')}</small></label></div>
+ <label>${t('siteRates')}</label><div id="srs" class="f">${(sr.length?sr:[['','']]).map(([a,b])=>row(a,b)).join('')}</div><button type="button" class="btn ghost" id="addsr">${t('addRate')}</button>
+ <label>${w.pw?t('newPw'):t('pwSet')}<input name="pw" type="password" autocomplete="new-password"><small>${t('newPwHint')}</small></label>
+ <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="active" ${w.active!==false?'checked':''}> ${t('active')}</label>
+ <div class="acts">${id?`<button type="button" class="btn bad sp" data-act="delDoc" data-c="workers" data-id="${id}">${t('del')}</button>`:'<span class="sp"></span>'}<button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ async(fd,f)=>{const srm={};f.querySelectorAll('.srow').forEach(r=>{const s=r.querySelector('select').value,v=num(r.querySelector('input').value);if(s&&v>0)srm[s]=v});
+  const o={...w,name:fd.name.trim(),fullName:fd.fullName.trim(),uid:fd.uid.trim(),trade:fd.trade.trim(),phone:fd.phone.trim(),lvl:fd.lvl==='sup'?'sup':'wk',rate:num(fd.rate),ot:num(fd.ot),siteRates:srm,active:!!fd.active};if(fd.pw)o.pw=await sha(fd.pw);
+  store.put('workers',id||uid(),o);close()});
+ $('#addsr').onclick=()=>$('#srs').insertAdjacentHTML('beforeend',row('',''))}
+function fStaff(id){
+ const s=id?state.staff[id]:{name:'',role:'pm',phone:''};
+ modal(`<h3>${id?t('edit'):t('newStaff')}</h3><form class="f" id="F"><label>${t('displayName')}<input name="name" required value="${esc(s.name)}"></label>
+ <div class="two"><label>${t('fullName')}<input name="fullName" value="${esc(s.fullName||'')}"></label><label>${t('uidL')}<input name="uid" value="${esc(s.uid||'')}" autocapitalize="none" autocomplete="off"></label></div>
+ <div class="two"><label>${t('role')}<select name="role">${s.role==='dev'?opt('dev','DEV',true):''}${opt('admin',t('admin'),s.role==='admin')}${opt('boss',t('boss'),s.role==='boss')}${opt('pm',t('pm'),s.role!=='boss'&&s.role!=='admin'&&s.role!=='dev')}</select></label><label>${t('phone')}<input name="phone" type="tel" value="${esc(s.phone)}"></label></div>
+ <label>${s.pw?t('newPw'):t('pwSet')}<input name="pw" type="password" autocomplete="new-password"><small>${t('newPwHint')}</small></label>
+ <div class="acts">${id?`<button type="button" class="btn bad sp" data-act="delDoc" data-c="staff" data-id="${id}">${t('del')}</button>`:'<span class="sp"></span>'}<button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ async fd=>{const o={...s,name:fd.name.trim(),fullName:fd.fullName.trim(),uid:fd.uid.trim(),role:fd.role,phone:fd.phone.trim()};if(fd.pw)o.pw=await sha(fd.pw);store.put('staff',id||uid(),o);close()})}
+function fPaste(){
+ modal(`<h3>${t('pasteWA')}</h3><form class="f" id="F"><p class="hint" style="margin:0">${t('waPasteHint')}</p><textarea name="txt" id="watxt" placeholder="16/12/2026&#10;Wednesday&#10;&#10;My88 9:00&#10;Installation team&#10;&#10;1.Saw&#10;2.Raimi"></textarea><div id="waprev"></div>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri" id="wago">${t('read')}</button></div></form>`,
+ fd=>{const p=parseWA(fd.txt);if(!p.groups.length){$('#waprev').innerHTML=`<p class="new">${t('nothingRead')}</p>`;return}
+  if($('#wago').dataset.ok!=='1'){previewWA(p);return}
+  applyWA(p);close()})}
+function matchWA(p){
+ const sitesBy={},wBy={};
+ for(const[id,s]of Object.entries(state.sites)){sitesBy[norm(s.code)]=id;sitesBy[norm(s.name)]??=id}
+ for(const[id,w]of Object.entries(state.workers))wBy[norm(w.name)]=id;
+ return p.groups.map(g=>({...g,sid:sitesBy[norm(g.code)]||null,ppl:g.names.map(n=>({n,id:wBy[norm(n)]||null}))}))}
+function previewWA(p){
+ const d=p.date||date;const m=matchWA(p);
+ $('#waprev').innerHTML=`<div class="prev"><b>${dmy(d)} · ${DOW[pd(d).getDay()]}</b>${m.map(g=>`<div><b>${esc(g.code)}</b> ${esc(g.label)} ${esc(g.time)} ${g.sid?'':`<span class="new">(${t('newSiteTag')})</span>`}${g.note?`<br><small>${esc(g.note)}</small>`:''}<br>${g.ppl.map(x=>x.id?esc(state.workers[x.id].name):`<span class="new">${esc(x.n)} (${t('newName')})</span>`).join(', ')}</div>`).join('')}</div>`;
+ $('#wago').textContent=t('apply',{d:dmy(d)});$('#wago').dataset.ok='1';
+ $('#watxt').oninput=()=>{$('#wago').dataset.ok='';$('#wago').textContent=t('read');$('#waprev').innerHTML=''}}
+function applyWA(p){
+ const d=p.date||date;const m=matchWA(p);const titled=s=>s.replace(/\b\p{L}/gu,c=>c.toUpperCase());
+ const newSites={},newW={};
+ for(const g of m){if(!g.sid){const k=norm(g.code);if(!newSites[k]){newSites[k]=uid();store.put('sites',newSites[k],{name:g.code.toUpperCase(),code:g.code,loc:'',pm:isBoss()?'':me,rate:0,active:true})}g.sid=newSites[k]}
+  for(const x of g.ppl)if(!x.id){const k=norm(x.n);if(!newW[k]){newW[k]=uid();store.put('workers',newW[k],{name:titled(x.n),phone:'',trade:'',rate:0,ot:0,siteRates:{},active:true})}x.id=newW[k]}}
+ const day=dayOf(d);const groups={},entries={};let o=Math.max(0,...Object.values(day.groups).map(x=>x?.o||0));
+ for(const g of m){if(!isBoss()&&state.sites[g.sid]&&!canSite(g.sid))continue;const gid=uid();groups[gid]={site:g.sid,label:g.label,time:g.time,note:g.note,o:++o};g.ppl.forEach((x,i)=>entries[x.id]={g:gid,d:1,ot:0,i})}
+ date=d;store.day(d,{groups,entries});toast(t('addedN',{n:Object.keys(entries).length}))}
+function copyPrev(){
+ const day=dayOf(date);let src=null;
+ for(let i=1;i<=7;i++){const d=addD(date,-i);if(Object.keys(dayOf(d).groups).length){src=d;break}}
+ if(!src){toast(t('nothingToCopy'));return}
+ const s=dayOf(src);const groups={},entries={},map={};let o=Math.max(0,...Object.values(day.groups).map(x=>x?.o||0));
+ for(const[gid,g]of groupsSorted(s)){if(!canSite(g.site))continue;const exist=Object.entries(day.groups).find(([,x])=>x&&x.site===g.site&&x.label===g.label);if(exist)map[gid]=exist[0];else{map[gid]=uid();groups[map[gid]]={...g,o:++o}}}
+ let n=0;for(const wid in s.entries){const e=liveEntry(s,wid);if(!e?.g||!map[e.g]||liveEntry(day,wid)||!state.workers[wid]||state.workers[wid].active===false)continue;entries[wid]={g:map[e.g],d:1,ot:num(e.ot),i:e.i};n++}
+ store.day(date,{groups,entries});toast(t('copiedN',{n,d:dmy(src)}))}
+function fAdj(d,k,wsel){
+ const x=k?(state.days[d]?.adj||{})[k]:null;
+ const a=x?{w:x.w,amt:Math.abs(num(x.amt)),sign:num(x.amt)<0?'-':'+',why:x.why||''}:{w:wsel||'',amt:'',sign:'-',why:''};
+ const list=activeWorkers();if(a.w&&state.workers[a.w]&&!list.some(([id])=>id===a.w))list.push([a.w,state.workers[a.w]]);
+ modal(`<h3>${t('adjTitle')}</h3><form class="f" id="F"><div class="two"><label>${t('worker')}<select name="w" required>${opt('','—',!a.w)}${list.map(([id,w])=>opt(id,w.name,id===a.w)).join('')}</select></label><label>${t('date')}<input type="date" name="d" required value="${d||today()}"></label></div>
+ <div class="two"><label>${t('adjType')}${seg('sign',a.sign,[['-',t('deduct')],['+',t('bonus')]])}</label><label>${t('adjAmt')}<input name="amt" type="number" inputmode="decimal" min="0" step="0.5" required value="${a.amt||''}"></label></div>
+ <input type="hidden" name="sign" value="${a.sign}">
+ <label>${t('adjWhy')}<input name="why" value="${esc(a.why)}" placeholder="${esc(t('adjWhyPh'))}"></label>
+ <div class="acts">${k?`<button type="button" class="btn bad sp" data-act="delAdj" data-d="${d}" data-k="${k}">${t('del')}</button>`:'<span class="sp"></span>'}<button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ fd=>{if(!isBoss())return close();const v={w:fd.w,amt:num(fd.amt)*(fd.sign==='-'?-1:1),why:fd.why.trim()};if(!v.w||!v.amt||!fd.d)return;
+  const same=k&&fd.d===d;if(k&&!same)store.day(d,{adj:{[k]:null}});store.day(fd.d,{adj:{[same?k:uid()]:v}});close()})}
+function clearSample(){
+ modal(`<h3>${t('clearSample')}</h3><p>${t('confirmClear')}</p><div class="acts"><span class="sp"></span><button class="btn" data-act="close">${t('cancel')}</button><button class="btn bad" data-act="doClear">${t('del')}</button></div>`)}
+function confirmDel(c,id){
+ modal(`<h3>${t('confirmDel')}</h3><p><b>${esc(state[c][id]?.name||state[c][id]?.fullName||'')}</b></p><div class="acts"><span class="sp"></span><button class="btn" data-act="close">${t('cancel')}</button><button class="btn bad" data-act="doDel" data-c="${c}" data-id="${id}">${t('del')}</button></div>`)}
+
+/* ---------- settings menu ---------- */
+const platTheme=document.documentElement.getAttribute('data-theme');
+function applyPrefs(){const th=ls('theme')||'system',fs=ls('fs')||'1',r=document.documentElement;
+ if(th==='system'){if(platTheme)r.setAttribute('data-theme',platTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',th);
+ r.style.zoom=fs==='1'?'':fs}
+function fMenu(){
+ modal(`<div class="menu"><h3>${t('settings')}</h3>
+ <h4>${t('lang')}</h4>${seg('lang',lang,[['zh','中文'],['en','English'],['ms','Bahasa Melayu'],['bn','বাংলা'],['ur','اردو']])}
+ <h4>${t('appearance')}</h4>${seg('theme',ls('theme')||'system',[['system',t('thSys')],['light',t('thLight')],['dark',t('thDark')]])}
+ <h4>${t('fontSize')}</h4>${seg('fs',ls('fs')||'1',[['0.9',t('fsS')],['1',t('fsM')],['1.15',t('fsL')],['1.3',t('fsXL')]])}
+ ${me&&(state.staff[me]||state.workers[me])?`<h4>${esc((state.staff[me]||state.workers[me]).name)}</h4><div class="acts" style="margin-top:0"><button class="btn" data-act="chPw">${t('chPw')}</button><button class="btn bad" data-act="logout">${t('logout')}</button></div>`:''}
+ <div class="acts"><span class="sp"></span><button class="btn pri" data-act="close">${t('done')}</button></div></div>`)}
+function fChPw(){
+ modal(`<h3>${t('chPw')}</h3><form class="f" id="F"><label>${t('newPw')}<input name="a" type="password" autocomplete="new-password" required minlength="4"></label><label>${t('newPw2')}<input name="b" type="password" autocomplete="new-password" required></label><p class="new" id="pwerr"></p>
+ <div class="acts"><span class="sp"></span><button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ async fd=>{if(fd.a!==fd.b){$('#pwerr').textContent=t('pwDiff');return}const col=state.staff[me]?'staff':'workers';const o=state[col][me];if(!o)return close();store.put(col,me,{...o,pw:await sha(fd.a)});close();toast(t('pwOk'))})}
+async function fProfile(){
+ const col=state.staff[me]?'staff':'workers',o=state[col][me];if(!o)return;
+ const f=(k,type='text',extra='')=>`<label>${t(k==='uid'?'uidL':k)}<input name="${k}" type="${type}" value="${esc(o[k]||'')}" ${extra}></label>`;
+ modal(`<h3>${t('profile')}</h3><form class="f" id="F">
+ <div class="two"><label>${t('fullName')}<input value="${esc(o.fullName||'')}" disabled></label><label>${t('displayName')}<input value="${esc(o.name||'')}" disabled></label></div>
+ <div class="two">${f('uid','text','autocomplete="username" autocapitalize="none"')}${f('phone','tel')}</div>
+ <div class="two">${f('birthday','date')}${f('email','email')}</div>
+ <div class="two">${f('emerg')}${f('emergPhone','tel')}</div>
+ <h4 style="margin:6px 0 0">${t('chPw')}</h4>
+ <div class="two"><label>${t('pw6')}<input name="n1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label>${t('pw6b')}<input name="n2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div>
+ <label>${t('curPw')}<input name="old" type="password" autocomplete="current-password"><small>${t('curPwHint')}</small></label>
+ <p class="new" id="pferr"></p>
+ <h4 style="margin:6px 0 0">${t('pkTitle')}</h4><div id="pklist" class="hint">…</div>
+ ${pkOK?`<button type="button" class="btn" data-act="pkAdd">${t('pkAdd')}</button>`:`<p class="hint">${t('pkNo')}</p>`}
+ <div class="acts"><span class="sp"></span><button type="button" class="btn" data-act="close">${t('cancel')}</button><button class="btn pri">${t('save')}</button></div></form>`,
+ async fd=>{const er=$('#pferr');er.textContent='';
+  if(fd.n1||fd.n2){if(!/^\d{6}$/.test(fd.n1)){er.textContent=t('pw6Bad');return}if(fd.n1!==fd.n2){er.textContent=t('pwDiff');return}}
+  if(fd.uid.trim()!==(o.uid||'')&&!/^[A-Za-z0-9_.]{3,20}$/.test(fd.uid.trim())){er.textContent=t('uidBad');return}
+  const body={uid:fd.uid.trim()||o.uid,phone:fd.phone,birthday:fd.birthday,email:fd.email,emerg:fd.emerg,emergPhone:fd.emergPhone};
+  if(body.uid===o.uid||!body.uid)delete body.uid;
+  if(fd.n1)body.newH=await sha(fd.n1);
+  if(fd.old)body.oldH=await sha(fd.old);
+  try{await api('/api/profile',body);await pull();close();toast(t('saved'))}catch(x){er.textContent=errMsg(x)}});
+ pkList()}
+async function pkList(){const el=$('#pklist');if(!el)return;try{const r=await api('/api/pk/list');
+ el.innerHTML=r.list.length?r.list.map(c=>`<div class="bar" style="margin:4px 0"><span>${esc(c.label||'—')} · ${dmy(ymd(new Date(c.created)))}</span><button type="button" class="btn ghost bad" data-act="pkDel" data-id="${esc(c.id)}">${t('pkDel')}</button></div>`).join(''):t('pkNone')}catch(e){el.textContent=''}}
+async function pkAdd(){
+ try{const o=await api('/api/pk/reg-options',{});
+  const c=await navigator.credentials.create({publicKey:{challenge:ub64u(o.challenge),rp:o.rp,user:{id:ub64u(o.user.id),name:o.user.name,displayName:o.user.displayName},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},timeout:60000,excludeCredentials:o.exclude.map(id=>({type:'public-key',id:ub64u(id)})),attestation:'none'}});
+  const r=c.response;if(!r.getPublicKey){toast(t('pkNo'));return}
+  const lab=(navigator.userAgentData&&navigator.userAgentData.platform)||((/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(navigator.userAgent)||['—'])[0]);
+  await api('/api/pk/register',{cid:o.cid,id:b64u(c.rawId),cdj:b64u(r.clientDataJSON),pk:b64u(r.getPublicKey()),alg:r.getPublicKeyAlgorithm(),label:lab});
+  toast(t('pkOk'));pkList()}catch(x){console.error(x);toast(t('pkFail'))}}
+applyPrefs();
+
+/* ---------- entrance gate ---------- */
+rollGreet();const gate=$('#gate');
+gate.querySelector('.glogo').innerHTML=document.querySelector('.brand .logo').outerHTML;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((x.length+3)%4)),c=>c.charCodeAt(0));
+const pkOK=!!(window.PublicKeyCredential&&navigator.credentials);
+function gateText(){$('#gateHint').textContent=t('lHint');$('#lu').placeholder=t('uidL');$('#lp').placeholder=t('lPass');$('#lgo').textContent=t('lGo');$('#pkgo').textContent=t('pkLogin');$('#pkgo').hidden=!pkOK;$('#tosu').textContent=t('signup');
+ $('#sfn').placeholder=t('fullName');$('#suid').placeholder=t('uidL');$('#spw').placeholder=t('pw6');$('#spw2').placeholder=t('pw6b');$('#sph').placeholder=t('phone');$('#sbdl').textContent=t('birthday');$('#sgo').textContent=t('suGo');$('#toli').textContent=t('back')}
+gateText();
+$('#tosu').onclick=()=>{gate.classList.add('su');$('#login').hidden=true;$('#signup').hidden=false;$('#serr').textContent='';$('#serr').className=''};
+$('#toli').onclick=()=>{gate.classList.remove('su');$('#signup').hidden=true;$('#login').hidden=false};
+async function loggedIn(id){me=id;ls('me',me);since=0;await pull();startPoll();openGate()}
+const errMsg=x=>({nopw:t('lNoPw'),locked:t('lLock'),pending:t('pending'),uidtaken:t('uidTaken'),uid:t('uidBad'),fullname:t('fullName'),oldpw:t('oldBad')})[x.code]||(x.status===401?t('lBad'):t('saveErr'));
+$('#login').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();
+ const err=$('#lerr'),uid=$('#lu').value.trim(),p=$('#lp').value;
+ if(!uid||!p){err.textContent=t('lBad');return}
+ err.textContent='…';
+ try{const r=await api('/api/login',{uid,h:await sha(p)});err.textContent='';await loggedIn(r.me)}catch(x){err.textContent=errMsg(x)}});
+$('#pkgo').onclick=async()=>{const err=$('#lerr');err.textContent='…';
+ try{const o=await api('/api/pk/login-options',{});
+  const a=await navigator.credentials.get({publicKey:{challenge:ub64u(o.challenge),rpId:o.rpId,userVerification:'required',timeout:60000}});
+  const r=await api('/api/pk/login',{cid:o.cid,id:b64u(a.rawId),cdj:b64u(a.response.clientDataJSON),ad:b64u(a.response.authenticatorData),sig:b64u(a.response.signature)});
+  err.textContent='';await loggedIn(r.me)}catch(x){console.error(x);err.textContent=t('pkFail')}};
+$('#signup').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();
+ const err=$('#serr');err.className='';
+ const fullName=$('#sfn').value.trim(),uid=$('#suid').value.trim(),p=$('#spw').value,p2=$('#spw2').value;
+ if(!/^[A-Za-z0-9_.]{3,20}$/.test(uid)){err.textContent=t('uidBad');return}
+ if(!/^\d{6}$/.test(p)){err.textContent=t('pw6Bad');return}
+ if(p!==p2){err.textContent=t('pwDiff');return}
+ err.textContent='…';
+ try{await api('/api/signup',{fullName,uid,h:await sha(p),phone:$('#sph').value,birthday:$('#sbd').value});
+  err.className='ok';err.textContent=t('suDone');$('#signup').reset()}catch(x){err.textContent=errMsg(x)}});
+function openGate(){
+ if(gate.classList.contains('go'))return;gate.classList.add('go');
+ rollGreet();tab=isWorker()?'me':isAdm()?'attendance':'sites';try{if(location.hash&&location.hash!=='#'+tab)history.replaceState(null,'','#'+tab)}catch(e){}
+ render(true);
+ setTimeout(()=>{gate.classList.add('open');document.body.classList.add('enter')},380);
+ setTimeout(()=>{gate.remove();document.body.classList.remove('gated')},1900)}
+
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-seg]');
+ if(s){const n=s.dataset.seg,v=s.dataset.v;s.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===s));
+  if(n==='range'){range=v;render(true)}else if(n==='lang'){lang=v;ls('lang',v);render(true);gateText();fMenu()}else if(n==='theme'){ls('theme',v);applyPrefs()}else if(n==='fs'){ls('fs',v);applyPrefs()}else{const h=s.closest('form')?.querySelector(`[name=${n}]`);if(h)h.value=v}return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(e.target===$('#modal'))return close();
+ ({home:()=>{date=today();tab='sites';render(true)},dPrev:()=>{date=addD(date,-1);render(true)},dNext:()=>{date=addD(date,1);render(true)},dToday:()=>{date=today();render(true)},
+  newGroup:()=>fGroup(),editGroup:()=>fGroup(b.dataset.g),entry:()=>fEntry(b.dataset.w),addPpl:()=>fAdd(b.dataset.g),
+  delGroup:()=>{const g=b.dataset.g,day=dayOf(date);const en={};for(const w in day.entries)if(day.entries[w]?.g===g)en[w]=null;store.day(date,{groups:{[g]:null},entries:en});close()},
+  pasteWA:fPaste,menu:()=>fMenu(),chPw:()=>fProfile(),profile:()=>fProfile(),pkAdd:()=>pkAdd(),pkDel:async()=>{await api('/api/pk/delete',{id:b.dataset.id}).catch(()=>{});pkList()},approve:async()=>{const sel=b.closest('.card').querySelector('select').value;const[to,x]=sel.split(':');b.disabled=true;try{await api('/api/approve',to==='w'?{pid:b.dataset.id,to:'worker',id:x||undefined}:{pid:b.dataset.id,to:'staff',role:x});await pull();toast(t('approved'))}catch(e){toast(errMsg(e));b.disabled=false}},reject:()=>confirmDel('pending',b.dataset.id),punch:async()=>{b.disabled=true;try{await api('/api/punch',{type:b.dataset.v});await pull();toast(t('cDone'))}catch(x){toast(x.code==='already'||x.code==='notin'?t('cAlready'):t('saveErr'));b.disabled=false}},logout:()=>{ls('me','');api('/api/logout',{}).catch(()=>{}).finally(()=>location.reload())},makeWA:()=>{const txt=waText(date);modal(`<h3>${t('makeWA')}</h3><p class="hint">${t('waOut')}</p><textarea readonly id="waout">${esc(txt)}</textarea><div class="acts"><span class="sp"></span><button class="btn" data-act="close">${t('cancel')}</button><button class="btn pri" data-act="copyWA">${t('copy')}</button></div>`)},
+  copyWA:()=>copyTxt($('#waout').value),att:()=>{date=b.dataset.d;fEntry(b.dataset.w)},copyPrev,close,
+  row:()=>{openRow=openRow===b.dataset.w?null:b.dataset.w;render(true)},
+  copyPay:()=>{const{a:x,b:y}=period();const r=payroll(x,y);copyTxt([[t('worker'),t('trade'),t('days'),t('otH'),t('wage'),t('otPay'),t('adj'),t('total')].join('\t'),...Object.keys(r).sort((p,q)=>state.workers[p].name.localeCompare(state.workers[q].name)).map(i=>[state.workers[i].name,state.workers[i].trade||'',r[i].days,r[i].ot,r[i].base.toFixed(2),r[i].otp.toFixed(2),r[i].adj.toFixed(2),(r[i].base+r[i].otp+r[i].adj).toFixed(2)].join('\t'))].join('\n'))},
+  editAdj:()=>{if(isBoss())fAdj(b.dataset.d,b.dataset.k,b.dataset.w)},delAdj:()=>{if(isBoss())store.day(b.dataset.d,{adj:{[b.dataset.k]:null}});close()},editSite:()=>fSite(b.dataset.id),editWorker:()=>fWorker(b.dataset.id,b.dataset.lvl),editStaff:()=>fStaff(b.dataset.id),
+  delDoc:()=>confirmDel(b.dataset.c,b.dataset.id),doDel:()=>{store.del(b.dataset.c,b.dataset.id);close()},
+  clearSample,doClear:()=>{for(const c of['sites','workers','staff','days'])for(const[id,x]of Object.entries(state[c]))if(x?.sample)store.del(c,id);close()}
+ })[a]?.()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&onSub)close();if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.card[role=button]')){e.preventDefault();e.target.click()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(!onSub)return;const f=e.target;const fd=Object.fromEntries(new FormData(f));f.querySelectorAll('input[type=checkbox][name]').forEach(c=>fd[c.name]=c.checked);onSub(fd,f)});
+document.addEventListener('change',e=>{const id=e.target.id;
+ if(id==='dpick'&&e.target.value){date=e.target.value;e.target.blur();render(true)}
+ if(id==='mpick'&&e.target.value){month=e.target.value;e.target.blur();render(true)}
+ if(id==='who'){me=e.target.value;ls('me',me);render(true)}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
+addEventListener('hashchange',()=>{tab=location.hash.slice(1)||'sites';render(true)});
+
+/* ---------- start ---------- */
+render(true);
+(async()=>{
+ try{const r=await api('/api/session');me=r.me;ls('me',me);await pull();startPoll();openGate()}
+ catch(e){mode='db';render(true)}
+})();
+window.__crew={makeSample,parseWA,payroll,state,waText};
+}
+</script>
+</body>
+</html>
