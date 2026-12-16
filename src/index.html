@@ -200,24 +200,24 @@ textarea{min-height:220px;font-size:15px;line-height:1.4}
 .menu .seg button{flex:1 1 auto;min-height:46px}
 .menu .seg:has([data-seg=lang]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:560px){.menu .seg:has([data-seg=lang]){grid-template-columns:repeat(3,minmax(0,1fr))}.menu .seg button{padding:8px 6px}}
-#buddy{position:fixed;right:6px;bottom:calc(2px + env(safe-area-inset-bottom));z-index:15;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;transform:translateX(calc(100% + 40px));transition:transform 1.6s linear;visibility:hidden}
+#buddy{position:fixed;right:6px;bottom:0;z-index:15;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;transform:translateX(calc(100% + 40px));transition:transform 1.6s linear;visibility:hidden}
 #buddy.on{visibility:visible;transform:none}
 #buddy.on.out{transform:translateX(calc(100% + 40px));transition-duration:1.5s}
-#buddy .bd{pointer-events:auto;width:112px;height:142px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 12px #0005)}
-#buddy svg{width:112px;height:142px;display:block;overflow:visible}
+#buddy .bd{pointer-events:auto;width:150px;height:188px;padding:0;border:0;background:none;cursor:pointer;margin-bottom:-2px;filter:drop-shadow(0 8px 12px #0005)}
+#buddy svg{width:150px;height:188px;display:block;overflow:visible}
 #buddy.out svg{transform:scaleX(-1)}
-#buddy .bdy{transform-origin:60px 148px}
+#buddy .bdy{transform-origin:80px 200px}
 #buddy.walk .bdy{animation:zbob .3s ease-in-out infinite alternate}
 #buddy.walk .legL{animation:zstep .3s ease-in-out infinite alternate}
 #buddy.walk .legR{animation:zstep .3s ease-in-out infinite alternate-reverse}
-@keyframes zbob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-4px) rotate(4deg)}}
+@keyframes zbob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
 @keyframes zstep{to{transform:translateY(-6px)}}
 #buddy.hop .bdy{animation:zhop .75s cubic-bezier(.3,1.6,.5,1)}
 @keyframes zhop{30%{transform:translateY(-14px) scale(1.04,.96)}60%{transform:translateY(0) scale(.95,1.05)}}
-#buddy .arm{transform-origin:82px 106px}
+#buddy .arm{transform-origin:128px 195px}
 #buddy.talk .arm{animation:zwave .45s ease-in-out 6 alternate}
-@keyframes zwave{to{transform:rotate(-45deg)}}
-#buddy .eyes{transform-origin:60px 80px;animation:zblink 3.4s infinite}
+@keyframes zwave{to{transform:rotate(-12deg)}}
+#buddy .eyes{transform-origin:80px 87px;animation:zblink 3.4s infinite}
 #buddy .happy{opacity:0}
 #buddy.hop .happy{animation:zhap 1.4s}
 #buddy.hop .eyes{animation:zhide 1.4s,zblink 3.4s 1.4s infinite}
@@ -228,12 +228,12 @@ textarea{min-height:220px;font-size:15px;line-height:1.4}
 #buddy.talk .ht{animation:zheart 2.2s ease-out infinite}
 #buddy.talk .h2{animation-delay:1s}
 @keyframes zheart{0%{opacity:0;transform:translateY(8px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-28px) scale(1.15)}}
-#buddy .bub{pointer-events:auto;position:relative;max-width:min(260px,68vw);margin:0 64px 6px 0;background:linear-gradient(180deg,#fff,#fff0f7);color:#5a2340;border:2px solid #ffa3c8;border-radius:22px 22px 6px 22px;padding:9px 32px 11px 14px;font-weight:700;font-size:15px;line-height:1.45;box-shadow:0 12px 28px -10px #ff5c93aa;opacity:0;transform:scale(.3) translateY(14px);transform-origin:100% 100%;transition:opacity .2s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+#buddy .bub{pointer-events:auto;position:relative;max-width:min(260px,68vw);margin:0 104px 0 0;background:linear-gradient(180deg,#fff,#fff0f7);color:#5a2340;border:2px solid #ffa3c8;border-radius:22px 22px 6px 22px;padding:9px 32px 11px 14px;font-weight:700;font-size:15px;line-height:1.45;box-shadow:0 12px 28px -10px #ff5c93aa;opacity:0;transform:scale(.3) translateY(14px);transform-origin:100% 100%;transition:opacity .2s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 #buddy.talk .bub{opacity:1;transform:none}
 #buddy .bub .nm{display:block;font-size:10.5px;font-weight:800;letter-spacing:.16em;color:#ff5c93;margin-bottom:1px}
 #bubTxt::after{content:' \2661';color:#ff5c93}
 #buddy .bx{position:absolute;top:5px;right:7px;width:26px;height:26px;border:0;background:none;color:#ff5c93;font-size:18px;line-height:1;cursor:pointer}
-@media(max-width:560px){#buddy .bd,#buddy svg{width:96px;height:122px}#buddy .bub{margin-right:54px;font-size:14px}}
+@media(max-width:560px){#buddy .bd,#buddy svg{width:122px;height:153px}#buddy .bub{margin-right:84px;font-size:14px}}
 #modal.on~#buddy{display:none}
 #toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:92vw;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
@@ -396,26 +396,35 @@ input.dpi{color:transparent!important;caret-color:transparent;cursor:pointer;pad
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status"></div>
-<div id="buddy" aria-live="polite"><div class="bub"><span class="nm">ZENI ✦</span><span id="bubTxt"></span><button class="bx" id="bubX" aria-label="Close">×</button></div><button class="bd" id="bdBtn" aria-label="Zeni"><svg viewBox="0 0 120 152" aria-hidden="true"><defs><radialGradient id="zk" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#fff6ef"/><stop offset="1" stop-color="#ffdccb"/></radialGradient><linearGradient id="zhair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc4dc"/><stop offset="1" stop-color="#ff8dbd"/></linearGradient><linearGradient id="zh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffec8f"/><stop offset="1" stop-color="#f6b62a"/></linearGradient><linearGradient id="ze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#341a57"/><stop offset=".5" stop-color="#b052e0"/><stop offset="1" stop-color="#ffc6f2"/></linearGradient><linearGradient id="zv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc08f"/><stop offset="1" stop-color="#ff9a5c"/></linearGradient></defs>
-<ellipse cx="60" cy="149" rx="24" ry="3.5" fill="#0003"/>
+<div id="buddy" aria-live="polite"><div class="bub"><span class="nm">ZENI ✦</span><span id="bubTxt"></span><button class="bx" id="bubX" aria-label="Close">×</button></div><button class="bd" id="bdBtn" aria-label="Zeni"><svg viewBox="0 0 160 200" aria-hidden="true"><defs><linearGradient id="zhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#d99a26"/></linearGradient><radialGradient id="zk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff6ef"/><stop offset="1" stop-color="#ffe0cf"/></radialGradient><linearGradient id="ze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a4a"/><stop offset=".5" stop-color="#1aa5b8"/><stop offset="1" stop-color="#9af3ee"/></linearGradient><linearGradient id="zj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3270"/><stop offset="1" stop-color="#0c1838"/></linearGradient><linearGradient id="zhat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ef"/></linearGradient><clipPath id="zel"><path d="M56 88Q59 78 67 78Q75 78 76.5 86Q74 96 66 97Q59 96 56 88Z"/></clipPath><clipPath id="zer"><path d="M104 88Q101 78 93 78Q85 78 83.5 86Q86 96 94 97Q101 96 104 88Z"/></clipPath></defs>
 <g class="bdy">
-<g class="legL"><rect x="47" y="126" width="10" height="14" rx="5" fill="#fff"/><ellipse cx="51" cy="142" rx="7.5" ry="4.5" fill="#ff7eb0"/></g><g class="legR"><rect x="63" y="126" width="10" height="14" rx="5" fill="#fff"/><ellipse cx="69" cy="142" rx="7.5" ry="4.5" fill="#ff7eb0"/></g>
-<circle cx="15" cy="44" r="13" fill="url(#zhair)"/><circle cx="105" cy="44" r="13" fill="url(#zhair)"/>
-<path d="M8 34l-7-6 2 10zM8 34l-6 8 9-2z" fill="#f6b62a"/><path d="M112 34l7-6-2 10zM112 34l6 8-9-2z" fill="#f6b62a"/>
-<ellipse cx="60" cy="66" rx="47" ry="44" fill="url(#zhair)"/>
-<path d="M14 70Q10 100 22 114Q26 98 30 90ZM106 70Q110 100 98 114Q94 98 90 90Z" fill="url(#zhair)"/>
-<path d="M40 106Q60 100 80 106L84 130Q60 136 36 130Z" fill="url(#zv)"/><rect x="38" y="118" width="44" height="4.5" rx="2" fill="#fff" opacity=".85"/>
-<path d="M60 108l-7-5v10zM60 108l7-5v10z" fill="#ff7eb0"/><circle cx="60" cy="108" r="2.6" fill="#ff5c9a"/>
-<ellipse cx="35" cy="116" rx="6" ry="10" transform="rotate(25 35 116)" fill="url(#zv)"/><circle cx="31" cy="124" r="5" fill="url(#zk)"/>
-<g class="arm"><ellipse cx="86" cy="112" rx="6" ry="10" transform="rotate(-35 86 112)" fill="url(#zv)"/><circle cx="92" cy="104" r="5" fill="url(#zk)"/></g>
-<circle cx="60" cy="68" r="42" fill="url(#zk)"/>
-<path d="M18 68Q20 34 60 28Q100 34 102 68Q95 57 87 63Q81 49 72 60Q66 46 60 59Q54 46 48 60Q39 49 33 63Q25 57 18 68Z" fill="url(#zhair)"/>
-<g transform="rotate(-12 60 24)"><path d="M37 28Q37 6 60 6Q83 6 83 28Z" fill="url(#zh)"/><rect x="31" y="25" width="58" height="7" rx="3.5" fill="#f0a51a"/><path d="M60 21c-2-3-7-1-5 3l5 4 5-4c2-4-3-6-5-3z" fill="#ff5c9a"/><path d="M60 6q-1-6 3-9" stroke="#5fbf6a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M63 -3q6-3 8 2q-5 2-8-2zM62 -1q-6-4-9 1q5 3 9-1z" fill="#7ed88a"/></g>
-<g class="eyes"><ellipse cx="44" cy="80" rx="10" ry="12.5" fill="url(#ze)"/><ellipse cx="76" cy="80" rx="10" ry="12.5" fill="url(#ze)"/><circle cx="40" cy="74.5" r="4.4" fill="#fff"/><circle cx="72" cy="74.5" r="4.4" fill="#fff"/><path d="M48 83l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2zM80 83l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fff"/><path d="M33 79Q35 66 45 67Q52 68 55 74M65 74Q68 68 75 67Q85 66 87 79" stroke="#2a1440" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-<g class="happy"><path d="M35 82Q44 71 53 82M67 82Q76 71 85 82" stroke="#2a1440" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
-<ellipse cx="29" cy="95" rx="7.5" ry="4.2" fill="#ff8fb7" opacity=".7"/><ellipse cx="91" cy="95" rx="7.5" ry="4.2" fill="#ff8fb7" opacity=".7"/><path d="M24 90l1-2.5M28 89.5l1-2.5M88 89.5l1-2.5M92 90l1-2.5" stroke="#ff5c8a" stroke-width="1.3" stroke-linecap="round"/>
-<path d="M55 93Q60 100 65 93Z" fill="#c2405a"/><path d="M57.5 96.5Q60 99 62.5 96.5Q60 95 57.5 96.5Z" fill="#ff9bb3"/></g>
-<path class="ht h1" d="M106 34c-3-4-9-1-6 4l6 6 6-6c3-5-3-8-6-4z" fill="#ff6f9f"/><path class="ht h2" d="M12 58c-2.5-3.4-7.5-.8-5 3.4l5 5 5-5c2.5-4.2-2.5-6.8-5-3.4z" fill="#ffadcc"/></svg></button></div>
+<path d="M106 34Q150 40 146 94Q142 132 126 152Q136 110 124 80Q118 60 102 50Z" fill="url(#zhg)"/><path d="M128 60Q140 90 132 130M118 56Q132 84 126 118" stroke="#c98a1d" stroke-width="1.4" fill="none" opacity=".6"/>
+<path d="M42 82Q36 32 80 24Q124 32 118 82L122 132Q108 140 100 132L96 110H64L60 132Q52 140 38 132Z" fill="#e3a93a"/>
+<path d="M70 110L70 138Q80 144 90 138L90 110Z" fill="url(#zk)"/><path d="M70 114Q80 128 90 114L90 124Q80 132 70 124Z" fill="#f0bfa6" opacity=".7"/>
+<path d="M16 200Q18 160 46 148Q62 140 72 136L80 152L88 136Q98 140 114 148Q142 160 144 200Z" fill="url(#zj)"/>
+<path d="M72 136L80 162L88 136L84 135L80 147L76 135Z" fill="#fff"/><path d="M72 136L63 151L80 170M88 136L97 151L80 170" stroke="#e9bf4f" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+<path d="M22 178Q80 185 138 178L139 186Q80 193 21 186Z" fill="#f2c14e" opacity=".9"/>
+<rect x="98" y="156" width="24" height="12" rx="2.5" fill="#f6c453"/><text x="110" y="164.6" font-size="6.6" font-weight="800" text-anchor="middle" fill="#13224d" font-family="Geist,system-ui,sans-serif">ZENI</text>
+<ellipse cx="49.5" cy="89" rx="4" ry="7" fill="url(#zk)"/><ellipse cx="110.5" cy="89" rx="4" ry="7" fill="url(#zk)"/>
+<path d="M50 78Q50 44 80 42Q110 44 110 78Q110 100 96 116Q88 126 80 128Q72 126 64 116Q50 100 50 78Z" fill="url(#zk)"/>
+<g class="eyes"><path d="M56 88Q59 78 67 78Q75 78 76.5 86Q74 96 66 97Q59 96 56 88Z" fill="#fff"/><path d="M104 88Q101 78 93 78Q85 78 83.5 86Q86 96 94 97Q101 96 104 88Z" fill="#fff"/>
+<g clip-path="url(#zel)"><ellipse cx="67" cy="88.5" rx="7" ry="9" fill="url(#ze)"/><ellipse cx="67" cy="89" rx="3" ry="4.2" fill="#062530"/></g>
+<g clip-path="url(#zer)"><ellipse cx="93" cy="88.5" rx="7" ry="9" fill="url(#ze)"/><ellipse cx="93" cy="89" rx="3" ry="4.2" fill="#062530"/></g>
+<circle cx="64" cy="84" r="2.7" fill="#fff"/><circle cx="90" cy="84" r="2.7" fill="#fff"/><circle cx="70" cy="92.5" r="1.2" fill="#fff"/><circle cx="96" cy="92.5" r="1.2" fill="#fff"/>
+<path d="M53 87Q56 74 67 74Q77 74 78 84Q74 78 67 78Q59 78 56 88ZM107 87Q104 74 93 74Q83 74 82 84Q86 78 93 78Q101 78 104 88Z" fill="#2b1a10"/><path d="M53 87l-3.5-3 4.8 1.2zM107 87l3.5-3-4.8 1.2z" fill="#2b1a10"/></g>
+<g class="happy"><path d="M57 90Q66.5 80 76 90M103 90Q93.5 80 84 90" stroke="#3b2412" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<path d="M58 69Q66 65 74 68M102 69Q94 65 86 68" stroke="#b07a22" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M80.6 99l-1.3 3.3 1.9.4" stroke="#dba189" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M75 109.5Q80 114.5 85 109.5Q80 112 75 109.5Z" fill="#d9536a"/>
+<ellipse cx="60" cy="101" rx="6" ry="2.6" fill="#ff9cb5" opacity=".55"/><ellipse cx="100" cy="101" rx="6" ry="2.6" fill="#ff9cb5" opacity=".55"/>
+<path d="M44 76Q40 104 51 130Q52 108 55 96Q51 86 49 76ZM116 76Q120 104 109 130Q108 108 105 96Q109 86 111 76Z" fill="url(#zhg)"/>
+<path d="M44 84Q40 36 80 30Q120 36 116 84Q112 66 106 58Q104 72 98 80Q96 62 90 54Q88 70 80 78Q78 60 72 52Q68 68 60 78Q60 62 56 56Q50 66 44 84Z" fill="url(#zhg)"/>
+<path d="M60 56Q62 66 60 76M90 54Q92 64 96 74M72 52Q74 62 78 72" stroke="#c98a1d" stroke-width="1.2" fill="none" opacity=".55"/><path d="M58 42Q80 34 102 42" stroke="#fff6d0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+<path d="M104 40l9-6v12zM104 40l-1 10 7-4z" fill="#1c3270"/><circle cx="105" cy="41" r="2.4" fill="#2c4a96"/>
+<g transform="rotate(-8 80 30)"><path d="M48 36Q50 6 80 5Q110 6 112 36Z" fill="url(#zhat)"/><path d="M80 5V36" stroke="#cfd6e3" stroke-width="3"/><path d="M42 36H118Q121 41 116 42.5H44Q39 41 42 36Z" fill="#e6ebf3"/><circle cx="66" cy="23" r="6" fill="#d4a531"/><path d="M63 20h6l-6 6h6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>
+<g class="arm"><path d="M118 200Q116 176 126 160L139 166Q133 182 137 200Z" fill="url(#zj)"/><ellipse cx="134" cy="151" rx="8" ry="9" fill="url(#zk)"/><rect x="126.6" y="134" width="3.6" height="11" rx="1.8" fill="url(#zk)"/><rect x="130.9" y="131" width="3.6" height="12" rx="1.8" fill="url(#zk)"/><rect x="135.2" y="132" width="3.6" height="11" rx="1.8" fill="url(#zk)"/><rect x="139.2" y="136" width="3.4" height="9" rx="1.7" fill="url(#zk)"/><ellipse cx="126" cy="153" rx="2.6" ry="5" transform="rotate(-40 126 153)" fill="url(#zk)"/></g>
+</g>
+<path class="ht h1" d="M146 30c-3-4-9-1-6 4l6 6 6-6c3-5-3-8-6-4z" fill="#ff6f9f"/><path class="ht h2" d="M22 64c-2.5-3.4-7.5-.8-5 3.4l5 5 5-5c2.5-4.2-2.5-6.8-5-3.4z" fill="#ffadcc"/></svg></button></div>
 
 <script>
 {
