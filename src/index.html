@@ -37,6 +37,7 @@ button{cursor:pointer}
 #gate #lerr,#gate #serr{color:#f87171;font-weight:700;font-size:14px;min-height:1.3em}
 #gate #serr.ok{color:#86efac}
 #gate.su .glogo img{width:min(24vw,96px)}
+#glang{position:absolute;top:14px;inset-inline-end:14px;width:auto;min-height:40px;background:#0f2040;border:1px solid #2b4677;color:#f0c75e;border-radius:10px;font-size:15px}
 #gate .lnk{background:none;border:0;color:#f0c75e;text-decoration:underline;min-height:40px;font-weight:600}
 #gate .alt{background:#0f2040;border:1px solid #d4a531;color:#f0c75e}
 #gate .gl{display:grid;gap:4px;font-size:13px;color:#b9c6dd;text-align:start}
@@ -47,7 +48,7 @@ body.gated{overflow:hidden}
 body.enter header,body.enter #main{animation:grise 1.3s .35s cubic-bezier(.2,.7,.2,1) both}
 @keyframes grise{from{opacity:0;transform:translateY(48px)}}
 </style>
-<div id="gate"><div class="gin"><span class="glogo"></span><b>Zenyf</b><form id="login" autocomplete="on"><input id="lu" name="u" autocomplete="username webauthn" autocapitalize="none" required><input id="lp" name="p" type="password" autocomplete="current-password" required><button class="btn pri" id="lgo"></button><button type="button" class="btn alt" id="pkgo" hidden></button><span id="lerr" role="alert"></span><button type="button" class="lnk" id="tosu"></button><small id="gateHint"></small></form>
+<div id="gate"><select id="glang" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="ms">Bahasa Melayu</option><option value="bn">বাংলা</option><option value="ur">اردو</option></select><div class="gin"><span class="glogo"></span><b>Zenyf</b><form id="login" autocomplete="on"><input id="lu" name="u" autocomplete="username webauthn" autocapitalize="none" required><input id="lp" name="p" type="password" autocomplete="current-password" required><button class="btn pri" id="lgo"></button><button type="button" class="btn alt" id="pkgo" hidden></button><span id="lerr" role="alert"></span><button type="button" class="lnk" id="tosu"></button><small id="gateHint"></small></form>
 <form id="signup" hidden autocomplete="on"><input id="sfn" autocomplete="name" required><input id="suid" autocomplete="username" autocapitalize="none" required><input id="spw" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required><input id="spw2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required><input id="sph" type="tel" autocomplete="tel"><label class="gl"><span id="sbdl"></span><input id="sbd" type="date"></label><button class="btn pri" id="sgo"></button><span id="serr" role="alert"></span><button type="button" class="lnk" id="toli"></button></form></div></div>
 <style>
 header{background:linear-gradient(180deg,#05070d,#0b1a33);color:#fff;border-bottom:2px solid #d4a531}
@@ -442,7 +443,7 @@ function vMe(){
  for(let d=T.slice(0,8)+'01';d<=T;d=addD(d,1)){const day=dayOf(d),e=liveEntry(day,me);if(!e)continue;
   if(e.g){const dd=num(e.d)||1,sid=day.groups[e.g].site;md+=dd;ot+=num(e.ot);rs.push(`<tr><td>${dmy(d)}</td><td><span class="cell" style="background:${hue(sid)}">${esc(siteCode(sid))}</span></td><td class="num">${dd}</td><td class="num">${num(e.ot)||''}</td></tr>`)}
   else rs.push(`<tr><td>${dmy(d)}</td><td><span class="cell s">${esc(t(STS[e.st]))}</span></td><td></td><td></td></tr>`)}
- const pu=state.punch[T+'_'+me]||{};
+ const pu=state.punch[new Date(Date.now()+288e5).toISOString().slice(0,10)+'_'+me]||{};
  return `<h2>${t('tMe')}</h2><p class="hint">${t('today')} · ${dmy(T)} · ${DOW[pd(T).getDay()]}</p><div class="card clock" style="max-width:560px"><h4>${t('clock')}</h4><p>${t('cIn')}: <b>${pu.in?hm(pu.in):'—'}</b> · ${t('cOut')}: <b>${pu.out?hm(pu.out):'—'}</b></p><div class="acts" style="margin-top:8px">${pu.in?'':`<button class="btn pri" data-act="punch" data-v="in">${t('cInBtn')}</button>`}${pu.in&&!pu.out?`<button class="btn pri" data-act="punch" data-v="out">${t('cOutBtn')}</button>`:''}</div></div><div class="card" style="max-width:560px;margin-top:10px">${one(T)}</div>
  <h3>${t('upcoming')}</h3>${up?`<div class="cards">${up}</div>`:`<p class="hint">${t('noPlan')}</p>`}
  <h3>${t('monthSum')}</h3><div class="stats"><span><b>${md}</b> ${t('effort')}</span><span><b>${ot}</b> ${t('otH')}</span></div>
@@ -637,9 +638,10 @@ gate.querySelector('.glogo').innerHTML=document.querySelector('.brand .logo').ou
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const ub64u=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((x.length+3)%4)),c=>c.charCodeAt(0));
 const pkOK=!!(window.PublicKeyCredential&&navigator.credentials);
-function gateText(){$('#gateHint').textContent=t('lHint');$('#lu').placeholder=t('uidL');$('#lp').placeholder=t('lPass');$('#lgo').textContent=t('lGo');$('#pkgo').textContent=t('pkLogin');$('#pkgo').hidden=!pkOK;$('#tosu').textContent=t('signup');
+function gateText(){if(!$('#login'))return;$('#glang').value=lang;$('#gateHint').textContent=t('lHint');$('#lu').placeholder=t('uidL');$('#lp').placeholder=t('lPass');$('#lgo').textContent=t('lGo');$('#pkgo').textContent=t('pkLogin');$('#pkgo').hidden=!pkOK;$('#tosu').textContent=t('signup');
  $('#sfn').placeholder=t('fullName');$('#suid').placeholder=t('uidL');$('#spw').placeholder=t('pw6');$('#spw2').placeholder=t('pw6b');$('#sph').placeholder=t('phone');$('#sbdl').textContent=t('birthday');$('#sgo').textContent=t('suGo');$('#toli').textContent=t('back')}
 gateText();
+$('#glang').onchange=e=>{lang=e.target.value;ls('lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='ur'?'rtl':'ltr';gateText();render(true)};
 $('#tosu').onclick=()=>{gate.classList.add('su');$('#login').hidden=true;$('#signup').hidden=false;$('#serr').textContent='';$('#serr').className=''};
 $('#toli').onclick=()=>{gate.classList.remove('su');$('#signup').hidden=true;$('#login').hidden=false};
 async function loggedIn(id){me=id;ls('me',me);since=0;await pull();startPoll();openGate()}

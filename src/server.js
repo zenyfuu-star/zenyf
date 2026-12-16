@@ -156,12 +156,7 @@ async function write(db, u, { op, col, id, data }) {
   if (op !== 'delete' && !isObj(data)) return 'data';
   const existing = await getDoc(db, col, id);
 
-  // Anyone may change their own password (and nothing else) on their own record.
-  if (op === 'set' && id === u.id && col === u.col && !u.gm) {
-    if (typeof data.pw !== 'string') return 'forbidden';
-    await putDoc(db, col, id, await withPassword({ ...existing, pw: data.pw }, existing));
-    return null;
-  }
+  // Own password changes go through /api/profile, which checks the current password first.
 
   if (col === 'pending' && op !== 'delete') return 'forbidden';
   if (u.gm && (col === 'staff' || col === 'workers') && op !== 'delete' && data.uid !== undefined && data.uid !== (existing && existing.uid)) {

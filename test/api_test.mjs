@@ -29,7 +29,9 @@ ok((await call(adm.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{e
 ok((await call(wk.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{entries:{w_saw:null}}}))[0]===403,'Worker cannot change schedule');
 await call(adm.ck,'/api/doc',{op:'set',col:'staff',id:'st_amy',data:{name:'Amy',role:'boss',pw:sha('amy123')}});{const[,x]=await call(dev.ck,'/api/sync?since=0');ok(g(x,'staff','st_amy').role==='admin','Admin cannot promote herself (only her password can change)')}
 // self password change
-ok((await call(wk.ck,'/api/doc',{op:'set',col:'workers',id:'w_saw',data:{name:'Saw',rate:999,pw:sha('newpass')}}))[0]===200,'worker can change own password');
+ok((await call(wk.ck,'/api/doc',{op:'set',col:'workers',id:'w_saw',data:{name:'Saw',rate:999,pw:sha('newpass')}}))[0]===403,'worker cannot rewrite own record directly');
+ok((await call(wk.ck,'/api/profile',{newH:sha('newpass')}))[0]===403,'password change needs the current password');
+ok((await call(wk.ck,'/api/profile',{newH:sha('newpass'),oldH:sha('saw123')}))[0]===200,'worker can change own password with the current one');
 ok((await login('saw','newpass')).status===200,'new password works');
 let [,sd3]=await call(dev.ck,'/api/sync?since=0');ok(g(sd3,'workers','w_saw').rate===150,'worker could not sneak a raise via password change');
 // punch
