@@ -18,6 +18,8 @@ def ascii_js(t):
         else:
             c-=0x10000; o.append('\\u%04x\\u%04x'%(0xD800+(c>>10),0xDC00+(c&0x3FF)))
     return ''.join(o)
+import time
+out=out.replace('__BUILD__', time.strftime('%Y%m%d%H%M%S'))
 out=ascii_js(out)
 (root/'dist').mkdir(exist_ok=True)
 (root/'dist/worker.js').write_text(out, encoding='utf8')

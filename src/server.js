@@ -385,7 +385,7 @@ async function api(req, env, url) {
       const v = view(u, r.col, r.id, JSON.parse(r.data));
       docs.push(v ? { col: r.col, id: r.id, data: v } : { col: r.col, id: r.id, del: 1 });
     }
-    return json({ now, docs });
+    return json({ now, docs, ver: '__BUILD__' });
   }
 
   if (p === '/api/doc' && req.method === 'POST') {
