@@ -219,7 +219,8 @@ textarea{min-height:220px;font-size:15px;line-height:1.4}
 #buddy.talk.hop .bdy{animation:zhop .75s cubic-bezier(.3,1.6,.5,1),zsway 2.6s ease-in-out .75s infinite}
 @keyframes zsway{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg)}70%{transform:rotate(2deg)}}
 @keyframes zwave{to{transform:rotate(-12deg)}}
-#buddy .eyes{transform-origin:80px 87px;animation:zblink 3.4s infinite}
+#buddy .eyes{transform-origin:67px 87px;animation:zblink 3.4s infinite}
+#buddy .eyeR{transform-origin:93px 87px;animation:zblink 3.4s infinite}
 #buddy .happy{opacity:0}
 #buddy.hop .happy{animation:zhap 1.4s}
 #buddy.hop .eyes{animation:zhide 1.4s,zblink 3.4s 1.4s infinite}
@@ -398,30 +399,32 @@ input.dpi{color:transparent!important;caret-color:transparent;cursor:pointer;pad
 </style>
 <div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status"></div>
-<div id="buddy" aria-live="polite"><div class="bub"><span class="nm">ZENI ✦</span><span id="bubTxt"></span><button class="bx" id="bubX" aria-label="Close">×</button></div><button class="bd" id="bdBtn" aria-label="Zeni"><svg viewBox="0 0 160 200" aria-hidden="true"><defs><linearGradient id="zhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#d99a26"/></linearGradient><radialGradient id="zk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff6ef"/><stop offset="1" stop-color="#ffe0cf"/></radialGradient><linearGradient id="ze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a4a"/><stop offset=".5" stop-color="#1aa5b8"/><stop offset="1" stop-color="#9af3ee"/></linearGradient><linearGradient id="zj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3270"/><stop offset="1" stop-color="#0c1838"/></linearGradient><linearGradient id="zhat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ef"/></linearGradient><clipPath id="zel"><path d="M56 88Q59 78 67 78Q75 78 76.5 86Q74 96 66 97Q59 96 56 88Z"/></clipPath><clipPath id="zer"><path d="M104 88Q101 78 93 78Q85 78 83.5 86Q86 96 94 97Q101 96 104 88Z"/></clipPath></defs>
+<div id="buddy" aria-live="polite"><div class="bub"><span class="nm">ZENI ✦</span><span id="bubTxt"></span><button class="bx" id="bubX" aria-label="Close">×</button></div><button class="bd" id="bdBtn" aria-label="Zeni"><svg viewBox="0 0 160 200" aria-hidden="true"><defs><linearGradient id="zhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b2c56"/><stop offset=".55" stop-color="#6e1a3c"/><stop offset="1" stop-color="#4a0f28"/></linearGradient><radialGradient id="zk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff7f1"/><stop offset="1" stop-color="#ffe2d3"/></radialGradient><linearGradient id="ze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a05"/><stop offset=".5" stop-color="#c77a12"/><stop offset="1" stop-color="#ffd978"/></linearGradient><linearGradient id="zj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3270"/><stop offset="1" stop-color="#0c1838"/></linearGradient><clipPath id="zel"><path d="M56 88Q61 81 68 81Q74 81 77.5 86Q73.5 93.5 66 93.5Q60 93.5 56 88Z"/></clipPath><clipPath id="zer"><path d="M104 88Q99 81 92 81Q86 81 82.5 86Q86.5 93.5 94 93.5Q100 93.5 104 88Z"/></clipPath></defs>
 <g class="bdy">
-<path d="M37 90Q31 32 80 25Q129 32 123 90Q124 126 132 158Q124 154 120 166Q114 156 108 162L52 162Q46 156 40 166Q36 154 28 158Q36 126 37 90Z" fill="#dca234"/><path d="M38 112Q36 136 33 152M122 112Q124 136 127 152M44 130Q43 146 41 158M116 130Q117 146 119 158" stroke="#b97f17" stroke-width="1.1" fill="none" opacity=".55" stroke-linecap="round"/>
-<path d="M71 110L71 128Q80 133 89 128L89 110Z" fill="url(#zk)"/><path d="M70 110Q80 121 90 110L90 119Q80 127 70 119Z" fill="#f0bfa6" opacity=".7"/>
-<g transform="translate(0,-11)"><path d="M33 212Q32 166 52 151Q64 143 72 136L80 152L88 136Q96 143 108 151Q128 166 127 212Z" fill="url(#zj)"/>
-<path d="M72 136L80 162L88 136L84 135L80 147L76 135Z" fill="#fff"/><path d="M72 136L63 151L80 170M88 136L97 151L80 170" stroke="#e9bf4f" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
-<path d="M33 178Q80 184 127 178L127 186Q80 192 33 186Z" fill="#f2c14e" opacity=".9"/>
-<rect x="92" y="157" width="24" height="12" rx="2.5" fill="#f6c453"/><text x="104" y="165.6" font-size="6.6" font-weight="800" text-anchor="middle" fill="#13224d" font-family="Geist,system-ui,sans-serif">ZENI</text></g>
-<ellipse cx="49.5" cy="89" rx="4" ry="7" fill="url(#zk)"/><ellipse cx="110.5" cy="89" rx="4" ry="7" fill="url(#zk)"/>
-<path d="M50 80Q50 46 80 44Q110 46 110 80Q110 97 99 107Q90 116 80 117Q70 116 61 107Q50 97 50 80Z" fill="url(#zk)"/>
-<g class="eyes"><path d="M56 88Q59 78 67 78Q75 78 76.5 86Q74 96 66 97Q59 96 56 88Z" fill="#fff"/><path d="M104 88Q101 78 93 78Q85 78 83.5 86Q86 96 94 97Q101 96 104 88Z" fill="#fff"/>
-<g clip-path="url(#zel)"><ellipse cx="67" cy="88.5" rx="7" ry="9" fill="url(#ze)"/><ellipse cx="67" cy="89" rx="3" ry="4.2" fill="#062530"/></g>
-<g clip-path="url(#zer)"><ellipse cx="93" cy="88.5" rx="7" ry="9" fill="url(#ze)"/><ellipse cx="93" cy="89" rx="3" ry="4.2" fill="#062530"/></g>
-<circle cx="64" cy="84" r="2.7" fill="#fff"/><circle cx="90" cy="84" r="2.7" fill="#fff"/><circle cx="70" cy="92.5" r="1.2" fill="#fff"/><circle cx="96" cy="92.5" r="1.2" fill="#fff"/>
-<path d="M53 87Q56 74 67 74Q77 74 78 84Q74 78 67 78Q59 78 56 88ZM107 87Q104 74 93 74Q83 74 82 84Q86 78 93 78Q101 78 104 88Z" fill="#2b1a10"/><path d="M53 87l-3.5-3 4.8 1.2zM107 87l3.5-3-4.8 1.2z" fill="#2b1a10"/></g>
-<g class="happy"><path d="M57 90Q66.5 80 76 90M103 90Q93.5 80 84 90" stroke="#3b2412" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-<path d="M58 69Q66 65 74 68M102 69Q94 65 86 68" stroke="#b07a22" stroke-width="2" fill="none" stroke-linecap="round"/>
-<path d="M80.6 97.5l-1.2 3 1.8.4" stroke="#dba189" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-<path d="M75.5 106Q80 110.5 84.5 106Q80 108.3 75.5 106Z" fill="#d9536a"/>
-<ellipse cx="60" cy="99.5" rx="6" ry="2.6" fill="#ff9cb5" opacity=".55"/><ellipse cx="100" cy="99.5" rx="6" ry="2.6" fill="#ff9cb5" opacity=".55"/>
-<path d="M50 80Q45 104 47 122Q48 138 41 152Q53 148 56.5 132Q59 112 56.5 92ZM110 80Q115 104 113 122Q112 138 119 152Q107 148 103.5 132Q101 112 103.5 92Z" fill="url(#zhg)"/><path d="M51 100Q51 120 48 140M109 100Q109 120 112 140" stroke="#c98a1d" stroke-width="1" fill="none" opacity=".5" stroke-linecap="round"/>
-<path d="M45 92Q40 38 80 31Q120 38 115 92Q112 77 106 68Q106 79 101 86Q99 72 92 63Q92 75 87 81Q84 69 78 61Q77 72 71 82Q70 69 66 63Q63 74 57 80Q56 71 55 65Q50 77 45 92Z" fill="url(#zhg)"/>
-<path d="M66 64Q64 72 60 77M92 64Q94 72 98 80M78 62Q77 70 74 78" stroke="#c98a1d" stroke-width="1.2" fill="none" opacity=".55"/><path d="M54 50Q80 40 106 50" stroke="#fff6d0" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-dasharray="9 4" opacity=".8"/>
-<g transform="rotate(-8 80 30)"><path d="M48 36Q50 6 80 5Q110 6 112 36Z" fill="url(#zhat)"/><path d="M80 5V36" stroke="#cfd6e3" stroke-width="3"/><path d="M42 36H118Q121 41 116 42.5H44Q39 41 42 36Z" fill="#e6ebf3"/><circle cx="66" cy="23" r="6" fill="#d4a531"/><path d="M63 20h6l-6 6h6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>
+<path d="M34 92Q26 30 80 22Q134 30 126 92Q130 120 140 140Q133 150 142 166Q128 173 121 160Q117 173 105 166L55 166Q43 173 39 160Q32 173 18 166Q27 150 20 140Q30 120 34 92Z" fill="url(#zhg)"/>
+<path d="M30 120Q24 140 28 160M130 120Q136 140 132 160M38 136Q34 150 38 164M122 136Q126 150 122 164" stroke="#c4527a" stroke-width="1.3" fill="none" opacity=".55" stroke-linecap="round"/>
+<path d="M71 110L71 128Q80 133 89 128L89 110Z" fill="url(#zk)"/><path d="M71 110Q80 121 89 110L89 119Q80 127 71 119Z" fill="#f0bfa6" opacity=".7"/>
+<g transform="translate(0,-11)"><path d="M33 212Q32 166 52 151Q64 143 72 136L80 154L88 136Q96 143 108 151Q128 166 127 212Z" fill="url(#zj)"/>
+<path d="M72 136L80 160L88 136L84.5 135L80 149L75.5 135Z" fill="#fff"/><path d="M80 147.5l-2.2 3 2.2 3 2.2-3z" fill="#e9bf4f"/>
+<path d="M72 136L62 152L80 174M88 136L98 152L80 174" stroke="#e9bf4f" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<rect x="92" y="160" width="24" height="11" rx="2.5" fill="#f6c453"/><text x="104" y="168" font-size="6.4" font-weight="800" text-anchor="middle" fill="#13224d" font-family="Geist,system-ui,sans-serif">ZENI</text></g>
+<ellipse cx="50.5" cy="89" rx="4" ry="7" fill="url(#zk)"/><ellipse cx="109.5" cy="89" rx="4" ry="7" fill="url(#zk)"/>
+<circle cx="50" cy="100.5" r="3.6" fill="none" stroke="#e8b84a" stroke-width="1.5"/><circle cx="110" cy="100.5" r="3.6" fill="none" stroke="#e8b84a" stroke-width="1.5"/>
+<path d="M51 80Q51 46 80 44Q109 46 109 80Q109 96 98 107Q89 116 80 118Q71 116 62 107Q51 96 51 80Z" fill="url(#zk)"/>
+<g class="eyes"><path d="M56 88Q61 81 68 81Q74 81 77.5 86Q73.5 93.5 66 93.5Q60 93.5 56 88Z" fill="#fff"/><g clip-path="url(#zel)"><ellipse cx="67.5" cy="87.2" rx="5.8" ry="7" fill="url(#ze)"/><ellipse cx="67.5" cy="87.6" rx="2.4" ry="3.6" fill="#1e0c02"/></g><circle cx="65.4" cy="84.6" r="2.1" fill="#fff"/><circle cx="70" cy="90" r=".9" fill="#fff"/>
+<path d="M53 87.5Q57.5 77.5 68 77.5Q76.5 77.5 79.5 85Q75.5 80.5 68 80.5Q60 80.5 56 88.5ZM53 87.5L45.5 82.8L55.5 85.6Z" fill="#1a0a10"/><path d="M59 92.6Q66 95.4 73.5 92.4" stroke="#1a0a10" stroke-width=".9" fill="none" opacity=".7"/></g>
+<g class="happy"><path d="M55.5 88Q66 94 78 87.5" stroke="#1a0a10" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M55.5 88L47.5 84.5L56.5 86.2Z" fill="#1a0a10"/></g>
+<g class="eyeR"><path d="M104 88Q99 81 92 81Q86 81 82.5 86Q86.5 93.5 94 93.5Q100 93.5 104 88Z" fill="#fff"/><g clip-path="url(#zer)"><ellipse cx="92.5" cy="87.2" rx="5.8" ry="7" fill="url(#ze)"/><ellipse cx="92.5" cy="87.6" rx="2.4" ry="3.6" fill="#1e0c02"/></g><circle cx="90.4" cy="84.6" r="2.1" fill="#fff"/><circle cx="95" cy="90" r=".9" fill="#fff"/>
+<path d="M107 87.5Q102.5 77.5 92 77.5Q83.5 77.5 80.5 85Q84.5 80.5 92 80.5Q100 80.5 104 88.5ZM107 87.5L114.5 82.8L104.5 85.6Z" fill="#1a0a10"/><path d="M101 92.6Q94 95.4 86.5 92.4" stroke="#1a0a10" stroke-width=".9" fill="none" opacity=".7"/></g>
+<path d="M56 73.5Q64 67.5 75 71.5M104 73.5Q96 67.5 85 71.5" stroke="#3a1420" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+<circle cx="99.5" cy="97" r=".95" fill="#3a1420"/>
+<path d="M80.8 97.5l-1.1 3 1.6.4" stroke="#d99b84" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+<path d="M74 106Q77 104.3 80 105.4Q83 104.3 86 106Q80 107.8 74 106Z" fill="#a51f3a"/><path d="M74.6 106.3Q80 111 85.4 106.3Q80 107.7 74.6 106.3Z" fill="#d23a57"/><ellipse cx="81.5" cy="108.4" rx="1.6" ry=".6" fill="#fff" opacity=".6"/>
+<ellipse cx="61" cy="99.5" rx="5.5" ry="2.3" fill="#ff8fa8" opacity=".35"/><ellipse cx="99" cy="99.5" rx="5.5" ry="2.3" fill="#ff8fa8" opacity=".35"/>
+<path d="M50.5 82Q42 108 48 128Q52 142 44 157Q58 151 58.5 134Q58.5 116 55.5 96ZM110 78Q118 104 113 124Q109 140 118 156Q104 152 102 134Q102 116 105 96Z" fill="url(#zhg)"/>
+<path d="M47 90Q40 36 82 29Q121 33 116 84Q112 61 98 51Q95 63 86 70Q81 62 74 57Q66 70 53 76Q50 82 47 90Z" fill="url(#zhg)"/>
+<path d="M60 44Q82 34 104 46" stroke="#d76b93" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><path d="M84 36Q100 44 108 66M76 40Q66 50 58 70M51 100Q52 120 48 140" stroke="#c4527a" stroke-width="1.1" fill="none" opacity=".6" stroke-linecap="round"/>
+<path d="M106 54l2.2 4.5 5 .7-3.6 3.4.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.4 5-.7z" fill="#f2c14e" stroke="#b8860b" stroke-width=".6"/>
 </g>
 <path class="ht h1" d="M146 30c-3-4-9-1-6 4l6 6 6-6c3-5-3-8-6-4z" fill="#ff6f9f"/><path class="ht h2" d="M22 64c-2.5-3.4-7.5-.8-5 3.4l5 5 5-5c2.5-4.2-2.5-6.8-5-3.4z" fill="#ffadcc"/></svg></button></div>
 
