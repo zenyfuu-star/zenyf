@@ -12,3 +12,5 @@ How to change the site:
 Roles: dev, boss (shown as GM), admin (read-only), pm (own sites only, no wages), workers (own work, clock-in). Permissions are enforced in `src/server.js`, not just hidden in the page.
 Owner's preferences: Chinese UI labels 日/夜 for light/dark; default language English; owner talks in Chinese.
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
+
+Planned but not started: see ROADMAP.md (photo + GPS clock-in for ~1000 workers). Only start when the owner asks.
