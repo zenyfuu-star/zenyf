@@ -215,7 +215,9 @@ textarea{min-height:220px;font-size:15px;line-height:1.4}
 #buddy.hop .bdy{animation:zhop .75s cubic-bezier(.3,1.6,.5,1)}
 @keyframes zhop{30%{transform:translateY(-14px) scale(1.04,.96)}60%{transform:translateY(0) scale(.95,1.05)}}
 #buddy .arm{transform-origin:128px 195px}
-#buddy.talk .arm{animation:zwave .45s ease-in-out 6 alternate}
+#buddy.talk .bdy{animation:zsway 2.6s ease-in-out infinite}
+#buddy.talk.hop .bdy{animation:zhop .75s cubic-bezier(.3,1.6,.5,1),zsway 2.6s ease-in-out .75s infinite}
+@keyframes zsway{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg)}70%{transform:rotate(2deg)}}
 @keyframes zwave{to{transform:rotate(-12deg)}}
 #buddy .eyes{transform-origin:80px 87px;animation:zblink 3.4s infinite}
 #buddy .happy{opacity:0}
@@ -398,7 +400,7 @@ input.dpi{color:transparent!important;caret-color:transparent;cursor:pointer;pad
 <div id="toast" role="status"></div>
 <div id="buddy" aria-live="polite"><div class="bub"><span class="nm">ZENI ✦</span><span id="bubTxt"></span><button class="bx" id="bubX" aria-label="Close">×</button></div><button class="bd" id="bdBtn" aria-label="Zeni"><svg viewBox="0 0 160 200" aria-hidden="true"><defs><linearGradient id="zhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#d99a26"/></linearGradient><radialGradient id="zk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#fff6ef"/><stop offset="1" stop-color="#ffe0cf"/></radialGradient><linearGradient id="ze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a4a"/><stop offset=".5" stop-color="#1aa5b8"/><stop offset="1" stop-color="#9af3ee"/></linearGradient><linearGradient id="zj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3270"/><stop offset="1" stop-color="#0c1838"/></linearGradient><linearGradient id="zhat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5ef"/></linearGradient><clipPath id="zel"><path d="M56 88Q59 78 67 78Q75 78 76.5 86Q74 96 66 97Q59 96 56 88Z"/></clipPath><clipPath id="zer"><path d="M104 88Q101 78 93 78Q85 78 83.5 86Q86 96 94 97Q101 96 104 88Z"/></clipPath></defs>
 <g class="bdy">
-<path d="M38 86Q34 30 80 26Q126 30 122 86Q123 128 134 170Q114 178 100 164H60Q46 178 26 170Q37 128 38 86Z" fill="#e2a838"/><path d="M34 120Q32 150 30 166M126 120Q128 150 130 166" stroke="#c98a1d" stroke-width="1.3" fill="none" opacity=".5"/>
+<path d="M37 90Q31 32 80 25Q129 32 123 90Q124 126 132 158Q124 154 120 166Q114 156 108 162L52 162Q46 156 40 166Q36 154 28 158Q36 126 37 90Z" fill="#dca234"/><path d="M38 112Q36 136 33 152M122 112Q124 136 127 152M44 130Q43 146 41 158M116 130Q117 146 119 158" stroke="#b97f17" stroke-width="1.1" fill="none" opacity=".55" stroke-linecap="round"/>
 <path d="M71 110L71 128Q80 133 89 128L89 110Z" fill="url(#zk)"/><path d="M70 110Q80 121 90 110L90 119Q80 127 70 119Z" fill="#f0bfa6" opacity=".7"/>
 <g transform="translate(0,-11)"><path d="M33 212Q32 166 52 151Q64 143 72 136L80 152L88 136Q96 143 108 151Q128 166 127 212Z" fill="url(#zj)"/>
 <path d="M72 136L80 162L88 136L84 135L80 147L76 135Z" fill="#fff"/><path d="M72 136L63 151L80 170M88 136L97 151L80 170" stroke="#e9bf4f" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
@@ -416,11 +418,10 @@ input.dpi{color:transparent!important;caret-color:transparent;cursor:pointer;pad
 <path d="M80.6 97.5l-1.2 3 1.8.4" stroke="#dba189" stroke-width="1.2" fill="none" stroke-linecap="round"/>
 <path d="M75.5 106Q80 110.5 84.5 106Q80 108.3 75.5 106Z" fill="#d9536a"/>
 <ellipse cx="60" cy="99.5" rx="6" ry="2.6" fill="#ff9cb5" opacity=".55"/><ellipse cx="100" cy="99.5" rx="6" ry="2.6" fill="#ff9cb5" opacity=".55"/>
-<path d="M50 78Q43 118 38 158Q48 152 53 134Q57 112 57 92ZM110 78Q117 118 122 158Q112 152 107 134Q103 112 103 92Z" fill="url(#zhg)"/><path d="M48 100Q45 126 43 148M112 100Q115 126 117 148" stroke="#c98a1d" stroke-width="1.1" fill="none" opacity=".5"/>
-<path d="M45 88Q40 36 80 31Q120 36 115 88Q113 72 106 62Q103 74 95 80Q97 68 90 59Q85 71 73 78Q77 66 72 57Q64 70 55 76Q50 80 45 88Z" fill="url(#zhg)"/>
-<path d="M64 62Q60 70 56 75M88 58Q90 68 94 78M76 56Q76 66 74 76" stroke="#c98a1d" stroke-width="1.2" fill="none" opacity=".55"/><path d="M58 42Q80 34 102 42" stroke="#fff6d0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+<path d="M50 80Q45 104 47 122Q48 138 41 152Q53 148 56.5 132Q59 112 56.5 92ZM110 80Q115 104 113 122Q112 138 119 152Q107 148 103.5 132Q101 112 103.5 92Z" fill="url(#zhg)"/><path d="M51 100Q51 120 48 140M109 100Q109 120 112 140" stroke="#c98a1d" stroke-width="1" fill="none" opacity=".5" stroke-linecap="round"/>
+<path d="M45 92Q40 38 80 31Q120 38 115 92Q112 77 106 68Q106 79 101 86Q99 72 92 63Q92 75 87 81Q84 69 78 61Q77 72 71 82Q70 69 66 63Q63 74 57 80Q56 71 55 65Q50 77 45 92Z" fill="url(#zhg)"/>
+<path d="M66 64Q64 72 60 77M92 64Q94 72 98 80M78 62Q77 70 74 78" stroke="#c98a1d" stroke-width="1.2" fill="none" opacity=".55"/><path d="M54 50Q80 40 106 50" stroke="#fff6d0" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-dasharray="9 4" opacity=".8"/>
 <g transform="rotate(-8 80 30)"><path d="M48 36Q50 6 80 5Q110 6 112 36Z" fill="url(#zhat)"/><path d="M80 5V36" stroke="#cfd6e3" stroke-width="3"/><path d="M42 36H118Q121 41 116 42.5H44Q39 41 42 36Z" fill="#e6ebf3"/><circle cx="66" cy="23" r="6" fill="#d4a531"/><path d="M63 20h6l-6 6h6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g>
-<g class="arm"><path d="M116 200Q115 178 124 162L137 167Q131 183 134 200Z" fill="url(#zj)"/><path d="M127.5 164C124.5 157 124 151 125 146.5L120.2 141C118.3 138.5 121.2 135.6 123.8 137.6L127.4 141.2L127.2 131.2C127.2 128.6 130.8 128.6 130.8 131.2L130.9 139.4L131.1 128.3C131.1 125.7 134.8 125.7 134.8 128.3L134.8 139.4L135.3 129.6C135.4 127.1 139 127.1 138.9 129.7L138.7 140.4L139.8 133.4C140.1 131.1 143.2 131.4 142.9 133.8L142.3 147.5C142.1 154.5 140.6 159.5 139.6 164Z" fill="url(#zk)" stroke="#e2ab93" stroke-width=".8" stroke-linejoin="round"/><path d="M128 151Q133 153.5 139 151" stroke="#e8b39c" stroke-width=".7" fill="none"/></g>
 </g>
 <path class="ht h1" d="M146 30c-3-4-9-1-6 4l6 6 6-6c3-5-3-8-6-4z" fill="#ff6f9f"/><path class="ht h2" d="M22 64c-2.5-3.4-7.5-.8-5 3.4l5 5 5-5c2.5-4.2-2.5-6.8-5-3.4z" fill="#ffadcc"/></svg></button></div>
 
