@@ -4,6 +4,26 @@
 
 const HTML = __HTML__;
 const LOGO_B64 = __LOGO__;
+const ICONS = __ICONS__;
+const MANIFEST = JSON.stringify({
+  name: 'Zenyf', short_name: 'Zenyf', id: '/', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+  background_color: '#05070d', theme_color: '#05070d', description: 'Crew schedule, attendance and wages',
+  icons: [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+});
+// Service worker: lets phones install Zenyf as an app. Pages always come from the network first
+// (so updates show at once); the last copy is kept only for when there is no signal.
+const SW = `const C='zenyf-app';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/icon-192.png','/logo.png'])).catch(()=>{}))});
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
+ if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put('/',cp));return res}).catch(()=>caches.match('/').then(x=>x||new Response('Offline',{status:503}))));return}
+ if(u.pathname.endsWith('.png'))e.respondWith(caches.match(r).then(x=>x||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})));
+});`;
 const SEED = __SEED__;
 
 const COLS = ['sites', 'workers', 'staff', 'days', 'punch', 'pending'];
@@ -416,6 +436,9 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith('/api/')) return await api(req, env, url);
+      if (ICONS[url.pathname]) return new Response(Uint8Array.from(atob(ICONS[url.pathname]), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
+      if (url.pathname === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+      if (url.pathname === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
       if (url.pathname === '/logo.png') return new Response(Uint8Array.from(atob(LOGO_B64), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
       return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' } });
     } catch (e) {
