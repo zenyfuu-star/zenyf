@@ -8,6 +8,7 @@ seed = json.loads((root/'src/seed.json').read_text(encoding='utf8'))
 icons = {'/'+n: base64.b64encode((root/'src'/n).read_bytes()).decode() for n in ['icon-192.png','icon-512.png','apple-touch-icon.png']}
 out = (src.replace('__HTML__', json.dumps(html, ensure_ascii=False))
           .replace('__ICONS__', json.dumps(icons))
+          .replace('__ZENAUDIO__', (root/'src/zeni-audio.json').read_text())
           .replace('__LOGO__', json.dumps(logo))
           .replace('__SEED__', json.dumps(seed, ensure_ascii=False)))
 def ascii_js(t):

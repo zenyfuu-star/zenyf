@@ -1,8 +1,9 @@
 // Zenyf — Cloudflare Worker (server side)
 // Needs one D1 database bound as DB. Tables are created automatically on first use.
-// __HTML__, __LOGO__ and __SEED__ are filled in by build.py.
+// Zeni v5
 
 const HTML = __HTML__;
+const ZEN_AUDIO = __ZENAUDIO__;
 const LOGO_B64 = __LOGO__;
 const ICONS = __ICONS__;
 const MANIFEST = JSON.stringify({
@@ -430,6 +431,19 @@ async function api(req, env, url) {
 
 export default {
   async fetch(req, env) {
+    const clip = new URL(req.url).pathname.match(/^\/zeni-v5\/([a-z]{2}\d+)\.mp3$/);
+    if(clip){
+      const data=ZEN_AUDIO[clip[1]];
+      if(!data)return new Response(null,{status:404});
+      const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      const headers={'Content-Type':'audio/mpeg','Cache-Control':'public,max-age=86400','Accept-Ranges':'bytes'};
+      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('Range')||'');
+      if(!range)return new Response(bytes,{headers});
+      const start=+range[1],end=range[2]?Math.min(+range[2],bytes.length-1):bytes.length-1;
+      if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.length}});
+      headers['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length;
+      return new Response(bytes.slice(start,end+1),{status:206,headers});
+    }
     if (!env.DB) return new Response('Zenyfuu: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
     ready = ready || init(env.DB).catch(e => { ready = null; throw e });
     await ready;
