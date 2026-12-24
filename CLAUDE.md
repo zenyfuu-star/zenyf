@@ -13,17 +13,23 @@ Pushing to `main` deploys automatically (Cloudflare Workers Builds runs `npx wra
 - Roles: boss (everything: teams, invite codes, wages, roles, reset PIN, deactivate), manager (dispatch, crew wall, alerts; no wages, no teams), worker (clock in/out, book tomorrow, confirm/absent, own pay).
 - Login: account ID + 6-digit PIN (PBKDF2 hashed). Sign-up: team invite code + face photo (200x200 JPEG in D1). Lockout 8 fails / 10 min.
 - First boss is created once on an empty database with a one-time setup code (only its sha256 is in server.js; the owner has the code). To issue a new code, change SETUP_HASH.
-- Tailwind comes from cdn.tailwindcss.com (v3, as in Gemini's design). For offline tests, /home/claude/twl/tw.js stands in for it (compiled from /opt/npm-tools/node_modules/tailwindcss v4).
+- Tailwind is compiled into the page by `tools/css.mjs` (called by build.py; needs /opt/npm-tools with tailwindcss v4 + esbuild). No CDN at run time: phones were slow because of it. New colour names must be added to the palette in tools/css.mjs. `slate-500` is not allowed for text.
 
 How to change the site:
 1. Edit `src/index.html` and/or `src/server.js`.
 2. `python3 build.py` writes `dist/worker.js` (all non-ASCII escaped).
-3. Test: `node --no-warnings test/dev.mjs /tmp/t.db` (fresh file) then `node test/api_test.mjs <SETUPCODE>`.
+3. Test, each on a fresh database file: `node --no-warnings test/dev.mjs /tmp/t.db` then `node test/api_test.mjs <SETUPCODE>`; and `test/dev.mjs /tmp/p.db` then `node --no-warnings test/pay_test.mjs <SETUPCODE> /tmp/p.db` (pay calculations). Changing the tables: raise SCHEMA_V in server.js.
 4. Commit, add a line to CHANGELOG.md, push to `main`, wait for the "Workers Builds: zenyf" check, then look at the live page.
 Owner preferences: talks in Chinese; default UI language English; 日/夜 for light/dark in Chinese. The roster-import button must stay 输入文字 / Input Text (owner's own wording).
 
 Features added 2026-12-24:
-- Payroll month (`GET /api/month?m=YYYY-MM`): pay list + attendance sheet; boss edits a day (`adjust`), pay rules in `z3_config` (`config`: otRate, hours, halfUnder). Managers get 403, workers only their own row.
+- Payroll month (`GET /api/month?m=YYYY-MM`): pay list + attendance sheet; boss edits a day (`adjust`). Managers get 403, workers only their own row.
+- Pay rules (`z3_pay`, action `setPay`): rate / ot / hours / half, each with a start day, for everyone, a team or a person. The lowest level that has a value wins, field by field; NULL = not set, -1 = go back to the level above (`followTeam`). `then` = second step that starts by itself. Past days keep the old numbers. Team moves are kept in `z3_member`. The old users.rate column is no longer read.
+- `pay` marks a month as paid (`z3_paid`, amount fixed; later changes show as a difference). It records only, no money is moved.
+- Clock-ins (`z3_shift`, action `punch` with op in/out): any number a day, no approval. A second one on another site or 2 h+ later is `extra` and notifies boss + manager. Open longer than 16 h = forgot to clock out (1 day, no OT, flagged). A call-out before 05:00 belongs to the day before. All hours of a day are added up, OT = total minus normal hours.
+- Install guide (`openInstall`): Android one-tap, iPhone pictures (Safari 26 needs ⋯ first), in-app browsers. Shown on the first visit, quiet for 7 days after. The invite code travels in the manifest start_url.
+- Sign-up form keeps its data in sessionStorage (`zfDraft`), never the PIN.
+- Bottom dock: the gold pill is dragged with the finger (`dock*` functions, spring in JS). Pop-ups: put them in `openModal`; it keeps them inside the visible screen. Use class `sheet-up` for bottom sheets.
 - Roster import from WhatsApp text (`parseRoster` / `matchRoster` in the page, `roster` action). It must keep reading Zenyf's own export.
 - Passkeys (`/api/pk/*`, tables z3_creds, z3_chal). Resetting a PIN or deactivating also deletes them.
 - 5 languages (zh/en/ms/bn/ur). ur is RTL; add `dir="auto"` where names are truncated. Dock uses its own short labels (`L.dock`).

@@ -11,34 +11,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zenyf" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#040711',
-            gold: {
-              200: '#f5dc93',
-              300: '#ebd07c',
-              400: '#e0b84c',
-              500: '#d4a531',
-              600: '#9c7112',
-            }
-          },
-          fontSize: { xs: ['13px', '18px'], sm: ['15px', '21px'] },
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <script>var installEvt = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (window.onInstallReady) onInstallReady(); });</script>
   <style>
     :root {
       --bg-obsidian: #040711;
@@ -57,7 +33,10 @@
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg-obsidian);
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
       color: #f8fafc;
       overflow-x: hidden;
       overscroll-behavior-y: none;
@@ -65,23 +44,21 @@
     }
 
     /* 深邃午夜黑曜石 + 蓝宝石/香槟金极光 + 细腻点阵网格 */
-    .luxury-canvas {
-      background-color: #040711;
+    .luxury-canvas { background-color: #040711; }
+    .luxury-canvas::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
       background-image:
         radial-gradient(ellipse 68% 46% at 12% 4%, rgba(37, 99, 235, 0.22) 0%, transparent 65%),
         radial-gradient(ellipse 56% 42% at 90% 10%, rgba(212, 165, 49, 0.16) 0%, transparent 62%),
         radial-gradient(ellipse 64% 48% at 50% 98%, rgba(15, 23, 42, 0.92) 0%, transparent 72%),
         radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
-      background-attachment: fixed;
     }
 
     /* 磨砂玻璃卡片 + 指针追踪聚光光晕 (--mx, --my) */
     .glass-card {
       position: relative;
       background: linear-gradient(165deg, rgba(16, 26, 48, 0.88) 0%, rgba(7, 13, 28, 0.93) 100%);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
       border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
@@ -147,17 +124,16 @@
       content: '';
       position: absolute;
       top: -50%;
-      left: -80%;
+      left: 0;
       width: 52%;
       height: 200%;
       background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.48) 50%, transparent 80%);
-      transform: rotate(18deg);
-      animation: goldSheen 4.4s infinite ease-in-out;
+      transform: translateX(-180%) rotate(18deg);
       pointer-events: none;
     }
     @keyframes goldSheen {
-      0%, 60% { left: -80%; }
-      100% { left: 150%; }
+      0%, 60% { transform: translateX(-180%) rotate(18deg); }
+      100% { transform: translateX(300%) rotate(18deg); }
     }
 
     /* 时尚触控弹簧按压与悬停发光 */
@@ -266,7 +242,7 @@
       0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop { animation: popIn 0.24s var(--ease) forwards; }
+    .animate-pop { animation: popIn 0.2s var(--ease) both; }
 
     @keyframes gapPulse {
       0%, 100% { border-color: rgba(249, 115, 22, 0.85); background: rgba(249, 115, 22, 0.14); }
@@ -293,6 +269,51 @@
       47% { transform: scaleY(0.1); }
     }
     .zeni-eye { transform-origin: center; animation: zeniBlink 3.5s infinite; }
+
+    /* 手机：能省的特效都省掉，滚动和按键才跟手 */
+    ::placeholder { color: #8291a9 !important; opacity: 1; }
+    button, label, .tactile { touch-action: manipulation; }
+    button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    @media (hover: hover) and (pointer: fine) { .btn-gold::after { animation: goldSheen 4.4s infinite ease-in-out; } }
+    @media (pointer: coarse) {
+      .glass-island { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(180deg, rgba(15, 24, 46, 0.97) 0%, rgba(6, 11, 24, 0.98) 100%); }
+      .emblem-float { animation: none; }
+      input, select, textarea { font-size: 16px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+    /* 屏幕安全区：刘海、状态栏、手势条都不挡内容 */
+    :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+    #auth-gate { min-height: 100vh; min-height: 100dvh; padding: calc(var(--sat) + 20px) 16px calc(var(--sab) + 28px); }
+    #app-shell { min-height: 100vh; min-height: 100dvh; }
+    #app-shell > header { margin-top: calc(var(--sat) + 10px); top: calc(var(--sat) + 10px); }
+    #app-main { padding-bottom: calc(var(--sab) + 116px); }
+    #status-strip { position: fixed; top: 0; left: 0; right: 0; height: var(--sat); background: #040711; z-index: 41; pointer-events: none; }
+    #dock-nav { position: fixed; z-index: 40; left: 8px; right: 8px; margin: 0 auto; max-width: 540px; bottom: calc(var(--sab) + 10px); }
+    #modal-root { top: var(--vt, 0px); bottom: auto; height: 100vh; height: var(--vh, 100dvh); padding: calc(var(--sat) + 12px) 12px calc(var(--sab) + 12px); overscroll-behavior: contain; }
+    #modal-root > div { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    #modal-root > div::-webkit-scrollbar { display: none; }
+    body.modal-open { overflow: hidden; }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sheet-up { animation: sheetUp .26s var(--ease) both; }
+    @media (max-width: 639px) { #modal-root > .sheet-up { align-self: flex-end; } }
+
+    /* 底部菜单：金色滑块跟着手指走（手感参数：Gemini） */
+    #bottom-dock { position: relative; display: flex; touch-action: none; -webkit-user-select: none; user-select: none; }
+    .dock-btn { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 2px; min-height: 54px; border-radius: 20px; color: #cbd5e1; transition: color .16s ease; }
+    .dock-btn svg { transition: transform .18s var(--spring); }
+    .dock-btn.is-on { color: #f5dc93; }
+    #bottom-dock.is-drag .dock-btn.is-on svg { transform: scale(1.22) translateY(-2px); }
+    #dock-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; border-radius: 20px; pointer-events: none; will-change: transform; background: linear-gradient(135deg, rgba(252, 231, 162, .26), rgba(212, 165, 49, .18)); border: 1px solid rgba(245, 220, 147, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); transition: border-color .16s ease, box-shadow .16s ease; }
+    #bottom-dock.is-drag #dock-pill { border-color: rgba(245, 220, 147, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 22px -2px rgba(212, 165, 49, .55); }
+
+    #ps-box .ps-num { font-size: 26px !important; line-height: 32px; }
+    /* 安装教学的示意图 */
+    @keyframes insRing { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+    .ins-hot { position: relative; }
+    .ins-hot::after { content: ''; position: absolute; inset: -5px; border-radius: 14px; border: 2px solid #f5dc93; animation: insRing 1.4s infinite var(--ease); }
+    @keyframes insDrop { 0%, 12% { transform: translateY(-46px); opacity: 0; } 34%, 88% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+    .ins-drop { animation: insDrop 2.6s infinite var(--spring); }
 
     /* 出勤表 */
     .still .animate-pop, .still.animate-pop { animation: none; }
@@ -339,39 +360,42 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+  <!-- Tailwind classes, compiled by tools/css.mjs during build.py -->
+  <style>__CSS__</style>
 </head>
 <body class="luxury-canvas font-sans antialiased selection:bg-gold-500/30 selection:text-gold-200">
 
   <!-- 全局 Toast -->
-  <div id="toast-root" class="fixed top-20 left-1/2 -translate-x-1/2 z-[80] w-[90%] max-w-md pointer-events-none flex flex-col gap-2 items-center"></div>
+  <div id="toast-root" style="top:calc(env(safe-area-inset-top, 0px) + 78px)" class="fixed inset-x-4 mx-auto z-[80] max-w-md pointer-events-none flex flex-col gap-2 items-center"></div>
 
   <!-- 隐藏的全局头像上传器 -->
   <input id="global-avatar-input" type="file" accept="image/*" capture="user" class="hidden" onchange="handleGlobalAvatarChange(event)" />
 
   <!-- ==================== 1. 登录与自助注册门户 ==================== -->
-  <section id="auth-gate" class="min-h-screen flex flex-col items-center justify-center p-4 py-10"></section>
+  <section id="auth-gate" class="flex flex-col items-center justify-center"></section>
 
   <!-- ==================== 2. 手机 & 电脑同步统一悬浮岛主框架 ==================== -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col items-center">
+  <div id="app-shell" class="hidden flex flex-col items-center">
+    <div id="status-strip"></div>
     <!-- 顶部悬浮磨砂胶囊导航栏 -->
-    <header class="sticky top-3 z-40 w-[calc(100%-24px)] max-w-[920px] mx-auto mt-3">
+    <header class="sticky z-40 w-[calc(100%-16px)] max-w-[920px] mx-auto">
       <div id="top-bar" class="glass-island rounded-full px-3 sm:px-4 h-14 flex items-center justify-between gap-2"></div>
     </header>
 
     <!-- 居中 920px 主内容画布 -->
-    <main id="app-main" class="w-full max-w-[920px] mx-auto px-3 sm:px-5 pt-5 pb-28 flex-1"></main>
+    <main id="app-main" class="w-full max-w-[920px] mx-auto px-3 sm:px-5 pt-4 flex-1"></main>
 
     <!-- 底部居中悬浮岛 Dock（手机 & 电脑完全一致） -->
-    <nav class="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-16px)] max-w-[540px]" style="bottom:calc(10px + env(safe-area-inset-bottom))">
-      <div id="bottom-dock" class="glass-island rounded-[24px] p-[5px] grid grid-flow-col auto-cols-fr gap-[2px]"></div>
+    <nav id="dock-nav">
+      <div id="bottom-dock" class="glass-island rounded-[24px] p-[5px]"></div>
     </nav>
   </div>
 
   <!-- 通用弹窗容器 -->
-  <div id="modal-root" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md"></div>
+  <div id="modal-root" class="fixed inset-x-0 z-[65] hidden items-center justify-center bg-black/80"></div>
 
   <!-- Zeni 3.1 被动纯视觉陪伴（无互动、无按钮、自动淡出） -->
-  <div id="zeni-companion" class="fixed bottom-24 right-4 z-30 flex items-end gap-2.5 zeni-hidden" aria-hidden="true">
+  <div id="zeni-companion" style="bottom:calc(env(safe-area-inset-bottom, 0px) + 88px)" class="fixed right-4 z-30 flex items-end gap-2.5 zeni-hidden" aria-hidden="true">
     <div id="zeni-msg" class="glass-island px-3.5 py-2 rounded-2xl rounded-br-sm text-xs text-slate-100 max-w-[210px] leading-snug"></div>
     <div class="zeni-breathe w-12 h-12 shrink-0 drop-shadow-[0_8px_16px_rgba(212,165,49,0.32)]">
       <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
@@ -1173,6 +1197,49 @@
       pkLogin: 'فنگر پرنٹ / چہرے سے لاگ ان', pkTitle: 'فنگر پرنٹ / چہرے سے لاگ ان', pkAdd: 'اس فون پر چالو کریں', pkNone: 'ابھی چالو نہیں', pkDel: 'ہٹائیں', pkOk: 'چالو ہو گیا۔ اگلی بار فنگر پرنٹ یا چہرے سے لاگ ان کریں۔', pkFail: 'چالو نہیں ہو سکا', pkLoginFail: 'نہیں ہوا۔ پہلے پن سے لاگ ان کریں، پھر "میرا" میں چالو کریں۔', pkGone: 'ہٹا دیا گیا', langPick: 'زبان چنیں', errValue: 'نمبر درست نہیں' };
     // Dock 短标签与出勤表图例
     for (const [k, v] of Object.entries({"zh": {"dock": {"dispatch": "排班", "wall": "团队", "alerts": "通知", "payroll": "薪资", "profile": "我的", "today": "打卡"}, "lgFull": "全天", "lgHalf": "半天", "lgOt": "加班", "lgOff": "休息", "lgAdj": "手动改过"}, "en": {"dock": {"dispatch": "Dispatch", "wall": "Crew", "alerts": "Alerts", "payroll": "Payroll", "profile": "Me", "today": "Clock"}, "lgFull": "Full day", "lgHalf": "Half day", "lgOt": "Overtime", "lgOff": "Off", "lgAdj": "Edited"}, "ms": {"dock": {"dispatch": "Jadual", "wall": "Kru", "alerts": "Notis", "payroll": "Gaji", "profile": "Profil", "today": "Hadir"}, "lgFull": "Sehari", "lgHalf": "Setengah hari", "lgOt": "Lebih masa", "lgOff": "Cuti", "lgAdj": "Diubah"}, "bn": {"dock": {"dispatch": "শিডিউল", "wall": "টিম", "alerts": "খবর", "payroll": "বেতন", "profile": "আমি", "today": "হাজিরা"}, "lgFull": "পুরো দিন", "lgHalf": "অর্ধেক দিন", "lgOt": "ওভারটাইম", "lgOff": "ছুটি", "lgAdj": "বদলানো"}, "ur": {"dock": {"dispatch": "شیڈول", "wall": "ٹیم", "alerts": "اطلاع", "payroll": "تنخواہ", "profile": "میرا", "today": "حاضری"}, "lgFull": "پورا دن", "lgHalf": "آدھا دن", "lgOt": "اوور ٹائم", "lgOff": "چھٹی", "lgAdj": "تبدیل شدہ"}})) Object.assign(I18N[k], v);
+    // 3.2：多次打卡、调薪、付薪、安装教学
+    for (const [k, v] of Object.entries({
+      zh: {
+        ckAgain: '再打卡', ckAgainSub: '紧急 / 加班', ckDone: (n, h) => `已完成 ${n} 段 · ${h} 小时`, ckNo: '不用等老板批准，打卡后会自动通知老板。', ckWhere: '在哪里做工？', ckOther: '其他地方', ckOtherPh: '地点名称', ckStart: x => `开始打卡 ${x}`, ckToday: '今日出勤', ckGap: h => `中间休息 ${h} 小时`, ckRun: '进行中', ckExtra: '紧急', ckMiss: '没打下班卡', ckSite: '今天站点', ckSure: x => `刚打卡 ${x} 分钟，现在要下班吗？`, ckYes: '确定下班', ckNoYet: '继续做工',
+        nExtraT: d => `紧急出勤 · ${d.name}`, nExtraM: d => `${d.time} 在 ${d.code || '其他地方'} 再次打卡`, nMissT: d => `${d.name} 忘记打下班卡`, nMissM: d => `${d.date.split('-').reverse().join('/')} 没有下班时间，请到出勤表核对`,
+        due: '待付金额', settled: '本月已结清', paidL: '已付', unpaidL: '未付', allL: '全部', ppl: n => `${n} 人`, markPaid: '标记已付', paidToast: (n, x) => `${n} 已标记付 ${x}`, undo: '撤销', topUp: x => `补 ${x}`, over: x => `多付 ${x}`, errChanged: '数字刚更新，请再看一次', raise: '调薪', ownTag: '专属', nextL: '下次自动调整', setRate: '设日薪', howCalc: '怎么算的', seeDays: '看出勤', curRule: '现在的规则',
+        rateF: '日薪', otF: '加班每小时', hoursF: '每天正常工时', halfF: '少于几小时算半天', halfNote: '填 0 = 不自动算半天', fromWhen: '从哪天开始', fromStart: '从头开始', nextM: '下月 1 日', pickD: '选日期', pastSafe: '之前的薪水不会变', laterQ: '之后自动再调整', laterWhen: '多久以后', wkN: n => `${n} 周后`, laterTo: '到时变成', fromD: d => `${d} 起`, backTeam: '跟回团队', whose: '要改谁的规则？', defAll: '全部人（默认）', teamsL: '团队', ownL: '个人专属', planned: '已设定的调整', del: '删除', noChange: '还没有改动', orig: '原', dateBad: '日期不对', wasSaved: '已保存，会自动计算', nobody: '没有队员',
+        errPhoto: '读不到这张照片，请再拍一次', errNoShift: '没有进行中的打卡',
+        insT: '装到手机桌面', insSub: '像 App 一样，一点就开', insBtn: '一键安装', insDots: '点 ⋯', insShare: '点分享', insAdd: '添加到主屏幕', insMenu: '点菜单 ⋮', insOut: '用浏览器打开', insCopy: '复制网址', insCopied: '已复制，请到浏览器粘贴', insLater: '以后再说', insOk: '知道了', insDone: '安装好了，请从手机桌面打开',
+      },
+      en: {
+        ckAgain: 'Clock In Again', ckAgainSub: 'Urgent / extra', ckDone: (n, h) => `${n} shift${n > 1 ? 's' : ''} done · ${h} h`, ckNo: 'No approval needed. Your boss is told automatically.', ckWhere: 'Where are you working?', ckOther: 'Other place', ckOtherPh: 'Place name', ckStart: x => `Clock in ${x}`, ckToday: "Today's Shifts", ckGap: h => `${h} h break`, ckRun: 'Now', ckExtra: 'Urgent', ckMiss: 'No clock-out', ckSite: "Today's site", ckSure: x => `You clocked in ${x} min ago. Clock out now?`, ckYes: 'Clock Out', ckNoYet: 'Keep Working',
+        nExtraT: d => `Urgent work · ${d.name}`, nExtraM: d => `Clocked in again at ${d.time}, ${d.code || 'other place'}`, nMissT: d => `${d.name} forgot to clock out`, nMissM: d => `No clock-out on ${d.date.split('-').reverse().join('/')}. Please check the attendance sheet.`,
+        due: 'To Pay', settled: 'All paid this month', paidL: 'Paid', unpaidL: 'Unpaid', allL: 'All', ppl: n => `${n} ${n === 1 ? 'person' : 'people'}`, markPaid: 'Mark paid', paidToast: (n, x) => `${n} marked as paid ${x}`, undo: 'Undo', topUp: x => `Add ${x}`, over: x => `Over by ${x}`, errChanged: 'The amount just changed. Please check again.', raise: 'Change Pay', ownTag: 'Personal', nextL: 'Next change', setRate: 'Set wage', howCalc: 'How it adds up', seeDays: 'Attendance', curRule: 'Pay now',
+        rateF: 'Daily wage', otF: 'Overtime per hour', hoursF: 'Normal hours per day', halfF: 'Half day if under (hours)', halfNote: '0 = never automatic', fromWhen: 'Starts from', fromStart: 'Beginning', nextM: '1st next month', pickD: 'Pick date', pastSafe: 'Earlier pay stays the same', laterQ: 'Change again later', laterWhen: 'After', wkN: n => `${n} week${n > 1 ? 's' : ''}`, laterTo: 'Then change to', fromD: d => `From ${d}`, backTeam: 'Follow team', whose: 'Whose pay rules?', defAll: 'Everyone (default)', teamsL: 'Teams', ownL: 'Personal', planned: 'Changes set', del: 'Delete', noChange: 'Nothing changed yet', orig: 'Was', dateBad: 'Please check the date', wasSaved: 'Saved. Pay is worked out for you.', nobody: 'No crew',
+        errPhoto: 'Cannot read this photo. Please take it again.', errNoShift: 'You are not clocked in',
+        insT: 'Add to Home Screen', insSub: 'Opens like an app, one tap', insBtn: 'Install', insDots: 'Tap ⋯', insShare: 'Tap Share', insAdd: 'Add to Home Screen', insMenu: 'Tap menu ⋮', insOut: 'Open in browser', insCopy: 'Copy link', insCopied: 'Copied. Paste it in your browser.', insLater: 'Later', insOk: 'Got it', insDone: 'Installed. Open it from your home screen.',
+      },
+      ms: {
+        ckAgain: 'Daftar Lagi', ckAgainSub: 'Kecemasan / tambahan', ckDone: (n, h) => `${n} syif siap · ${h} jam`, ckNo: 'Tidak perlu kelulusan. Bos dimaklumkan secara automatik.', ckWhere: 'Bekerja di mana?', ckOther: 'Tempat lain', ckOtherPh: 'Nama tempat', ckStart: x => `Daftar masuk ${x}`, ckToday: 'Syif Hari Ini', ckGap: h => `Rehat ${h} jam`, ckRun: 'Sekarang', ckExtra: 'Kecemasan', ckMiss: 'Tiada daftar keluar', ckSite: 'Tapak hari ini', ckSure: x => `Anda daftar masuk ${x} minit lalu. Daftar keluar sekarang?`, ckYes: 'Daftar Keluar', ckNoYet: 'Terus Bekerja',
+        nExtraT: d => `Kerja kecemasan · ${d.name}`, nExtraM: d => `Daftar masuk lagi pada ${d.time}, ${d.code || 'tempat lain'}`, nMissT: d => `${d.name} lupa daftar keluar`, nMissM: d => `Tiada masa keluar pada ${d.date.split('-').reverse().join('/')}. Sila semak jadual kehadiran.`,
+        due: 'Perlu Dibayar', settled: 'Semua sudah dibayar', paidL: 'Dibayar', unpaidL: 'Belum', allL: 'Semua', ppl: n => `${n} orang`, markPaid: 'Tanda dibayar', paidToast: (n, x) => `${n} ditanda dibayar ${x}`, undo: 'Batal', topUp: x => `Tambah ${x}`, over: x => `Lebih ${x}`, errChanged: 'Jumlah baru berubah. Sila semak semula.', raise: 'Ubah Gaji', ownTag: 'Peribadi', nextL: 'Perubahan seterusnya', setRate: 'Tetapkan gaji', howCalc: 'Cara kiraan', seeDays: 'Kehadiran', curRule: 'Gaji sekarang',
+        rateF: 'Gaji sehari', otF: 'Lebih masa sejam', hoursF: 'Jam biasa sehari', halfF: 'Separuh hari jika kurang (jam)', halfNote: '0 = tidak automatik', fromWhen: 'Bermula dari', fromStart: 'Dari awal', nextM: '1hb bulan depan', pickD: 'Pilih tarikh', pastSafe: 'Gaji sebelum ini tidak berubah', laterQ: 'Ubah lagi kemudian', laterWhen: 'Selepas', wkN: n => `${n} minggu`, laterTo: 'Kemudian jadi', fromD: d => `Mulai ${d}`, backTeam: 'Ikut pasukan', whose: 'Peraturan gaji siapa?', defAll: 'Semua (asal)', teamsL: 'Pasukan', ownL: 'Peribadi', planned: 'Perubahan ditetapkan', del: 'Padam', noChange: 'Belum ada perubahan', orig: 'Asal', dateBad: 'Sila semak tarikh', wasSaved: 'Disimpan. Gaji dikira automatik.', nobody: 'Tiada pekerja',
+        errPhoto: 'Foto tidak dapat dibaca. Sila ambil semula.', errNoShift: 'Anda belum daftar masuk',
+        insT: 'Letak di Skrin Utama', insSub: 'Buka seperti aplikasi, satu tekan', insBtn: 'Pasang', insDots: 'Tekan ⋯', insShare: 'Tekan Kongsi', insAdd: 'Tambah ke Skrin Utama', insMenu: 'Tekan menu ⋮', insOut: 'Buka di pelayar', insCopy: 'Salin pautan', insCopied: 'Disalin. Tampal di pelayar.', insLater: 'Nanti', insOk: 'Faham', insDone: 'Sudah dipasang. Buka dari skrin utama.',
+      },
+      bn: {
+        ckAgain: 'আবার হাজিরা', ckAgainSub: 'জরুরি / বাড়তি কাজ', ckDone: (n, h) => `${n} শিফট শেষ · ${h} ঘণ্টা`, ckNo: 'অনুমতি লাগবে না। বসকে নিজে থেকেই জানানো হবে।', ckWhere: 'কোথায় কাজ করছেন?', ckOther: 'অন্য জায়গা', ckOtherPh: 'জায়গার নাম', ckStart: x => `হাজিরা শুরু ${x}`, ckToday: 'আজকের শিফট', ckGap: h => `মাঝে ${h} ঘণ্টা বিরতি`, ckRun: 'চলছে', ckExtra: 'জরুরি', ckMiss: 'ছুটির হাজিরা নেই', ckSite: 'আজকের সাইট', ckSure: x => `${x} মিনিট আগে হাজিরা দিয়েছেন। এখন ছুটি নেবেন?`, ckYes: 'ছুটি নিন', ckNoYet: 'কাজ চালিয়ে যান',
+        nExtraT: d => `জরুরি কাজ · ${d.name}`, nExtraM: d => `${d.time} এ আবার হাজিরা, ${d.code || 'অন্য জায়গা'}`, nMissT: d => `${d.name} ছুটির হাজিরা দিতে ভুলেছেন`, nMissM: d => `${d.date.split('-').reverse().join('/')} তারিখে ছুটির সময় নেই। হাজিরা শিট দেখুন।`,
+        due: 'দিতে হবে', settled: 'এ মাসে সব দেওয়া হয়েছে', paidL: 'দেওয়া', unpaidL: 'বাকি', allL: 'সব', ppl: n => `${n} জন`, markPaid: 'দেওয়া হলো', paidToast: (n, x) => `${n} কে ${x} দেওয়া হয়েছে`, undo: 'ফেরান', topUp: x => `আরও ${x}`, over: x => `বেশি ${x}`, errChanged: 'টাকার অঙ্ক এইমাত্র বদলেছে। আবার দেখুন।', raise: 'বেতন বদল', ownTag: 'ব্যক্তিগত', nextL: 'পরের বদল', setRate: 'মজুরি দিন', howCalc: 'হিসাব', seeDays: 'হাজিরা', curRule: 'এখনকার বেতন',
+        rateF: 'দৈনিক মজুরি', otF: 'ওভারটাইম প্রতি ঘণ্টা', hoursF: 'দিনে স্বাভাবিক ঘণ্টা', halfF: 'এর কম হলে অর্ধেক দিন (ঘণ্টা)', halfNote: '0 = নিজে থেকে নয়', fromWhen: 'কবে থেকে', fromStart: 'শুরু থেকে', nextM: 'আগামী মাসের ১', pickD: 'তারিখ বাছুন', pastSafe: 'আগের বেতন বদলাবে না', laterQ: 'পরে আবার বদলাবে', laterWhen: 'কত পরে', wkN: n => `${n} সপ্তাহ`, laterTo: 'তখন হবে', fromD: d => `${d} থেকে`, backTeam: 'টিমের নিয়ম', whose: 'কার বেতনের নিয়ম?', defAll: 'সবাই (সাধারণ)', teamsL: 'টিম', ownL: 'ব্যক্তিগত', planned: 'ঠিক করা বদল', del: 'মুছুন', noChange: 'এখনও বদল নেই', orig: 'আগে', dateBad: 'তারিখ দেখুন', wasSaved: 'সংরক্ষিত। হিসাব নিজে হবে।', nobody: 'কর্মী নেই',
+        errPhoto: 'ছবি পড়া যাচ্ছে না। আবার তুলুন।', errNoShift: 'আপনার হাজিরা চালু নেই',
+        insT: 'হোম স্ক্রিনে রাখুন', insSub: 'অ্যাপের মতো এক চাপে খুলুন', insBtn: 'ইনস্টল', insDots: '⋯ চাপুন', insShare: 'শেয়ার চাপুন', insAdd: 'হোম স্ক্রিনে যোগ', insMenu: 'মেনু ⋮ চাপুন', insOut: 'ব্রাউজারে খুলুন', insCopy: 'লিংক কপি', insCopied: 'কপি হয়েছে। ব্রাউজারে পেস্ট করুন।', insLater: 'পরে', insOk: 'বুঝেছি', insDone: 'ইনস্টল হয়েছে। হোম স্ক্রিন থেকে খুলুন।',
+      },
+      ur: {
+        ckAgain: 'دوبارہ حاضری', ckAgainSub: 'ہنگامی / اضافی کام', ckDone: (n, h) => `${n} شفٹ مکمل · ${h} گھنٹے`, ckNo: 'اجازت کی ضرورت نہیں۔ باس کو خود اطلاع ہو جائے گی۔', ckWhere: 'کہاں کام کر رہے ہیں؟', ckOther: 'دوسری جگہ', ckOtherPh: 'جگہ کا نام', ckStart: x => `حاضری لگائیں ${x}`, ckToday: 'آج کی شفٹیں', ckGap: h => `${h} گھنٹے کا وقفہ`, ckRun: 'جاری', ckExtra: 'ہنگامی', ckMiss: 'چھٹی کی حاضری نہیں', ckSite: 'آج کی سائٹ', ckSure: x => `آپ نے ${x} منٹ پہلے حاضری لگائی۔ ابھی چھٹی کریں؟`, ckYes: 'چھٹی کریں', ckNoYet: 'کام جاری رکھیں',
+        nExtraT: d => `ہنگامی کام · ${d.name}`, nExtraM: d => `${d.time} پر دوبارہ حاضری، ${d.code || 'دوسری جگہ'}`, nMissT: d => `${d.name} چھٹی کی حاضری بھول گئے`, nMissM: d => `${d.date.split('-').reverse().join('/')} کو چھٹی کا وقت نہیں۔ حاضری شیٹ دیکھیں۔`,
+        due: 'ادا کرنا ہے', settled: 'اس ماہ سب ادا ہو گیا', paidL: 'ادا شدہ', unpaidL: 'باقی', allL: 'سب', ppl: n => `${n} افراد`, markPaid: 'ادا ہو گیا', paidToast: (n, x) => `${n} کو ${x} ادا`, undo: 'واپس', topUp: x => `مزید ${x}`, over: x => `${x} زیادہ`, errChanged: 'رقم ابھی بدلی ہے۔ دوبارہ دیکھیں۔', raise: 'تنخواہ بدلیں', ownTag: 'ذاتی', nextL: 'اگلی تبدیلی', setRate: 'اجرت لکھیں', howCalc: 'حساب', seeDays: 'حاضری', curRule: 'موجودہ تنخواہ',
+        rateF: 'روزانہ اجرت', otF: 'اوور ٹائم فی گھنٹہ', hoursF: 'دن کے عام گھنٹے', halfF: 'اس سے کم ہو تو آدھا دن (گھنٹے)', halfNote: '0 = خودکار نہیں', fromWhen: 'کب سے', fromStart: 'شروع سے', nextM: 'اگلے ماہ کی 1', pickD: 'تاریخ چنیں', pastSafe: 'پچھلی تنخواہ نہیں بدلے گی', laterQ: 'بعد میں پھر بدلے', laterWhen: 'کتنے بعد', wkN: n => `${n} ہفتے`, laterTo: 'تب ہو جائے', fromD: d => `${d} سے`, backTeam: 'ٹیم کے مطابق', whose: 'کس کے اصول؟', defAll: 'سب (عام)', teamsL: 'ٹیمیں', ownL: 'ذاتی', planned: 'طے شدہ تبدیلیاں', del: 'ہٹائیں', noChange: 'ابھی کچھ نہیں بدلا', orig: 'پہلے', dateBad: 'تاریخ دیکھیں', wasSaved: 'محفوظ۔ حساب خود ہوگا۔', nobody: 'کوئی کارکن نہیں',
+        errPhoto: 'تصویر نہیں کھل رہی۔ دوبارہ لیں۔', errNoShift: 'آپ کی حاضری چالو نہیں',
+        insT: 'ہوم اسکرین پر رکھیں', insSub: 'ایپ کی طرح ایک ٹچ میں کھولیں', insBtn: 'انسٹال', insDots: '⋯ دبائیں', insShare: 'شیئر دبائیں', insAdd: 'ہوم اسکرین میں شامل', insMenu: 'مینو ⋮ دبائیں', insOut: 'براؤزر میں کھولیں', insCopy: 'لنک کاپی', insCopied: 'کاپی ہو گیا۔ براؤزر میں پیسٹ کریں۔', insLater: 'بعد میں', insOk: 'ٹھیک ہے', insDone: 'انسٹال ہو گیا۔ ہوم اسکرین سے کھولیں۔',
+      },
+    })) Object.assign(I18N[k], v);
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1221,21 +1288,18 @@
     }
 
     function compressPhoto(file, cb) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 200;
-          canvas.height = 200;
-          const ctx = canvas.getContext('2d');
-          const s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 200, 200);
-          cb(canvas.toDataURL('image/jpeg', 0.82));
-        };
-        img.src = ev.target.result;
+      const url = URL.createObjectURL(file), img = new Image(); // object URL: a 12 MP photo must not be copied into memory as text
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 200;
+        canvas.height = 200;
+        const s = Math.min(img.naturalWidth, img.naturalHeight);
+        canvas.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 200, 200);
+        URL.revokeObjectURL(url);
+        cb(canvas.toDataURL('image/jpeg', 0.82));
       };
-      reader.readAsDataURL(file);
+      img.onerror = () => { URL.revokeObjectURL(url); showToast(t().errPhoto, 'orange') };
+      img.src = url;
     }
 
     /**
@@ -1261,8 +1325,6 @@
       wallOnlyNew: false,
       signupAvatar: '',
       avatarEditTargetId: null,
-      clockedIn: false,
-      clockInTime: null,
       hasPromptedBooking: false,
       busy: false,
       teams: [],
@@ -1303,6 +1365,8 @@
         else if (n.kind === 'absent') { out.title[lg] = L.nAbsentT(d); out.msg[lg] = L.nAbsentM(d) }
         else if (n.kind === 'joined') { out.title[lg] = L.nJoinedT(d); out.msg[lg] = L.nJoinedM(d) }
         else if (n.kind === 'note') { out.title[lg] = L.nNoteT(d); out.msg[lg] = L.nNoteM(d) }
+        else if (n.kind === 'extra') { out.title[lg] = L.nExtraT(d); out.msg[lg] = L.nExtraM(d) }
+        else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
         else { out.title[lg] = n.kind; out.msg[lg] = '' }
       }
       return out;
@@ -1319,7 +1383,7 @@
         const a = asg.get(u.id) || {};
         return {
           id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : u.role === 'boss' ? t().roleBoss : t().roleManager)),
-          phone: esc(u.phone), rate: u.rate || 0, isNew: u.isNew,
+          phone: esc(u.phone), isNew: u.isNew,
           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
         };
@@ -1332,10 +1396,8 @@
       }));
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
-        return { id: n.id, role: state.user.role, type: n.kind === 'gap' || n.kind === 'absent' ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
+        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
       });
-      state.clockedIn = !!(r.punch && r.punch.in && !r.punch.out);
-      state.clockInTime = r.punch && r.punch.in ? fmtTime(r.punch.in) : null;
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
         if (!dragState && m.classList.contains('hidden')) location.reload();
@@ -1355,7 +1417,7 @@
 
     function errText(e) {
       const L = t();
-      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
+      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
     }
 
     async function loadState() {
@@ -1432,6 +1494,7 @@
     });
 
     document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
       const card = e.target.closest('.glass-card');
       if (!card) return;
       const rect = card.getBoundingClientRect();
@@ -1476,7 +1539,7 @@
         </div>`);
     }
 
-    function showToast(message, type = 'gold') {
+    function showToast(message, type = 'gold', action) {
       const root = document.getElementById('toast-root');
       const styles = {
         gold: 'border-gold-400/50 text-gold-200',
@@ -1486,13 +1549,20 @@
       const el = document.createElement('div');
       el.className = `pointer-events-auto glass-island px-4 py-2.5 rounded-full border text-xs sm:text-sm font-semibold flex items-center gap-2 animate-pop ${styles[type] || styles.gold}`;
       el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${message}</span>`;
+      if (action) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tactile ms-1 px-3 h-8 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
+        b.onclick = () => { el.remove(); action.run() };
+        el.appendChild(b);
+      }
+      while (root.firstChild) root.firstChild.remove();
       root.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(-8px)';
         el.style.transition = 'all 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 2800);
+      }, action ? 5000 : 2800);
     }
 
     let zeniTimer = null;
@@ -1517,6 +1587,7 @@
     function renderAll() {
       const gate = document.getElementById('auth-gate');
       const shell = document.getElementById('app-shell');
+      if (state.isLoggedIn === shell.classList.contains('hidden')) window.scrollTo(0, 0);
       if (!state.isLoggedIn) {
         gate.classList.remove('hidden');
         shell.classList.add('hidden');
@@ -1574,6 +1645,7 @@
             <button type="submit" class="tactile btn-gold w-full py-3.5 rounded-2xl font-bold text-sm">${L.setupBtn}</button>
           </form>
         </div>`;
+        fillDraft();
         return;
       }
 
@@ -1602,7 +1674,7 @@
           ` : `
             <form onsubmit="handleSignup(event)" class="space-y-3.5">
               <div class="flex flex-col items-center py-1">
-                <label for="su-avatar-file" class="tactile relative w-24 h-24 rounded-full bg-black/50 border-2 border-dashed border-gold-400/65 flex items-center justify-center overflow-hidden cursor-pointer">
+                <label for="su-avatar-file" id="su-face" class="tactile relative w-24 h-24 rounded-full bg-black/50 border-2 border-dashed border-gold-400/65 flex items-center justify-center overflow-hidden cursor-pointer">
                   ${state.signupAvatar
                     ? `<img src="${state.signupAvatar}" class="w-full h-full object-cover" />`
                     : `<div class="text-center px-2"><svg class="w-7 h-7 text-gold-300 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-[11px] font-semibold text-gold-200">${L.uploadFace}</span></div>`}
@@ -1634,13 +1706,31 @@
           `}
         </div>
       `;
-      if (!isLogin && state.inviteCode) checkInviteInput();
+      fillDraft();
+      if (!isLogin && (state.inviteCode || val('su-invite'))) checkInviteInput();
     }
     function onSignupPhoto(e) {
       const f = e.target.files && e.target.files[0];
+      e.target.value = '';
       if (!f) return;
-      compressPhoto(f, (url) => { state.signupAvatar = url; renderAuthGate(); });
+      compressPhoto(f, (url) => {
+        state.signupAvatar = url; saveDraft();
+        const el = document.getElementById('su-face'); if (el) el.innerHTML = `<img src="${url}" class="w-full h-full object-cover" />`; // only the circle changes, the form stays
+      });
     }
+    // What was typed on the sign-in / sign-up page survives the camera, a language change and even a page reload.
+    // PINs stay in memory only and are never written to storage.
+    const draft = { v: {} };
+    const DRAFT_KEEP = ['su-invite', 'su-name', 'su-acc', 'su-phone'];
+    function saveDraft() {
+      try { sessionStorage.setItem('zfDraft', JSON.stringify({ ts: Date.now(), tab: state.authTab, photo: state.signupAvatar, v: Object.fromEntries(DRAFT_KEEP.map(k => [k, draft.v[k] || ''])) })) } catch (_) {}
+    }
+    function loadDraft() {
+      try { const d = JSON.parse(sessionStorage.getItem('zfDraft') || 'null'); if (!d || Date.now() - d.ts > 36e5) return; Object.assign(draft.v, d.v); state.signupAvatar = d.photo || ''; state.authTab = d.tab || state.authTab; if (d.v['su-invite']) state.inviteCode = d.v['su-invite'].toUpperCase() } catch (_) {}
+    }
+    function clearDraft() { draft.v = {}; state.signupAvatar = ''; try { sessionStorage.removeItem('zfDraft') } catch (_) {} }
+    document.getElementById('auth-gate').addEventListener('input', (e) => { if (e.target.id && e.target.type !== 'file') { draft.v[e.target.id] = e.target.value; if (e.target.id.startsWith('su-')) saveDraft() } });
+    const fillDraft = () => document.querySelectorAll('#auth-gate input').forEach(el => { if (el.type !== 'file' && draft.v[el.id]) el.value = draft.v[el.id] });
 
 
     let inviteTimer = null;
@@ -1662,15 +1752,21 @@
     }
     const val = (id) => (document.getElementById(id)?.value || '').trim();
 
+    function once(form) { // one press = one request, even with a shaky thumb
+      if (form.dataset.busy) return false;
+      form.dataset.busy = '1'; setTimeout(() => { delete form.dataset.busy }, 1500);
+      return true;
+    }
     async function handleSignup(e) {
       e.preventDefault();
+      if (!once(e.target)) return;
       const L = t();
-      if (!state.signupAvatar) { showToast(L.errImage, 'orange'); return; }
+      if (!state.signupAvatar) { showToast(L.errImage, 'orange'); document.getElementById('su-face').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       const pin = val('su-pin'), pin2 = val('su-pin2');
       if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); return; }
       try {
         const r = await api('/api/signup', { invite: val('su-invite').toUpperCase(), name: val('su-name'), acc: val('su-acc'), phone: val('su-phone'), pin, avatar: state.signupAvatar });
-        state.signupAvatar = '';
+        clearDraft();
         showToast(L.toastSignedUp(esc(r.team)), 'green');
         await enterWorkspace();
       } catch (err) { showToast(errText(err), 'orange') }
@@ -1678,6 +1774,7 @@
 
     async function handleSetup(e) {
       e.preventDefault();
+      if (!once(e.target)) return;
       const L = t();
       const pin = val('st-pin'), pin2 = val('st-pin2');
       if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); return; }
@@ -1689,20 +1786,23 @@
     }
     async function handleLogin(e) {
       e.preventDefault();
+      if (!once(e.target)) return;
       try {
         await api('/api/login', { acc: val('li-acc'), pin: val('li-pin') });
+        clearDraft();
         await enterWorkspace();
       } catch (err) { showToast(errText(err), 'orange') }
     }
 
     async function enterWorkspace() {
       state.currentTab = 'dispatch';
+      LS.set('zfKnown', '1');
       try { await loadState() } catch (err) { showToast(errText(err), 'orange'); return }
       renderAll();
       showZeni(t().zeniWelcome(loc(state.user.name)));
       if (state.user.role === 'worker' && !state.hasPromptedBooking && state.raw.availTomorrow === null) {
         state.hasPromptedBooking = true;
-        setTimeout(() => openBookingModal(), 450);
+        if (modalOpen()) afterModal = openBookingModal; else setTimeout(() => { if (modalOpen()) afterModal = openBookingModal; else openBookingModal() }, 450);
       }
     }
     async function signOut() {
@@ -1821,25 +1921,118 @@
         ];
       }
 
-      document.getElementById('bottom-dock').innerHTML = items.map(item => {
-        const active = state.currentTab === item.id;
-        return `
-          <button type="button" onclick="switchTab('${item.id}')" class="tactile relative min-w-0 flex flex-col items-center justify-center gap-[3px] py-[7px] px-[2px] rounded-[18px] transition-all ${active ? 'btn-gold' : 'text-slate-300 hover:text-white'}">
-            <div class="relative">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/>
-              </svg>
-              ${item.badge > 0 && !active ? `<span class="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">${item.badge}</span>` : ''}
-            </div>
+      const box = document.getElementById('bottom-dock'), key = role + '|' + state.lang + '|' + items.length;
+      dock.items = items.map(x => x.id);
+      if (dock.key !== key || !box.firstChild) {
+        dock.key = key;
+        box.innerHTML = items.map(item => `
+          <button type="button" class="dock-btn" data-tab="${item.id}" onclick="dockTap('${item.id}')">
+            <span class="relative">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>
+              <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] leading-[17px] text-center font-bold"></span>
+            </span>
             <span class="dock-label">${(L.dock || {})[item.id === 'dispatch' && role === 'worker' ? 'today' : item.id] || item.label}</span>
-          </button>
-        `;
-      }).join('');
+          </button>`).join('') + '<div id="dock-pill" aria-hidden="true"></div>';
+        dock.pos = null;
+      }
+      items.forEach((item, k) => {
+        const b = box.children[k].querySelector('.dock-badge'), on = item.badge > 0 && state.currentTab !== item.id;
+        b.classList.toggle('hidden', !on); b.textContent = item.badge > 99 ? '99+' : item.badge || '';
+      });
+      if (!dock.drag) dockTo(dock.items.indexOf(state.currentTab));
     }
+
+    // ---- the sliding gold pill: follows the finger, ticks on every icon, springs into place ----
+    const dock = { items: [], key: '', pos: null, vel: 0, target: 0, w: 0, drag: null, raf: 0, on: -1 };
+    const buzz = (ms) => { if (navigator.vibrate) { try { navigator.vibrate(ms) } catch (_) {} } };
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dockBtns = () => [...document.querySelectorAll('#bottom-dock .dock-btn')];
+    function dockLight(i) {
+      if (dock.on === i && dockBtns()[i] && dockBtns()[i].classList.contains('is-on')) return;
+      dock.on = i;
+      dockBtns().forEach((b, k) => { b.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current') });
+    }
+    function dockTo(i, jump) {
+      const b = dockBtns()[i], pill = document.getElementById('dock-pill');
+      if (!b || !pill) return;
+      dock.w = b.offsetWidth; dock.target = b.offsetLeft; pill.style.width = dock.w + 'px';
+      dockLight(i);
+      if (dock.pos == null || jump || calm) { dock.pos = dock.target; dock.vel = 0; dockPaint() } else dockRun();
+    }
+    function dockPaint() {
+      const pill = document.getElementById('dock-pill'); if (!pill) return;
+      const v = Math.min(1.6, Math.abs(dock.vel) / 1000), d = !!(dock.drag && dock.drag.on);
+      dock.lift = (dock.lift || 0) + ((d ? 1 : 0) - (dock.lift || 0)) * 0.25;
+      const l = dock.lift, sx = 1 + 0.06 * l + Math.min(v * 0.08, 0.14), sy = 1 + 0.1 * l - Math.min(v * 0.04, 0.07);
+      pill.style.transform = `translate3d(${dock.pos.toFixed(2)}px,0,0) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    }
+    function dockRun() {
+      if (dock.raf) return;
+      let last = performance.now();
+      const step = (now) => {
+        let dt = Math.min(0.032, (now - last) / 1000); last = now;
+        const free = !(dock.drag && dock.drag.on);
+        for (let left = dt; left > 0; left -= 0.004) { // small steps keep the spring stable on slow phones
+          const h = Math.min(0.004, left), k = free ? 494 : 1500, c = free ? 33 : 74;
+          dock.vel += (k * (dock.target - dock.pos) - c * dock.vel) * h; dock.pos += dock.vel * h;
+        }
+        dockPaint();
+        if (free && Math.abs(dock.target - dock.pos) < 0.3 && Math.abs(dock.vel) < 6 && dock.lift < 0.02) { dock.pos = dock.target; dock.vel = 0; dock.lift = 0; dockPaint(); dock.raf = 0; return }
+        dock.raf = requestAnimationFrame(step);
+      };
+      dock.raf = requestAnimationFrame(step);
+    }
+    const dockAt = (x) => { let best = 0, d = 1e9; dockBtns().forEach((b, i) => { const m = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x); if (m < d) { d = m; best = i } }); return best };
+    let dockDone = 0;
+    function dockTap(id) { // keyboard and screen readers; fingers are handled by the pointer code below
+      if (Date.now() - dockDone < 500) return;
+      dockGo(dock.items.indexOf(id));
+    }
+    function dockGo(i) {
+      const id = dock.items[i]; if (!id) return;
+      if (id === state.currentTab) { dockTo(i); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
+      state.currentTab = id;
+      dockTo(i);
+      requestAnimationFrame(() => requestAnimationFrame(() => switchTab(id))); // let the pill start moving first
+    }
+    (function bindDock() {
+      const box = document.getElementById('bottom-dock');
+      const local = (e) => e.clientX - box.getBoundingClientRect().left - box.clientLeft;
+      const lift = () => { const d = dock.drag; if (!d || d.on) return; d.on = true; box.classList.add('is-drag'); buzz(6); follow(d.x) };
+      const follow = (x) => {
+        const bs = dockBtns(), a = bs.map(b => b.offsetLeft), min = Math.min(...a), max = Math.max(...a);
+        let p = x - dock.w / 2; if (p < min) p = min + (p - min) * 0.25; if (p > max) p = max + (p - max) * 0.25;
+        dock.target = p;
+        const i = dockAt(x); if (i !== dock.on) { dockLight(i); buzz(8) }
+        dockRun();
+      };
+      box.addEventListener('pointerdown', (e) => {
+        if (e.button || dock.drag || !dock.items.length) return;
+        dock.drag = { id: e.pointerId, x0: local(e), x: local(e), on: false, timer: setTimeout(lift, 120) };
+        try { box.setPointerCapture(e.pointerId) } catch (_) {}
+      });
+      box.addEventListener('pointermove', (e) => {
+        const d = dock.drag; if (!d || e.pointerId !== d.id) return;
+        d.x = local(e);
+        if (!d.on && Math.abs(d.x - d.x0) > 6) lift();
+        if (d.on) follow(d.x);
+      });
+      const end = (e, ok) => {
+        const d = dock.drag; if (!d || e.pointerId !== d.id) return;
+        clearTimeout(d.timer); dock.drag = null; box.classList.remove('is-drag'); dockDone = Date.now();
+        if (!ok) { dockTo(dock.items.indexOf(state.currentTab)); return }
+        buzz(10); dockGo(dockAt(d.on ? d.x : local(e)));
+      };
+      box.addEventListener('pointerup', (e) => end(e, true));
+      box.addEventListener('pointercancel', (e) => end(e, false));
+      box.addEventListener('contextmenu', (e) => e.preventDefault());
+      window.addEventListener('resize', () => { if (!dock.drag && state.isLoggedIn) dockTo(dock.items.indexOf(state.currentTab), true) });
+    })();
 
     function switchTab(tab) {
       if (state.user.role === 'manager' && tab === 'payroll') tab = 'dispatch';
       state.currentTab = tab;
+      window.scrollTo(0, 0);
       if (tab === 'payroll') loadMonth();
       if (tab === 'alerts') {
         const had = state.notifications.some(n => !n.read);
@@ -2174,6 +2367,72 @@
      * 12. 工人端视图（发光轨道脉冲打卡 + 21:00 报备 + 队友看脸）
      * ============================================================================
      */
+    // ---------- 打卡：一天可以打很多次 ----------
+    const hrs = (ms) => num(Math.round(ms / 360000) / 10);
+    const shiftNow = () => { const a = (state.raw && state.raw.shifts) || []; return { all: a, run: a.filter(s => !s.out && !s.miss).pop() || null, done: a.filter(s => s.out) } };
+    function clockCardHTML() {
+      const L = t(), { run, done } = shiftNow(), again = !run && done.length > 0;
+      const tot = done.reduce((s, x) => s + x.out - x.in, 0), site = getSite(state.raw.siteToday);
+      const face = run ? (run.extra ? 'bg-gradient-to-br from-[#fde68a] via-[#f59e0b] to-[#b45309] text-obsidian' : 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-obsidian') : again ? 'bg-[#0a1326] text-gold-200' : 'btn-gold';
+      return `<section class="glass-card rounded-[32px] p-6 text-center">
+        <div class="text-xs text-slate-300">${L.clockTitle}</div>
+        <div id="live-clock" class="ltr-n text-4xl font-mono font-extrabold text-white tracking-wider mt-1">00:00:00</div>
+        <div class="text-xs mt-1.5 min-h-[18px] ${done.length ? 'text-emerald-300' : 'text-slate-300'}">${run && (run.code) ? `<span class="text-gold-200 font-bold font-mono">${esc(run.code)}</span>` : done.length ? L.ckDone(done.length, hrs(tot)) : site ? `${L.ckSite} · <span class="text-gold-200 font-bold font-mono">${loc(site.code)}</span>${site.time ? ' · ' + loc(site.time) : ''}` : ''}</div>
+        <div class="orb-wrap mt-7 mb-3">
+          ${again ? '' : '<div class="orb-ring-1"></div><div class="orb-ring-2"></div>'}
+          <button type="button" id="clock-orb" onclick="${run ? 'clockOut()' : again ? 'openShiftSheet()' : 'clockIn()'}" class="tactile clock-orb w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 px-2 font-extrabold ${face}" ${again ? 'style="border:2px solid rgba(245,220,147,.7);box-shadow:0 14px 32px -12px rgba(212,165,49,.4)"' : ''}>
+            <span class="text-base leading-tight">${run ? L.clockOut : again ? L.ckAgain : L.clockIn}</span>
+            <span class="text-[12px] leading-tight ${again ? 'text-slate-300 font-semibold' : 'opacity-85'}">${run ? `${L.clockedAt} <span class="ltr-n font-mono">${fmtTime(run.in)}</span>` : again ? L.ckAgainSub : L.tapToClock}</span>
+          </button></div></section>`;
+    }
+    function shiftListHTML() {
+      const L = t(), { all } = shiftNow(); if (!all.length) return '';
+      return `<section class="glass-card rounded-3xl p-5"><h3 class="text-sm font-bold text-white mb-3">${L.ckToday}</h3>
+        ${all.map((s, i) => { const p = all[i - 1], gap = p && p.out ? s.in - p.out : 0;
+          return `${gap >= 6e5 ? `<div class="ms-[4px] ps-4 py-1.5 border-s border-dashed border-white/25 text-[12px] text-slate-400">${L.ckGap(hrs(gap))}</div>` : i ? '<div class="h-1.5"></div>' : ''}
+          <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+            <span class="font-mono font-bold text-gold-200 truncate min-w-0">${esc(s.code) || '—'}</span>${s.extra ? `<span class="shrink-0 px-1.5 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-400 text-[11px] font-bold">${L.ckExtra}</span>` : ''}
+            <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
+            ${s.out ? `<span class="shrink-0 w-12 text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
+    }
+    function clockIn(extra = {}) { buzz(15); return act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)) }
+    function clockOut(sure) {
+      const L = t(), { run } = shiftNow(); if (!run) return;
+      const m = Math.floor((Date.now() - run.in) / 6e4);
+      if (!sure && m < 10) { // a second tap by accident must not end the shift
+        openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold text-white mb-4">${L.ckSure(m)}</p>
+          <div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.ckNoYet}</button><button type="button" onclick="closeModal(); clockOut(true)" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-sm font-semibold text-slate-200">${L.ckYes}</button></div></div>`);
+        return;
+      }
+      buzz(15); act('punch', { op: 'out' }, r => L.toastClockOut(r.time));
+    }
+    let shiftPick = null;
+    function openShiftSheet() {
+      const L = t(), { done } = shiftNow(), last = done[done.length - 1];
+      const sites = [...state.sites].sort((a, b) => (last && a.id === last.site ? 1 : 0) - (last && b.id === last.site ? 1 : 0));
+      shiftPick = null;
+      const cls = 'tactile shift-opt min-h-[54px] rounded-2xl border border-white/20 bg-white/[0.05] px-3 py-2 text-start';
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-amber-400/45 flex flex-col">
+        <div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.ckWhere}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <p class="text-xs text-emerald-300 mt-1 mb-3.5">${L.ckNo}</p>
+        <div class="grid grid-cols-2 gap-2.5">${sites.map(s => `<button type="button" data-site="${s.id}" onclick="pickShift(this)" class="${cls}"><span class="block font-mono font-extrabold text-[16px] text-gold-200 truncate">${loc(s.code)}</span>${s.name !== s.code ? `<span class="block text-[12px] text-slate-300 truncate">${loc(s.name)}</span>` : ''}</button>`).join('')}
+          <button type="button" data-site="" onclick="pickShift(this)" class="${cls} border-dashed"><span class="text-sm font-bold text-slate-200">+ ${L.ckOther}</span></button></div>
+        <input id="shift-place" type="text" maxlength="60" placeholder="${L.ckOtherPh}" class="hidden ${inputCls('mt-2.5')}" />
+        <button id="shift-go" type="button" disabled style="opacity:.45" onclick="startShift()" class="tactile w-full h-[52px] mt-4 shrink-0 rounded-2xl text-base font-extrabold btn-gold">${L.ckStart(`<span class="ltr-n font-mono">${nowTime()}</span>`)}</button></div>`);
+    }
+    function pickShift(el) {
+      shiftPick = el.dataset.site; buzz(8);
+      document.querySelectorAll('.shift-opt').forEach(b => { b.style.borderColor = b === el ? '#f5dc93' : ''; b.style.background = b === el ? 'rgba(212,165,49,.25)' : '' });
+      const p = document.getElementById('shift-place'), g = document.getElementById('shift-go');
+      p.classList.toggle('hidden', shiftPick !== ''); if (shiftPick === '') p.focus();
+      g.disabled = false; g.style.opacity = '';
+    }
+    async function startShift() {
+      const place = val('shift-place'); if (shiftPick === null) return;
+      if (shiftPick === '' && !place) { document.getElementById('shift-place').focus(); return }
+      const data = shiftPick ? { site: shiftPick } : { place };
+      closeModal(); await clockIn(data);
+    }
     function renderWorkerView() {
       const L = t();
       const me = getWorker(state.user.id);
@@ -2181,8 +2440,6 @@
       const mySite = getWorkerSite(me.id);
       const teammates = mySite ? mySite.assigned.filter(id => id !== me.id).map(getWorker).filter(Boolean) : [];
       const availT = state.raw.availTomorrow;
-      const p = state.raw.punch || {};
-      const done = !!(p.in && p.out);
 
       return `
         <div class="max-w-md mx-auto space-y-5 animate-pop">
@@ -2199,18 +2456,8 @@
             <button type="button" onclick="openBookingModal()" class="tactile btn-gold px-3.5 py-2 rounded-full text-xs font-bold shrink-0">${L.bookNow}</button>
           </div>
 
-          <section class="glass-card rounded-[32px] p-7 text-center">
-            <div class="text-xs text-slate-300 tracking-widest uppercase">${L.clockTitle}</div>
-            <div id="live-clock" class="text-4xl font-mono font-extrabold text-white tracking-wider mt-1.5 mb-8">00:00:00</div>
-            <div class="orb-wrap mb-3">
-              ${done ? '' : '<div class="orb-ring-1"></div><div class="orb-ring-2"></div>'}
-              <button type="button" ${done ? 'disabled' : 'onclick="toggleClockIn()"'}
-                      class="tactile clock-orb w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 font-extrabold ${done ? 'bg-white/[0.06] text-slate-300 border border-white/10' : state.clockedIn ? 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-obsidian' : 'btn-gold'}">
-                <span class="text-base tracking-wide">${done ? L.clockDone : state.clockedIn ? L.clockOut : L.clockIn}</span>
-                <span class="text-[12px] font-mono opacity-85">${done ? `${fmtTime(p.in)} – ${fmtTime(p.out)}` : state.clockedIn ? `${L.clockedAt} ${state.clockInTime}` : L.tapToClock}</span>
-              </button>
-            </div>
-          </section>
+          ${clockCardHTML()}
+          ${shiftListHTML()}
 
           <section class="glass-card rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3.5">
@@ -2348,7 +2595,8 @@
             <div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet)}${seg('sheet', L.segSheet, sheet)}</div>
             ${monthBar()}
           </div>
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          ${sheet ? '' : paySummaryHTML(d)}
+          <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalPayroll}</div><div class="text-base sm:text-2xl leading-7 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter"><span class="text-[11px] sm:text-sm font-sans font-semibold">${L.currency}</span> ${money(pay)}</div></div>
@@ -2363,18 +2611,84 @@
     }
 
     const rowAvatar = (r) => avatarOf(r);
+    // ---------- 付薪：每人一行，一点就付 ----------
+    const rm = (n) => `${t().currency} ${money(n)}`;
+    const amt = (n) => `<span class="ltr-n whitespace-nowrap">${rm(n)}</span>`;
+    const dm = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+    const dmy = (d) => d.split('-').reverse().join('/');
+    const owed = (r) => Math.round((r.pay - (r.paid ? r.paid.amount : 0)) * 100) / 100;
+    const ruleText = (c) => { const L = t(), o = []; if (c.rate != null) o.push(`${L.rateF} ${rm(c.rate)}`); if (c.ot != null) o.push(`${L.otF} ${rm(c.ot)}`); if (c.hours != null) o.push(`${L.hoursF} ${num(c.hours)}`); if (c.half != null) o.push(`${L.halfF} ${num(c.half)}`); return o.join(' · ') };
+    const nextText = (n) => n ? `${t().fromD(dmy(n.start))} · ${ruleText(n)}` : '';
+
     function payListHTML(d) {
-      const L = t();
-      return `<div class="glass-card rounded-3xl overflow-hidden divide-y divide-white/[0.06]">
-        ${d.rows.map(r => `
-          <button type="button" ${getWorker(r.id) ? `onclick="openFaceCard('${r.id}')"` : ''} class="tactile w-full px-4 py-3 flex items-center justify-between text-xs hover:bg-white/[0.03] text-start ${r.active ? '' : 'opacity-60'}">
-            <span class="flex items-center gap-3 min-w-0">
-              <img src="${rowAvatar(r)}" loading="lazy" class="w-9 h-9 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
-              <span class="min-w-0"><span class="block font-bold text-white truncate">${esc(r.name)}</span><span class="block text-[12px] text-slate-300 truncate">${r.skill ? esc(r.skill) + ' · ' : ''}${L.currency} ${money(r.rate)}</span></span>
-            </span>
-            <span class="text-end font-mono shrink-0"><span class="block text-gold-200 font-bold">${L.currency} ${money(r.pay)}</span><span class="block text-[11px] text-slate-300">${num(r.days)} ${L.dayUnit} · ${num(r.ot)} ${L.hourUnit}</span></span>
-          </button>`).join('')}
-      </div>`;
+      const L = t(), f = state.payFilter || 'all', keep = state.payKeep || new Set();
+      const isPaid = (r) => !!r.paid && owed(r) <= 0, isDue = (r) => owed(r) > 0 || (!r.rate && r.days > 0);
+      const need = d.rows.filter(isDue), done = d.rows.filter(isPaid);
+      const list = f === 'due' ? d.rows.filter(r => isDue(r) || keep.has(r.id)) : f === 'paid' ? done : d.rows;
+      const pill = (k, l, n) => `<button type="button" onclick="state.payFilter='${k}'; state.payKeep=new Set(); renderMain()" class="tactile px-4 h-9 rounded-full text-xs font-bold border whitespace-nowrap ${f === k ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-300'}">${l} ${n}</button>`;
+      return `<div class="flex gap-2 overflow-x-auto no-scrollbar">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div>
+        <div class="space-y-2">${list.map(payRowHTML).join('') || `<div class="glass-card rounded-3xl py-10 text-center text-sm text-slate-400">${L.nobody}</div>`}</div>`;
+    }
+    function payRowHTML(r) {
+      const L = t(), o = owed(r);
+      let side;
+      if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
+      else if (r.paid && o < 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] text-amber-400 whitespace-nowrap">${L.over(rm(-o))}</span></span>`;
+      else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(money(o))}</button>`;
+      else if (!r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
+      else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
+      return `<div id="pay-${r.id}" class="rounded-[20px] border flex items-center gap-2 p-2.5 ${r.paid && o <= 0 ? 'bg-[#071120] border-emerald-500/30' : 'bg-[#0c162b] border-white/15'} ${r.active ? '' : 'opacity-70'}">
+        <button type="button" onclick="openPayCard('${r.id}')" class="tactile min-w-0 flex-1 flex items-center gap-2.5 text-start rounded-xl">
+          <img src="${rowAvatar(r)}" loading="lazy" class="w-11 h-11 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-1.5"><span dir="auto" class="nm truncate text-sm font-bold text-slate-100">${esc(r.name)}</span>${r.own ? `<span class="shrink-0 px-1.5 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-200 text-[11px] leading-[17px]">${L.ownTag}</span>` : ''}</span>
+            <span class="block font-mono font-extrabold text-[16px] leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
+            <span class="block text-[12px] text-slate-300 truncate">${num(r.days)} ${L.dayUnit}${r.ot ? ` · OT ${num(r.ot)} ${L.hourUnit}` : ''}</span>
+            ${r.next ? `<span class="block text-[11px] text-emerald-300 truncate">${L.fromD(dm(r.next.start))} · ${ruleText(r.next)}</span>` : ''}
+          </span>
+        </button>${side}</div>`;
+    }
+    function paySummaryHTML(d) {
+      const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
+      const pc = paid + due > 0 ? Math.round(paid / (paid + due) * 100) : 0;
+      return `<div class="glass-card rounded-3xl p-4 sm:p-5 border-gold-400/40">
+        <div class="text-xs text-slate-300">${monthName(d.month)} · ${L.due}</div>
+        <div class="font-mono font-extrabold text-[32px] leading-10 mt-0.5 ${due > 0 || !paid ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid ? amt(due) : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
+        <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-2.5"><div class="h-full rounded-full" style="width:${pc}%;background:linear-gradient(90deg,#d4a531,#10b981);transition:width .42s cubic-bezier(.22,1,.36,1)"></div></div>
+        <div class="flex justify-between gap-2 mt-2 text-xs"><span class="text-emerald-300">${L.paidL} ${amt(paid)} (${nPaid})</span><span class="text-slate-300">${L.unpaidL} ${L.ppl(nDue)}</span></div></div>`;
+    }
+    async function payNow(id) {
+      const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), before = r.paid;
+      if (!r || r.busy || !(owed(r) > 0)) return;
+      r.busy = true; r.paid = { amount: r.pay, on: state.today }; (state.payKeep = state.payKeep || new Set()).add(id);
+      closeModal(); buzz(12); renderMain();
+      try { await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay }) }
+      catch (e) { r.paid = before; r.busy = false; if (state.monthData === d) renderMain(); showToast(e.message === 'changed' ? L.errChanged : errText(e), 'orange'); if (e.message === 'changed') loadMonth(); return }
+      r.busy = false;
+      showToast(L.paidToast(esc(r.name), rm(r.pay - (before ? before.amount : 0))), 'green', { label: L.undo, run: () => payUndo(id, d.month, before) });
+    }
+    async function payUndo(id, m, before) {
+      try { await api('/api/act', { type: 'pay', user: id, month: m, undo: 1, back: before ? before.amount : null }) } catch (e) { showToast(errText(e), 'orange') }
+      loadMonth();
+    }
+    const calcLines = (r) => { const L = t(), line = (n, u, v) => `<div class="flex justify-between gap-3"><span class="ltr-n text-slate-300">${num(n)} ${u} × ${money(v)}</span><span class="font-mono text-slate-100">${amt(n * v)}</span></div>`; return r.dayParts.map(([v, n]) => line(n, L.dayUnit, v)).join('') + r.otParts.map(([v, n]) => line(n, 'OT', v)).join('') };
+    function openPayCard(id) {
+      const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), o = owed(r);
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
+        <div class="flex items-center gap-3 mb-4"><img src="${rowAvatar(r)}" class="w-14 h-14 rounded-full object-cover ring-2 ring-gold-400 shrink-0" />
+          <div class="min-w-0 flex-1"><div dir="auto" class="nm text-base font-bold text-white truncate">${esc(r.name)}</div><div class="text-xs text-slate-300">${monthName(d.month)}</div></div>
+          <button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>
+        <div class="rounded-2xl bg-black/40 border border-white/10 p-3.5 text-xs space-y-1.5">
+          <div class="font-bold text-slate-200 mb-1">${L.howCalc}</div>${calcLines(r) || `<div class="text-slate-400">${L.noRows}</div>`}
+          <div class="flex justify-between gap-3 pt-2 border-t border-white/10 text-sm font-bold"><span class="text-white">${L.totalPayroll}</span><span class="font-mono text-gold-200">${amt(r.pay)}</span></div>
+          ${r.paid ? `<div class="flex justify-between gap-3 text-emerald-300"><span>✓ ${L.paidL} ${dm(r.paid.on)}</span><span class="font-mono">${amt(r.paid.amount)}</span></div>` : ''}</div>
+        <div class="mt-3 text-xs text-slate-300 px-1">${L.curRule}: ${ruleText({ rate: r.rate, ot: r.otRate, hours: r.hours })}</div>
+        ${r.next ? `<div class="mt-1 text-xs text-emerald-300 px-1">${L.nextL}: ${nextText(r.next)}</div>` : ''}
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <button type="button" onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
+          <button type="button" onclick="closeModal(); state.payTab='sheet'; renderMain()" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-slate-200 text-sm font-semibold">${L.seeDays}</button></div>
+        ${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}')" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
+      </div>`);
     }
 
     const daysIn = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
@@ -2392,7 +2706,7 @@
         let c = '';
         for (let i = 1; i <= n; i++) {
           const k = pad2(i), date = d.month + '-' + k, x = r.cells[k] || {}, fut = date > d.today;
-          const inner = x.d || x.adj ? `<b>${dayVal(x.d || 0)}</b>${x.ot ? `<i>+${num(x.ot)}</i>` : ''}` : x.off ? `<em>${L.offMark}</em>` : x.site ? `<u>·</u>` : '';
+          const inner = x.d || x.adj ? `<b>${dayVal(x.d || 0)}</b>${x.miss && !x.adj ? '<em>!</em>' : x.ot ? `<i>+${num(x.ot)}</i>` : ''}` : x.off ? `<em>${L.offMark}</em>` : x.site ? `<u>·</u>` : '';
           const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''}`;
           c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
         }
@@ -2411,7 +2725,7 @@
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
           <div class="flex items-center gap-3 mb-4"><img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-gold-400" />
             <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), k + '/' + d.month.slice(5))}</div>
-            <div class="text-[12px] text-slate-300 mt-0.5">${x.site ? esc(x.site) + ' · ' : ''}${x.in ? `${L.clockL} <span class="font-mono">${fmtTime(x.in)} – ${x.out ? fmtTime(x.out) : '…'}</span>` : L.noClock}</div></div></div>
+            <div class="text-[12px] text-slate-300 mt-0.5">${x.s ? x.s.map(a => `<span class="block"><span class="font-mono text-gold-200">${esc(a[2]) || esc(x.site || '')}</span> <span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>${a[3] ? ` <span class="text-amber-400">${L.ckExtra}</span>` : ''}${x.miss && !a[1] ? ` <span class="text-orange-300">${L.ckMiss}</span>` : ''}</span>`).join('') : (x.site ? esc(x.site) + ' · ' : '') + L.noClock}</div></div></div>
           <div class="text-xs text-slate-300 mb-1.5">${L.manDayL}</div>
           <div id="dm-d" data-v="${cur}" class="grid grid-cols-5 gap-1.5 mb-4">${[0, 0.5, 1, 1.5, 2].map(v => `<button type="button" data-v="${v}" onclick="pickDay(this)" class="tactile py-2.5 rounded-xl text-sm font-bold font-mono border ${v === cur ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-300'}">${dayVal(v)}</button>`).join('')}</div>
           <label class="block text-xs text-slate-300 mb-1.5" for="dm-ot">${L.otL}</label>
@@ -2436,37 +2750,116 @@
       loadMonth();
     }
 
-    function openRulesModal() {
-      const L = t(), c = state.monthData.cfg;
-      const f = (id, label, v, step, hint) => `<div><label for="${id}" class="block text-xs text-slate-300 mb-1">${label}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${num(v)}" class="${inputCls('font-mono')}" />${hint ? `<p class="text-[12px] text-slate-400 mt-1">${hint}</p>` : ''}</div>`;
-      openModal(`
-        <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
-          <h3 class="text-base font-bold text-white mb-4">${L.payRules}</h3>
-          <div class="space-y-3 mb-5">${f('pr-ot', L.otRateL, c.otRate, '0.5')}${f('pr-h', L.hoursL, c.hours, '0.5')}${f('pr-half', L.halfL, c.halfUnder, '0.5', L.halfHint)}</div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="saveRules()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
-            <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
-          </div>
-        </div>`);
+    // ---------- 调薪：选日期、改数字、保存。过去的薪水不动 ----------
+    let ps = null;
+    async function openRulesModal() {
+      const L = t(); let d;
+      try { d = await api('/api/pay') } catch (e) { showToast(errText(e), 'orange'); return }
+      const row = (scope, id, icon, name, x) => `<button type="button" onclick="openPaySheet('${scope}','${id}')" class="tactile w-full rounded-2xl bg-[#0c162b] border border-white/15 p-3 flex items-center gap-3 text-start">${icon}
+        <span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-slate-100 truncate">${name}</span>
+        <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}OT ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
+        ${x.next ? `<span class="block text-[11.5px] text-emerald-300">${nextText(x.next)}</span>` : ''}</span><span class="text-gold-200 text-xs font-bold shrink-0">${L.edit}</span></button>`;
+      const dot = (c) => `<span class="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0"><span class="w-3 h-3 rounded-full ${c}"></span></span>`;
+      const head = (x) => `<div class="text-xs font-bold text-slate-300 px-1 pt-2">${x}</div>`;
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
+        <div class="flex items-center justify-between mb-2"><h3 class="text-base font-bold text-white">${L.whose}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <div class="space-y-2">
+          ${d.teams.length ? head(L.teamsL) + d.teams.map(x => { const tm = getTeam(x.id); return row('team', x.id, dot(tm ? tm.dot : 'bg-slate-400'), tm ? tm.name : '', x) }).join('') : ''}
+          ${d.users.length ? head(L.ownL) + d.users.map(x => { const w = getWorker(x.id); return w ? row('user', x.id, `<img src="${w.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0" />`, w.name, x) : '' }).join('') : ''}
+          ${head(L.defAll)}${row('all', '', dot('bg-gold-400'), L.defAll, d.all)}
+        </div></div>`);
     }
-    async function saveRules() {
-      try { await api('/api/act', { type: 'config', otRate: val('pr-ot'), hours: val('pr-h'), halfUnder: val('pr-half') || 0 }) } catch (e) { showToast(errText(e), 'orange'); return }
-      closeModal();
-      showToast(t().rulesSaved, 'green');
-      loadMonth();
+    async function openPaySheet(scope, id) {
+      let info;
+      try { info = await api(`/api/pay?scope=${scope}&id=${encodeURIComponent(id || '')}`) } catch (e) { showToast(errText(e), 'orange'); return }
+      const w = scope === 'user' ? (getWorker(id) || (state.monthData && state.monthData.rows.find(x => x.id === id) ? { name: esc(state.monthData.rows.find(x => x.id === id).name), avatar: rowAvatar(state.monthData.rows.find(x => x.id === id)) } : null)) : null, tm = scope === 'team' ? getTeam(id) : null;
+      const fresh = !info.rules.length && (scope !== 'user' || !info.cur.rate);
+      ps = { scope, id, info, fresh, name: w ? w.name : tm ? tm.name : t().defAll, avatar: w ? w.avatar : '', dot: tm ? tm.dot : 'bg-gold-400', start: fresh ? 'begin' : 'today', date: '', v: { ...info.cur }, later: false, wk: 3, ldate: '', lv: null };
+      drawPaySheet(true);
     }
+    const psStart = () => ps.start === 'begin' ? '2000-01-01' : ps.start === 'today' ? ps.info.today : ps.start === 'next' ? addMonth(ps.info.today) : ps.date;
+    const addMonth = (d) => { const [y, m] = d.split('-').map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10) };
+    const psLater = () => { if (ps.wk === 'date') return ps.ldate; const s = psStart(); return s ? addDays(s < ps.info.today ? ps.info.today : s, ps.wk * 7) : '' };
+    const psDiff = (a, b) => { const o = {}; for (const f of ['rate', 'ot', 'hours', 'half']) if (Number(a[f]) !== Number(b[f]) && a[f] !== '') o[f] = Number(a[f]); return o };
+    function psPreview() {
+      const L = t(), a = psDiff(ps.v, ps.info.cur), out = [];
+      const say = (d, o, was) => Object.keys(o).map(f => `<div>${d} · ${{ rate: L.rateF, ot: L.otF, hours: L.hoursF, half: L.halfF }[f]} <span class="ltr-n font-mono font-bold">${num(was[f])} → ${num(o[f])}</span></div>`).join('');
+      if (Object.keys(a).length) out.push(say(ps.start === 'begin' ? L.fromStart : psStart() ? L.fromD(dmy(psStart())) : '…', a, ps.info.cur));
+      if (ps.later) { const b = psDiff(ps.lv, ps.v); if (Object.keys(b).length) out.push(say(psLater() ? L.fromD(dmy(psLater())) : '…', b, ps.v)) }
+      const el = document.getElementById('ps-prev'), btn = document.getElementById('ps-save');
+      if (el) { el.innerHTML = out.join('') || L.noChange; el.className = `mt-3 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${out.length ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' : 'bg-white/[0.04] border-white/10 text-slate-400'}` }
+      if (btn) { btn.disabled = !out.length; btn.style.opacity = out.length ? '' : '.45' }
+    }
+    function psSet(k, f, x) { ps[k][f] = x; if (k === 'v' && ps.later && !ps.touched[f]) ps.lv[f] = x; if (k === 'lv') ps.touched[f] = 1 }
+    function psType(k, f, el) { psSet(k, f, el.value === '' ? '' : el.value); if (k === 'v' && ps.later && !ps.touched[f]) { const o = document.getElementById('ps-lv-' + f); if (o) o.value = el.value } psPreview() }
+    function psStep(k, f, n) { psSet(k, f, Math.max(f === 'hours' ? 1 : 0, Math.round((Number(ps[k][f] || 0) + n) * 100) / 100)); buzz(6); drawPaySheet() }
+    function psPick(k, f, n) { psSet(k, f, n); buzz(6); drawPaySheet() }
+    function psToggle() { ps.later = !ps.later; if (ps.later) { ps.lv = { ...ps.v }; ps.touched = {} } drawPaySheet() }
+    function drawPaySheet(first) {
+      const L = t(), box = document.getElementById('ps-box'), top = box ? box.scrollTop : 0, today = ps.info.today;
+      const pill = (on, js, label) => `<button type="button" onclick="${js}" class="tactile h-10 px-3.5 rounded-xl text-xs font-bold border whitespace-nowrap ${on ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-200'}">${label}</button>`;
+      const st = (k, f, n) => `<button type="button" dir="ltr" onclick="psStep('${k}','${f}',${n})" class="tactile h-11 rounded-xl bg-white/[0.06] border border-white/15 text-slate-100 text-sm font-mono font-bold">${n > 0 ? '+' + n : '−' + -n}</button>`;
+      const field = (k, f, label, steps, unit) => { const now = Number(ps[k][f] || 0), was = Number((k === 'v' ? ps.info.cur : ps.v)[f] || 0), diff = Math.round((now - was) * 100) / 100;
+        return `<div class="rounded-2xl bg-black/35 border ${diff ? 'border-gold-500/70' : 'border-white/10'} p-3">
+          <div class="flex items-center justify-between gap-2"><label for="ps-${k}-${f}" class="text-xs font-semibold text-slate-200 flex-1">${label}</label>${diff ? `<span class="text-[12px] text-slate-300">${L.orig} ${num(was)}</span><span class="ltr-n text-[12px] text-emerald-300 font-mono font-bold ms-1.5">${diff > 0 ? '+' : '−'}${num(Math.abs(diff))}</span>` : ''}</div>
+          <div class="flex items-center gap-2 mt-1.5"><span class="text-xs text-slate-300 whitespace-nowrap shrink-0">${unit}</span><input id="ps-${k}-${f}" type="number" inputmode="decimal" min="0" step="any" value="${ps[k][f] === '' ? '' : num(ps[k][f])}" oninput="psType('${k}','${f}',this)" onfocus="this.select()" class="ps-num min-w-0 w-full bg-transparent border-0 border-b border-white/15 focus:border-gold-400 focus:outline-none font-mono font-extrabold text-gold-200 py-1" /></div>
+          <div class="grid gap-1.5 mt-2.5" style="grid-template-columns:repeat(4,minmax(0,1fr))">${f === 'hours' ? [8, 9, 10, 12].map(n => pill(now === n, `psPick('${k}','hours',${n})`, n)).join('').replace(/px-3\.5/g, 'px-1') : steps.map(n => st(k, f, n)).join('')}</div></div>` };
+      const trio = (k) => field(k, 'rate', L.rateF, [-5, 5, 10, 20], L.currency) + field(k, 'ot', L.otF, [-1, 1, 2, 5], L.currency) + field(k, 'hours', L.hoursF, [], L.hourUnit);
+      const rules = ps.info.rules.slice().reverse();
+      const html = `
+        <div class="flex items-center gap-3 mb-3.5">${ps.avatar ? `<img src="${ps.avatar}" class="w-12 h-12 rounded-full object-cover ring-2 ring-gold-400 shrink-0" />` : `<span class="w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0"><span class="w-4 h-4 rounded-full ${ps.dot}"></span></span>`}
+          <div class="min-w-0 flex-1"><div class="text-[12px] text-gold-300 font-bold">${L.raise}</div><div dir="auto" class="nm text-base font-bold text-white truncate">${ps.name}</div></div>
+          ${ps.scope === 'user' && ['rate', 'ot', 'hours', 'half'].some(f => ps.info.cur.src[f] === 'user') && ps.info.rules.length ? `<button type="button" onclick="psFollow()" class="tactile h-9 px-3 rounded-xl border border-white/15 bg-white/[0.05] text-xs font-semibold text-slate-200 shrink-0">${L.backTeam}</button>` : ''}
+          <button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>
+        <div class="text-xs font-bold text-slate-200 mb-2">${L.fromWhen}</div>
+        <div class="flex flex-wrap gap-2">${ps.info.rules.length ? '' : pill(ps.start === 'begin', "ps.start='begin'; drawPaySheet()", L.fromStart)}${pill(ps.start === 'today', "ps.start='today'; drawPaySheet()", L.today)}${pill(ps.start === 'next', "ps.start='next'; drawPaySheet()", L.nextM)}${pill(ps.start === 'date', "ps.start='date'; ps.date=ps.date||ps.info.today; drawPaySheet()", L.pickD)}</div>
+        ${ps.start === 'date' ? `<input type="date" value="${ps.date}" onchange="ps.date=this.value; drawPaySheet()" class="${inputCls('mt-2')}" />` : ''}
+        ${ps.start === 'begin' ? '' : `<p class="text-[12px] text-slate-400 mt-1.5">${L.pastSafe}</p>`}
+        <div class="space-y-2.5 mt-3">${trio('v')}
+          ${ps.scope === 'all' ? field('v', 'half', L.halfF, [-1, 1, 2, 4], L.hourUnit) + `<p class="text-[12px] text-slate-400 px-1">${L.halfNote}</p>` : ''}</div>
+        <button type="button" onclick="psToggle()" aria-pressed="${ps.later}" class="tactile w-full mt-3 rounded-2xl border ${ps.later ? 'border-gold-500/60 bg-gold-500/15' : 'border-white/15 bg-white/[0.04]'} px-4 py-3.5 flex items-center justify-between gap-3 text-start">
+          <span class="text-sm font-bold text-slate-100">${L.laterQ}</span><span class="w-12 h-7 rounded-full p-1 shrink-0 ${ps.later ? 'bg-gold-500' : 'bg-white/20'}"><span class="block w-5 h-5 rounded-full bg-white" style="margin-inline-start:${ps.later ? '20px' : '0'}"></span></span></button>
+        ${ps.later ? `<div class="mt-3 text-xs font-bold text-slate-200 mb-2">${L.laterWhen}</div>
+          <div class="flex flex-wrap gap-2">${[1, 2, 3, 4].map(n => pill(ps.wk === n, `ps.wk=${n}; drawPaySheet()`, L.wkN(n))).join('')}${pill(ps.wk === 'date', "ps.ldate=ps.ldate||psLater(); ps.wk='date'; drawPaySheet()", L.pickD)}</div>
+          ${ps.wk === 'date' ? `<input type="date" value="${ps.ldate}" onchange="ps.ldate=this.value; drawPaySheet()" class="${inputCls('mt-2')}" />` : ''}
+          <div class="text-xs font-bold text-slate-200 mt-3 mb-2">${L.laterTo} ${psLater() ? `<span class="text-gold-200 font-mono">(${dmy(psLater())})</span>` : ''}</div>
+          <div class="space-y-2.5">${trio('lv')}</div>` : ''}
+        <div class="mt-3" id="ps-prev"></div>
+        <button id="ps-save" type="button" onclick="psSave()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-sm font-extrabold">${L.btnSave}</button>
+        ${rules.length ? `<div class="text-xs font-bold text-slate-300 mt-5 mb-2">${L.planned}</div><div class="space-y-1.5">${rules.map(r => { const back = r.rate === -1, x = { rate: r.rate < 0 ? null : r.rate, ot: r.ot < 0 ? null : r.ot, hours: r.hours < 0 ? null : r.hours, half: r.half < 0 ? null : r.half }, tx = ruleText(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? undefined : v]))); return `<div class="flex items-center gap-2 rounded-xl border ${r.start > today ? 'border-emerald-500/35' : 'border-white/10'} px-3 py-2 text-xs"><span class="min-w-0 flex-1"><span class="block font-bold ${r.start > today ? 'text-emerald-300' : 'text-slate-200'}">${r.start === '2000-01-01' ? L.fromStart : L.fromD(dmy(r.start))}</span><span class="block text-slate-300">${[back ? L.backTeam : '', tx].filter(Boolean).join(' · ')}</span></span><button type="button" onclick="psDel('${r.id}')" class="tactile h-9 px-3 rounded-lg border border-orange-500/40 text-orange-300 text-xs shrink-0">${L.del}</button></div>` }).join('')}</div>` : ''}`;
+      if (first || !box) openModal(`<div id="ps-box" class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">${html}</div>`, { keep: true });
+      else { box.innerHTML = html; box.scrollTop = top }
+      psPreview();
+    }
+    async function psReload(msg) {
+      const { scope, id } = ps; if (msg) showToast(msg, 'green');
+      if (state.currentTab === 'payroll') loadMonth();
+      return { scope, id };
+    }
+    async function psSave() {
+      const L = t(), a = psDiff(ps.v, ps.info.cur), b = ps.later ? psDiff(ps.lv, ps.v) : {}, st = psStart(), lt = ps.later ? psLater() : '';
+      const okD = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && x >= '2000-01-01' && x < '2100-01-01';
+      const A = Object.keys(a).length ? { start: st, ...a } : null, B = Object.keys(b).length ? { start: lt, ...b } : null;
+      if ((A && !okD(st)) || (B && (!okD(lt) || lt <= st))) { showToast(L.dateBad, 'orange'); return }
+      if (!A && !B) return;
+      const btn = document.getElementById('ps-save'); btn.disabled = true;
+      try { await api('/api/act', { type: 'setPay', scope: ps.scope, id: ps.id, ...(A || B), then: A && B ? B : undefined }) } catch (e) { btn.disabled = false; showToast(errText(e), 'orange'); return }
+      closeModal(); buzz(12); psReload(L.wasSaved);
+    }
+    async function psDel(id) { try { await api('/api/act', { type: 'delPay', id }) } catch (e) { showToast(errText(e), 'orange'); return } const r = await psReload(); openPaySheet(r.scope, r.id) }
+    async function psFollow() { try { await api('/api/act', { type: 'followTeam', id: ps.id }) } catch (e) { showToast(errText(e), 'orange'); return } closeModal(); psReload(t().wasSaved) }
 
     function exportMonth() {
       const L = t(), d = state.monthData, n = daysIn(d.month);
       const q = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
       const head = [L.accountId, L.nameLabel, L.teamLabel];
       for (let i = 1; i <= n; i++) head.push(i);
-      head.push(L.daysWorked, `${L.otHours} (${L.hourUnit})`, `${L.dailyRate} (RM)`, `${L.segPay} (RM)`);
+      head.push(L.daysWorked, `${L.otHours} (${L.hourUnit})`, `${L.rateF} (RM)`, `${L.otF} (RM)`, `${L.segPay} (RM)`, `${L.paidL} (RM)`);
       const lines = [head.map(q).join(',')];
       for (const r of d.rows) {
         const row = [r.acc, r.name, (state.raw.teams.find(x => x.id === r.teamId) || {}).name || ''];
         for (let i = 1; i <= n; i++) { const x = r.cells[pad2(i)] || {}; row.push(x.d || x.ot ? num(x.d) + (x.ot ? ` +${num(x.ot)}h` : '') : x.off ? L.offMark : '') }
-        lines.push(row.concat([num(r.days), num(r.ot), num(r.rate), num(r.pay)]).map(q).join(','));
+        lines.push(row.concat([num(r.days), num(r.ot), r.dayParts.map(x => (r.dayParts.length > 1 ? num(x[1]) + ' x ' : '') + num(x[0])).join(' / ') || num(r.rate), r.otParts.map(x => (r.otParts.length > 1 ? num(x[1]) + ' x ' : '') + num(x[0])).join(' / ') || num(r.otRate), num(r.pay), r.paid ? num(r.paid.amount) : '']).map(q).join(','));
       }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -2494,7 +2887,8 @@
           <div class="flex justify-center">${monthBar()}</div>
           <div class="glass-card rounded-3xl p-6">
             <div class="text-xs text-slate-300">${L.payrollEst}</div>
-            <div class="text-3xl font-mono font-extrabold text-gold-200 mt-1">${L.currency} ${money(r.pay)}</div>
+            <div class="flex items-center justify-between gap-2 mt-1"><span class="text-3xl font-mono font-extrabold text-gold-200">${amt(r.pay)}</span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-end">✓ ${L.paidL}<span class="block font-mono text-[11px]">${dm(r.paid.on)}</span></span>` : ''}</div>
+            ${r.dayParts.length || r.otParts.length ? `<div class="mt-3 text-xs space-y-1">${calcLines(r)}</div>` : ''}
             <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10 text-center">
               <div><div class="text-[12px] text-slate-300">${L.daysWorked}</div><div class="text-base font-mono font-bold text-white mt-0.5">${num(r.days)} ${L.dayUnit}</div></div>
               <div><div class="text-[12px] text-slate-300">${L.otHours}</div><div class="text-base font-mono font-bold text-emerald-400 mt-0.5">${num(r.ot)} ${L.hourUnit}</div></div>
@@ -2562,7 +2956,7 @@
       const L = t();
       roster = null;
       openModal(`
-        <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop max-h-[88vh] overflow-y-auto no-scrollbar">
+        <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
           <h3 class="text-base font-bold text-white mb-1">${L.impTitle}</h3>
           <p class="text-xs text-slate-300 mb-3">${L.impHint}</p>
           <textarea id="im-txt" rows="8" oninput="resetImport()" placeholder="16/12/2026&#10;&#10;KUL21 8:30am&#10;1. Ahmad&#10;2. Rahman" class="${inputCls('font-mono text-xs leading-relaxed mb-3')}"></textarea>
@@ -2656,7 +3050,7 @@
 
           <form onsubmit="changeMyPin(event)" class="glass-card rounded-3xl p-4 space-y-2.5">
             <div class="text-xs font-bold text-slate-300">${L.changePin}</div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input id="cp-old" type="password" inputmode="numeric" maxlength="6" required autocomplete="current-password" placeholder="${L.oldPin}" class="${inputCls('font-mono text-xs')}" />
               <input id="cp-new" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="${L.newPin}" class="${inputCls('font-mono text-xs')}" />
             </div>
@@ -2668,6 +3062,8 @@
             <div id="pk-list" class="space-y-2"></div>
             <button type="button" onclick="pkAdd()" class="tactile w-full py-2.5 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-xs font-bold text-gold-200">${L.pkAdd}</button>
           </div>` : ''}
+
+          ${canInstall() ? `<button type="button" onclick="openInstall()" class="tactile w-full glass-card rounded-3xl p-4 flex items-center gap-3 text-start"><img src="/apple-touch-icon.png" alt="" class="w-10 h-10 rounded-xl" /><span class="flex-1"><span class="block text-sm font-bold text-gold-200">${L.insT}</span><span class="block text-xs text-slate-300">${L.insSub}</span></span></button>` : ''}
 
           <button type="button" onclick="signOut()" class="tactile w-full py-3.5 rounded-full bg-white/[0.05] border border-white/10 hover:border-orange-500/50 text-xs font-bold text-slate-300 hover:text-orange-300">
             ${L.signOut}
@@ -2810,17 +3206,31 @@
      * 15. 业务操作与精简弹窗（提示 / 左确认右取消）
      * ============================================================================
      */
-    function openModal(html) {
+    function openModal(html, opt = {}) {
       const m = document.getElementById('modal-root');
       m.innerHTML = html;
+      document.getElementById('toast-root').innerHTML = '';
       m.classList.remove('hidden');
       m.classList.add('flex');
+      m.dataset.keep = opt.keep ? '1' : '';
+      document.body.classList.add('modal-open');
     }
 
+    let afterModal = null; // something waiting for the current pop-up to close
     function closeModal() {
       const m = document.getElementById('modal-root');
       m.classList.add('hidden');
       m.classList.remove('flex');
+      m.innerHTML = '';
+      document.body.classList.remove('modal-open');
+      if (afterModal) { const f = afterModal; afterModal = null; setTimeout(f, 250) }
+    }
+    const modalOpen = () => !document.getElementById('modal-root').classList.contains('hidden');
+    document.getElementById('modal-root').addEventListener('click', (e) => { if (e.target.id === 'modal-root' && !e.target.dataset.keep) closeModal() });
+    // keep pop-ups inside the part of the screen that is really visible (keyboard, address bar)
+    if (window.visualViewport) {
+      const fit = () => { const v = visualViewport; if (v.scale > 1.01) return; const r = document.documentElement.style; r.setProperty('--vh', Math.round(v.height) + 'px'); r.setProperty('--vt', Math.max(0, Math.round(v.offsetTop)) + 'px') };
+      visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); fit();
     }
 
     function assignWorker(workerId, siteId) {
@@ -2958,7 +3368,7 @@
       const roleOpts = [['worker', L.roleWorker], ['manager', L.roleManager], ['boss', L.roleBoss]];
 
       openModal(`
-        <div class="w-full max-w-sm glass-card rounded-[32px] p-6 border border-gold-400/45 text-center animate-pop max-h-[88vh] overflow-y-auto no-scrollbar">
+        <div class="w-full max-w-sm glass-card rounded-[32px] p-6 border border-gold-400/45 text-center animate-pop">
           <div class="text-[12px] font-bold tracking-widest text-gold-300 uppercase mb-3">${L.faceCardTitle}</div>
           <div class="relative w-[156px] h-[156px] mx-auto rounded-full p-[3px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-2xl mb-4">
             <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
@@ -2977,7 +3387,8 @@
           </div>
 
           ${isBoss ? `
-            <div class="mt-4 pt-4 border-t border-white/10 space-y-2.5 text-left">
+            <div class="mt-4 pt-4 border-t border-white/10 space-y-2.5 text-start">
+              ${w.role === 'worker' ? `<button type="button" onclick="openPaySheet('user','${w.id}')" class="tactile w-full h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>` : ''}
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">${L.teamLabel}</label>
@@ -2991,10 +3402,6 @@
                   <select id="fc-role" ${isSelf ? 'disabled' : ''} class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
                     ${roleOpts.map(([v, l]) => `<option value="${v}" ${w.role === v ? 'selected' : ''}>${l}</option>`).join('')}
                   </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] text-slate-300 mb-1">${L.rateLabel}</label>
-                  <input id="fc-rate" type="number" min="0" value="${w.rate}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white font-mono focus:border-gold-400 focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">${L.skillLabel}</label>
@@ -3028,7 +3435,7 @@
       `);
     }
     function saveBossStaffEdit(workerId) {
-      const data = { id: workerId, team: val('fc-team'), rate: val('fc-rate'), skill: val('fc-skill') };
+      const data = { id: workerId, team: val('fc-team'), skill: val('fc-skill') };
       const r = document.getElementById('fc-role');
       if (r && !r.disabled) data.role = r.value;
       closeModal();
@@ -3267,10 +3674,6 @@
       closeModal();
       act('avail', { date: addDays(state.today, 1), yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
     }
-    function toggleClockIn() {
-      const wasIn = state.clockedIn;
-      act('punch', {}, r => wasIn ? t().toastClockOut(r.time) : t().toastClockIn(r.time));
-    }
     function workerConfirmShift() {
       act('confirm', {}, t().toastConfirmed);
     }
@@ -3285,18 +3688,81 @@
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
+    // ---------- 安装到手机桌面 ----------
+    const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
+    const inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|WhatsApp|Telegram|TikTok|musical_ly|Snapchat/i.test(UA) || (isAndroid && /; wv\)/.test(UA)) || (isIOS && !/Safari\//.test(UA));
+    const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const canInstall = () => !standalone() && (isIOS || isAndroid || !!installEvt);
+    const G = '#f5dc93', phone = (inner) => `<svg viewBox="0 0 96 132" class="w-full h-[118px]" fill="none"><rect x="14" y="4" width="68" height="124" rx="13" fill="#050b18" stroke="rgba(255,255,255,.45)" stroke-width="2"/>${inner}</svg>`;
+    const icoShare = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${G}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2M7.5 6.2 12 1.8l4.5 4.4"/><path d="M8 9.5H5.5v13h13v-13H16"/></g>`;
+    const ring = (x, y) => `<circle cx="${x}" cy="${y}" r="13" stroke="${G}" stroke-width="2"><animate attributeName="r" values="12;19" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.4s" repeatCount="indefinite"/></circle>`;
+    const bar = (y) => `<rect x="20" y="${y}" width="56" height="16" rx="8" fill="rgba(255,255,255,.12)"/>`;
+    const lines = (y) => `<rect x="24" y="${y}" width="34" height="4" rx="2" fill="rgba(255,255,255,.22)"/><rect x="24" y="${y + 9}" width="46" height="4" rx="2" fill="rgba(255,255,255,.14)"/>`;
+    const insArt = {
+      dotsIOS: phone(lines(20) + lines(42) + bar(104) + `<g fill="${G}"><circle cx="63" cy="112" r="1.9"/><circle cx="68" cy="112" r="1.9"/><circle cx="73" cy="112" r="1.9"/></g>` + ring(68, 112)),
+      share: phone(lines(20) + lines(42) + bar(104) + icoShare(36, 100, 1) + ring(48, 112)),
+      shareTop: phone(bar(12) + icoShare(58, 8, 0.95) + ring(69, 20) + lines(46) + lines(68)),
+      add: phone(`<rect x="14" y="40" width="68" height="88" rx="13" fill="#101b33"/>` + lines(50) + `<rect x="19" y="76" width="58" height="22" rx="7" fill="rgba(212,165,49,.28)" stroke="${G}" stroke-width="1.8"/><rect x="26" y="80.5" width="13" height="13" rx="3.5" stroke="${G}" stroke-width="1.8"/><path d="M32.5 83.8v6.4M29.3 87h6.4" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/><rect x="45" y="85" width="26" height="4" rx="2" fill="${G}"/>` + lines(106)),
+      menu: phone(bar(12) + `<g fill="${G}"><circle cx="69" cy="15" r="1.9"/><circle cx="69" cy="20" r="1.9"/><circle cx="69" cy="25" r="1.9"/></g>` + ring(69, 20) + lines(46) + lines(68)),
+      out: phone(`<rect x="28" y="12" width="50" height="62" rx="8" fill="#101b33"/><rect x="32" y="40" width="42" height="18" rx="6" fill="rgba(212,165,49,.28)" stroke="${G}" stroke-width="1.8"/><circle cx="43" cy="49" r="5" stroke="${G}" stroke-width="1.6"/><path d="M38 49h10M43 44c3 3 3 7 0 10M43 44c-3 3-3 7 0 10" stroke="${G}" stroke-width="1.1"/><rect x="52" y="47" width="17" height="4" rx="2" fill="${G}"/>` + `<rect x="33" y="20" width="30" height="4" rx="2" fill="rgba(255,255,255,.22)"/><rect x="33" y="30" width="24" height="4" rx="2" fill="rgba(255,255,255,.14)"/>`),
+    };
+    function installSteps() {
+      const L = t();
+      if (inApp) return [['menu', isIOS ? L.insDots : L.insMenu], ['out', L.insOut]];
+      if (isIOS) {
+        if (/CriOS|EdgiOS|FxiOS/.test(UA)) return [['shareTop', L.insShare], ['add', L.insAdd]];
+        const v = +((UA.match(/Version\/(\d+)/) || [])[1] || 0);
+        return v >= 26 ? [['dotsIOS', L.insDots], ['share', L.insShare], ['add', L.insAdd]] : [[/iPad|Macintosh/.test(UA) ? 'shareTop' : 'share', L.insShare], ['add', L.insAdd]];
+      }
+      return [['menu', L.insMenu], ['add', L.insAdd]];
+    }
+    function openInstall() {
+      const L = t(), one = !!installEvt && !inApp, st = installSteps();
+      LS.set('zfInstall', String(Date.now()));
+      openModal(`<div id="ins-box" class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/50 text-center">
+        <div class="flex items-center gap-3 text-start">
+          <img src="/apple-touch-icon.png" alt="" class="w-14 h-14 rounded-2xl shrink-0 border border-gold-400/50" />
+          <div class="min-w-0 flex-1"><div class="text-lg font-extrabold text-white leading-tight">${L.insT}</div><div class="text-xs text-slate-300 mt-0.5">${L.insSub}</div></div>
+          <button type="button" onclick="closeModal()" aria-label="${L.insLater}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>
+        ${one ? `<div class="my-4 mx-auto w-[150px]"><div class="rounded-3xl border border-white/15 bg-[#050b18] p-3 grid grid-cols-3 gap-2.5">${[0, 1, 2, 3].map(() => '<span class="aspect-square rounded-xl bg-white/10"></span>').join('')}<span class="aspect-square rounded-xl border border-dashed border-gold-300"><img src="/apple-touch-icon.png" alt="" class="ins-drop w-full h-full rounded-xl" /></span><span class="aspect-square rounded-xl bg-white/10"></span></div></div>
+          <button type="button" onclick="doInstall()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.insBtn}</button>`
+        : `<div class="grid gap-2 my-4" style="grid-template-columns:repeat(${st.length},minmax(0,1fr))">${st.map(([a, l], i) => `<div class="relative rounded-[18px] bg-[#0a1428] border border-white/15 px-1 pt-3 pb-2.5"><span class="absolute top-2 start-2 w-6 h-6 rounded-full bg-gold-500 text-obsidian text-xs font-extrabold leading-6">${i + 1}</span>${insArt[a]}<div class="mt-1.5 text-xs font-bold text-gold-200 leading-snug px-1">${l}</div></div>`).join('')}</div>
+          ${inApp ? `<button type="button" onclick="copyLink()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insCopy}</button>` : `<button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insOk}</button>`}`}
+        ${one || inApp ? `<button type="button" onclick="closeModal()" class="tactile w-full h-11 mt-1.5 rounded-2xl text-xs font-semibold text-slate-300">${L.insLater}</button>` : ''}
+      </div>`);
+    }
+    async function doInstall() {
+      const e = installEvt; if (!e) return;
+      installEvt = null; closeModal();
+      try { e.prompt(); await e.userChoice } catch (_) {}
+    }
+    function copyLink() { copyText(location.href).then(() => showToast(t().insCopied, 'green')) }
+    async function copyText(x) {
+      try { await navigator.clipboard.writeText(x) } catch (_) { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy') } catch (_) {} a.remove() }
+    }
+    window.onInstallReady = () => { if (document.getElementById('ins-box')) openInstall(); else if (state.isLoggedIn && state.currentTab === 'profile') renderMain() };
+    window.addEventListener('appinstalled', () => { installEvt = null; LS.set('zfInstall', '9999999999999'); showToast(t().insDone, 'green') });
+    function maybeInstall() { // first visit on a phone; "later" keeps quiet for 7 days
+      if (standalone() || !(isIOS || isAndroid) || Date.now() - Number(LS.get('zfInstall') || 0) < 7 * 864e5) return;
+      setTimeout(() => { if (!modalOpen() && !dragState) openInstall() }, 900);
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       applyLang();
       const params = new URLSearchParams(location.search);
       const inv = params.get('invite');
-      if (inv) { state.authTab = 'signup'; state.inviteCode = inv.toUpperCase(); }
+      loadDraft();
+      if (inv && !LS.get('zfKnown')) { state.authTab = 'signup'; if (!draft.v['su-invite']) state.inviteCode = inv.toUpperCase(); }
       try {
         await loadState();
+        LS.set('zfKnown', '1');
         renderAll();
+        maybeInstall();
         return;
       } catch (_) {}
       try { state.setupNeeded = !!(await api('/api/setup')).needed } catch (_) {}
       renderAll();
+      maybeInstall();
     });
   </script>
 </body>

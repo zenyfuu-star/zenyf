@@ -54,13 +54,13 @@ ok((await act(bk, { type: 'assign', user: bala.id, site: s1.id, date: d })).s ==
 ok((await act(bk, { type: 'assign', user: chen.id, site: s2.id, date: d })).s === 200, 'boss assigns Chen to MY352');
 
 // promote Chen to manager, check manager limits
-ok((await act(bk, { type: 'editUser', id: chen.id, role: 'manager', rate: 200 })).s === 200, 'boss promotes Chen to manager');
+ok((await act(bk, { type: 'editUser', id: chen.id, role: 'manager' })).s === 200, 'boss promotes Chen to manager');
 const mk = (await call('/api/login', { acc: 'chen', pin: '111222' })).ck;
 let ms = (await st(mk, d)).j;
 ok(ms.me.role === 'manager' && (await call('/api/month', null, mk)).s === 403 && ms.users.every(u => u.rate === undefined || u.id === ms.me.id), 'manager sees no wages');
 ok(ms.teams.every(t => t.code === undefined), 'manager does not see invite codes');
 ok((await act(mk, { type: 'newTeam', name: 'T', code: 'TTT' })).s === 403, 'manager cannot create teams');
-ok((await act(mk, { type: 'editUser', id: ali.id, rate: 999 })).s === 403, 'manager cannot change wages');
+ok((await act(mk, { type: 'setPay', scope: 'user', id: ali.id, start: '2026-01-01', rate: 999 })).s === 403 && (await call('/api/pay', null, mk)).s === 403, 'manager cannot see or change wages');
 ok((await act(mk, { type: 'move', user: bala.id, from: s1.id, to: s2.id, date: d })).s === 200, 'manager moves Bala to MY352');
 
 // worker view is limited
@@ -68,7 +68,7 @@ let ws = (await st(w1.ck, d)).j;
 ok(ws.me.acc === 'ali' && ws.users.every(u => u.id === ali.id || ws.assign.some(a => a.user === u.id)), 'worker only sees self and site teammates');
 ok(ws.teams.every(t => t.code === undefined) && ws.gaps.length === 0, 'worker sees no codes or gaps');
 ok(ws.notifs.some(n => n.kind === 'assigned'), 'worker notified of assignment');
-ok(ws.users.find(u => u.id === ali.id).rate === 0 && !ws.users.some(u => u.id !== ali.id && u.rate !== undefined), 'worker sees only own rate');
+ok(!JSON.stringify(ws).includes('"rate"') && (await call('/api/pay?scope=user&id=' + ali.id, null, w1.ck)).s === 403, 'no wages in the worker page data');
 
 // worker actions
 ok((await act(w1.ck, { type: 'confirm', date: d })).s === 200, 'worker confirms shift');
@@ -77,19 +77,28 @@ ms = (await st(mk, d)).j;
 ok(ms.notifs.some(n => n.kind === 'absent'), 'manager notified of absence');
 ok((await act(w1.ck, { type: 'avail', yes: true })).s === 200, 'worker books tomorrow');
 ok((await st(w1.ck)).j.availTomorrow === true, 'booking saved');
-const p1 = await act(w1.ck, { type: 'punch' }); const p2 = await act(w1.ck, { type: 'punch' }); const p3 = await act(w1.ck, { type: 'punch' });
-ok(p1.s === 200 && p2.s === 200 && p3.j.error === 'done', 'clock in, clock out, then done for the day');
-ws = (await st(w1.ck)).j;
+const inn = x => act(w1.ck, { type: 'punch', op: 'in', ...x }), out = () => act(w1.ck, { type: 'punch', op: 'out' });
+ok((await out()).j.error === 'noshift', 'cannot clock out before clocking in');
+const p1 = await inn(), p1b = await inn(); ws = (await st(w1.ck)).j;
+ok(p1.s === 200 && p1b.j.already && ws.shifts.length === 1 && !ws.shifts[0].out, 'double tap makes one clock-in only');
+const two = await Promise.all([out(), out()]);
+ok(two.some(x => x.s === 200) && (await st(w1.ck)).j.shifts[0].out, 'clock out');
+ok((await inn()).j.extra === false, 'back on the same site soon after = carried on, not an emergency'); await out();
+const p2 = await inn({ site: s2.id }); ws = (await st(w1.ck)).j;
+ok(p2.j.extra === true && ws.shifts.length === 3 && ws.shifts[2].code === 'MY352' && ws.shifts[2].extra, 'worker clocks in again at another site without approval');
+s = (await st(bk)).j; ms = (await st(mk)).j;
+ok(s.notifs.some(n => n.kind === 'extra' && n.data.code === 'MY352') && ms.notifs.some(n => n.kind === 'extra'), 'boss and manager are told about the extra clock-in'); await out();
+ok((await inn({ place: 'Shah Alam <b>' })).j.extra === true && (await st(w1.ck)).j.shifts.pop().code === 'Shah Alam <b>', 'a place that is not in the list can be typed'); await out();
 let mo = (await call('/api/month', null, w1.ck)).j;
-ok(ws.punch && ws.punch.in && ws.punch.out && mo.rows.length === 1 && mo.rows[0].days === 1, 'punch counts as a worked day; worker sees only own month');
+ok(mo.rows.length === 1 && mo.rows[0].days === 1 && mo.rows[0].next === null, 'several clock-ins = one worked day; worker sees only own month');
 const today = ws.today;
 ok((await act(w1.ck, { type: 'adjust', user: ali.id, day: today, d: 2, ot: 5 })).s === 403, 'worker cannot change attendance');
 ok((await act(mk, { type: 'adjust', user: ali.id, day: today, d: 2, ot: 5 })).s === 403, 'manager cannot change attendance');
-await act(bk, { type: 'editUser', id: ali.id, rate: 100 });
+ok((await act(bk, { type: 'setPay', scope: 'user', id: ali.id, start: '2000-01-01', rate: 100 })).s === 200, 'boss sets a daily wage');
 ok((await act(bk, { type: 'adjust', user: ali.id, day: today, d: 0.5, ot: 3 })).s === 200, 'boss corrects a day to half + 3h OT');
 ok((await act(bk, { type: 'adjust', user: ali.id, day: today, d: 0.7, ot: 0 })).j.error === 'value', 'odd day values refused');
-ok((await act(bk, { type: 'config', otRate: 20, hours: 8, halfUnder: 4 })).s === 200, 'boss sets pay rules');
-ok((await act(mk, { type: 'config', otRate: 1, hours: 8 })).s === 403, 'manager cannot set pay rules');
+ok((await act(bk, { type: 'setPay', scope: 'all', start: '2000-01-01', ot: 20, hours: 8, half: 4 })).s === 200, 'boss sets the default pay rules');
+ok((await act(bk, { type: 'setPay', scope: 'all', start: 'soon', ot: 20 })).j.error === 'value' && (await act(bk, { type: 'setPay', scope: 'user', id: ali.id, start: '2026-01-01', rate: -5 })).j.error === 'value', 'bad dates and negative wages refused');
 mo = (await call('/api/month', null, bk)).j;
 let row = mo.rows.find(r => r.id === ali.id);
 ok(row.days === 0.5 && row.ot === 3 && row.pay === 110, 'pay = 0.5 x 100 + 3 x 20 = 110');
@@ -100,7 +109,7 @@ ok((await act(w1.ck, { type: 'roster', groups: [] })).s === 403, 'worker cannot 
 let ro = await act(mk, { type: 'roster', date: '2027-01-05', groups: [{ site: s1.id, users: [ali.id], time: '9:00am' }, { code: 'KUL99 night', users: [bala.id, ali.id, 'nobody'], missing: 1 }] });
 let rs = (await st(mk, '2027-01-05')).j;
 ok(ro.j.count === 2 && rs.sites.some(x => x.code === 'KUL99 night' && x.req === 2) && rs.assign.find(a => a.user === ali.id).site === s1.id && rs.sites.find(x => x.id === s1.id).time === '9:00am', 'pasted roster assigns people, makes the new site, ignores strangers and repeats');
-ok((await act(mk, { type: 'punch' })).s === 403, 'manager has no clock-in');
+ok((await act(mk, { type: 'punch', op: 'in' })).s === 403, 'manager has no clock-in');
 
 // unassign -> gap -> fill
 ok((await act(bk, { type: 'unassign', user: ali.id, site: s1.id, reason: 'sick', date: d })).s === 200, 'boss removes Ali (sick)');

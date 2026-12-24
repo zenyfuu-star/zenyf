@@ -1,8 +1,12 @@
 # Builds dist/worker.js: one file you can paste into the Cloudflare dashboard.
-import json, base64, pathlib
+import json, base64, pathlib, subprocess
 root = pathlib.Path(__file__).parent
 src = (root/'src/server.js').read_text(encoding='utf8')
 html = (root/'src/index.html').read_text(encoding='utf8')
+css = subprocess.run(['node', str(root/'tools/css.mjs')], capture_output=True, text=True, check=True, encoding='utf8').stdout
+assert '<' not in css
+assert html.count('__CSS__') == 1
+html = html.replace('__CSS__', css)
 logo = base64.b64encode((root/'src/logo.png').read_bytes()).decode()
 icons = {'/'+n: base64.b64encode((root/'src'/n).read_bytes()).decode() for n in ['icon-192.png','icon-512.png','apple-touch-icon.png']}
 out = (src.replace('__HTML__', json.dumps(html, ensure_ascii=False))

@@ -10,8 +10,8 @@ const BUILD = '__BUILD__';
 // sha256 of the one-time owner setup code (only works while there are no accounts at all)
 const SETUP_HASH = 'c2731c260a352c4c8002db1908a11cb925444b9f884902c1f2e5ee08acf59614';
 
-const MANIFEST = JSON.stringify({
-  name: 'Zenyf', short_name: 'Zenyf', id: '/', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+const manifest = inv => JSON.stringify({
+  name: 'Zenyf', short_name: 'Zenyf', id: '/', start_url: inv ? '/?invite=' + inv : '/', scope: '/', display: 'standalone', orientation: 'portrait',
   background_color: '#040711', theme_color: '#040711', description: 'Face roll-call and crew dispatch',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -29,9 +29,12 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
 
 const TZ = 8; // Malaysia
 const SESSION_DAYS = 30;
-// Pay rules until the boss changes them in the app: RM per overtime hour, normal hours a day,
+// Pay rules until the boss changes them in the app: day wage, RM per overtime hour, normal hours a day,
 // and "less than this many hours counts as half a day" (0 = off).
-const CFG = { otRate: 25, hours: 9, halfUnder: 0 };
+const BASE = { rate: 0, ot: 25, hours: 9, half: 0 };
+const FIELDS = ['rate', 'ot', 'hours', 'half'];
+const EPOCH = '2000-01-01'; // "from the beginning"
+const FORGOT = 16 * 3600e3; // still open after this long = forgot to clock out
 const ROLES = ['boss', 'manager', 'worker'];
 const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
 const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
@@ -55,13 +58,30 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS z3_config (k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS z3_creds (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, pk TEXT NOT NULL, alg INTEGER NOT NULL, label TEXT, created INTEGER)`,
   `CREATE TABLE IF NOT EXISTS z3_chal (id TEXT PRIMARY KEY, ch TEXT NOT NULL, user_id TEXT, kind TEXT NOT NULL, exp INTEGER NOT NULL)`,
+  // Pay rules with a start day. scope: all | team | user. NULL = leave as it was, -1 = go back to the level above.
+  `CREATE TABLE IF NOT EXISTS z3_pay (id TEXT PRIMARY KEY, scope TEXT NOT NULL, target TEXT NOT NULL, start TEXT NOT NULL, rate REAL, ot REAL, hours REAL, half REAL, by_id TEXT, created INTEGER, UNIQUE (scope, target, start))`,
+  // Which team a person was in from which day, so moving someone never changes past pay.
+  `CREATE TABLE IF NOT EXISTS z3_member (user_id TEXT NOT NULL, start TEXT NOT NULL, team_id TEXT, PRIMARY KEY (user_id, start))`,
+  // One row per clock-in; a day can have several (e.g. 9-18 on site A, 22-02 emergency on site B).
+  `CREATE TABLE IF NOT EXISTS z3_shift (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, date TEXT NOT NULL, t_in INTEGER NOT NULL, t_out INTEGER, site_id TEXT, place TEXT, extra INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS z3_paid (user_id TEXT NOT NULL, month TEXT NOT NULL, amount REAL NOT NULL, by_id TEXT, ts INTEGER, PRIMARY KEY (user_id, month))`,
+  `CREATE INDEX IF NOT EXISTS z3_shift_user ON z3_shift (user_id, date)`,
+  `CREATE INDEX IF NOT EXISTS z3_shift_date ON z3_shift (date)`,
+  // Carry the first 3.0 data over (runs once, see init)
+  `INSERT OR IGNORE INTO z3_shift (id, user_id, date, t_in, t_out) SELECT 'p_' || date || '_' || user_id, user_id, date, t_in, t_out FROM z3_punch WHERE t_in IS NOT NULL`,
+  `INSERT OR IGNORE INTO z3_pay (id, scope, target, start, rate, created) SELECT 'm_' || id, 'user', id, '2000-01-01', rate, 0 FROM z3_users WHERE rate > 0`,
+  `INSERT OR IGNORE INTO z3_pay (id, scope, target, start, ot, hours, half, created) SELECT 'm_all', 'all', '*', '2000-01-01', (SELECT CAST(v AS REAL) FROM z3_config WHERE k = 'otRate'), (SELECT CAST(v AS REAL) FROM z3_config WHERE k = 'hours'), (SELECT CAST(v AS REAL) FROM z3_config WHERE k = 'halfUnder'), 0 WHERE EXISTS (SELECT 1 FROM z3_config WHERE k IN ('otRate', 'hours', 'halfUnder'))`,
   `CREATE INDEX IF NOT EXISTS z3_assign_site ON z3_assign (date, site_id)`,
   `CREATE INDEX IF NOT EXISTS z3_gaps_date ON z3_gaps (date)`,
   `CREATE INDEX IF NOT EXISTS z3_notifs_created ON z3_notifs (created)`,
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-async function init(db) { await db.batch(SCHEMA.map(s => db.prepare(s))) }
+const SCHEMA_V = '4';
+async function init(db) { // the version check keeps cold starts at one query
+  try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch {}
+  await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V)]);
+}
 
 /* ---------- helpers ---------- */
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
@@ -111,47 +131,115 @@ async function notifyMany(db, list) { // one statement, so big crews stay inside
 }
 const pubUser = (u, me) => {
   const o = { id: u.id, acc: u.acc, name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active };
-  if (me.role === 'boss' || me.id === u.id) o.rate = u.rate;
   return o;
 };
 /* ---------- attendance and pay for one month ---------- */
-async function config(db) {
-  const o = { ...CFG };
-  for (const r of (await db.prepare(`SELECT k, v FROM z3_config`).all()).results) if (r.k in o) o[r.k] = Number(r.v);
+async function rulebook(db) { // every rule and team move, ready to ask "what applies to this person on that day?"
+  const rules = (await db.prepare(`SELECT * FROM z3_pay ORDER BY start`).all()).results;
+  const moves = (await db.prepare(`SELECT * FROM z3_member ORDER BY start`).all()).results;
+  const by = new Map(), mv = new Map();
+  for (const r of rules) { const k = r.scope + ':' + r.target; (by.get(k) || by.set(k, []).get(k)).push(r) }
+  for (const r of moves) (mv.get(r.user_id) || mv.set(r.user_id, []).get(r.user_id)).push(r);
+  const list = (scope, id) => by.get(scope + ':' + id) || [];
+  const teamOn = (u, day) => { const m = mv.get(u.id); if (!m) return u.team_id; let t = m[0].team_id; for (const x of m) if (x.start <= day) t = x.team_id; return t };
+  const levels = (u, team, day) => [u && ['user', list('user', u.id)], (u ? teamOn(u, day) : team) && ['team', list('team', u ? teamOn(u, day) : team)], ['all', list('all', '*')]].filter(Boolean);
+  // u = a person, or null with a team id, or null + null for the company default
+  function on(u, team, day) {
+    const out = { src: {} }, lv = levels(u, team, day);
+    for (const f of FIELDS) {
+      let v = null, src = 'base';
+      for (const [name, rs] of lv) {
+        let x = null; for (const r of rs) if (r.start <= day && r[f] != null) x = r[f];
+        if (x != null && x !== -1) { v = x; src = name; break }
+      }
+      // the first wage ever entered also covers the days worked before it was entered
+      if (v == null && f === 'rate') for (const [name, rs] of lv) { const r = rs.find(r => r.rate != null && r.rate !== -1 && r.start > day); if (r) { v = r.rate; src = name; break } }
+      out[f] = v == null ? BASE[f] : v; out.src[f] = src;
+    }
+    return out;
+  }
+  // the next day on which something changes for this person / team
+  function next(u, team, day) {
+    const now = on(u, team, day), starts = [...new Set(levels(u, team, day).flatMap(([, rs]) => rs.map(r => r.start)).filter(x => x > day))].sort();
+    for (const st of starts) { const n = on(u, team, st), ch = {}; for (const f of FIELDS) if (n[f] !== now[f]) ch[f] = n[f]; if (Object.keys(ch).length) return { start: st, ...ch } }
+    return null;
+  }
+  return { on, next, list, rules, teamOn };
+}
+function dayOf(shifts, r, now) { // what a day's clock-ins are worth before any correction
+  if (!shifts.length) return { d: 0, ot: 0 };
+  let ms = 0, open = 0, miss = 0;
+  for (const s of shifts) { if (s.t_out) ms += s.t_out - s.t_in; else if (now - s.t_in > FORGOT) miss = 1; else open = 1 }
+  const h = ms / 3600e3, o = { d: r.half && h < r.half && !open && !miss ? 0.5 : 1, ot: Math.round(Math.max(0, h - r.hours) * 2) / 2 };
+  if (miss) o.miss = 1;
   return o;
 }
-function dayOf(p, cfg) { // what a clock-in is worth before any correction
-  if (!p || !p.t_in) return { d: 0, ot: 0 };
-  if (!p.t_out) return { d: 1, ot: 0 };
-  const h = (p.t_out - p.t_in) / 3600e3;
-  return { d: cfg.halfUnder && h < cfg.halfUnder ? 0.5 : 1, ot: Math.round(Math.max(0, h - cfg.hours) * 2) / 2 };
-}
+const cents = n => Math.round(n * 100) / 100;
 async function month(db, me, m) {
-  const cfg = await config(db), a = m + '-01', z = m + '-31';
+  const rb = await rulebook(db), a = m + '-01', z = m + '-31', now = Date.now(), today = klDate();
   const own = me.role === 'boss' ? '' : ' AND user_id = ?', args = me.role === 'boss' ? [a, z] : [a, z, me.id];
   const q = async sql => (await db.prepare(sql).bind(...args).all()).results;
-  const punches = await q(`SELECT * FROM z3_punch WHERE date BETWEEN ? AND ?${own}`);
+  const shifts = await q(`SELECT h.*, COALESCE(s.code, h.place, '') AS code FROM z3_shift h LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.date BETWEEN ? AND ?${own.replace('user_id', 'h.user_id')} ORDER BY h.t_in`);
   const adj = await q(`SELECT date, user_id, d, ot FROM z3_adjust WHERE date BETWEEN ? AND ?${own}`);
   const off = await q(`SELECT date, user_id FROM z3_avail WHERE date BETWEEN ? AND ?${own} AND yes = 0`);
   const asg = await q(`SELECT a.date, a.user_id, s.code FROM z3_assign a JOIN z3_sites s ON s.id = a.site_id WHERE a.date BETWEEN ? AND ?${own.replace('user_id', 'a.user_id')}`);
-  const cells = {};
+  const paid = new Map((await db.prepare(`SELECT * FROM z3_paid WHERE month = ?${own}`).bind(...(own ? [m, me.id] : [m])).all()).results.map(r => [r.user_id, r]));
+  const cells = {}, raw = {};
   const cell = r => { const u = cells[r.user_id] || (cells[r.user_id] = {}); const k = r.date.slice(8); return u[k] || (u[k] = {}) };
   for (const r of asg) cell(r).site = r.code;
   for (const r of off) cell(r).off = 1;
-  for (const r of punches) Object.assign(cell(r), dayOf(r, cfg), { in: r.t_in, out: r.t_out });
+  for (const r of shifts) { const c = cell(r); (c.s || (c.s = [])).push([r.t_in, r.t_out, r.code, r.extra ? 1 : 0]); const k = r.user_id + r.date; (raw[k] || (raw[k] = [])).push(r) }
   for (const r of adj) Object.assign(cell(r), { d: r.d, ot: r.ot, adj: 1 });
   const users = me.role === 'boss'
-    ? (await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE role = 'worker' OR id IN (SELECT user_id FROM z3_punch WHERE date BETWEEN ? AND ?) ORDER BY created`).bind(a, z).all()).results
-        .filter(u => u.active || Object.values(cells[u.id] || {}).some(c => c.d || c.ot))
+    ? (await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE role = 'worker' OR id IN (SELECT user_id FROM z3_shift WHERE date BETWEEN ? AND ?) ORDER BY created`).bind(a, z).all()).results
+        .filter(u => u.active || cells[u.id] && Object.values(cells[u.id]).some(c => c.s || c.d || c.ot) || paid.has(u.id))
     : [me];
+  const ref = today < a ? a : today > z ? new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10) : today;
   return {
-    month: m, today: klDate(), cfg,
+    month: m, today,
     rows: users.map(u => {
-      const c = cells[u.id] || {}; let days = 0, ot = 0;
-      for (const k in c) { days += c[k].d || 0; ot += c[k].ot || 0 }
-      return { id: u.id, name: u.name, acc: u.acc, skill: u.skill || '', teamId: u.team_id, rate: u.rate || 0, active: !!u.active, avatarV: u.has_av || u.avatar ? u.avatar_v : 0, days, ot, pay: Math.round((days * (u.rate || 0) + ot * cfg.otRate) * 100) / 100, cells: c };
+      const c = cells[u.id] || {}, parts = new Map(), ots = new Map(); let days = 0, ot = 0, pay = 0;
+      for (const k of Object.keys(c).sort()) {
+        const x = c[k], date = m + '-' + k, r = rb.on(u, null, date);
+        if (!x.adj && x.s) Object.assign(x, dayOf(raw[u.id + date], r, now));
+        if (!x.d && !x.ot) continue;
+        days += x.d || 0; ot += x.ot || 0;
+        const w = x.w = cents((x.d || 0) * r.rate + (x.ot || 0) * r.ot); pay += w;
+        if (x.d) parts.set(r.rate, (parts.get(r.rate) || 0) + x.d);
+        if (x.ot) ots.set(r.ot, (ots.get(r.ot) || 0) + x.ot);
+      }
+      const cur = rb.on(u, null, ref), pd = paid.get(u.id), nx = rb.next(u, null, today);
+      pay = cents(pay);
+      return {
+        id: u.id, name: u.name, acc: u.acc, skill: u.skill || '', teamId: u.team_id, active: !!u.active, avatarV: u.has_av || u.avatar ? u.avatar_v : 0,
+        rate: cur.rate, otRate: cur.ot, hours: cur.hours, own: FIELDS.some(f => cur.src[f] === 'user'), next: me.role === 'boss' ? nx : null,
+        days, ot, pay, dayParts: [...parts], otParts: [...ots], paid: pd ? { amount: pd.amount, on: klDate(pd.ts) } : null, cells: c,
+      };
     }),
   };
+}
+async function payInfo(db, scope, id) { // what the pay-change sheet needs for one person, one team or the company default
+  const rb = await rulebook(db), today = klDate();
+  const clean = r => ({ id: r.id, start: r.start, rate: r.rate, ot: r.ot, hours: r.hours, half: r.half });
+  if (scope === 'user' || scope === 'team' || scope === 'all') {
+    const u = scope === 'user' ? await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE id = ?`).bind(String(id)).first() : null;
+    if (scope === 'user' && !u) return null;
+    const key = scope === 'all' ? '*' : String(id);
+    return { scope, id: key, today, cur: rb.on(u, scope === 'team' ? key : null, today), next: rb.next(u, scope === 'team' ? key : null, today), rules: rb.list(scope, key).map(clean) };
+  }
+  const users = (await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE active = 1 AND role != 'boss' ORDER BY created`).all()).results;
+  const teams = (await db.prepare(`SELECT id FROM z3_teams ORDER BY created`).all()).results;
+  const own = u => { const c = rb.on(u, null, today); return FIELDS.some(f => c.src[f] === 'user') || rb.list('user', u.id).some(r => r.start > today) };
+  return { today, all: { cur: rb.on(null, null, today), next: rb.next(null, null, today) }, teams: teams.map(t => ({ id: t.id, cur: rb.on(null, t.id, today), next: rb.next(null, t.id, today) })), users: users.filter(own).map(u => ({ id: u.id, cur: rb.on(u, null, today), next: rb.next(u, null, today) })) };
+}
+/* ---------- clock-ins ---------- */
+async function myShifts(db, uid) { // recent clock-ins, the one still running, and the day a new one belongs to
+  const now = Date.now(), today = klDate(now), yest = addDays(today, -1);
+  const rows = (await db.prepare(`SELECT h.*, COALESCE(s.code, h.place, '') AS code FROM z3_shift h LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.user_id = ? AND h.date >= ? ORDER BY h.t_in`).bind(uid, yest).all()).results;
+  const running = rows.filter(r => !r.t_out && now - r.t_in <= FORGOT).pop() || null;
+  // a call-out just after midnight still belongs to the day before
+  const day = running ? running.date : klNow(now).getUTCHours() < 5 && rows.some(r => r.date === yest) && !rows.some(r => r.date === today) ? yest : today;
+  return { now, day, running, rows: rows.filter(r => r.date === day), missed: rows.filter(r => !r.t_out && now - r.t_in > FORGOT) };
 }
 
 /* ---------- read: everything the signed-in person may see for one date ---------- */
@@ -177,7 +265,8 @@ async function state(db, me, date) {
     avail = (await db.prepare(`SELECT user_id, yes FROM z3_avail WHERE date = ? AND user_id = ?`).bind(date, me.id).all()).results;
   }
   const tAvail = await db.prepare(`SELECT yes FROM z3_avail WHERE date = ? AND user_id = ?`).bind(tomorrow, me.id).first();
-  const punch = await db.prepare(`SELECT t_in, t_out FROM z3_punch WHERE date = ? AND user_id = ?`).bind(today, me.id).first();
+  const sh = me.role === 'worker' ? await myShifts(db, me.id) : null;
+  const siteToday = me.role === 'worker' ? await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ? AND absent = 0`).bind(today, me.id).first() : null;
   const read = await db.prepare(`SELECT ts FROM z3_reads WHERE user_id = ?`).bind(me.id).first();
   const notifs = (await db.prepare(`SELECT * FROM z3_notifs WHERE (user_id = ? OR (user_id IS NULL AND role = ?)) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role).all()).results
     .map(n => ({ id: n.id, kind: n.kind, data: JSON.parse(n.data || '{}'), siteId: n.site_id, workerId: n.worker_id, created: n.created, time: klTime(n.created), read: !!(read && n.created <= read.ts) }));
@@ -191,7 +280,8 @@ async function state(db, me, date) {
     gaps: gaps.map(g => ({ id: g.id, site: g.site_id, prevName: g.prev_name, reason: g.reason, time: g.time })),
     avail: avail.map(a => ({ user: a.user_id, yes: !!a.yes })),
     availTomorrow: tAvail ? !!tAvail.yes : null,
-    punch: punch ? { in: punch.t_in, out: punch.t_out } : null,
+    shifts: sh ? sh.rows.map(r => ({ id: r.id, in: r.t_in, out: r.t_out, site: r.site_id, code: r.code, extra: !!r.extra, miss: !r.t_out && sh.now - r.t_in > FORGOT })) : [],
+    siteToday: siteToday ? siteToday.site_id : null,
     notifs,
   };
 }
@@ -288,12 +378,53 @@ async function act(db, me, b) {
       await db.prepare(`INSERT INTO z3_adjust (date, user_id, d, ot, by_id, ts) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET d = excluded.d, ot = excluded.ot, by_id = excluded.by_id, ts = excluded.ts`).bind(b.day, w.id, d, ot, me.id, Date.now()).run();
       return json({ ok: true });
     }
-    case 'config': {
+    case 'setPay': { // new pay from a chosen day; `then` = what it changes to by itself later
       if (!boss) return bad('forbidden', 403);
-      const v = { otRate: Number(b.otRate), hours: Number(b.hours), halfUnder: Number(b.halfUnder || 0) };
-      if (!(v.otRate >= 0 && v.otRate <= 1000 && v.hours >= 1 && v.hours <= 24 && v.halfUnder >= 0 && v.halfUnder <= 24)) return bad('value');
-      await db.batch(Object.entries(v).map(([k, x]) => db.prepare(`INSERT INTO z3_config (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(k, String(x))));
+      const scope = ['all', 'team', 'user'].includes(b.scope) ? b.scope : null, target = scope === 'all' ? '*' : String(b.id || '');
+      if (!scope) return bad('value');
+      if (scope === 'user' && !(await db.prepare(`SELECT 1 FROM z3_users WHERE id = ?`).bind(target).first())) return bad('notfound', 404);
+      if (scope === 'team' && !(await db.prepare(`SELECT 1 FROM z3_teams WHERE id = ?`).bind(target).first())) return bad('notfound', 404);
+      const max = { rate: 100000, ot: 10000, hours: 24, half: 24 }, steps = [];
+      for (const x of [b, b.then].filter(Boolean)) {
+        if (!DATE_RE.test(x.start || '') || isNaN(Date.parse(x.start))) return bad('value');
+        const v = {};
+        for (const f of FIELDS) {
+          if (x[f] == null || x[f] === '') { v[f] = null; continue }
+          const n = Number(x[f]); if (!(n >= (f === 'hours' ? 1 : 0) && n <= max[f])) return bad('value');
+          v[f] = Math.round(n * 100) / 100;
+        }
+        if (FIELDS.some(f => v[f] != null)) steps.push({ start: x.start, ...v });
+      }
+      if (!steps.length || (b.then && steps.length === 2 && steps[1].start <= steps[0].start)) return bad('value');
+      await db.batch(steps.map(x => db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, ot, hours, half, by_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (scope, target, start) DO UPDATE SET rate = COALESCE(excluded.rate, rate), ot = COALESCE(excluded.ot, ot), hours = COALESCE(excluded.hours, hours), half = COALESCE(excluded.half, half), by_id = excluded.by_id, created = excluded.created`)
+        .bind(uid('r'), scope, target, x.start, x.rate, x.ot, x.hours, x.half, me.id, Date.now())));
       return json({ ok: true });
+    }
+    case 'delPay': {
+      if (!boss) return bad('forbidden', 403);
+      await db.prepare(`DELETE FROM z3_pay WHERE id = ?`).bind(String(b.id || '')).run();
+      return json({ ok: true });
+    }
+    case 'followTeam': { // from today this person is paid by the team's rules again; earlier days stay as they were
+      if (!boss) return bad('forbidden', 403);
+      const w = await user(b.id); if (!w) return bad('notfound', 404);
+      await db.batch([db.prepare(`DELETE FROM z3_pay WHERE scope = 'user' AND target = ? AND start >= ?`).bind(w.id, today),
+        db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, ot, hours, half, by_id, created) VALUES (?, 'user', ?, ?, -1, -1, -1, -1, ?, ?)`).bind(uid('r'), w.id, today, me.id, Date.now())]);
+      return json({ ok: true });
+    }
+    case 'pay': { // mark a month as paid: the amount is fixed, later changes show up as a difference
+      if (!boss) return bad('forbidden', 403);
+      const m = String(b.month || ''); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return bad('value');
+      if (b.undo) {
+        if (b.back != null && Number(b.back) >= 0) await db.prepare(`UPDATE z3_paid SET amount = ? WHERE user_id = ? AND month = ?`).bind(Number(b.back), String(b.user), m).run();
+        else await db.prepare(`DELETE FROM z3_paid WHERE user_id = ? AND month = ?`).bind(String(b.user), m).run();
+        return json({ ok: true });
+      }
+      const row = (await month(db, me, m)).rows.find(r => r.id === b.user);
+      if (!row || !(row.pay > 0)) return bad('notfound', 404);
+      if (b.amount != null && Math.abs(Number(b.amount) - row.pay) > 0.009) return bad('changed', 409); // the screen was out of date
+      await db.prepare(`INSERT INTO z3_paid (user_id, month, amount, by_id, ts) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, month) DO UPDATE SET amount = excluded.amount, by_id = excluded.by_id, ts = excluded.ts`).bind(row.id, m, row.pay, me.id, Date.now()).run();
+      return json({ ok: true, amount: row.pay });
     }
     case 'newTeam': {
       if (!boss) return bad('forbidden', 403);
@@ -319,9 +450,12 @@ async function act(db, me, b) {
       const role = ROLES.includes(b.role) ? b.role : w.role;
       if (w.id === me.id && role !== 'boss') return bad('self');
       const team = b.team === '' ? null : (b.team != null ? String(b.team) : w.team_id);
-      const rate = b.rate != null && !isNaN(Number(b.rate)) ? Math.max(0, Math.min(100000, Number(b.rate))) : w.rate;
-      await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, rate = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
-        .bind(role, team, rate, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
+      if ((team || null) !== (w.team_id || null)) await db.batch([
+        db.prepare(`INSERT INTO z3_member (user_id, start, team_id) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_member WHERE user_id = ?)`).bind(w.id, EPOCH, w.team_id, w.id),
+        db.prepare(`INSERT INTO z3_member (user_id, start, team_id) VALUES (?, ?, ?) ON CONFLICT (user_id, start) DO UPDATE SET team_id = excluded.team_id`).bind(w.id, today, team),
+      ]);
+      await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
+        .bind(role, team, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
       return json({ ok: true });
     }
     case 'deactivate': {
@@ -371,13 +505,27 @@ async function act(db, me, b) {
       }
       return json({ ok: true });
     }
-    case 'punch': {
+    case 'punch': { // op 'in' any number of times a day, op 'out' closes the running one; no approval needed
       if (me.role !== 'worker') return bad('forbidden', 403);
-      const p = await db.prepare(`SELECT * FROM z3_punch WHERE date = ? AND user_id = ?`).bind(today, me.id).first();
-      if (!p) await db.prepare(`INSERT INTO z3_punch (date, user_id, t_in) VALUES (?, ?, ?)`).bind(today, me.id, Date.now()).run();
-      else if (!p.t_out) await db.prepare(`UPDATE z3_punch SET t_out = ? WHERE date = ? AND user_id = ?`).bind(Date.now(), today, me.id).run();
-      else return bad('done');
-      return json({ ok: true, time: klTime() });
+      const h = await myShifts(db, me.id), now = h.now;
+      if (b.op === 'out') {
+        if (!h.running) return bad('noshift', 409);
+        await db.prepare(`UPDATE z3_shift SET t_out = ? WHERE id = ? AND t_out IS NULL`).bind(now, h.running.id).run();
+        return json({ ok: true, time: klTime(now) });
+      }
+      if (b.op !== 'in') return bad('value');
+      if (h.running) return json({ ok: true, time: klTime(h.running.t_in), already: true });
+      const last = h.rows.filter(r => r.t_out).pop();
+      let s = await site(b.site), place = s ? '' : str(b.place, 60);
+      if (!s && !place && last) { s = await site(last.site_id); place = s ? '' : last.place || '' }
+      if (!s && !place) { const a = await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ?`).bind(today, me.id).first(); if (a) s = await site(a.site_id) }
+      // back on the same site within 2 hours = carried on after a break; anything else = extra call-out
+      const extra = !!last && (now - last.t_out >= 2 * 3600e3 || (s ? s.id : place) !== (last.site_id || last.place || ''));
+      await db.prepare(`INSERT INTO z3_shift (id, user_id, date, t_in, site_id, place, extra) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_shift WHERE user_id = ? AND t_out IS NULL AND t_in > ?)`)
+        .bind(uid('h'), me.id, h.day, now, s ? s.id : null, place || null, extra ? 1 : 0, me.id, now - FORGOT).run();
+      if (extra) for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'extra', data: { name: me.name, code: s ? s.code : place, time: klTime(now), date: h.day }, site: s ? s.id : null, worker: me.id });
+      if (h.missed.length && !h.rows.length) await notify(db, { role: 'boss', kind: 'missed', data: { name: me.name, date: h.missed[h.missed.length - 1].date }, worker: me.id });
+      return json({ ok: true, time: klTime(now), extra });
     }
     case 'readAll': {
       await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = excluded.ts`).bind(me.id, Date.now()).run();
@@ -511,6 +659,11 @@ async function api(req, env, url) {
     const m = url.searchParams.get('m') || '';
     return json(await month(db, me, /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : klDate().slice(0, 7)));
   }
+  if (p === '/api/pay' && !post) {
+    if (me.role !== 'boss') return bad('forbidden', 403);
+    const r = await payInfo(db, url.searchParams.get('scope'), url.searchParams.get('id'));
+    return r ? json(r) : bad('notfound', 404);
+  }
   if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
   if (p === '/api/state' && !post) {
     const d = url.searchParams.get('date');
@@ -528,6 +681,8 @@ async function api(req, env, url) {
   return bad('notfound', 404);
 }
 
+const inviteOf = url => { const c = (url.searchParams.get('invite') || '').toUpperCase(); return /^[A-Z0-9]{3,16}$/.test(c) ? c : '' };
+
 export default {
   async fetch(req, env) {
     if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
@@ -539,10 +694,11 @@ export default {
         return await api(req, env, url);
       }
       if (ICONS[url.pathname]) return new Response(Uint8Array.from(atob(ICONS[url.pathname]), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
-      if (url.pathname === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+      if (url.pathname === '/manifest.webmanifest') return new Response(manifest(inviteOf(url)), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
       if (url.pathname === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
       if (url.pathname === '/logo.png') return new Response(Uint8Array.from(atob(LOGO_B64), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
-      return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' } });
+      const inv = inviteOf(url);
+      return new Response(inv ? HTML.replace('/manifest.webmanifest', '/manifest.webmanifest?invite=' + inv) : HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' } });
     } catch (e) {
       console.error(e);
       return bad('server', 500);
