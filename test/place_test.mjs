@@ -13,6 +13,27 @@ r = await place('https://waze.com/ul?ll=3.1%2C101.7&navigate=yes'); ok(r.lat ===
 r = await place('Jalan Kepong 52100'); ok(r.loose && r.place === 'Jalan Kepong 52100', 'plain address: marked as text only', r);
 for (const x of ['https://evil.example/maps/@3.1,101.7', 'http://169.254.169.254/latest', 'https://google.com.evil.example/maps', 'https://goo.gl/other', 'https://maps.app.goo.gl/DEAD']) ok((await place(x)).error === 'maplink', 'refused: ' + x);
 r = await place('https://maps.app.goo.gl/EVIL'); ok(r.lat === null, 'a redirect away from Google is not followed', r);
+// every shape of link people really paste; [text, lat, lng, name, exact?]
+const D = '/@3.2130859,101.6389548,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc:0x5c!8m2!3d3.2130859!4d101.6389548!16s%2Fg%2F1x';
+for (const [t, la, ln, nm, exact] of [
+  ['https://www.google.com/maps/place/AEON+Mall+Metro+Prima' + D + '?entry=ttu&g_ep=EgoyMDI2', 3.213086, 101.638955, 'AEON Mall Metro Prima', 1],
+  ['www.google.com/maps/place/AEON+Mall+Metro+Prima' + D, 3.213086, 101.638955, 'AEON Mall Metro Prima', 1],
+  ['google.com.my/maps/place/AEON' + D, 3.213086, 101.638955, 'AEON', 1],
+  ['maps.app.goo.gl/KEPONG', 3.210555, 101.633777, 'AEON Mall Kepong', 1],
+  ['https://maps.app.goo.gl/ROBOT', 3.1178, 101.6774, 'Mid Valley', 1],
+  ["https://www.google.com/maps/place/3%C2%B012'47.1%22N+101%C2%B038'20.2%22E" + D, 3.213086, 101.638955, '', 1],
+  ["https://www.google.com/maps/place/McDonald's+Kepong" + D, 3.213086, 101.638955, "McDonald's Kepong", 1],
+  ['https://www.google.com/maps/dir//AEON+Mall/@3.2,101.6,14z/data=!4m8!4m7!1m0!1m5!1m1!1s0x31cc:0x5!2m2!1d101.638955!2d3.213086', 3.213086, 101.638955, '', 1],
+  ['https://www.google.com/maps/@3.2130859,101.6389548,17z', 3.213086, 101.638955, '', 0],
+  ['https://www.google.com/maps/search/kepong/@3.2,101.63,15z?entry=ttu', 3.2, 101.63, 'kepong', 0],
+  ['<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3983.5!2d101.6389548!3d3.2130859!2m3!1f0" width="600"></iframe>', 3.213086, 101.638955, '', 0],
+  ['https://www.google.com/maps/place/Kepong,+Kuala+Lumpur/', null, null, 'Kepong, Kuala Lumpur', 0],
+  ['https://www.google.com/maps/search/?api=1&query=AEON+Mall+Kepong', null, null, 'AEON Mall Kepong', 0],
+  ['https://maps.google.com/?cid=6682512345', null, null, '', 0]]) {
+  r = await place(t); ok(!r.error && r.lat === la && r.lng === ln && r.place === nm && (exact ? !r.approx : r.approx || r.lat === null) && !/EgSs/.test(JSON.stringify(r)), 'reads ' + t.slice(0, 66), r);
+}
+for (const t of ['https://share.google/abc123', 'https://g.co/kgs/abc', 'https://www.google.com/search?q=aeon']) ok((await place(t)).error === 'searchlink', 'explains a Google Search link: ' + t);
+for (const t of ['https://www.google.com/maps', 'https://www.google.com/', 'hello.com']) ok(!!(await place(t)).error, 'refused: ' + t);
 ok((await call('/api/place', { text: '3.1,101.7' }, wk)).s === 403, 'workers cannot use it');
 const kep = await place('https://maps.app.goo.gl/KEPONG'), che = await place('https://maps.app.goo.gl/CHERAS');
 await act({ type: 'addSite', code: 'A1', name: 'Site A', loc: kep }); await act({ type: 'addSite', code: 'B1', name: 'Site B', loc: che }); await act({ type: 'addSite', code: 'C1', name: 'none' });

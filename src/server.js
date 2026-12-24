@@ -273,42 +273,53 @@ const MAP_HOST = /^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.(com|com\.
 const mapUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && MAP_HOST.test(x.hostname) && (x.hostname !== 'goo.gl' || x.pathname.startsWith('/maps')) ? x : null } catch { return null } };
 const okPt = (a, b) => { const lat = Number(a), lng = Number(b); return isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? { lat: +lat.toFixed(6), lng: +lng.toFixed(6) } : null };
 const undo = x => { try { return decodeURIComponent(String(x).replace(/\+/g, ' ')) } catch { return String(x) } };
+const isShort = x => x.hostname === 'maps.app.goo.gl' || x.hostname === 'goo.gl';
+const isMapPage = x => isShort(x) || x.hostname.endsWith('waze.com') || x.hostname.startsWith('maps.') || x.pathname.startsWith('/maps');
+const numish = s => /^[\s\d.,°'"′″+\-NSEWnsew]+$/.test(s); // coordinates written out are not a name
 function readMapUrl(x) { // what the address of a map page tells us: the pin, its name
   const N = '(-?\\d{1,3}\\.\\d+)', full = undo(x.href), out = {};
   const nm = x.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/); if (nm) out.place = undo(nm[1]);
-  const pin = [...full.matchAll(new RegExp('!3d' + N + '!4d' + N, 'g'))].pop();
-  let p = pin && okPt(pin[1], pin[2]);
+  const pin = [...full.matchAll(new RegExp('!3d' + N + '!4d' + N, 'g'))].pop(), dir = [...full.matchAll(new RegExp('!1d' + N + '!2d' + N, 'g'))].pop();
+  let p = pin ? okPt(pin[1], pin[2]) : /\/maps\/dir\//.test(x.pathname) && dir ? okPt(dir[2], dir[1]) : null;
   for (const k of ['destination', 'query', 'q', 'll', 'daddr']) {
     const v = x.searchParams.get(k); if (!v) continue;
     const m = v.match(new RegExp('^(?:loc:)?\\s*' + N + '\\s*,\\s*' + N + '\\s*$'));
     if (m) p = p || okPt(m[1], m[2]); else if (k !== 'll') out.place = out.place || undo(v);
   }
+  if (out.place && numish(out.place)) delete out.place;
   if (p) return { ...out, ...p };
-  const at = full.match(new RegExp('/@' + N + ',' + N)); p = at && okPt(at[1], at[2]);
+  const at = full.match(new RegExp('/@' + N + ',' + N)), emb = full.match(new RegExp('!2d' + N + '!3d' + N));
+  p = at ? okPt(at[1], at[2]) : emb && x.pathname.startsWith('/maps/embed') ? okPt(emb[2], emb[1]) : null;
   return p ? { ...out, ...p, approx: true } : out; // only the middle of the map is known
 }
-async function readPlace(text) {
-  text = str(text, 2000);
-  const url = (text.match(/https?:\/\/[^\s<>"']+/) || [])[0], xy = s => /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(s);
+async function readPlace(text) { // null = not something we can use; { wrong: 'search' } = a Google Search link, not a map link
+  text = str(text, 3000);
+  let url = (text.match(/https?:\/\/[^\s<>"]+/i) || [])[0];
+  if (!url) { const m = text.match(/(?:^|\s)((?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6}|(?:www\.)?waze\.com|share\.google|g\.co)[^\s<>"]*)/i); if (m) url = m[1] } // address bars often drop the https
   if (!url) {
     const m = text.match(/^\s*\(?(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\)?\s*$/), p = m && okPt(m[1], m[2]);
     if (p) return { ...p, place: '', link: '' };
-    return text.length > 2 && !/\.(com|gl|my)\b/i.test(text) ? { lat: null, lng: null, place: str(text.replace(/\s+/g, ' '), 160), link: '', loose: true } : null;
+    return text.length > 2 && !/\.(com|gl|my|google)\b/i.test(text) ? { lat: null, lng: null, place: str(text.replace(/\s+/g, ' '), 160), link: '', loose: true } : null;
   }
-  let x = mapUrl(url.replace(/^http:/, 'https:')); if (!x) return null;
-  const said = str(text.replace(url, ' ').replace(/\s+/g, ' '), 160); // Google's share text carries the name in front of the link
-  let got = readMapUrl(x);
-  for (let i = 0; i < 5 && (got.lat == null || got.approx); i++) { // short links point to the full address
+  const raw = url, href = (/^https?:/i.test(url) ? url.replace(/^http:/i, 'https:') : 'https://' + url).replace(/[)\].,'’]+$/, '');
+  if (/^https:\/\/(share\.google|g\.co|search\.app)\//i.test(href)) return { wrong: 'search' };
+  let x = mapUrl(href); if (!x) return null;
+  if (!isMapPage(x)) return { wrong: 'search' };
+  const said = str(text.replace(raw, ' ').replace(/<[^>]*>?/g, ' ').replace(/\s+/g, ' '), 160); // Google's share text carries the name in front of the link
+  // Only short links are opened. A full address already says everything it knows, and Google answers servers with a robot check.
+  for (let i = 0; i < 4 && isShort(x); i++) {
     let r; try { r = await fetch(x.href, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }) } catch { break }
     if (r.status === 404 || r.status === 410) return null; // a dead link must not be saved as a location
     const to = r.status >= 300 && r.status < 400 && r.headers.get('location'); if (!to) break;
     let n; try { n = new URL(to, x) } catch { break }
-    if (n.hostname === 'consent.google.com' && n.searchParams.get('continue')) { try { n = new URL(n.searchParams.get('continue')) } catch { break } }
-    n = mapUrl(n.href); if (!n) break;
-    x = n; const g = readMapUrl(x); got = { ...got, ...g, place: g.place || got.place }; if (g.lat != null && !g.approx) delete got.approx;
+    for (let k = 0; k < 2 && (n.hostname === 'consent.google.com' || n.pathname.startsWith('/sorry/')) && n.searchParams.get('continue'); k++) { try { n = new URL(n.searchParams.get('continue')) } catch { break } }
+    n = mapUrl(n.href); if (!n || !isMapPage(n)) break;
+    x = n;
   }
-  let place = str(got.place, 160); if (!place || xy(place)) place = said; if (xy(place)) place = '';
-  return { lat: got.lat ?? null, lng: got.lng ?? null, place, link: str(url.replace(/^http:/, 'https:'), 600), approx: !!got.approx };
+  const got = isShort(x) ? {} : readMapUrl(x), short = isShort(new URL(href));
+  if (!short && got.lat == null && !got.place && !x.searchParams.get('cid') && !x.searchParams.get('ftid')) return null; // e.g. just google.com/maps
+  let place = str(got.place, 160); if (!place) place = numish(said) ? '' : said;
+  return { lat: got.lat ?? null, lng: got.lng ?? null, place, link: str(href, 600).length < href.length ? '' : href, approx: !!got.approx };
 }
 function locFields(l) { // checks a location coming from the page; null = none, undefined = leave as it is
   if (l === undefined) return undefined;
@@ -837,7 +848,7 @@ async function api(req, env, url) {
   if (p === '/api/place' && post) {
     if (me.role === 'worker') return bad('forbidden', 403);
     const l = await readPlace((await body(req)).text);
-    return l ? json(l) : bad('maplink');
+    return !l ? bad('maplink') : l.wrong ? bad('searchlink') : json(l);
   }
   if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
   if (p === '/api/state' && !post) {
