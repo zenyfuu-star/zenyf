@@ -313,6 +313,13 @@
     #bottom-dock.is-drag #dock-pill { border-color: rgba(245, 220, 147, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 22px -2px rgba(212, 165, 49, .55); }
 
     #ps-box .ps-num { font-size: 26px !important; line-height: 32px; }
+    .loc-slot { min-height: 84px; padding-block: 6px; line-height: 1.35; } .loc-slot > span { line-height: 1.35; }
+    html[lang=bn] .loc-slot, html[lang=ur] .loc-slot { min-height: 92px; }
+    @keyframes locLook { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .loc-look { animation: locLook .36s ease; }
+    .loc-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    @keyframes locSpin { to { transform: rotate(360deg); } }
+    .loc-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(245, 220, 147, .25); border-top-color: #f5dc93; animation: locSpin .8s linear infinite; }
     /* 安装教学的示意图 */
     @keyframes insRing { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
     .ins-hot { position: relative; }
@@ -1256,10 +1263,11 @@
     for (const [k, v] of Object.entries({
       zh: { goToday: "今天去这里", goUrgent: "紧急前往", goNav: "导航", goMap: "看地图", noLocW: "地点还没设好，请问老板或经理", noSiteT: "今天还没安排站点", locL: "地点", locPh: "贴上 Google Maps 链接", locPaste: "贴上", locHere: "用我现在的位置", locFind: "去 Google Maps 找", locTest: "试开", locNone: "未设地点", locOnce: "设一次就好，以后排谁去都会自动带上", locLoose: "只有文字，可能不准，最好贴链接", locApprox: "请按「试开」检查有没有指对地方", locBusy: "读取中…", locBad: "请贴 Google Maps 的分享链接", locGeo: "拿不到位置，请允许手机定位", locSet: "已设好", locDel: "清除", goOff: s => `今天已下班 · ${s}`, locAcc: n => `误差约 ${n} 米`, nMovedT: d => `${d.code} 地点改了`, nMovedM: d => `新地点：${d.place || '请看地图'}。出发前请再按一次导航。` },
       en: { goToday: "Go here today", goUrgent: "Urgent, go here", goNav: "Navigate", goMap: "Map", noLocW: "No location yet. Ask your boss or manager.", noSiteT: "No site for today yet", locL: "Location", locPh: "Paste a Google Maps link", locPaste: "Paste", locHere: "Use where I am now", locFind: "Find in Google Maps", locTest: "Test", locNone: "No location", locOnce: "Set it once. Everyone sent here gets it.", locLoose: "Text only, may be wrong. A link is safer.", locApprox: "Press Test to check the pin is right", locBusy: "Reading…", locBad: "Please paste a Google Maps share link", locGeo: "Cannot get your location. Please allow it.", locSet: "Location set", locDel: "Clear", goOff: s => `Done for today · ${s}`, locAcc: n => `Accurate to about ${n} m`, nMovedT: d => `${d.code} has a new location`, nMovedM: d => `New location: ${d.place || 'see the map'}. Press Navigate again before you go.` },
-      ms: { goToday: "Pergi sini hari ini", goUrgent: "Kecemasan, pergi sini", goNav: "Navigasi", goMap: "Peta", noLocW: "Lokasi belum ditetapkan. Tanya bos atau pengurus.", noSiteT: "Tiada tapak untuk hari ini lagi", locL: "Lokasi", locPh: "Tampal pautan Google Maps", locPaste: "Tampal", locHere: "Guna lokasi saya sekarang", locFind: "Cari di Google Maps", locTest: "Cuba buka", locNone: "Tiada lokasi", locOnce: "Tetapkan sekali sahaja. Semua yang dihantar ke sini akan dapat.", locLoose: "Teks sahaja, mungkin salah. Pautan lebih tepat.", locApprox: "Tekan Cuba buka untuk semak lokasi", locBusy: "Membaca…", locBad: "Sila tampal pautan Google Maps", locGeo: "Lokasi tidak dapat dibaca. Sila benarkan.", locSet: "Lokasi ditetapkan", locDel: "Padam", goOff: s => `Selesai hari ini · ${s}`, locAcc: n => `Ketepatan kira-kira ${n} m`, nMovedT: d => `Lokasi ${d.code} berubah`, nMovedM: d => `Lokasi baharu: ${d.place || 'lihat peta'}. Tekan Navigasi semula sebelum pergi.` },
+      ms: { goToday: "Pergi sini hari ini", goUrgent: "Kecemasan, pergi sini", goNav: "Navigasi", goMap: "Peta", noLocW: "Lokasi belum ditetapkan. Tanya bos atau pengurus.", noSiteT: "Tiada tapak untuk hari ini lagi", locL: "Lokasi", locPh: "Tampal pautan Google Maps", locPaste: "Tampal", locHere: "Guna lokasi saya sekarang", locFind: "Cari di Google Maps", locTest: "Cuba buka", locNone: "Tiada lokasi", locOnce: "Tetapkan sekali sahaja. Semua yang dihantar ke sini akan dapat.", locLoose: "Teks sahaja, mungkin salah. Pautan lebih tepat.", locApprox: "Tekan Cuba buka untuk semak", locBusy: "Membaca…", locBad: "Sila tampal pautan Google Maps", locGeo: "Lokasi tidak dapat dibaca. Sila benarkan.", locSet: "Lokasi ditetapkan", locDel: "Padam", goOff: s => `Selesai hari ini · ${s}`, locAcc: n => `Ketepatan kira-kira ${n} m`, nMovedT: d => `Lokasi ${d.code} berubah`, nMovedM: d => `Lokasi baharu: ${d.place || 'lihat peta'}. Tekan Navigasi semula sebelum pergi.` },
       bn: { goToday: "আজ এখানে যান", goUrgent: "জরুরি, এখানে যান", goNav: "পথ দেখান", goMap: "ম্যাপ", noLocW: "ঠিকানা দেওয়া হয়নি। বস বা ম্যানেজারকে জিজ্ঞাসা করুন।", noSiteT: "আজ কোনো সাইট দেওয়া হয়নি", locL: "ঠিকানা", locPh: "Google Maps লিংক দিন", locPaste: "পেস্ট", locHere: "আমি এখন যেখানে আছি", locFind: "Google Maps এ খুঁজুন", locTest: "খুলে দেখুন", locNone: "ঠিকানা নেই", locOnce: "একবার দিলেই হবে। যাকে পাঠাবেন সে পাবে।", locLoose: "শুধু লেখা, ভুল হতে পারে। লিংক দিন।", locApprox: "ঠিক জায়গা কি না খুলে দেখুন", locBusy: "পড়া হচ্ছে…", locBad: "Google Maps এর লিংক দিন", locGeo: "অবস্থান পাওয়া যায়নি। অনুমতি দিন।", locSet: "ঠিকানা দেওয়া হয়েছে", locDel: "মুছুন", goOff: s => `আজকের কাজ শেষ · ${s}`, locAcc: n => `প্রায় ${n} মিটার পর্যন্ত সঠিক`, nMovedT: d => `${d.code} এর ঠিকানা বদলেছে`, nMovedM: d => `নতুন ঠিকানা: ${d.place || 'ম্যাপ দেখুন'}। যাওয়ার আগে আবার পথ দেখান চাপুন।` },
       ur: { goToday: "آج یہاں جائیں", goUrgent: "ہنگامی، یہاں جائیں", goNav: "راستہ", goMap: "نقشہ", noLocW: "جگہ ابھی نہیں لگی۔ باس یا مینیجر سے پوچھیں۔", noSiteT: "آج کی سائٹ ابھی نہیں دی گئی", locL: "جگہ", locPh: "Google Maps کا لنک لگائیں", locPaste: "پیسٹ", locHere: "جہاں میں ابھی ہوں", locFind: "Google Maps میں ڈھونڈیں", locTest: "کھول کر دیکھیں", locNone: "جگہ نہیں لگی", locOnce: "ایک بار لگائیں۔ جسے بھیجیں گے اسے مل جائے گی۔", locLoose: "صرف لکھائی ہے، غلط ہو سکتی ہے۔ لنک بہتر ہے۔", locApprox: "کھول کر دیکھیں کہ جگہ درست ہے", locBusy: "پڑھا جا رہا ہے…", locBad: "Google Maps کا لنک لگائیں", locGeo: "مقام نہیں ملا۔ اجازت دیں۔", locSet: "جگہ لگ گئی", locDel: "ہٹائیں", goOff: s => `آج کا کام ختم · ${s}`, locAcc: n => `تقریباً ${n} میٹر تک درست`, nMovedT: d => `${d.code} کی جگہ بدل گئی`, nMovedM: d => `نئی جگہ: ${d.place || 'نقشہ دیکھیں'}۔ جانے سے پہلے دوبارہ راستہ دبائیں۔` },
     })) Object.assign(I18N[k], v);
+    for (const [k, v] of Object.entries({"zh": {"locBad": "认不出这个链接。打开 Google Maps，点那个地点，按「分享」，再按「复制链接」", "locSearch": "这是 Google 搜索的链接，不是地图。请打开 Google Maps App，点地点，按「分享」，再按「复制链接」", "locLong": "请长按上面的框，选「贴上」"}, "en": {"locBad": "Link not recognised. In Google Maps: tap the place, Share, Copy link", "locSearch": "This is a Google Search link, not a map. Open the Google Maps app: tap the place, Share, Copy link", "locLong": "Press and hold the box above, then choose Paste"}, "ms": {"locBad": "Pautan tidak dikenali. Dalam Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locSearch": "Ini pautan Carian Google, bukan peta. Buka Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locLong": "Tekan lama kotak di atas, kemudian pilih Tampal"}, "bn": {"locBad": "লিংক চেনা যাচ্ছে না। Google Maps এ জায়গায় চাপুন, শেয়ার, তারপর লিংক কপি", "locSearch": "এটি Google সার্চের লিংক, ম্যাপ নয়। Google Maps এ জায়গায় চাপুন, শেয়ার, লিংক কপি", "locLong": "উপরের ঘরটি চেপে ধরে পেস্ট বাছুন"}, "ur": {"locBad": "لنک پہچانا نہیں گیا۔ Google Maps میں جگہ دبائیں، شیئر، پھر لنک کاپی کریں", "locSearch": "یہ Google سرچ کا لنک ہے، نقشہ نہیں۔ Google Maps میں جگہ دبائیں، شیئر، لنک کاپی", "locLong": "اوپر والے خانے کو دبا کر رکھیں، پھر پیسٹ چنیں"}})) Object.assign(I18N[k], v);
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1440,7 +1448,7 @@
 
     function errText(e) {
       const L = t();
-      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
+      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
     }
 
     async function loadState() {
@@ -3628,51 +3636,73 @@
         <div class="flex items-start gap-1.5 mt-1.5 text-sm ${l ? 'text-gold-200' : 'text-amber-400'}">${pinSVG('w-4 h-4 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${l ? esc(locName(l)) : L.noLocW}</span></div>
         ${l ? `<div class="flex gap-2.5 mt-3.5"><a href="${goHref(l)}" target="_blank" rel="noopener" class="tactile flex-1 h-[52px] rounded-2xl flex items-center justify-center gap-2 text-base font-extrabold ${urgent ? 'bg-amber-400 text-obsidian' : 'btn-gold'}">${navSVG}${L.goNav}</a>${w ? `<a href="${esc(w)}" target="_blank" rel="noopener" class="tactile w-[78px] h-[52px] rounded-2xl flex items-center justify-center text-sm font-bold text-cyan-400 border border-cyan-400/60 bg-cyan-400/10">Waze</a>` : ''}</div>` : ''}</section>`;
     }
-    // --- location part of the site window ---
-    let sl = null; // { loc, dirty, busy, note, warn }
+    // --- location part of the site window (Gemini: three fixed rows, only the last one changes) ---
+    let sl = null; // { loc, dirty, busy, warn, note, err, typed }
     function locBoxHTML() {
-      const L = t(), l = sl.loc, b = 'tactile h-11 px-2 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-slate-100 flex items-center justify-center gap-1.5 text-center leading-tight';
+      const L = t(), b = 'tactile h-[42px] px-2 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-slate-200 flex items-center justify-center text-center leading-tight';
       return `<div class="flex items-center gap-1.5 text-sm font-bold text-gold-200">${pinSVG()}${L.locL}</div>
-        ${sl.busy ? `<div class="h-[52px] rounded-xl bg-white/[0.05] flex items-center px-3 text-xs text-slate-300">${L.locBusy}</div>` : l ? `<div class="rounded-xl border ${sl.warn ? 'border-amber-400/60 bg-amber-400/10' : 'border-emerald-500/45 bg-emerald-500/10'} p-2.5 flex items-center gap-2">
-            <span class="min-w-0 flex-1"><span dir="auto" class="block text-sm font-bold text-white break-words">${sl.warn ? '' : '✓ '}${esc(locName(l))}</span>${sl.warn || sl.note ? `<span class="block text-[12px] ${sl.warn ? 'text-amber-400' : 'text-slate-300'}">${sl.warn || sl.note}</span>` : ''}</span>
-            <a href="${esc(mapHref(l))}" target="_blank" rel="noopener" class="tactile h-10 px-3.5 rounded-xl btn-gold text-xs font-bold flex items-center shrink-0">${L.locTest}</a>
-            <button type="button" onclick="setLoc(null)" aria-label="${L.locDel}" class="tactile w-9 h-10 rounded-xl bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>`
-        : `<div class="flex gap-2"><input id="ns-loc" type="text" autocomplete="off" placeholder="${L.locPh}" oninput="typeLoc(this.value)" class="${inputCls('min-w-0')}" /><button type="button" onclick="pasteLoc()" class="tactile btn-gold px-4 rounded-2xl text-xs font-bold shrink-0">${L.locPaste}</button></div>
-          ${sl.warn ? `<p class="text-xs text-orange-300">${sl.warn}</p>` : ''}
-          <div class="grid grid-cols-2 gap-2"><button type="button" onclick="hereLoc()" class="${b}">${L.locHere}</button><a id="ns-find" href="${gm}" onclick="this.href='${gm}search/?api=1&query='+encodeURIComponent(val('ns-name')||val('ns-code')||'Malaysia')" target="_blank" rel="noopener" class="${b}">${L.locFind}</a></div>`}
-        <p class="text-[12px] text-slate-400">${L.locOnce}</p>`;
+        <div class="flex gap-2"><input id="ns-loc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${L.locPh}" oninput="typeLoc(this.value)" onchange="if (sl.typed) readLoc(sl.typed)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur() }" class="min-w-0 flex-1 h-[46px] px-3.5 rounded-xl bg-black/50 border border-white/15 focus:outline-none text-sm text-white" /><button type="button" onclick="pasteLoc()" class="tactile btn-gold h-[46px] px-4 rounded-xl text-xs font-bold shrink-0">${L.locPaste}</button></div>
+        <div class="grid grid-cols-2 gap-2"><button type="button" onclick="hereLoc()" class="${b}">${L.locHere}</button><a href="${gm}" onclick="this.href='${gm}search/?api=1&query='+encodeURIComponent(val('ns-name')||val('ns-code')||'Malaysia')" target="_blank" rel="noopener" class="${b}">${L.locFind}</a></div>
+        <div id="ns-slot" aria-live="polite">${locSlotHTML()}</div>`;
     }
-    const drawLoc = () => { const el = document.getElementById('ns-locbox'); if (el) el.innerHTML = locBoxHTML() };
-    function setLoc(l, warn = '', note = '') { sl = { loc: l, dirty: true, busy: null, warn, note }; drawLoc() }
+    function locSlotHTML() {
+      const L = t(), l = sl.loc, box = 'loc-slot rounded-xl border px-3 flex items-center gap-2 text-[12.5px] ';
+      const x = `<button type="button" onclick="clearLoc()" aria-label="${L.locDel}" class="tactile w-9 h-10 rounded-xl bg-white/[0.08] text-slate-200 text-lg shrink-0">×</button>`;
+      if (sl.busy) return `<div class="${box}border-white/15 text-gold-200"><span class="loc-spin shrink-0"></span>${L.locBusy}</div>`;
+      if (sl.err) return `<div class="${box}border-rose-500/60 bg-[#200c14] text-rose-300"><span class="flex-1">${sl.err}</span>${x}</div>`;
+      if (!l) return `<div class="${box}border-dashed border-white/20 text-slate-400">${L.locOnce}</div>`;
+      return `<div class="${box}${sl.warn ? 'border-amber-400/60 bg-[#1e1608]' : 'border-emerald-500/60 bg-[#091e1a]'}"><span class="min-w-0 flex-1"><span dir="auto" class="${sl.warn ? 'block truncate' : 'loc-2'} text-sm font-bold text-white">${sl.warn ? '' : '✓ '}${esc(locName(l))}</span>${sl.warn || sl.note ? `<span class="block ${sl.warn ? 'text-amber-400' : 'text-slate-300'}">${sl.warn || sl.note}</span>` : ''}</span>
+        <a href="${esc(mapHref(l))}" target="_blank" rel="noopener" class="tactile h-10 px-3 rounded-xl text-xs font-bold flex items-center shrink-0 ${sl.warn ? 'bg-amber-400 text-obsidian' : 'btn-gold'}">${L.locTest}</a>${x}</div>`;
+    }
+    function drawLoc() { // the input is never redrawn: the text stays, the keyboard stays, nothing jumps
+      const el = document.getElementById('ns-slot'), i = document.getElementById('ns-loc'); if (!el) return;
+      el.innerHTML = locSlotHTML();
+      if (i) i.style.borderColor = sl.err ? '#f43f5e' : sl.busy || !sl.loc || !sl.dirty ? '' : sl.warn ? '#f59e0b' : '#10b981';
+    }
+    const fillLoc = (v) => { const i = document.getElementById('ns-loc'); if (i) i.value = v };
+    function setLoc(l, warn = '', note = '') { sl = { loc: l, dirty: true, busy: null, warn, note, err: '', typed: '' }; drawLoc() }
+    function clearLoc() { fillLoc(''); setLoc(null) }
     let locTimer = 0;
-    function typeLoc(v) { clearTimeout(locTimer); sl.warn = ''; sl.typed = v.trim(); if (/https?:\/\/\S{8,}/.test(v) || /^\s*-?\d+\.\d{3,}\s*,\s*-?\d+\.\d{3,}\s*$/.test(v)) locTimer = setTimeout(() => readLoc(v), 350) }
+    function typeLoc(v) {
+      clearTimeout(locTimer); v = v.trim(); sl.typed = v;
+      if (!v) { if (sl.err || sl.busy) { sl.err = ''; sl.busy = null; drawLoc() } return }
+      if (/(https?:\/\/|google\.|goo\.gl|waze\.com|g\.co\/)\S{4,}/i.test(v) || /^-?\d+\.\d{3,}\s*,\s*-?\d+\.\d{3,}$/.test(v)) locTimer = setTimeout(() => { if (sl.typed === v) readLoc(v) }, 400);
+    }
     function readLoc(v) {
       clearTimeout(locTimer);
       const L = t(), job = api('/api/place', { text: v }).then(r => { if (sl.busy === job) setLoc({ lat: r.lat, lng: r.lng, place: r.place, link: r.link }, r.loose ? L.locLoose : r.approx || r.lat == null ? L.locApprox : '') })
-        .catch(e => { if (sl.busy === job) { sl = { loc: null, dirty: sl.dirty, busy: null, warn: errText(e), note: '' }; drawLoc() } });
-      sl.busy = job; sl.typed = ''; drawLoc();
+        .catch(e => { if (sl.busy === job) { sl = { loc: null, dirty: sl.dirty, busy: null, warn: '', note: '', err: errText(e), typed: '' }; drawLoc() } });
+      sl.busy = job; sl.err = ''; sl.typed = ''; drawLoc();
       return job;
     }
     async function pasteLoc() {
       let v = ''; try { v = await navigator.clipboard.readText() } catch (_) {}
-      if (v.trim()) readLoc(v); else { const el = document.getElementById('ns-loc'); if (el) el.focus() }
+      if (v.trim()) { fillLoc(v.trim()); readLoc(v); return }
+      const el = document.getElementById('ns-loc'); if (!el) return;
+      el.focus(); sl.err = t().locLong; sl.busy = null; drawLoc(); // this browser does not let a button read the clipboard
     }
     function hereLoc() {
-      const L = t(); if (!navigator.geolocation) { sl.warn = L.locGeo; drawLoc(); return }
-      const mark = sl.busy = {}; drawLoc();
+      const L = t(), sorry = () => { sl.busy = null; sl.err = L.locGeo; drawLoc() };
+      if (!navigator.geolocation) return sorry();
+      fillLoc(''); sl.typed = '';
+      const mark = sl.busy = {}; sl.err = ''; drawLoc();
       navigator.geolocation.getCurrentPosition(p => { if (sl.busy !== mark) return; const m = Math.round(p.coords.accuracy); setLoc({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), place: '', link: '' }, m > 80 ? `${L.locAcc(m)} · ${L.locApprox}` : '', L.locAcc(m)) },
-        () => { if (sl.busy !== mark) return; sl.busy = null; sl.warn = L.locGeo; drawLoc() }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        () => { if (sl.busy === mark) sorry() }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
-    async function siteData() { // what is in the window; waits for a link that is still being read
-      if (sl.typed) await readLoc(sl.typed); else if (sl.busy && sl.busy.then) await sl.busy;
-      if (!document.getElementById('ns-code') || (sl.warn && !sl.loc)) return null;
+    async function siteData() { // what is in the window; null = stay open, there is something to look at first
+      const wait = sl.typed ? readLoc(sl.typed) : sl.busy && sl.busy.then ? sl.busy : null;
+      const look = () => { const el = document.getElementById('ns-slot'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('loc-look'); void el.offsetWidth; el.classList.add('loc-look') } buzz(20); return null };
+      if (wait) { await wait; if (sl.warn) return look() }
+      else if (sl.busy) return look();
+      if (!document.getElementById('ns-code')) return null;
+      if (sl.err) return look();
       return { code: val('ns-code'), name: val('ns-name'), time: val('ns-time'), req: val('ns-req'), note: val('ns-note'), loc: sl.dirty ? sl.loc : undefined };
     }
 
     function siteForm(s) {
       const L = t();
       const v = (x) => s ? x : '';
-      sl = { loc: s ? s.loc || null : null, dirty: false, busy: null, warn: '', note: '' };
+      sl = { loc: s ? s.loc || null : null, dirty: false, busy: null, warn: '', note: '', err: '', typed: '' };
       return `
           <div class="space-y-2.5 mb-5">
             <input id="ns-code" type="text" value="${v(s && s.code)}" placeholder="${L.siteCodePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
