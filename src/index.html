@@ -283,10 +283,11 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
     /* 屏幕安全区：刘海、状态栏、手势条都不挡内容 */
-    :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+    :root { color-scheme: dark; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
     #auth-gate { min-height: 100vh; min-height: 100dvh; padding: calc(var(--sat) + 20px) 16px calc(var(--sab) + 28px); }
     #app-shell { min-height: 100vh; min-height: 100dvh; }
     #app-shell > header { margin-top: calc(var(--sat) + 10px); top: calc(var(--sat) + 10px); }
+    #app-main > [hidden] { display: none; }
     #app-main { padding-bottom: calc(var(--sab) + 116px); }
     #status-strip { position: fixed; top: 0; left: 0; right: 0; height: var(--sat); background: #040711; z-index: 41; pointer-events: none; }
     #dock-nav { position: fixed; z-index: 40; left: 8px; right: 8px; margin: 0 auto; max-width: 540px; bottom: calc(var(--sab) + 10px); }
@@ -1240,6 +1241,13 @@
         insT: 'ہوم اسکرین پر رکھیں', insSub: 'ایپ کی طرح ایک ٹچ میں کھولیں', insBtn: 'انسٹال', insDots: '⋯ دبائیں', insShare: 'شیئر دبائیں', insAdd: 'ہوم اسکرین میں شامل', insMenu: 'مینو ⋮ دبائیں', insOut: 'براؤزر میں کھولیں', insCopy: 'لنک کاپی', insCopied: 'کاپی ہو گیا۔ براؤزر میں پیسٹ کریں۔', insLater: 'بعد میں', insOk: 'ٹھیک ہے', insDone: 'انسٹال ہو گیا۔ ہوم اسکرین سے کھولیں۔',
       },
     })) Object.assign(I18N[k], v);
+    for (const [k, v] of Object.entries({
+      zh: { effToday: "今天起生效", effBegin: "从第一天算起", chgDate: "改日期", thisM: "本月 1 日", laterQ: "以后再自动改一次（选填）", laterEx: "例如：先 RM20，3 周后自动变 RM25", rvHead: "看看他们的薪水？", rvLast: "上次调薪", rvNever: "还没调过", rvSkip: "先不用", pastSafe: "这天之前的薪水不会变", effOn: d => `${d} 起生效`, beforeSame: d => `${d} 之前照旧，不变`, reCalc: d => `注意：${d} 到今天会用新数字重算`, rvW: n => `做满 ${n} 周`, rvM: n => `做满 ${n} 个月` },
+      en: { effToday: "Starts today", effBegin: "Counts from the first day", chgDate: "Change date", thisM: "1st this month", laterQ: "Change again automatically (optional)", laterEx: "Example: RM20 now, RM25 after 3 weeks", rvHead: "Review their pay?", rvLast: "Last change", rvNever: "Never changed", rvSkip: "Not now", pastSafe: "Pay before this date stays the same", effOn: d => `Starts ${d}`, beforeSame: d => `Before ${d}: no change`, reCalc: d => `Note: ${d} until today is recalculated`, rvW: n => `${n} weeks in`, rvM: n => `${n} months in` },
+      ms: { effToday: "Bermula hari ini", effBegin: "Dikira dari hari pertama", chgDate: "Ubah tarikh", thisM: "1hb bulan ini", laterQ: "Ubah lagi secara automatik (pilihan)", laterEx: "Contoh: RM20 dahulu, RM25 selepas 3 minggu", rvHead: "Semak gaji mereka?", rvLast: "Ubah terakhir", rvNever: "Belum pernah diubah", rvSkip: "Belum lagi", pastSafe: "Gaji sebelum tarikh ini tidak berubah", effOn: d => `Bermula ${d}`, beforeSame: d => `Sebelum ${d}: tidak berubah`, reCalc: d => `Nota: ${d} hingga hari ini dikira semula`, rvW: n => `Genap ${n} minggu`, rvM: n => `Genap ${n} bulan` },
+      bn: { effToday: "আজ থেকে চালু", effBegin: "প্রথম দিন থেকে হিসাব", chgDate: "তারিখ বদলান", thisM: "এ মাসের ১", laterQ: "পরে নিজে আবার বদলাবে (ঐচ্ছিক)", laterEx: "যেমন: এখন RM20, ৩ সপ্তাহ পরে RM25", rvHead: "তাদের বেতন দেখবেন?", rvLast: "শেষ বদল", rvNever: "কখনও বদলায়নি", rvSkip: "এখন না", pastSafe: "এই তারিখের আগের বেতন বদলাবে না", effOn: d => `${d} থেকে চালু`, beforeSame: d => `${d} এর আগে একই থাকবে`, reCalc: d => `খেয়াল করুন: ${d} থেকে আজ পর্যন্ত নতুন হিসাব হবে`, rvW: n => `${n} সপ্তাহ পূর্ণ`, rvM: n => `${n} মাস পূর্ণ` },
+      ur: { effToday: "آج سے لاگو", effBegin: "پہلے دن سے حساب", chgDate: "تاریخ بدلیں", thisM: "اس ماہ کی 1", laterQ: "بعد میں خود پھر بدلے (اختیاری)", laterEx: "مثال: ابھی RM20، 3 ہفتے بعد RM25", rvHead: "ان کی تنخواہ دیکھیں؟", rvLast: "آخری تبدیلی", rvNever: "کبھی نہیں بدلی", rvSkip: "ابھی نہیں", pastSafe: "اس تاریخ سے پہلے کی تنخواہ نہیں بدلے گی", effOn: d => `${d} سے لاگو`, beforeSame: d => `${d} سے پہلے وہی رہے گا`, reCalc: d => `نوٹ: ${d} سے آج تک نیا حساب ہوگا`, rvW: n => `${n} ہفتے مکمل`, rvM: n => `${n} ماہ مکمل` },
+    })) Object.assign(I18N[k], v);
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1431,6 +1439,7 @@
       if (sig === state.sig && state.raw) return false;
       state.sig = sig;
       buildModel(r);
+      warmPhotos();
       return true;
     }
 
@@ -1591,6 +1600,7 @@
       const shell = document.getElementById('app-shell');
       if (state.isLoggedIn === shell.classList.contains('hidden')) window.scrollTo(0, 0);
       if (!state.isLoggedIn) {
+        dropPages();
         gate.classList.remove('hidden');
         shell.classList.add('hidden');
         renderAuthGate();
@@ -1600,6 +1610,7 @@
         renderTopBar();
         renderBottomDock();
         renderMain();
+        warmPages();
       }
     }
 
@@ -1904,7 +1915,7 @@
           { id: 'dispatch', label: L.tabDispatch, icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
           { id: 'wall', label: L.tabCrewWall, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
           { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
-          { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+          { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', badge: (state.raw.reviews || []).length },
           { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
         ];
       } else if (role === 'manager') {
@@ -1990,12 +2001,27 @@
       if (Date.now() - dockDone < 500) return;
       dockGo(dock.items.indexOf(id));
     }
-    function dockGo(i) {
+    let dockLive = 0;
+    function dockPeek(i) { // finger still down: show the page under the pill, without marking things read or loading twice
+      const id = dock.items[i]; clearTimeout(dockLive);
+      if (!id || id === state.currentTab) return;
+      dockLive = setTimeout(() => {
+        if (!dock.drag || dock.on !== i) return;
+        state.currentTab = id; dock.drag.moved = true;
+        window.scrollTo(0, 0);
+        renderMain();
+        if (id === 'payroll' && !state.monthData) loadMonth();
+      }, 45);
+    }
+    function dockGo(i, dragged) {
       const id = dock.items[i]; if (!id) return;
-      if (id === state.currentTab) { dockTo(i); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
-      state.currentTab = id;
+      clearTimeout(dockLive);
+      if (id === state.currentTab && !dragged) { dockTo(i); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
+      state.currentTab = id; dock.want = id;
       dockTo(i);
-      requestAnimationFrame(() => requestAnimationFrame(() => switchTab(id))); // let the pill start moving first
+      if (dragged) { switchTab(id); return }
+      let done = false; const go = () => { if (done || dock.want !== id) return; done = true; switchTab(id) };
+      requestAnimationFrame(go); setTimeout(go, 60); // let the pill start first, but never depend on it
     }
     (function bindDock() {
       const box = document.getElementById('bottom-dock');
@@ -2005,11 +2031,12 @@
         const bs = dockBtns(), a = bs.map(b => b.offsetLeft), min = Math.min(...a), max = Math.max(...a);
         let p = x - dock.w / 2; if (p < min) p = min + (p - min) * 0.25; if (p > max) p = max + (p - max) * 0.25;
         dock.target = p;
-        const i = dockAt(x); if (i !== dock.on) { dockLight(i); buzz(8) }
+        const i = dockAt(x); if (i !== dock.on) { dockLight(i); buzz(8); dockPeek(i) }
         dockRun();
       };
       box.addEventListener('pointerdown', (e) => {
-        if (e.button || dock.drag || !dock.items.length) return;
+        if (e.button || !dock.items.length) return;
+        if (dock.drag) finish(true); // a gesture the phone never ended
         dock.drag = { id: e.pointerId, x0: local(e), x: local(e), on: false, timer: setTimeout(lift, 120) };
         try { box.setPointerCapture(e.pointerId) } catch (_) {}
       });
@@ -2019,14 +2046,17 @@
         if (!d.on && Math.abs(d.x - d.x0) > 6) lift();
         if (d.on) follow(d.x);
       });
-      const end = (e, ok) => {
-        const d = dock.drag; if (!d || e.pointerId !== d.id) return;
+      const finish = (ok, x) => {
+        const d = dock.drag; if (!d) return;
         clearTimeout(d.timer); dock.drag = null; box.classList.remove('is-drag'); dockDone = Date.now();
-        if (!ok) { dockTo(dock.items.indexOf(state.currentTab)); return }
-        buzz(10); dockGo(dockAt(d.on ? d.x : local(e)));
+        if (d.on) { buzz(10); dockGo(dock.on, true) } // go where the pill is, even if the phone cut the gesture short
+        else if (ok) { buzz(10); dockGo(dockAt(x == null ? d.x : x)) }
+        else dockTo(dock.items.indexOf(state.currentTab));
       };
-      box.addEventListener('pointerup', (e) => end(e, true));
-      box.addEventListener('pointercancel', (e) => end(e, false));
+      const mine = (e) => dock.drag && e.pointerId === dock.drag.id;
+      box.addEventListener('pointerup', (e) => { if (mine(e)) finish(true, local(e)) });
+      box.addEventListener('pointercancel', (e) => { if (mine(e)) finish(false) });
+      box.addEventListener('lostpointercapture', (e) => { if (mine(e)) finish(false) });
       box.addEventListener('contextmenu', (e) => e.preventDefault());
       window.addEventListener('resize', () => { if (!dock.drag && state.isLoggedIn) dockTo(dock.items.indexOf(state.currentTab), true) });
     })();
@@ -2035,7 +2065,7 @@
       if (state.user.role === 'manager' && tab === 'payroll') tab = 'dispatch';
       state.currentTab = tab;
       window.scrollTo(0, 0);
-      if (tab === 'payroll') loadMonth();
+      if (tab === 'payroll') loadMonth(); // the last figures stay on screen meanwhile
       if (tab === 'alerts') {
         const had = state.notifications.some(n => !n.read);
         state.notifications.forEach(n => n.read = true);
@@ -2045,32 +2075,70 @@
       renderBottomDock();
       renderMain();
     }
-    let lastView = '';
-    function renderMain() {
-      const root = document.getElementById('app-main');
-      const view = state.currentTab + '|' + state.lang + '|' + state.dateOffset;
-      root.classList.toggle('still', view === lastView);
-      lastView = view;
-      const sh = document.getElementById('sheet-scroll'), sx = sh ? [sh.scrollLeft, state.month] : null;
-      renderMainNow(root);
-      const s2 = document.getElementById('sheet-scroll');
-      if (s2 && sx && sx[1] === state.month) s2.scrollLeft = sx[0];
-      else if (s2 && state.month === state.today.slice(0, 7)) { const td = s2.querySelector('th.is-today'); if (td) { const a = td.getBoundingClientRect(), b = s2.getBoundingClientRect(); s2.scrollLeft += document.documentElement.dir === 'rtl' ? Math.min(0, a.left - b.left - 4) : Math.max(0, a.right - b.right + 4) } }
+    // Photos are kept as living <img> nodes and moved into every new drawing, so a face never blinks.
+    const imgPool = new Map();
+    const poolAdd = (img, src) => { (imgPool.get(src) || imgPool.set(src, new Set()).get(src)).add(img) };
+    function paint(root, html) {
+      const box = document.createRange().createContextualFragment(html.replace(/<img src="/g, '<img data-s="'));
+      box.querySelectorAll('img[data-s]').forEach(img => {
+        const src = img.getAttribute('data-s'), set = imgPool.get(src);
+        let old = null;
+        if (set) for (const n of set) if (!n.isConnected || root.contains(n)) { old = n; set.delete(n); break }
+        img.removeAttribute('data-s');
+        if (!old) { img.decoding = 'sync'; img.src = src; box.imgs = box.imgs || []; box.imgs.push([img, src]); return }
+        for (const a of [...old.attributes]) if (a.name !== 'src') old.removeAttribute(a.name);
+        for (const a of [...img.attributes]) old.setAttribute(a.name, a.value);
+        old.decoding = 'sync';
+        img.replaceWith(old);
+        (box.imgs = box.imgs || []).push([old, src]);
+      });
+      const imgs = box.imgs || [];
+      root.replaceChildren(box);
+      imgs.forEach(([n, src]) => poolAdd(n, src));
     }
-    function renderMainNow(root) {
-      if (state.currentTab === 'wall') { root.innerHTML = renderCrewWall(); return; }
-      if (state.currentTab === 'alerts') { root.innerHTML = renderAlertsView(); return; }
-      if (state.currentTab === 'payroll') { root.innerHTML = renderPayrollView(); return; }
-      if (state.currentTab === 'profile') { root.innerHTML = renderProfileView(); pkList(); return; }
-
-      if (state.user.role === 'worker') {
-        root.innerHTML = renderWorkerView();
-        updateLiveClock();
-      } else {
-        root.innerHTML = renderDispatchView();
-        bindDragEvents();
+    function warmPhotos() { // fetch and decode faces before their page is opened
+      const todo = state.people.filter(w => !imgPool.has(w.avatar)).slice(0, 150);
+      const next = () => { const w = todo.shift(); if (!w) return; const i = new Image(); i.decoding = 'sync'; i.onload = i.onerror = next; poolAdd(i, w.avatar); i.src = w.avatar };
+      for (let k = 0; k < 4; k++) next();
+    }
+    const plain = (h) => h.replace(/shieldGold\d+/g, 'g');
+    function drawPage(tab) { // brings one tab's page up to date, visible or not
+      const main = document.getElementById('app-main');
+      let page = [...main.children].find(x => x.dataset.page === tab);
+      if (!page) { page = document.createElement('div'); page.dataset.page = tab; page.className = 'still'; page.hidden = true; main.appendChild(page) }
+      const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'profile' ? renderProfileView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
+      const key = plain(html);
+      if (page.key === key) return page;
+      const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft;
+      paint(page, html);
+      page.key = key;
+      if (rx && page.querySelector('#rv-row')) page.querySelector('#rv-row').scrollLeft = rx;
+      page.toX = sh && !page.hidden && page.month === state.month && page.lang === state.lang ? sx : 'today'; // where the attendance sheet should stand
+      page.month = state.month; page.lang = state.lang;
+      if (tab === 'dispatch' && state.user.role !== 'worker') bindDragEvents(page);
+      return page;
+    }
+    function renderMain() {
+      const tab = state.currentTab, page = drawPage(tab);
+      for (const x of page.parentNode.children) if (x !== page && !x.hidden) x.hidden = true;
+      page.hidden = false;
+      if (tab === 'profile') pkList();
+      if (tab === 'dispatch' && state.user.role === 'worker') updateLiveClock();
+      const s2 = page.toX != null && page.querySelector('#sheet-scroll');
+      if (s2) {
+        if (page.toX !== 'today') s2.scrollLeft = page.toX;
+        else { const td = s2.querySelector('th.is-today'); if (td) { const a = td.getBoundingClientRect(), b = s2.getBoundingClientRect(); s2.scrollLeft += document.documentElement.dir === 'rtl' ? Math.min(0, a.left - b.left - 4) : Math.max(0, a.right - b.right + 4) } }
+        page.toX = null;
       }
     }
+    const idle = (f) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 120);
+    function warmPages() { // draw the other tabs while nothing else is going on, so the first slide is as smooth as the next
+      const todo = dock.items.filter(x => x !== state.currentTab), who = state.user;
+      if (todo.includes('payroll') && !state.monthData) loadMonth();
+      const next = () => { if (state.user !== who && !(state.user && who && state.user.id === who.id)) return; if (dock.drag) { setTimeout(next, 400); return } const x = todo.shift(); if (!x) return; if (x !== state.currentTab) drawPage(x); idle(next) };
+      setTimeout(() => idle(next), 700);
+    }
+    const dropPages = () => document.getElementById('app-main').replaceChildren();
 
     /**
      * ============================================================================
@@ -2274,7 +2342,7 @@
               return `
                 <button type="button" onclick="openFaceCard('${w.id}')" class="tactile glass-card rounded-3xl p-4 flex flex-col items-center text-center group">
                   <div class="relative w-24 h-24 rounded-full p-[2.5px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-xl mb-3 group-hover:scale-105 transition-transform">
-                    <img src="${w.avatar}" alt="${loc(w.name)}" loading="lazy" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
+                    <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
                     ${w.isNew ? `<span class="absolute -top-1 -right-1 px-2 py-0.5 rounded-full bg-gold-400 text-obsidian text-[11px] font-extrabold shadow">${L.newBadge}</span>` : ''}
                   </div>
                   <div class="text-sm font-bold text-white">${loc(w.name)}</div>
@@ -2336,7 +2404,7 @@
 
           <!-- 搜索与筛选 -->
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <input type="search" value="${esc(state.wallQuery)}" oninput="state.wallQuery=this.value; document.getElementById('wall-grid').innerHTML=wallGridHTML()" placeholder="${L.searchPlaceholder}"
+            <input type="search" value="${esc(state.wallQuery)}" oninput="state.wallQuery=this.value; paint(document.getElementById('wall-grid'), wallGridHTML()); this.closest('[data-page]').key=''" placeholder="${L.searchPlaceholder}"
                    class="flex-1 px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-xs sm:text-sm text-white" />
             <button type="button" onclick="state.wallOnlyNew=!state.wallOnlyNew; renderMain()"
                     class="tactile px-4 py-2.5 rounded-full text-xs font-bold border ${state.wallOnlyNew ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
@@ -2597,7 +2665,7 @@
             <div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet)}${seg('sheet', L.segSheet, sheet)}</div>
             ${monthBar()}
           </div>
-          ${sheet ? '' : paySummaryHTML(d)}
+          ${sheet ? '' : reviewHTML() + paySummaryHTML(d)}
           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
@@ -2641,7 +2709,7 @@
       else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
       return `<div id="pay-${r.id}" class="rounded-[20px] border flex items-center gap-2 p-2.5 ${r.paid && o <= 0 ? 'bg-[#071120] border-emerald-500/30' : 'bg-[#0c162b] border-white/15'} ${r.active ? '' : 'opacity-70'}">
         <button type="button" onclick="openPayCard('${r.id}')" class="tactile min-w-0 flex-1 flex items-center gap-2.5 text-start rounded-xl">
-          <img src="${rowAvatar(r)}" loading="lazy" class="w-11 h-11 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
+          <img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-1.5"><span dir="auto" class="nm truncate text-sm font-bold text-slate-100">${esc(r.name)}</span>${r.own ? `<span class="shrink-0 px-1.5 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-200 text-[11px] leading-[17px]">${L.ownTag}</span>` : ''}</span>
             <span class="block font-mono font-extrabold text-[16px] leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
@@ -2649,6 +2717,22 @@
             ${r.next ? `<span class="block text-[11px] text-emerald-300 truncate">${L.fromD(dm(r.next.start))} · ${ruleText(r.next)}</span>` : ''}
           </span>
         </button>${side}</div>`;
+    }
+    // Not sure when to look at someone's pay? Zenyf reminds: 3 weeks, 3 months, 6 months, then every 6 months.
+    function reviewHTML() {
+      const L = t(), list = (state.raw.reviews || []).filter(r => getWorker(r.user)); if (!list.length) return '';
+      const n = list.length;
+      return `<div><div class="text-xs font-bold text-slate-200 mb-2 px-1">${L.rvHead}</div><div id="rv-row" class="flex gap-2.5 overflow-x-auto no-scrollbar" style="scroll-snap-type:x mandatory">${list.map((r, i) => { const w = getWorker(r.user); return `
+        <div class="shrink-0 rounded-[20px] bg-[#0c162b] border border-gold-500/45 p-3.5" style="scroll-snap-align:start;width:${n > 1 ? '84%' : '100%'};max-width:420px">
+          <div class="flex items-center gap-2.5"><img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
+            <div class="min-w-0 flex-1"><div dir="auto" class="nm text-sm font-bold text-slate-100 truncate">${w.name}</div><span class="inline-block px-2 rounded-full bg-gold-500/20 text-gold-200 text-[12px] leading-5 font-bold">${r.unit === 'w' ? L.rvW(r.n) : L.rvM(r.n)}</span></div>
+            <div class="text-end shrink-0 text-[12px] text-slate-400">${n > 1 ? `<div class="font-mono ltr-n">${i + 1}/${n}</div>` : ''}<div>${r.last ? `${L.rvLast} <span class="ltr-n font-mono">${dm(r.last)}</span>` : L.rvNever}</div></div></div>
+          <div class="text-xs text-slate-300 mt-2.5">${L.rateF} ${amt(r.rate)} · OT ${amt(r.ot)}</div>
+          <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="openPaySheet('user','${r.user}')" class="tactile btn-gold h-11 rounded-xl text-xs font-bold">${L.raise}</button><button type="button" onclick="skipReview('${r.user}')" class="tactile h-11 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-semibold text-slate-200">${L.rvSkip}</button></div></div>` }).join('')}</div></div>`;
+    }
+    async function skipReview(id) {
+      const old = state.raw.reviews; state.raw.reviews = old.filter(r => r.user !== id); buzz(8); renderMain(); renderBottomDock();
+      try { await api('/api/act', { type: 'review', user: id }) } catch (e) { state.raw.reviews = old; renderMain(); showToast(errText(e), 'orange') }
     }
     function paySummaryHTML(d) {
       const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || (!r.rate && r.days > 0)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
@@ -2712,7 +2796,7 @@
           const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''}`;
           c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
         }
-        return `<tr><th scope="row"><span class="flex items-center gap-2"><img src="${rowAvatar(r)}" loading="lazy" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm block truncate leading-tight">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
+        return `<tr><th scope="row"><span class="flex items-center gap-2"><img src="${rowAvatar(r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm block truncate leading-tight">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
       }).join('');
       const lg = (c, l, sh) => `<span class="lg" style="--c:${c}${sh ? ';--s:' + sh : ''}">${l}</span>`;
       const legend = `<div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}</div>`;
@@ -2775,18 +2859,18 @@
       let info;
       try { info = await api(`/api/pay?scope=${scope}&id=${encodeURIComponent(id || '')}`) } catch (e) { showToast(errText(e), 'orange'); return }
       const w = scope === 'user' ? (getWorker(id) || (state.monthData && state.monthData.rows.find(x => x.id === id) ? { name: esc(state.monthData.rows.find(x => x.id === id).name), avatar: rowAvatar(state.monthData.rows.find(x => x.id === id)) } : null)) : null, tm = scope === 'team' ? getTeam(id) : null;
-      const fresh = !info.rules.length && (scope !== 'user' || !info.cur.rate);
+      const fresh = !info.rules.length && !info.cur.rate; // "from the first day" is only offered while there is no wage that it could overwrite
       ps = { scope, id, info, fresh, name: w ? w.name : tm ? tm.name : t().defAll, avatar: w ? w.avatar : '', dot: tm ? tm.dot : 'bg-gold-400', start: fresh ? 'begin' : 'today', date: '', v: { ...info.cur }, later: false, wk: 3, ldate: '', lv: null };
       drawPaySheet(true);
     }
-    const psStart = () => ps.start === 'begin' ? '2000-01-01' : ps.start === 'today' ? ps.info.today : ps.start === 'next' ? addMonth(ps.info.today) : ps.date;
+    const psStart = () => ps.start === 'begin' ? '2000-01-01' : ps.start === 'today' ? ps.info.today : ps.start === 'next' ? addMonth(ps.info.today) : ps.start === 'this' ? ps.info.today.slice(0, 8) + '01' : ps.date;
     const addMonth = (d) => { const [y, m] = d.split('-').map(Number); return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10) };
     const psLater = () => { if (ps.wk === 'date') return ps.ldate; const s = psStart(); return s ? addDays(s < ps.info.today ? ps.info.today : s, ps.wk * 7) : '' };
     const psDiff = (a, b) => { const o = {}; for (const f of ['rate', 'ot', 'hours', 'half']) if (Number(a[f]) !== Number(b[f]) && a[f] !== '') o[f] = Number(a[f]); return o };
     function psPreview() {
       const L = t(), a = psDiff(ps.v, ps.info.cur), out = [];
       const say = (d, o, was) => Object.keys(o).map(f => `<div>${d} · ${{ rate: L.rateF, ot: L.otF, hours: L.hoursF, half: L.halfF }[f]} <span class="ltr-n font-mono font-bold">${num(was[f])} → ${num(o[f])}</span></div>`).join('');
-      if (Object.keys(a).length) out.push(say(ps.start === 'begin' ? L.fromStart : psStart() ? L.fromD(dmy(psStart())) : '…', a, ps.info.cur));
+      if (Object.keys(a).length) out.push(say(ps.start === 'begin' ? L.fromStart : psStart() ? L.fromD(dmy(psStart())) : '…', a, ps.info.cur) + (ps.start !== 'begin' && psStart() ? `<div class="text-slate-300">${L.beforeSame(dmy(psStart()))}</div>` : ''));
       if (ps.later) { const b = psDiff(ps.lv, ps.v); if (Object.keys(b).length) out.push(say(psLater() ? L.fromD(dmy(psLater())) : '…', b, ps.v)) }
       const el = document.getElementById('ps-prev'), btn = document.getElementById('ps-save');
       if (el) { el.innerHTML = out.join('') || L.noChange; el.className = `mt-3 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${out.length ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' : 'bg-white/[0.04] border-white/10 text-slate-400'}` }
@@ -2813,14 +2897,16 @@
           <div class="min-w-0 flex-1"><div class="text-[12px] text-gold-300 font-bold">${L.raise}</div><div dir="auto" class="nm text-base font-bold text-white truncate">${ps.name}</div></div>
           ${ps.scope === 'user' && ['rate', 'ot', 'hours', 'half'].some(f => ps.info.cur.src[f] === 'user') && ps.info.rules.length ? `<button type="button" onclick="psFollow()" class="tactile h-9 px-3 rounded-xl border border-white/15 bg-white/[0.05] text-xs font-semibold text-slate-200 shrink-0">${L.backTeam}</button>` : ''}
           <button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>
-        <div class="text-xs font-bold text-slate-200 mb-2">${L.fromWhen}</div>
-        <div class="flex flex-wrap gap-2">${ps.info.rules.length ? '' : pill(ps.start === 'begin', "ps.start='begin'; drawPaySheet()", L.fromStart)}${pill(ps.start === 'today', "ps.start='today'; drawPaySheet()", L.today)}${pill(ps.start === 'next', "ps.start='next'; drawPaySheet()", L.nextM)}${pill(ps.start === 'date', "ps.start='date'; ps.date=ps.date||ps.info.today; drawPaySheet()", L.pickD)}</div>
-        ${ps.start === 'date' ? `<input type="date" value="${ps.date}" onchange="ps.date=this.value; drawPaySheet()" class="${inputCls('mt-2')}" />` : ''}
-        ${ps.start === 'begin' ? '' : `<p class="text-[12px] text-slate-400 mt-1.5">${L.pastSafe}</p>`}
+        <button type="button" onclick="ps.dates=!ps.dates; drawPaySheet()" class="tactile w-full rounded-2xl bg-emerald-500/15 border border-emerald-500/35 px-3.5 py-2.5 flex items-center justify-between gap-3 text-start">
+          <span class="min-w-0"><span class="block text-sm font-bold text-emerald-300">${ps.start === 'begin' ? L.effBegin : ps.start === 'today' ? L.effToday : psStart() ? L.effOn(dmy(psStart())) : L.pickD}</span>
+          ${ps.start === 'begin' ? '' : psStart() && psStart() < today ? `<span class="block text-[12px] text-amber-400">${L.reCalc(dmy(psStart()))}</span>` : `<span class="block text-[12px] text-slate-300">${L.pastSafe}</span>`}</span>
+          <span class="text-xs font-bold text-gold-200 shrink-0">${L.chgDate}</span></button>
+        ${ps.dates ? `<div class="flex flex-wrap gap-2 mt-2">${!ps.fresh ? '' : pill(ps.start === 'begin', "ps.start='begin'; drawPaySheet()", L.fromStart)}${pill(ps.start === 'today', "ps.start='today'; drawPaySheet()", L.today)}${today.slice(8) === '01' ? '' : pill(ps.start === 'this', "ps.start='this'; drawPaySheet()", L.thisM)}${pill(ps.start === 'next', "ps.start='next'; drawPaySheet()", L.nextM)}${pill(ps.start === 'date', "ps.start='date'; ps.date=ps.date||addDays(ps.info.today,1); drawPaySheet()", L.pickD)}</div>
+        ${ps.start === 'date' ? `<input type="date" value="${ps.date}" onchange="ps.date=this.value; drawPaySheet()" class="${inputCls('mt-2')}" />` : ''}` : ''}
         <div class="space-y-2.5 mt-3">${trio('v')}
           ${ps.scope === 'all' ? field('v', 'half', L.halfF, [-1, 1, 2, 4], L.hourUnit) + `<p class="text-[12px] text-slate-400 px-1">${L.halfNote}</p>` : ''}</div>
         <button type="button" onclick="psToggle()" aria-pressed="${ps.later}" class="tactile w-full mt-3 rounded-2xl border ${ps.later ? 'border-gold-500/60 bg-gold-500/15' : 'border-white/15 bg-white/[0.04]'} px-4 py-3.5 flex items-center justify-between gap-3 text-start">
-          <span class="text-sm font-bold text-slate-100">${L.laterQ}</span><span class="w-12 h-7 rounded-full p-1 shrink-0 ${ps.later ? 'bg-gold-500' : 'bg-white/20'}"><span class="block w-5 h-5 rounded-full bg-white" style="margin-inline-start:${ps.later ? '20px' : '0'}"></span></span></button>
+          <span class="min-w-0"><span class="block text-sm font-bold text-slate-100">${L.laterQ}</span><span class="block text-[12px] text-slate-300">${L.laterEx}</span></span><span class="w-12 h-7 rounded-full p-1 shrink-0 ${ps.later ? 'bg-gold-500' : 'bg-white/20'}"><span class="block w-5 h-5 rounded-full bg-white" style="margin-inline-start:${ps.later ? '20px' : '0'}"></span></span></button>
         ${ps.later ? `<div class="mt-3 text-xs font-bold text-slate-200 mb-2">${L.laterWhen}</div>
           <div class="flex flex-wrap gap-2">${[1, 2, 3, 4].map(n => pill(ps.wk === n, `ps.wk=${n}; drawPaySheet()`, L.wkN(n))).join('')}${pill(ps.wk === 'date', "ps.ldate=ps.ldate||psLater(); ps.wk='date'; drawPaySheet()", L.pickD)}</div>
           ${ps.wk === 'date' ? `<input type="date" value="${ps.ldate}" onchange="ps.ldate=this.value; drawPaySheet()" class="${inputCls('mt-2')}" />` : ''}
@@ -2830,12 +2916,13 @@
         <button id="ps-save" type="button" onclick="psSave()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-sm font-extrabold">${L.btnSave}</button>
         ${rules.length ? `<div class="text-xs font-bold text-slate-300 mt-5 mb-2">${L.planned}</div><div class="space-y-1.5">${rules.map(r => { const back = r.rate === -1, x = { rate: r.rate < 0 ? null : r.rate, ot: r.ot < 0 ? null : r.ot, hours: r.hours < 0 ? null : r.hours, half: r.half < 0 ? null : r.half }, tx = ruleText(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? undefined : v]))); return `<div class="flex items-center gap-2 rounded-xl border ${r.start > today ? 'border-emerald-500/35' : 'border-white/10'} px-3 py-2 text-xs"><span class="min-w-0 flex-1"><span class="block font-bold ${r.start > today ? 'text-emerald-300' : 'text-slate-200'}">${r.start === '2000-01-01' ? L.fromStart : L.fromD(dmy(r.start))}</span><span class="block text-slate-300">${[back ? L.backTeam : '', tx].filter(Boolean).join(' · ')}</span></span><button type="button" onclick="psDel('${r.id}')" class="tactile h-9 px-3 rounded-lg border border-orange-500/40 text-orange-300 text-xs shrink-0">${L.del}</button></div>` }).join('')}</div>` : ''}`;
       if (first || !box) openModal(`<div id="ps-box" class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">${html}</div>`, { keep: true });
-      else { box.innerHTML = html; box.scrollTop = top }
+      else { paint(box, html); box.scrollTop = top }
       psPreview();
     }
     async function psReload(msg) {
       const { scope, id } = ps; if (msg) showToast(msg, 'green');
       if (state.currentTab === 'payroll') loadMonth();
+      refresh().catch(() => {});
       return { scope, id };
     }
     async function psSave() {
@@ -3078,7 +3165,7 @@
       e.preventDefault();
       const pin = val('cp-new');
       if (!/^\d{6}$/.test(pin)) { showToast(t().errPin, 'orange'); return }
-      await act('changePin', { old: val('cp-old'), pin }, t().pinChanged);
+      if (await act('changePin', { old: val('cp-old'), pin }, t().pinChanged)) ['cp-old', 'cp-new'].forEach(k => { const el = document.getElementById(k); if (el) el.value = '' });
     }
     /**
      * ============================================================================
@@ -3087,8 +3174,8 @@
      */
     let dragState = null;
 
-    function bindDragEvents() {
-      document.querySelectorAll('[data-draggable="true"]').forEach(el => {
+    function bindDragEvents(root) {
+      root.querySelectorAll('[data-draggable="true"]').forEach(el => {
         el.addEventListener('pointerdown', onBubblePointerDown);
       });
     }
@@ -3210,7 +3297,7 @@
      */
     function openModal(html, opt = {}) {
       const m = document.getElementById('modal-root');
-      m.innerHTML = html;
+      paint(m, html);
       document.getElementById('toast-root').innerHTML = '';
       m.classList.remove('hidden');
       m.classList.add('flex');

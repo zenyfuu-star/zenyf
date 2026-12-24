@@ -65,6 +65,7 @@ const SCHEMA = [
   // One row per clock-in; a day can have several (e.g. 9-18 on site A, 22-02 emergency on site B).
   `CREATE TABLE IF NOT EXISTS z3_shift (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, date TEXT NOT NULL, t_in INTEGER NOT NULL, t_out INTEGER, site_id TEXT, place TEXT, extra INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS z3_paid (user_id TEXT NOT NULL, month TEXT NOT NULL, amount REAL NOT NULL, by_id TEXT, ts INTEGER, PRIMARY KEY (user_id, month))`,
+  `CREATE TABLE IF NOT EXISTS z3_review (user_id TEXT PRIMARY KEY, day TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS z3_shift_user ON z3_shift (user_id, date)`,
   `CREATE INDEX IF NOT EXISTS z3_shift_date ON z3_shift (date)`,
   // Carry the first 3.0 data over (runs once, see init)
@@ -77,7 +78,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-const SCHEMA_V = '4';
+const SCHEMA_V = '5';
 async function init(db) { // the version check keeps cold starts at one query
   try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch {}
   await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V)]);
@@ -232,6 +233,28 @@ async function payInfo(db, scope, id) { // what the pay-change sheet needs for o
   const own = u => { const c = rb.on(u, null, today); return FIELDS.some(f => c.src[f] === 'user') || rb.list('user', u.id).some(r => r.start > today) };
   return { today, all: { cur: rb.on(null, null, today), next: rb.next(null, null, today) }, teams: teams.map(t => ({ id: t.id, cur: rb.on(null, t.id, today), next: rb.next(null, t.id, today) })), users: users.filter(own).map(u => ({ id: u.id, cur: rb.on(u, null, today), next: rb.next(u, null, today) })) };
 }
+/* ---------- pay reminders: 3 weeks, 3 months, 6 months after joining, then every 6 months ---------- */
+const addMonths = (d, n) => { const [y, m, k] = d.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + n, Math.min(k, last))).toISOString().slice(0, 10) };
+function milestone(joined, today) { // the latest one already reached
+  let best = null; const see = (day, n, unit) => { if (day <= today) best = { day, n, unit } };
+  see(addDays(joined, 21), 3, 'w'); see(addMonths(joined, 3), 3, 'm');
+  for (let n = 6; n <= 600 && addMonths(joined, n) <= today; n += 6) see(addMonths(joined, n), n, 'm');
+  return best;
+}
+async function reviews(db, users) {
+  const today = klDate(), due = [];
+  const seen = new Map((await db.prepare(`SELECT * FROM z3_review`).all()).results.map(r => [r.user_id, r.day]));
+  for (const u of users) { if (u.role !== 'worker') continue; const m = milestone(klDate(u.created), today); if (m && !(seen.get(u.id) >= m.day)) due.push([u, m]) }
+  if (!due.length) return [];
+  const rb = await rulebook(db), out = [];
+  for (const [u, m] of due) {
+    const mine = rb.list('user', u.id);
+    if (mine.some(r => r.created && klDate(r.created) >= m.day)) continue; // pay was already looked at since then
+    const cur = rb.on(u, null, today), last = [...mine, ...rb.list('team', u.team_id || '')].filter(r => r.start <= today && r.start !== EPOCH).map(r => r.start).sort().pop() || null;
+    out.push({ user: u.id, n: m.n, unit: m.unit, rate: cur.rate, ot: cur.ot, last });
+  }
+  return out;
+}
 /* ---------- clock-ins ---------- */
 async function myShifts(db, uid) { // recent clock-ins, the one still running, and the day a new one belongs to
   const now = Date.now(), today = klDate(now), yest = addDays(today, -1);
@@ -283,6 +306,7 @@ async function state(db, me, date) {
     shifts: sh ? sh.rows.map(r => ({ id: r.id, in: r.t_in, out: r.t_out, site: r.site_id, code: r.code, extra: !!r.extra, miss: !r.t_out && sh.now - r.t_in > FORGOT })) : [],
     siteToday: siteToday ? siteToday.site_id : null,
     notifs,
+    reviews: me.role === 'boss' ? await reviews(db, users) : undefined,
   };
 }
 
@@ -410,6 +434,12 @@ async function act(db, me, b) {
       const w = await user(b.id); if (!w) return bad('notfound', 404);
       await db.batch([db.prepare(`DELETE FROM z3_pay WHERE scope = 'user' AND target = ? AND start >= ?`).bind(w.id, today),
         db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, ot, hours, half, by_id, created) VALUES (?, 'user', ?, ?, -1, -1, -1, -1, ?, ?)`).bind(uid('r'), w.id, today, me.id, Date.now())]);
+      return json({ ok: true });
+    }
+    case 'review': { // "not now": quiet until the next milestone
+      if (!boss) return bad('forbidden', 403);
+      const w = await user(b.user); if (!w) return bad('notfound', 404);
+      await db.prepare(`INSERT INTO z3_review (user_id, day) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET day = excluded.day`).bind(w.id, today).run();
       return json({ ok: true });
     }
     case 'pay': { // mark a month as paid: the amount is fixed, later changes show up as a difference
@@ -675,7 +705,7 @@ async function api(req, env, url) {
     if (!u || !u.avatar) return new Response(null, { status: 404 });
     const [, type, b64] = u.avatar.match(/^data:(image\/[a-z]+);base64,(.*)$/) || [];
     if (!b64) return new Response(null, { status: 404 });
-    return new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'private, max-age=604800' } });
+    return new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'private, max-age=31536000, immutable' } });
   }
   if (p === '/api/act' && post) return act(db, me, await body(req));
   return bad('notfound', 404);

@@ -29,6 +29,8 @@ Features added 2026-12-24:
 - Clock-ins (`z3_shift`, action `punch` with op in/out): any number a day, no approval. A second one on another site or 2 h+ later is `extra` and notifies boss + manager. Open longer than 16 h = forgot to clock out (1 day, no OT, flagged). A call-out before 05:00 belongs to the day before. All hours of a day are added up, OT = total minus normal hours.
 - Install guide (`openInstall`): Android one-tap, iPhone pictures (Safari 26 needs ⋯ first), in-app browsers. Shown on the first visit, quiet for 7 days after. The invite code travels in the manifest start_url.
 - Sign-up form keeps its data in sessionStorage (`zfDraft`), never the PIN.
+- Pages stay in `#app-main` as one `div[data-page]` per tab and are redrawn only when their HTML changed. Draw with `paint(root, html)`: it moves existing <img> nodes into the new HTML so photos never blink. Write photos as `<img src="...` (src first). After editing a page by hand set its `key` to ''.
+- Pay reminders (`reviews()` in server.js, table z3_review): 3 weeks, 3 months, 6 months after joining, then every 6 months; gone after a personal pay change or "not now".
 - Bottom dock: the gold pill is dragged with the finger (`dock*` functions, spring in JS). Pop-ups: put them in `openModal`; it keeps them inside the visible screen. Use class `sheet-up` for bottom sheets.
 - Roster import from WhatsApp text (`parseRoster` / `matchRoster` in the page, `roster` action). It must keep reading Zenyf's own export.
 - Passkeys (`/api/pk/*`, tables z3_creds, z3_chal). Resetting a PIN or deactivating also deletes them.

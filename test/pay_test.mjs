@@ -71,4 +71,16 @@ await act({ type: 'pay', user: id('alex'), month: M, undo: 1, back: 2550 }); ok(
 await act({ type: 'pay', user: id('alex'), month: M, undo: 1 }); ok((await row('alex', M)).paid === null, 'undo removes the payment');
 const mine = (await call('/api/month?m=' + M, null, ck.alex)).j; ok(mine.rows.length === 1 && mine.rows[0].pay === 2700, 'worker sees the same amount as the boss', mine.rows[0].pay);
 ok((await call('/api/act', { type: 'pay', user: id('alex'), month: M }, ck.alex)).s === 403 && (await call('/api/act', { type: 'setPay', scope: 'user', id: id('alex'), start: today, rate: 999 }, ck.alex)).s === 403, 'worker cannot pay or raise himself');
+// H. raise from a future day: nothing before it moves
+const w0 = (await row('newa', M)).pay; await act({ type: 'setPay', scope: 'user', id: id('newa'), start: add(today, 2), rate: 200 });
+ok((await row('newa', M)).pay === w0, 'a raise set for the day after tomorrow changes no earlier pay');
+// I. reminders
+const rv = async () => (await call('/api/state', null, bk)).j.reviews; ok((await rv()).length === 0, 'no reminder for new people');
+const joined = (n, d) => db.prepare('UPDATE z3_users SET created = ? WHERE id = ?').run(KL(d, 12), id(n));
+joined('newb', add(today, -20)); ok((await rv()).length === 0, 'day 20: not yet');
+db.prepare('DELETE FROM z3_pay WHERE target = ?').run(id('newb')); joined('newb', add(today, -21)); let q = await rv(); ok(q.length === 1 && q[0].n === 3 && q[0].unit === 'w', '3 weeks: reminder', q);
+await act({ type: 'review', user: id('newb') }); ok((await rv()).length === 0, 'not now: quiet');
+db.prepare('UPDATE z3_review SET day = ?').run(add(today, -150)); joined('newb', add(today, -200)); q = await rv(); ok(q.length === 1 && q[0].n === 6 && q[0].unit === 'm', '6 months: reminded again', q);
+await act({ type: 'setPay', scope: 'user', id: id('newb'), start: today, rate: 140 }); ok((await rv()).length === 0, 'after a raise the reminder is gone');
+ok((await call('/api/state', null, ck.newb)).j.reviews === undefined && (await call('/api/act', { type: 'review', user: id('newb') }, ck.newb)).s === 403, 'workers never see reminders');
 console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
