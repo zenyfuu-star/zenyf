@@ -78,10 +78,14 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-const SCHEMA_V = '5';
+const SCHEMA_V = '6';
+// columns added later; "duplicate column" on a second run is expected
+const ALTERS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`);
 async function init(db) { // the version check keeps cold starts at one query
   try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch {}
-  await db.batch([...SCHEMA.map(s => db.prepare(s)), db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V)]);
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  for (const a of ALTERS) { try { await db.prepare(a).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
+  await db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V).run();
 }
 
 /* ---------- helpers ---------- */
@@ -255,6 +259,56 @@ async function reviews(db, users) {
   }
   return out;
 }
+/* ---------- where a site is: set once, every crew sent there gets it ---------- */
+const MAP_HOST = /^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.(com|com\.my|com\.sg|co\.id)|(www\.)?waze\.com)$/;
+const mapUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' && MAP_HOST.test(x.hostname) && (x.hostname !== 'goo.gl' || x.pathname.startsWith('/maps')) ? x : null } catch { return null } };
+const okPt = (a, b) => { const lat = Number(a), lng = Number(b); return isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng) ? { lat: +lat.toFixed(6), lng: +lng.toFixed(6) } : null };
+const undo = x => { try { return decodeURIComponent(String(x).replace(/\+/g, ' ')) } catch { return String(x) } };
+function readMapUrl(x) { // what the address of a map page tells us: the pin, its name
+  const N = '(-?\\d{1,3}\\.\\d+)', full = undo(x.href), out = {};
+  const nm = x.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/); if (nm) out.place = undo(nm[1]);
+  const pin = [...full.matchAll(new RegExp('!3d' + N + '!4d' + N, 'g'))].pop();
+  let p = pin && okPt(pin[1], pin[2]);
+  for (const k of ['destination', 'query', 'q', 'll', 'daddr']) {
+    const v = x.searchParams.get(k); if (!v) continue;
+    const m = v.match(new RegExp('^(?:loc:)?\\s*' + N + '\\s*,\\s*' + N + '\\s*$'));
+    if (m) p = p || okPt(m[1], m[2]); else if (k !== 'll') out.place = out.place || undo(v);
+  }
+  if (p) return { ...out, ...p };
+  const at = full.match(new RegExp('/@' + N + ',' + N)); p = at && okPt(at[1], at[2]);
+  return p ? { ...out, ...p, approx: true } : out; // only the middle of the map is known
+}
+async function readPlace(text) {
+  text = str(text, 2000);
+  const url = (text.match(/https?:\/\/[^\s<>"']+/) || [])[0], xy = s => /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(s);
+  if (!url) {
+    const m = text.match(/^\s*\(?(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\)?\s*$/), p = m && okPt(m[1], m[2]);
+    if (p) return { ...p, place: '', link: '' };
+    return text.length > 2 && !/\.(com|gl|my)\b/i.test(text) ? { lat: null, lng: null, place: str(text.replace(/\s+/g, ' '), 160), link: '', loose: true } : null;
+  }
+  let x = mapUrl(url.replace(/^http:/, 'https:')); if (!x) return null;
+  const said = str(text.replace(url, ' ').replace(/\s+/g, ' '), 160); // Google's share text carries the name in front of the link
+  let got = readMapUrl(x);
+  for (let i = 0; i < 5 && (got.lat == null || got.approx); i++) { // short links point to the full address
+    let r; try { r = await fetch(x.href, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }) } catch { break }
+    const to = r.status >= 300 && r.status < 400 && r.headers.get('location'); if (!to) break;
+    let n; try { n = new URL(to, x) } catch { break }
+    if (n.hostname === 'consent.google.com' && n.searchParams.get('continue')) { try { n = new URL(n.searchParams.get('continue')) } catch { break } }
+    n = mapUrl(n.href); if (!n) break;
+    x = n; const g = readMapUrl(x); got = { ...got, ...g, place: g.place || got.place }; if (g.lat != null && !g.approx) delete got.approx;
+  }
+  let place = str(got.place, 160); if (!place || xy(place)) place = said; if (xy(place)) place = '';
+  return { lat: got.lat ?? null, lng: got.lng ?? null, place, link: str(url.replace(/^http:/, 'https:'), 600), approx: !!got.approx };
+}
+function locFields(l) { // checks a location coming from the page; null = none, undefined = leave as it is
+  if (l === undefined) return undefined;
+  if (!l) return { lat: null, lng: null, place: null, link: null };
+  const p = l.lat != null && l.lng != null ? okPt(l.lat, l.lng) : null, link = l.link && mapUrl(l.link) ? str(l.link, 600) : null, place = str(l.place, 160) || null;
+  return p || link || place ? { lat: p ? p.lat : null, lng: p ? p.lng : null, place, link } : { lat: null, lng: null, place: null, link: null };
+}
+const locOf = s => s.lat != null || s.link || s.place ? { lat: s.lat, lng: s.lng, place: s.place || '', link: s.link || '' } : null;
+// a site that was used before under the same code brings its location back
+const oldLoc = (db, code) => db.prepare(`SELECT lat, lng, place, link FROM z3_sites WHERE code = ? COLLATE NOCASE AND (lat IS NOT NULL OR link IS NOT NULL OR place IS NOT NULL) ORDER BY active DESC, created DESC LIMIT 1`).bind(code).first();
 /* ---------- clock-ins ---------- */
 async function myShifts(db, uid) { // recent clock-ins, the one still running, and the day a new one belongs to
   const now = Date.now(), today = klDate(now), yest = addDays(today, -1);
@@ -297,7 +351,7 @@ async function state(db, me, date) {
     ver: BUILD, today, date,
     me: pubUser(me, me),
     teams: teams.results.map(t => ({ id: t.id, name: t.name, dot: t.dot, code: me.role === 'boss' ? t.code : undefined })),
-    sites: sites.results.map(s => ({ id: s.id, code: s.code, name: s.name, time: s.time, req: s.req, note: s.note })),
+    sites: sites.results.map(s => ({ id: s.id, code: s.code, name: s.name, time: s.time, req: s.req, note: s.note, loc: locOf(s) })),
     users: users.map(u => pubUser(u, me)),
     assign: assignRows.map(a => ({ user: a.user_id, site: a.site_id, confirmed: !!a.confirmed, absent: !!a.absent })),
     gaps: gaps.map(g => ({ id: g.id, site: g.site_id, prevName: g.prev_name, reason: g.reason, time: g.time })),
@@ -345,8 +399,9 @@ async function act(db, me, b) {
       if (!staff) return bad('forbidden', 403);
       const code = str(b.code, 40); if (!code) return bad('code');
       const id = uid('s');
-      await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`)
-        .bind(id, code, str(b.name, 80) || code, str(b.time, 40), Math.max(1, Math.min(200, parseInt(b.req, 10) || 1)), str(b.note, 300), Date.now()).run();
+      let l = locFields(b.loc); if (!l || !locOf(l)) l = (await oldLoc(db, code)) || { lat: null, lng: null, place: null, link: null };
+      await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created, lat, lng, place, link) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`)
+        .bind(id, code, str(b.name, 80) || code, str(b.time, 40), Math.max(1, Math.min(200, parseInt(b.req, 10) || 1)), str(b.note, 300), Date.now(), l.lat, l.lng, l.place, l.link).run();
       return json({ ok: true, id });
     }
     case 'editSite': {
@@ -354,6 +409,14 @@ async function act(db, me, b) {
       const s = await site(b.site); if (!s) return bad('notfound', 404);
       const f = { code: b.code != null ? str(b.code, 40) || s.code : s.code, name: b.name != null ? str(b.name, 80) : s.name, time: b.time != null ? str(b.time, 40) : s.time, req: b.req != null ? Math.max(1, Math.min(200, parseInt(b.req, 10) || s.req)) : s.req, note: b.note != null ? str(b.note, 300) : s.note };
       await db.prepare(`UPDATE z3_sites SET code = ?, name = ?, time = ?, req = ?, note = ? WHERE id = ?`).bind(f.code, f.name, f.time, f.req, f.note, s.id).run();
+      const l = locFields(b.loc), was = locOf(s), key = x => x ? [x.lat, x.lng, x.lat == null ? x.link || x.place : ''].join() : '';
+      if (l) {
+        await db.prepare(`UPDATE z3_sites SET lat = ?, lng = ?, place = ?, link = ? WHERE id = ?`).bind(l.lat, l.lng, l.place, l.link, s.id).run();
+        if (was && locOf(l) && key(locOf(l)) !== key(was)) { // people already sent there must hear about it
+          const ws = (await db.prepare(`SELECT DISTINCT user_id FROM z3_assign WHERE date >= ? AND site_id = ?`).bind(today, s.id).all()).results;
+          await notifyMany(db, ws.map(r => ({ user: r.user_id, kind: 'moved', data: { code: f.code, place: l.place || '' }, site: s.id })));
+        }
+      }
       if (b.note != null && f.note !== s.note) {
         const ws = (await db.prepare(`SELECT user_id FROM z3_assign WHERE date >= ? AND site_id = ?`).bind(today, s.id).all()).results;
         await notifyMany(db, [...new Set(ws.map(r => r.user_id))].map(u => ({ user: u, kind: 'note', data: { code: f.code, note: f.note }, site: s.id })));
@@ -380,6 +443,7 @@ async function act(db, me, b) {
           const code = str(g.code, 40); if (!code) continue;
           s = { id: uid('s'), code, name: str(g.name, 80) || code, time: str(g.time, 40), note: str(g.note, 300) };
           await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`).bind(s.id, s.code, s.name, s.time, Math.max(1, users.length + (parseInt(g.missing, 10) || 0)), s.note, Date.now() + rows.length).run();
+          const l = await oldLoc(db, s.code); if (l) await db.prepare(`UPDATE z3_sites SET lat = ?, lng = ?, place = ?, link = ? WHERE id = ?`).bind(l.lat, l.lng, l.place, l.link, s.id).run();
         } else if ((str(g.time, 40) && str(g.time, 40) !== s.time) || (str(g.note, 300) && str(g.note, 300) !== s.note)) {
           s = { ...s, time: str(g.time, 40) || s.time, note: str(g.note, 300) || s.note };
           await db.prepare(`UPDATE z3_sites SET time = ?, note = ? WHERE id = ?`).bind(s.time, s.note, s.id).run();
@@ -693,6 +757,11 @@ async function api(req, env, url) {
     if (me.role !== 'boss') return bad('forbidden', 403);
     const r = await payInfo(db, url.searchParams.get('scope'), url.searchParams.get('id'));
     return r ? json(r) : bad('notfound', 404);
+  }
+  if (p === '/api/place' && post) {
+    if (me.role === 'worker') return bad('forbidden', 403);
+    const l = await readPlace((await body(req)).text);
+    return l ? json(l) : bad('maplink');
   }
   if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
   if (p === '/api/state' && !post) {

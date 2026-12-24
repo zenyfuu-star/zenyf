@@ -1252,6 +1252,14 @@
       bn: { effToday: "আজ থেকে চালু", effBegin: "প্রথম দিন থেকে হিসাব", chgDate: "তারিখ বদলান", thisM: "এ মাসের ১", laterQ: "পরে নিজে আবার বদলাবে (ঐচ্ছিক)", laterEx: "যেমন: এখন RM20, ৩ সপ্তাহ পরে RM25", rvHead: "তাদের বেতন দেখবেন?", rvLast: "শেষ বদল", rvNever: "কখনও বদলায়নি", rvSkip: "এখন না", pastSafe: "এই তারিখের আগের বেতন বদলাবে না", effOn: d => `${d} থেকে চালু`, beforeSame: d => `${d} এর আগে একই থাকবে`, reCalc: d => `খেয়াল করুন: ${d} থেকে আজ পর্যন্ত নতুন হিসাব হবে`, rvW: n => `${n} সপ্তাহ পূর্ণ`, rvM: n => `${n} মাস পূর্ণ` },
       ur: { effToday: "آج سے لاگو", effBegin: "پہلے دن سے حساب", chgDate: "تاریخ بدلیں", thisM: "اس ماہ کی 1", laterQ: "بعد میں خود پھر بدلے (اختیاری)", laterEx: "مثال: ابھی RM20، 3 ہفتے بعد RM25", rvHead: "ان کی تنخواہ دیکھیں؟", rvLast: "آخری تبدیلی", rvNever: "کبھی نہیں بدلی", rvSkip: "ابھی نہیں", pastSafe: "اس تاریخ سے پہلے کی تنخواہ نہیں بدلے گی", effOn: d => `${d} سے لاگو`, beforeSame: d => `${d} سے پہلے وہی رہے گا`, reCalc: d => `نوٹ: ${d} سے آج تک نیا حساب ہوگا`, rvW: n => `${n} ہفتے مکمل`, rvM: n => `${n} ماہ مکمل` },
     })) Object.assign(I18N[k], v);
+    // 站点地点与导航
+    for (const [k, v] of Object.entries({
+      zh: { goToday: "今天去这里", goUrgent: "紧急前往", goNav: "导航", goMap: "看地图", noLocW: "地点还没设好，请问老板或经理", noSiteT: "今天还没安排站点", locL: "地点", locPh: "贴上 Google Maps 链接", locPaste: "贴上", locHere: "用我现在的位置", locFind: "去 Google Maps 找", locTest: "试开", locNone: "未设地点", locOnce: "设一次就好，以后排谁去都会自动带上", locLoose: "只有文字，可能不准，最好贴链接", locApprox: "请按「试开」检查有没有指对地方", locBusy: "读取中…", locBad: "请贴 Google Maps 的分享链接", locGeo: "拿不到位置，请允许手机定位", locSet: "已设好", locDel: "清除", goOff: s => `今天已下班 · ${s}`, locAcc: n => `误差约 ${n} 米`, nMovedT: d => `${d.code} 地点改了`, nMovedM: d => `新地点：${d.place || '请看地图'}。出发前请再按一次导航。` },
+      en: { goToday: "Go here today", goUrgent: "Urgent, go here", goNav: "Navigate", goMap: "Map", noLocW: "No location yet. Ask your boss or manager.", noSiteT: "No site for today yet", locL: "Location", locPh: "Paste a Google Maps link", locPaste: "Paste", locHere: "Use where I am now", locFind: "Find in Google Maps", locTest: "Test", locNone: "No location", locOnce: "Set it once. Everyone sent here gets it.", locLoose: "Text only, may be wrong. A link is safer.", locApprox: "Press Test to check the pin is right", locBusy: "Reading…", locBad: "Please paste a Google Maps share link", locGeo: "Cannot get your location. Please allow it.", locSet: "Location set", locDel: "Clear", goOff: s => `Done for today · ${s}`, locAcc: n => `Accurate to about ${n} m`, nMovedT: d => `${d.code} has a new location`, nMovedM: d => `New location: ${d.place || 'see the map'}. Press Navigate again before you go.` },
+      ms: { goToday: "Pergi sini hari ini", goUrgent: "Kecemasan, pergi sini", goNav: "Navigasi", goMap: "Peta", noLocW: "Lokasi belum ditetapkan. Tanya bos atau pengurus.", noSiteT: "Tiada tapak untuk hari ini lagi", locL: "Lokasi", locPh: "Tampal pautan Google Maps", locPaste: "Tampal", locHere: "Guna lokasi saya sekarang", locFind: "Cari di Google Maps", locTest: "Cuba buka", locNone: "Tiada lokasi", locOnce: "Tetapkan sekali sahaja. Semua yang dihantar ke sini akan dapat.", locLoose: "Teks sahaja, mungkin salah. Pautan lebih tepat.", locApprox: "Tekan Cuba buka untuk semak lokasi", locBusy: "Membaca…", locBad: "Sila tampal pautan Google Maps", locGeo: "Lokasi tidak dapat dibaca. Sila benarkan.", locSet: "Lokasi ditetapkan", locDel: "Padam", goOff: s => `Selesai hari ini · ${s}`, locAcc: n => `Ketepatan kira-kira ${n} m`, nMovedT: d => `Lokasi ${d.code} berubah`, nMovedM: d => `Lokasi baharu: ${d.place || 'lihat peta'}. Tekan Navigasi semula sebelum pergi.` },
+      bn: { goToday: "আজ এখানে যান", goUrgent: "জরুরি, এখানে যান", goNav: "পথ দেখান", goMap: "ম্যাপ", noLocW: "ঠিকানা দেওয়া হয়নি। বস বা ম্যানেজারকে জিজ্ঞাসা করুন।", noSiteT: "আজ কোনো সাইট দেওয়া হয়নি", locL: "ঠিকানা", locPh: "Google Maps লিংক দিন", locPaste: "পেস্ট", locHere: "আমি এখন যেখানে আছি", locFind: "Google Maps এ খুঁজুন", locTest: "খুলে দেখুন", locNone: "ঠিকানা নেই", locOnce: "একবার দিলেই হবে। যাকে পাঠাবেন সে পাবে।", locLoose: "শুধু লেখা, ভুল হতে পারে। লিংক দিন।", locApprox: "ঠিক জায়গা কি না খুলে দেখুন", locBusy: "পড়া হচ্ছে…", locBad: "Google Maps এর লিংক দিন", locGeo: "অবস্থান পাওয়া যায়নি। অনুমতি দিন।", locSet: "ঠিকানা দেওয়া হয়েছে", locDel: "মুছুন", goOff: s => `আজকের কাজ শেষ · ${s}`, locAcc: n => `প্রায় ${n} মিটার পর্যন্ত সঠিক`, nMovedT: d => `${d.code} এর ঠিকানা বদলেছে`, nMovedM: d => `নতুন ঠিকানা: ${d.place || 'ম্যাপ দেখুন'}। যাওয়ার আগে আবার পথ দেখান চাপুন।` },
+      ur: { goToday: "آج یہاں جائیں", goUrgent: "ہنگامی، یہاں جائیں", goNav: "راستہ", goMap: "نقشہ", noLocW: "جگہ ابھی نہیں لگی۔ باس یا مینیجر سے پوچھیں۔", noSiteT: "آج کی سائٹ ابھی نہیں دی گئی", locL: "جگہ", locPh: "Google Maps کا لنک لگائیں", locPaste: "پیسٹ", locHere: "جہاں میں ابھی ہوں", locFind: "Google Maps میں ڈھونڈیں", locTest: "کھول کر دیکھیں", locNone: "جگہ نہیں لگی", locOnce: "ایک بار لگائیں۔ جسے بھیجیں گے اسے مل جائے گی۔", locLoose: "صرف لکھائی ہے، غلط ہو سکتی ہے۔ لنک بہتر ہے۔", locApprox: "کھول کر دیکھیں کہ جگہ درست ہے", locBusy: "پڑھا جا رہا ہے…", locBad: "Google Maps کا لنک لگائیں", locGeo: "مقام نہیں ملا۔ اجازت دیں۔", locSet: "جگہ لگ گئی", locDel: "ہٹائیں", goOff: s => `آج کا کام ختم · ${s}`, locAcc: n => `تقریباً ${n} میٹر تک درست`, nMovedT: d => `${d.code} کی جگہ بدل گئی`, nMovedM: d => `نئی جگہ: ${d.place || 'نقشہ دیکھیں'}۔ جانے سے پہلے دوبارہ راستہ دبائیں۔` },
+    })) Object.assign(I18N[k], v);
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1379,6 +1387,7 @@
         else if (n.kind === 'note') { out.title[lg] = L.nNoteT(d); out.msg[lg] = L.nNoteM(d) }
         else if (n.kind === 'extra') { out.title[lg] = L.nExtraT(d); out.msg[lg] = L.nExtraM(d) }
         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
+        else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
         else { out.title[lg] = n.kind; out.msg[lg] = '' }
       }
       return out;
@@ -1402,13 +1411,13 @@
       });
       state.workers = state.people.filter(w => w.role === 'worker');
       state.sites = r.sites.map(s => ({
-        id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note),
+        id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null,
         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: reasonLabel(g.reason), time: g.time }))
       }));
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
-        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
+        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
       });
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
@@ -1431,7 +1440,7 @@
 
     function errText(e) {
       const L = t();
-      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
+      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
     }
 
     async function loadState() {
@@ -2260,14 +2269,16 @@
              class="site-drop-zone glass-card rounded-3xl p-4 border-l-4 ${barColor} flex flex-col justify-between min-h-[235px]">
           <div>
             <div class="flex items-start justify-between gap-2 mb-2.5">
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-2">
                   <span class="font-mono font-extrabold text-base text-white">${loc(site.code)}</span>
                   <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.length}/${site.req}</span>
                 </div>
                 <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
+                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12.5px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
+                  : `<button type="button" onclick="openEditNoteModal('${site.id}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-400/50 bg-amber-400/10 text-[12px] font-bold text-amber-400">${pinSVG('w-3.5 h-3.5')}${L.locNone}</button>`}
               </div>
-              <span class="text-[12px] font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
+              <span class="shrink-0 text-[12px] font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
                 ${hasGaps ? `${L.shortBy} ${site.gaps.length} ${L.personUnit}` : shortage === 0 ? L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
               </span>
             </div>
@@ -2508,6 +2519,11 @@
 
       return `
         <div class="max-w-md mx-auto space-y-5 animate-pop">
+          ${goCardHTML()}
+
+          ${clockCardHTML()}
+          ${shiftListHTML()}
+
           <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <img src="${me.avatar}" alt="${loc(me.name)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-gold-400/70" />
@@ -2521,8 +2537,6 @@
             <button type="button" onclick="openBookingModal()" class="tactile btn-gold px-3.5 py-2 rounded-full text-xs font-bold shrink-0">${L.bookNow}</button>
           </div>
 
-          ${clockCardHTML()}
-          ${shiftListHTML()}
 
           <section class="glass-card rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3.5">
@@ -2539,6 +2553,7 @@
                   </div>
                   ${mySite.time ? `<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/[0.06] text-slate-200">${loc(mySite.time)}</span>` : ''}
                 </div>
+                ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-9 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
                 ${mySite.note ? `<div class="text-xs text-slate-300 bg-white/[0.04] rounded-xl px-3 py-2.5">${L.siteNotePrefix}${loc(mySite.note)}</div>` : ''}
 
                 ${teammates.length > 0 ? `
@@ -2993,6 +3008,7 @@
       const crewL = all('waCrewLabel'), gapL = all('waGapLabel'), noteL = all('waNoteLabel'), none = all('waPending');
       const open = (code, name, time) => { cur = { code: code.trim(), name: (name || '').trim(), time: (time || '').trim(), note: '', names: [] }; out.groups.push(cur) };
       for (let line of String(text).split(/\r?\n/)) {
+        if (/^\s*📍|https?:\/\/\S*(maps|goo\.gl|waze)/i.test(line)) continue; // location lines
         line = line.replace(/[*_~✓\u200e\u200f]/g, '').trim();
         if (!line || /^@/.test(line)) continue;
         let m = line.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);
@@ -3591,9 +3607,72 @@
     }
 
     // 新增站点 / 编辑备注 / 新建团队 / WhatsApp 导出
+    // ---------- 地点：跟着站点走，设一次就好 ----------
+    const pinSVG = (c = 'w-4 h-4') => `<svg class="${c} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+    const navSVG = `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M21.4 2.6a1 1 0 00-1.05-.23l-17 6.5a1 1 0 00.06 1.89l7 2.33 2.33 7a1 1 0 00.92.68h.03a1 1 0 00.93-.64l6.5-17a1 1 0 00-.23-1.05z"/></svg>`;
+    const gm = 'https://www.google.com/maps/';
+    const goHref = (l) => esc(l.lat != null ? `${gm}dir/?api=1&destination=${l.lat},${l.lng}&dir_action=navigate` : l.link || `${gm}dir/?api=1&destination=${encodeURIComponent(l.place)}`);
+    const mapHref = (l) => l.lat != null ? `${gm}search/?api=1&query=${l.lat},${l.lng}` : l.link || `${gm}search/?api=1&query=${encodeURIComponent(l.place)}`;
+    const wazeHref = (l) => l.lat != null ? `https://waze.com/ul?ll=${l.lat},${l.lng}&navigate=yes` : '';
+    const locName = (l) => l.place || (l.lat != null ? `${l.lat.toFixed(5)}, ${l.lng.toFixed(5)}` : t().locSet);
+    function goCardHTML() { // the one place to go to now; tomorrow never gets a big button
+      const L = t(), { run, done } = shiftNow(), today = getSite(state.raw.siteToday);
+      const site = run ? getSite(run.site) : today, urgent = !!(run && run.extra), dl = dm(state.raw.today);
+      if (!run && done.length) return `<div class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-300">✓ ${L.goOff(esc(done[done.length - 1].code || (today ? today.code : '')))}</div>`;
+      if (!site) return run ? '' : `<div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-slate-300">${L.today} <span class="ltr-n font-mono">${dl}</span> · ${L.noSiteT}</div>`;
+      const l = site.loc, w = l && wazeHref(l);
+      return `<section id="go-card" class="rounded-3xl p-4 border-2 bg-[#0c162b] ${urgent ? 'border-amber-400' : 'border-gold-400'}">
+        <div class="flex items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold text-obsidian ${urgent ? 'bg-amber-400' : 'bg-gold-300'}">${urgent ? L.goUrgent : L.goToday}</span><span class="text-xs font-bold text-slate-200">${L.today} <span class="ltr-n font-mono">${dl}</span></span></div>
+        <div class="flex items-baseline justify-between gap-2 mt-2.5"><span class="font-mono font-extrabold text-2xl text-white truncate">${site.code}</span>${site.time && !urgent ? `<span class="ltr-n font-mono text-sm font-bold text-gold-200 shrink-0">${site.time}</span>` : ''}</div>
+        ${site.name && site.name !== site.code ? `<div class="text-sm text-slate-200 mt-0.5">${site.name}</div>` : ''}
+        <div class="flex items-start gap-1.5 mt-1.5 text-sm ${l ? 'text-gold-200' : 'text-amber-400'}">${pinSVG('w-4 h-4 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${l ? esc(locName(l)) : L.noLocW}</span></div>
+        ${l ? `<div class="flex gap-2.5 mt-3.5"><a href="${goHref(l)}" target="_blank" rel="noopener" class="tactile flex-1 h-[52px] rounded-2xl flex items-center justify-center gap-2 text-base font-extrabold ${urgent ? 'bg-amber-400 text-obsidian' : 'btn-gold'}">${navSVG}${L.goNav}</a>${w ? `<a href="${esc(w)}" target="_blank" rel="noopener" class="tactile w-[78px] h-[52px] rounded-2xl flex items-center justify-center text-sm font-bold text-cyan-400 border border-cyan-400/60 bg-cyan-400/10">Waze</a>` : ''}</div>` : ''}</section>`;
+    }
+    // --- location part of the site window ---
+    let sl = null; // { loc, dirty, busy, note, warn }
+    function locBoxHTML() {
+      const L = t(), l = sl.loc, b = 'tactile h-11 px-2 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-slate-100 flex items-center justify-center gap-1.5 text-center leading-tight';
+      return `<div class="flex items-center gap-1.5 text-sm font-bold text-gold-200">${pinSVG()}${L.locL}</div>
+        ${sl.busy ? `<div class="h-[52px] rounded-xl bg-white/[0.05] flex items-center px-3 text-xs text-slate-300">${L.locBusy}</div>` : l ? `<div class="rounded-xl border ${sl.warn ? 'border-amber-400/60 bg-amber-400/10' : 'border-emerald-500/45 bg-emerald-500/10'} p-2.5 flex items-center gap-2">
+            <span class="min-w-0 flex-1"><span dir="auto" class="block text-sm font-bold text-white break-words">${sl.warn ? '' : '✓ '}${esc(locName(l))}</span>${sl.warn || sl.note ? `<span class="block text-[12px] ${sl.warn ? 'text-amber-400' : 'text-slate-300'}">${sl.warn || sl.note}</span>` : ''}</span>
+            <a href="${esc(mapHref(l))}" target="_blank" rel="noopener" class="tactile h-10 px-3.5 rounded-xl btn-gold text-xs font-bold flex items-center shrink-0">${L.locTest}</a>
+            <button type="button" onclick="setLoc(null)" aria-label="${L.locDel}" class="tactile w-9 h-10 rounded-xl bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>`
+        : `<div class="flex gap-2"><input id="ns-loc" type="text" autocomplete="off" placeholder="${L.locPh}" oninput="typeLoc(this.value)" class="${inputCls('min-w-0')}" /><button type="button" onclick="pasteLoc()" class="tactile btn-gold px-4 rounded-2xl text-xs font-bold shrink-0">${L.locPaste}</button></div>
+          ${sl.warn ? `<p class="text-xs text-orange-300">${sl.warn}</p>` : ''}
+          <div class="grid grid-cols-2 gap-2"><button type="button" onclick="hereLoc()" class="${b}">${L.locHere}</button><a id="ns-find" href="${gm}" onclick="this.href='${gm}search/?api=1&query='+encodeURIComponent(val('ns-name')||val('ns-code')||'Malaysia')" target="_blank" rel="noopener" class="${b}">${L.locFind}</a></div>`}
+        <p class="text-[12px] text-slate-400">${L.locOnce}</p>`;
+    }
+    const drawLoc = () => { const el = document.getElementById('ns-locbox'); if (el) el.innerHTML = locBoxHTML() };
+    function setLoc(l, warn = '', note = '') { sl = { loc: l, dirty: true, busy: null, warn, note }; drawLoc() }
+    let locTimer = 0;
+    function typeLoc(v) { clearTimeout(locTimer); sl.warn = ''; sl.typed = v.trim(); if (/https?:\/\/\S{8,}/.test(v) || /^\s*-?\d+\.\d{3,}\s*,\s*-?\d+\.\d{3,}\s*$/.test(v)) locTimer = setTimeout(() => readLoc(v), 350) }
+    function readLoc(v) {
+      clearTimeout(locTimer);
+      const L = t(), job = api('/api/place', { text: v }).then(r => { if (sl.busy === job) setLoc({ lat: r.lat, lng: r.lng, place: r.place, link: r.link }, r.loose ? L.locLoose : r.approx || r.lat == null ? L.locApprox : '') })
+        .catch(e => { if (sl.busy === job) { sl = { loc: null, dirty: sl.dirty, busy: null, warn: errText(e), note: '' }; drawLoc() } });
+      sl.busy = job; sl.typed = ''; drawLoc();
+      return job;
+    }
+    async function pasteLoc() {
+      let v = ''; try { v = await navigator.clipboard.readText() } catch (_) {}
+      if (v.trim()) readLoc(v); else { const el = document.getElementById('ns-loc'); if (el) el.focus() }
+    }
+    function hereLoc() {
+      const L = t(); if (!navigator.geolocation) { sl.warn = L.locGeo; drawLoc(); return }
+      const mark = sl.busy = {}; drawLoc();
+      navigator.geolocation.getCurrentPosition(p => { if (sl.busy !== mark) return; const m = Math.round(p.coords.accuracy); setLoc({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), place: '', link: '' }, m > 80 ? `${L.locAcc(m)} · ${L.locApprox}` : '', L.locAcc(m)) },
+        () => { if (sl.busy !== mark) return; sl.busy = null; sl.warn = L.locGeo; drawLoc() }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+    async function siteData() { // what is in the window; waits for a link that is still being read
+      if (sl.typed) await readLoc(sl.typed); else if (sl.busy && sl.busy.then) await sl.busy;
+      if (!document.getElementById('ns-code') || (sl.warn && !sl.loc)) return null;
+      return { code: val('ns-code'), name: val('ns-name'), time: val('ns-time'), req: val('ns-req'), note: val('ns-note'), loc: sl.dirty ? sl.loc : undefined };
+    }
+
     function siteForm(s) {
       const L = t();
       const v = (x) => s ? x : '';
+      sl = { loc: s ? s.loc || null : null, dirty: false, busy: null, warn: '', note: '' };
       return `
           <div class="space-y-2.5 mb-5">
             <input id="ns-code" type="text" value="${v(s && s.code)}" placeholder="${L.siteCodePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
@@ -3602,7 +3681,8 @@
               <input id="ns-time" type="text" value="${s ? s.time : L.siteTimeDefault}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
               <input id="ns-req" type="number" min="1" max="200" value="${s ? s.req : 3}" placeholder="${L.siteReqPh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white font-mono focus:border-gold-400 focus:outline-none" />
             </div>
-            <textarea id="ns-note" rows="3" placeholder="${L.siteNotePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">${v(s && s.note)}</textarea>
+            <div id="ns-locbox" class="rounded-2xl border border-gold-500/40 bg-black/30 p-3 space-y-2">${locBoxHTML()}</div>
+            <textarea id="ns-note" rows="2" placeholder="${L.siteNotePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">${v(s && s.note)}</textarea>
           </div>`;
     }
 
@@ -3619,11 +3699,11 @@
         </div>
       `);
     }
-    function confirmAddSite() {
-      const code = val('ns-code');
-      if (!code) { document.getElementById('ns-code')?.focus(); return; }
+    async function confirmAddSite() {
+      if (!val('ns-code')) { document.getElementById('ns-code')?.focus(); return; }
+      const data = await siteData(); if (!data) return;
       closeModal();
-      act('addSite', { code, name: val('ns-name'), time: val('ns-time'), req: val('ns-req'), note: val('ns-note') }, t().siteSaved);
+      act('addSite', data, t().siteSaved);
     }
     function openEditNoteModal(siteId) {
       const L = t();
@@ -3634,7 +3714,7 @@
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
           <h3 class="text-base font-bold text-white mb-3">${L.editSiteTitle(loc(s.code))}</h3>
-          ${siteForm({ code: esc(raw.code), name: esc(raw.name), time: esc(raw.time), req: raw.req, note: esc(raw.note) })}
+          ${siteForm({ code: esc(raw.code), name: esc(raw.name), time: esc(raw.time), req: raw.req, note: esc(raw.note), loc: raw.loc })}
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" onclick="confirmEditNote('${siteId}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.saveAndNotify}</button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
@@ -3658,10 +3738,10 @@
         </div>
       `);
     }
-    function confirmEditNote(siteId) {
-      const data = { site: siteId, code: val('ns-code'), name: val('ns-name'), time: val('ns-time'), req: val('ns-req'), note: val('ns-note') };
+    async function confirmEditNote(siteId) {
+      const data = await siteData(); if (!data) return;
       closeModal();
-      act('editSite', data, t().siteSaved);
+      act('editSite', { site: siteId, ...data }, t().siteSaved);
     }
     function openNewTeamModal() {
       const L = t();
@@ -3719,6 +3799,7 @@
         lines.push(`${L.waCrewLabel}${names.length > 0 ? names.join(' / ') : L.waPending}`);
         if (s.gaps.length > 0) lines.push(`${L.waGapLabel}${s.gaps.length} ${L.personUnit}`);
         if (s.note) lines.push(`${L.waNoteLabel}${loc(s.note)}`);
+        if (s.loc) lines.push(`📍 ${s.loc.place ? esc(s.loc.place) + ' ' : ''}${esc(mapHref(s.loc))}`);
         lines.push('');
       });
       const txt = lines.join('\n').trim();
