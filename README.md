@@ -66,3 +66,4 @@
 ## 用 wrangler 部署（可选）
 
 先运行 `npx wrangler d1 create zenyf`，把得到的 `database_id` 填进 `wrangler.toml`，再运行 `npx wrangler deploy`。
+
