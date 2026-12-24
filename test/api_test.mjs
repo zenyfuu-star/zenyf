@@ -1,52 +1,113 @@
-import crypto from 'node:crypto';
-const B='http://localhost:8787', sha=p=>crypto.createHash('sha256').update('zenyfuu:'+p).digest('hex');
-async function login(name,p){const r=await fetch(B+'/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,h:sha(p)})});const ck=(r.headers.get('set-cookie')||'').split(';')[0];return {status:r.status,ck,body:await r.json()}}
-const call=(ck,path,body)=>fetch(B+path,body?{method:'POST',headers:{'content-type':'application/json',cookie:ck},body:JSON.stringify(body)}:{headers:{cookie:ck}}).then(async r=>[r.status,await r.json()]);
-const ok=(c,m)=>console.log((c?'PASS ':'FAIL ')+m);
-const dev=await login('dev','test1234'); ok(dev.status===200,'DEV login');
-ok((await login('dev','nope')).status===401,'DEV wrong pw rejected');
-ok((await login('Arshad','anything')).body.error==='nopw','worker without password cannot claim account');
-const pm=await login('ali','ali123'), adm=await login('amy','amy123'), wk=await login('saw','saw123');
-ok(pm.status===200&&adm.status===200&&wk.status===200,'PM/Admin/worker login');
-let [,sd]=await call(dev.ck,'/api/sync?since=0');
-const g=(s,col,id)=>s.docs.find(d=>d.col===col&&d.id===id)?.data;
-ok(g(sd,'workers','w_saw').rate===150 && !('pw' in g(sd,'workers','w_saw')) && !('pwh' in g(sd,'staff','st_kuan')),'DEV sees rates, never password hashes');
-let [,sp]=await call(pm.ck,'/api/sync?since=0');
-ok(!('rate' in g(sp,'workers','w_saw')) && !('adj' in g(sp,'days','2026-12-16')) && !('rate' in g(sp,'sites','s_my88')),'PM cannot see wages / adjustments');
-let [,sw]=await call(wk.ck,'/api/sync?since=0');
-ok(!('rate' in g(sw,'workers','w_saw')) && !('phone' in g(sw,'workers','w_arshad')),'worker sees names only');
-// PM edits
-ok((await call(pm.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{entries:{w_arshad:{g:'g5',d:1,ot:0}}}}))[0]===403,'PM cannot pull a worker out of KUL21 (not his site)');
-ok((await call(pm.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{entries:{w_saw:{g:'g5',d:0.5,ot:2}}}}))[0]===200,'PM can edit his own MY88 group');
-ok((await call(pm.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{groups:{g3:{site:'s_my88'}}}}))[0]===403,'PM cannot take over a KUL21 group');
-ok((await call(pm.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{adj:{x:{w:'w_saw',amt:100}}}}))[0]===403,'PM cannot add pay adjustments');
-ok((await call(pm.ck,'/api/doc',{op:'set',col:'workers',id:'w_saw',data:{name:'Saw',rate:999}}))[0]===403,'PM cannot change wages');
-ok((await call(pm.ck,'/api/doc',{op:'set',col:'workers',id:'w_new1',data:{name:'New Guy',rate:999}}))[0]===200,'PM can add a new worker (rate forced to 0)');
-let [,sd2]=await call(dev.ck,'/api/sync?since=0');ok(g(sd2,'workers','w_new1').rate===0,'new worker rate is 0');
-ok(g(sd2,'days','2026-12-16').adj?.a1?.amt===-20,'PM save kept the GM adjustment');
-// admin + worker read-only
-ok((await call(adm.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{entries:{w_saw:null}}}))[0]===403,'Admin cannot change anything');
-ok((await call(wk.ck,'/api/doc',{op:'update',col:'days',id:'2026-12-16',data:{entries:{w_saw:null}}}))[0]===403,'Worker cannot change schedule');
-await call(adm.ck,'/api/doc',{op:'set',col:'staff',id:'st_amy',data:{name:'Amy',role:'boss',pw:sha('amy123')}});{const[,x]=await call(dev.ck,'/api/sync?since=0');ok(g(x,'staff','st_amy').role==='admin','Admin cannot promote herself (only her password can change)')}
-// self password change
-ok((await call(wk.ck,'/api/doc',{op:'set',col:'workers',id:'w_saw',data:{name:'Saw',rate:999,pw:sha('newpass')}}))[0]===403,'worker cannot rewrite own record directly');
-ok((await call(wk.ck,'/api/profile',{newH:sha('newpass')}))[0]===403,'password change needs the current password');
-ok((await call(wk.ck,'/api/profile',{newH:sha('newpass'),oldH:sha('saw123')}))[0]===200,'worker can change own password with the current one');
-ok((await login('saw','newpass')).status===200,'new password works');
-let [,sd3]=await call(dev.ck,'/api/sync?since=0');ok(g(sd3,'workers','w_saw').rate===150,'worker could not sneak a raise via password change');
-// punch
-ok((await call(wk.ck,'/api/punch',{type:'out'}))[0]===409,'cannot clock out before clocking in');
-ok((await call(wk.ck,'/api/punch',{type:'in'}))[0]===200,'worker clock in');
-ok((await call(wk.ck,'/api/punch',{type:'in'}))[0]===409,'no double clock in');
-ok((await call(wk.ck,'/api/punch',{type:'out'}))[0]===200,'worker clock out');
-ok((await call(pm.ck,'/api/punch',{type:'in'}))[0]===403,'staff cannot use worker clock');
-let [,sp2]=await call(dev.ck,'/api/sync?since=0');ok(sp2.docs.some(d=>d.col==='punch'&&d.data.w==='w_saw'&&d.data.in&&d.data.out),'GM sees the punch');
-let [,sw2]=await call((await login('hakim','x')).ck,'/api/sync?since=0');
-// GM rules
-ok((await call(dev.ck,'/api/doc',{op:'set',col:'staff',id:'st_gm',data:{name:'Boss Lim',role:'boss',pw:sha('gm123')}}))[0]===200,'DEV creates a GM with password');
-const gm=await login('boss lim','gm123');ok(gm.status===200,'GM login');
-ok((await call(gm.ck,'/api/doc',{op:'delete',col:'staff',id:'st_kuan'}))[0]===403,'GM cannot delete DEV');
-ok((await call(gm.ck,'/api/doc',{op:'set',col:'staff',id:'st_x',data:{name:'X',role:'dev'}}))[0]===403,'GM cannot create a DEV');
-// logout
-await call(wk.ck,'/api/logout',{});ok((await call(wk.ck,'/api/session'))[0]===401,'logout ends session');
-let fails=0;for(let i=0;i<9;i++){const r=await login('amy','bad');if(r.status===429)fails++}ok(fails>0,'login locks after many wrong tries');
+// API checks for Zenyf 3. Run against a fresh database:
+//   node --no-warnings test/dev.mjs /tmp/t.db &   then   node test/api_test.mjs SETUPCODE
+const B = 'http://localhost:8787';
+const CODE = process.argv[2];
+let fails = 0;
+const ok = (c, m) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m) };
+async function call(path, body, ck) {
+  const r = await fetch(B + path, body ? { method: 'POST', headers: { 'content-type': 'application/json', ...(ck ? { cookie: ck } : {}) }, body: JSON.stringify(body) } : { headers: ck ? { cookie: ck } : {} });
+  const sc = r.headers.get('set-cookie'); let j = {}; try { j = await r.json() } catch {}
+  return { s: r.status, j, ck: sc ? sc.split(';')[0] : null };
+}
+const IMG = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
+const act = (ck, b) => call('/api/act', b, ck);
+const st = (ck, d) => call('/api/state' + (d ? '?date=' + d : ''), null, ck);
+
+ok((await call('/api/setup')).j.needed === true, 'fresh install asks for owner setup');
+ok((await call('/api/setup', { code: 'WRONG', acc: 'kuan', name: 'Kuan', pin: '111111' })).s === 403, 'wrong setup code refused');
+const boss = await call('/api/setup', { code: CODE.toLowerCase(), acc: 'kuan', name: 'Kuan', pin: '246810' });
+ok(boss.s === 200 && boss.ck, 'owner created with setup code (any letter case)');
+ok((await call('/api/setup', { code: CODE, acc: 'x2', name: 'X', pin: '111111' })).s === 409, 'setup cannot run twice');
+ok((await call('/api/setup')).j.needed === false, 'setup no longer needed');
+ok((await call('/api/login', { acc: 'kuan', pin: '000000' })).s === 401, 'wrong PIN refused');
+const B1 = (await call('/api/login', { acc: 'KUAN', pin: '246810' }));
+ok(B1.s === 200, 'boss logs in (account ID not case sensitive)');
+const bk = B1.ck;
+ok((await st(null)).s === 401, 'state needs login');
+
+ok((await act(bk, { type: 'newTeam', name: 'Team A', code: 'a888' })).s === 200, 'boss creates team');
+ok((await act(bk, { type: 'newTeam', name: 'Team X', code: 'A888' })).j.error === 'codetaken', 'duplicate invite code refused');
+ok((await call('/api/invite?code=A888')).j.team === 'Team A', 'invite code resolves to team');
+ok((await call('/api/signup', { invite: 'NOPE', name: 'Ali', acc: 'ali', phone: '01', pin: '123456', avatar: IMG })).j.error === 'invite', 'signup needs valid invite');
+ok((await call('/api/signup', { invite: 'A888', name: 'Ali', acc: 'ali', phone: '01', pin: '123456' })).j.error === 'image', 'signup needs face photo');
+const w1 = await call('/api/signup', { invite: 'a888', name: 'Ali <b>', acc: 'ali', phone: '012', pin: '123456', avatar: IMG });
+ok(w1.s === 200 && w1.ck, 'worker signs up with invite + photo');
+ok((await call('/api/signup', { invite: 'A888', name: 'Ali2', acc: 'ALI', phone: '01', pin: '123456', avatar: IMG })).j.error === 'acctaken', 'account ID unique');
+const w2 = await call('/api/signup', { invite: 'A888', name: 'Bala', acc: 'bala', phone: '013', pin: '654321', avatar: IMG });
+const w3 = await call('/api/signup', { invite: 'A888', name: 'Chen', acc: 'chen', phone: '014', pin: '111222', avatar: IMG });
+
+let s = (await st(bk)).j;
+const ali = s.users.find(u => u.acc === 'ali'), bala = s.users.find(u => u.acc === 'bala'), chen = s.users.find(u => u.acc === 'chen');
+ok(s.users.length === 4 && ali.teamId === s.teams[0].id, 'boss sees everyone, worker in the invite team');
+ok(s.notifs.some(n => n.kind === 'joined'), 'boss notified of new member');
+ok(s.teams[0].code === 'A888', 'boss sees invite codes');
+
+ok((await act(w1.ck, { type: 'addSite', code: 'KUL21' })).s === 403, 'worker cannot add site');
+ok((await act(bk, { type: 'addSite', code: 'KUL21', name: 'Oracle', time: '08:30', req: 2, note: 'PPE' })).s === 200, 'boss adds site');
+ok((await act(bk, { type: 'addSite', code: 'MY352', name: 'Hall B', req: 1 })).s === 200, 'boss adds second site');
+s = (await st(bk)).j;
+const [s1, s2] = s.sites;
+const d = s.date;
+ok((await act(w1.ck, { type: 'assign', user: bala.id, site: s1.id, date: d })).s === 403, 'worker cannot assign');
+ok((await act(bk, { type: 'assign', user: ali.id, site: s1.id, date: d })).s === 200, 'boss assigns Ali to KUL21');
+ok((await act(bk, { type: 'assign', user: bala.id, site: s1.id, date: d })).s === 200, 'boss assigns Bala to KUL21');
+ok((await act(bk, { type: 'assign', user: chen.id, site: s2.id, date: d })).s === 200, 'boss assigns Chen to MY352');
+
+// promote Chen to manager, check manager limits
+ok((await act(bk, { type: 'editUser', id: chen.id, role: 'manager', rate: 200 })).s === 200, 'boss promotes Chen to manager');
+const mk = (await call('/api/login', { acc: 'chen', pin: '111222' })).ck;
+let ms = (await st(mk, d)).j;
+ok(ms.me.role === 'manager' && Object.keys(ms.payroll).length === 0 && ms.users.every(u => u.rate === undefined || u.id === ms.me.id), 'manager sees no wages');
+ok(ms.teams.every(t => t.code === undefined), 'manager does not see invite codes');
+ok((await act(mk, { type: 'newTeam', name: 'T', code: 'TTT' })).s === 403, 'manager cannot create teams');
+ok((await act(mk, { type: 'editUser', id: ali.id, rate: 999 })).s === 403, 'manager cannot change wages');
+ok((await act(mk, { type: 'move', user: bala.id, from: s1.id, to: s2.id, date: d })).s === 200, 'manager moves Bala to MY352');
+
+// worker view is limited
+let ws = (await st(w1.ck, d)).j;
+ok(ws.me.acc === 'ali' && ws.users.every(u => u.id === ali.id || ws.assign.some(a => a.user === u.id)), 'worker only sees self and site teammates');
+ok(ws.teams.every(t => t.code === undefined) && ws.gaps.length === 0, 'worker sees no codes or gaps');
+ok(ws.notifs.some(n => n.kind === 'assigned'), 'worker notified of assignment');
+ok(ws.users.find(u => u.id === ali.id).rate === 0 && !ws.users.some(u => u.id !== ali.id && u.rate !== undefined), 'worker sees only own rate');
+
+// worker actions
+ok((await act(w1.ck, { type: 'confirm', date: d })).s === 200, 'worker confirms shift');
+ok((await act(w1.ck, { type: 'absent', date: d })).s === 200, 'worker reports absent');
+ms = (await st(mk, d)).j;
+ok(ms.notifs.some(n => n.kind === 'absent'), 'manager notified of absence');
+ok((await act(w1.ck, { type: 'avail', yes: true })).s === 200, 'worker books tomorrow');
+ok((await st(w1.ck)).j.availTomorrow === true, 'booking saved');
+const p1 = await act(w1.ck, { type: 'punch' }); const p2 = await act(w1.ck, { type: 'punch' }); const p3 = await act(w1.ck, { type: 'punch' });
+ok(p1.s === 200 && p2.s === 200 && p3.j.error === 'done', 'clock in, clock out, then done for the day');
+ws = (await st(w1.ck)).j;
+ok(ws.punch && ws.punch.in && ws.punch.out && ws.payroll[ali.id].days === 1, 'punch counts as a worked day');
+ok((await act(mk, { type: 'punch' })).s === 403, 'manager has no clock-in');
+
+// unassign -> gap -> fill
+ok((await act(bk, { type: 'unassign', user: ali.id, site: s1.id, reason: 'sick', date: d })).s === 200, 'boss removes Ali (sick)');
+s = (await st(bk, d)).j;
+ok(s.gaps.length === 1 && s.gaps[0].reason === 'sick' && s.avail.find(a => a.user === ali.id).yes === false, 'gap opened, Ali marked off');
+ok(s.notifs.some(n => n.kind === 'gap'), 'boss gets gap alert');
+const r = await act(bk, { type: 'assign', user: ali.id, site: s1.id, date: d });
+ok(r.j.filled === true && (await st(bk, d)).j.gaps.length === 0, 'assigning fills the gap');
+
+// avatar, PINs, deactivate
+ok((await act(w1.ck, { type: 'avatar', id: bala.id, data: IMG })).s === 403, 'worker cannot change others\' photo');
+ok((await act(mk, { type: 'avatar', id: ali.id, data: IMG })).s === 200, 'manager can update a photo');
+ok((await call('/api/avatar/' + ali.id, null, w1.ck)).s === 200, 'avatar served to signed-in users');
+ok((await call('/api/avatar/' + ali.id)).s === 401, 'avatar needs login');
+ok((await act(w1.ck, { type: 'changePin', old: '000000', pin: '999999' })).j.error === 'oldpin', 'change PIN needs current PIN');
+ok((await act(w1.ck, { type: 'changePin', old: '123456', pin: '999999' })).s === 200, 'worker changes own PIN');
+ok((await call('/api/login', { acc: 'ali', pin: '999999' })).s === 200, 'new PIN works');
+ok((await act(bk, { type: 'resetPin', id: ali.id, pin: '777777' })).s === 200 && (await call('/api/login', { acc: 'ali', pin: '777777' })).s === 200, 'boss resets PIN');
+ok((await act(bk, { type: 'editUser', id: s.me.id, role: 'worker' })).j.error === 'self', 'boss cannot demote self');
+ok((await act(bk, { type: 'deactivate', id: bala.id })).s === 200, 'boss deactivates Bala');
+ok((await call('/api/login', { acc: 'bala', pin: '654321' })).s === 401 && (await st(w2.ck)).s === 401, 'deactivated account is signed out');
+
+// lockout
+for (let i = 0; i < 8; i++) await call('/api/login', { acc: 'ali', pin: '000000' });
+ok((await call('/api/login', { acc: 'ali', pin: '777777' })).j.error === 'locked', 'too many wrong PINs locks the account for a while');
+ok((await call('/api/act', { type: 'readAll' }, bk)).s === 200, 'mark all read');
+ok((await fetch(B + '/api/act', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example', cookie: bk }, body: '{"type":"readAll"}' })).status === 403, 'cross-site POST refused');
+console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
+process.exit(fails ? 1 : 0);

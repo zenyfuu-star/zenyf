@@ -1,455 +1,398 @@
-// Zenyf — Cloudflare Worker (server side)
-// Needs one D1 database bound as DB. Tables are created automatically on first use.
-// Zeni v5
+// Zenyf 3 — Cloudflare Worker (server side)
+// Design: Gemini (Zenyf 3.1 black-gold). Code: Claude. D1 database bound as DB.
+// All tables use the z3_ prefix and are created on first use.
+// HTML, LOGO, ICONS are filled in by build.py.
 
 const HTML = __HTML__;
-const ZEN_AUDIO = __ZENAUDIO__;
 const LOGO_B64 = __LOGO__;
 const ICONS = __ICONS__;
+const BUILD = '__BUILD__';
+// sha256 of the one-time owner setup code (only works while there are no accounts at all)
+const SETUP_HASH = 'c2731c260a352c4c8002db1908a11cb925444b9f884902c1f2e5ee08acf59614';
+
 const MANIFEST = JSON.stringify({
   name: 'Zenyf', short_name: 'Zenyf', id: '/', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
-  background_color: '#05070d', theme_color: '#05070d', description: 'Crew schedule, attendance and wages',
+  background_color: '#040711', theme_color: '#040711', description: 'Face roll-call and crew dispatch',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 });
-// Service worker: lets phones install Zenyf as an app. Pages always come from the network first
-// (so updates show at once); the last copy is kept only for when there is no signal.
-const SW = `const C='zenyf-app';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/icon-192.png','/logo.png'])).catch(()=>{}))});
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+const SW = `const C='zenyf3';
+self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
- if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put('/',cp));return res}).catch(()=>caches.match('/').then(x=>x||new Response('Offline',{status:503}))));return}
- if(u.pathname.endsWith('.png'))e.respondWith(caches.match(r).then(x=>x||fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res})));
+ if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put('/',cp));return res}).catch(()=>caches.match('/').then(x=>x||new Response('Offline',{status:503}))))}
 });`;
-const SEED = __SEED__;
 
-const COLS = ['sites', 'workers', 'staff', 'days', 'punch', 'pending'];
-const GM = ['dev', 'boss'];
+const TZ = 8; // Malaysia
 const SESSION_DAYS = 30;
-const TZ_OFFSET_H = 8; // Malaysia
+const OT_RATE = 25; // RM per overtime hour
+const OT_AFTER = 9; // hours in a normal day before overtime
+const ROLES = ['boss', 'manager', 'worker'];
+const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
+const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
+const PIN_RE = /^\d{6}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const REASONS = ['reassign', 'sick', 'emergency', 'traffic'];
 
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS z3_users (id TEXT PRIMARY KEY, acc TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, phone TEXT DEFAULT '', role TEXT NOT NULL, team_id TEXT, skill TEXT DEFAULT '', rate REAL DEFAULT 0, avatar TEXT, avatar_v INTEGER DEFAULT 0, is_new INTEGER DEFAULT 1, active INTEGER DEFAULT 1, pin_hash TEXT NOT NULL, pin_salt TEXT NOT NULL, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS z3_sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS z3_teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE COLLATE NOCASE, dot TEXT, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS z3_sites (id TEXT PRIMARY KEY, code TEXT NOT NULL, name TEXT DEFAULT '', time TEXT DEFAULT '', req INTEGER DEFAULT 1, note TEXT DEFAULT '', active INTEGER DEFAULT 1, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS z3_assign (date TEXT NOT NULL, user_id TEXT NOT NULL, site_id TEXT NOT NULL, confirmed INTEGER DEFAULT 0, absent INTEGER DEFAULT 0, PRIMARY KEY (date, user_id))`,
+  `CREATE TABLE IF NOT EXISTS z3_gaps (id TEXT PRIMARY KEY, date TEXT NOT NULL, site_id TEXT NOT NULL, prev_name TEXT, reason TEXT, time TEXT, created INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS z3_avail (date TEXT NOT NULL, user_id TEXT NOT NULL, yes INTEGER NOT NULL, PRIMARY KEY (date, user_id))`,
+  `CREATE TABLE IF NOT EXISTS z3_punch (date TEXT NOT NULL, user_id TEXT NOT NULL, t_in INTEGER, t_out INTEGER, PRIMARY KEY (date, user_id))`,
+  `CREATE TABLE IF NOT EXISTS z3_notifs (id TEXT PRIMARY KEY, role TEXT, user_id TEXT, kind TEXT NOT NULL, data TEXT, site_id TEXT, worker_id TEXT, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS z3_reads (user_id TEXT PRIMARY KEY, ts INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS z3_fails (k TEXT PRIMARY KEY, n INTEGER, ts INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS z3_assign_site ON z3_assign (date, site_id)`,
+  `CREATE INDEX IF NOT EXISTS z3_gaps_date ON z3_gaps (date)`,
+  `CREATE INDEX IF NOT EXISTS z3_notifs_created ON z3_notifs (created)`,
+  `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
+];
 let ready = null;
-
-async function init(db) {
-  await db.batch([
-    db.prepare(`CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, rev INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (col, id))`),
-    db.prepare(`CREATE INDEX IF NOT EXISTS docs_rev ON docs (rev)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, uid TEXT NOT NULL, col TEXT NOT NULL, expires INTEGER NOT NULL)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS fails (name TEXT PRIMARY KEY, n INTEGER NOT NULL, ts INTEGER NOT NULL)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS creds (id TEXT PRIMARY KEY, uid TEXT NOT NULL, col TEXT NOT NULL, pk TEXT NOT NULL, alg INTEGER NOT NULL, label TEXT, created INTEGER NOT NULL)`),
-    db.prepare(`CREATE TABLE IF NOT EXISTS challenges (id TEXT PRIMARY KEY, ch TEXT NOT NULL, uid TEXT, col TEXT, kind TEXT NOT NULL, exp INTEGER NOT NULL)`),
-    db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('rev', 0)`),
-  ]);
-  const c = await db.prepare(`SELECT COUNT(*) AS n FROM docs`).first();
-  if (!c.n) {
-    const st = [];
-    let rev = 0;
-    for (const col of Object.keys(SEED)) for (const [id, data] of Object.entries(SEED[col])) {
-      rev++;
-      st.push(db.prepare(`INSERT OR IGNORE INTO docs (col, id, data, rev) VALUES (?, ?, ?, ?)`).bind(col, id, JSON.stringify(data), rev));
-    }
-    st.push(db.prepare(`UPDATE meta SET v = ? WHERE k = 'rev'`).bind(rev));
-    await db.batch(st);
-  }
-}
+async function init(db) { await db.batch(SCHEMA.map(s => db.prepare(s))) }
 
 /* ---------- helpers ---------- */
 const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 const bad = (msg, status = 400) => json({ error: msg }, status);
-const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9À-￿]/g, '');
-const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
-function merge(a, b) { for (const k in b) { const v = b[k]; if (v === null) delete a[k]; else if (isObj(v)) a[k] = merge(isObj(a[k]) ? a[k] : {}, v); else a[k] = v } return a }
-const clone = o => JSON.parse(JSON.stringify(o));
 const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
-const klDate = (ms = Date.now()) => new Date(ms + TZ_OFFSET_H * 3600e3).toISOString().slice(0, 10);
-
+const uid = p => p + '_' + Date.now().toString(36) + rand(3);
+const klNow = (ms = Date.now()) => new Date(ms + TZ * 3600e3);
+const klDate = (ms = Date.now()) => klNow(ms).toISOString().slice(0, 10);
+const klTime = (ms = Date.now()) => klNow(ms).toISOString().slice(11, 16);
+const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) };
+const str = (v, max = 200) => String(v == null ? '' : v).trim().slice(0, max);
+async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))) }
 async function pbkdf2(secret, salt) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256);
   return hex(bits);
 }
 function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0 }
-
-const UID_RE = /^[A-Za-z0-9_.]{3,20}$/;
-async function accounts(db) {
-  return (await db.prepare(`SELECT col, id, data FROM docs WHERE col IN ('staff','workers','pending') AND deleted = 0`).all()).results.map(r => ({ col: r.col, id: r.id, d: JSON.parse(r.data) }));
-}
-async function uidTaken(db, uid, exceptId) {
-  const n = norm(uid);
-  return (await accounts(db)).some(a => a.id !== exceptId && (norm(a.d.uid) === n || (!a.d.uid && a.col !== 'pending' && (a.d.pw || a.d.pwh) && norm(a.d.name) === n)));
-}
-async function getDoc(db, col, id) {
-  const r = await db.prepare(`SELECT data FROM docs WHERE col = ? AND id = ? AND deleted = 0`).bind(col, id).first();
-  return r ? JSON.parse(r.data) : null;
-}
-async function nextRev(db) { const r = await db.prepare(`UPDATE meta SET v = v + 1 WHERE k = 'rev' RETURNING v`).first(); return r.v }
-async function putDoc(db, col, id, data) {
-  const rev = await nextRev(db);
-  await db.prepare(`INSERT INTO docs (col, id, data, rev, deleted) VALUES (?, ?, ?, ?, 0) ON CONFLICT (col, id) DO UPDATE SET data = excluded.data, rev = excluded.rev, deleted = 0`).bind(col, id, JSON.stringify(data), rev).run();
-}
-async function delDoc(db, col, id) {
-  const rev = await nextRev(db);
-  await db.prepare(`UPDATE docs SET deleted = 1, data = '{}', rev = ? WHERE col = ? AND id = ?`).bind(rev, col, id).run();
-}
-
-async function session(db, id, col) {
-  const tok = rand(32), exp = Date.now() + SESSION_DAYS * 864e5;
-  await db.batch([
-    db.prepare(`DELETE FROM sessions WHERE expires < ?`).bind(Date.now()),
-    db.prepare(`INSERT INTO sessions (token, uid, col, expires) VALUES (?, ?, ?, ?)`).bind(tok, id, col, exp),
-  ]);
-  return json({ me: id }, 200, { 'set-cookie': `zf_s=${tok}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}` });
-}
-async function locked(db, name) { const f = await db.prepare(`SELECT n, ts FROM fails WHERE name = ?`).bind(name).first(); return !!(f && f.n >= 8 && Date.now() - f.ts < 10 * 60e3) }
-async function fail(db, name) { await db.prepare(`INSERT INTO fails (name, n, ts) VALUES (?, 1, ?) ON CONFLICT (name) DO UPDATE SET n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END, ts = ?`).bind(name, Date.now(), Date.now(), Date.now()).run() }
-
-/* ---------- passkeys (fingerprint / face) ---------- */
-const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const ub64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
-const importKey = (alg, spki) => alg === -7
-  ? crypto.subtle.importKey('spki', spki, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
-  : crypto.subtle.importKey('spki', spki, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-function derToRaw(der) { // ECDSA signatures arrive DER-encoded; WebCrypto wants r||s
-  let i = 2; if (der[1] & 0x80) i += der[1] & 0x7f;
-  const part = () => { i++; const len = der[i++]; let v = der.slice(i, i + len); i += len; while (v.length > 32 && v[0] === 0) v = v.slice(1); const o = new Uint8Array(32); o.set(v, 32 - v.length); return o };
-  const r = part(), s = part(); const out = new Uint8Array(64); out.set(r); out.set(s, 32); return out;
-}
-async function verifySig(alg, spki, sig, data) {
-  const key = await importKey(alg, spki);
-  return alg === -7 ? crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, derToRaw(sig), data)
-    : crypto.subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, key, sig, data);
-}
-
-/* ---------- who is asking ---------- */
+async function pinFields(pin) { const salt = rand(16); return { pin_hash: await pbkdf2(pin, salt), pin_salt: salt } }
+async function locked(db, k) { const f = await db.prepare(`SELECT n, ts FROM z3_fails WHERE k = ?`).bind(k).first(); return !!(f && f.n >= 8 && Date.now() - f.ts < 10 * 60e3) }
+async function fail(db, k) { const t = Date.now(); await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END, ts = ?`).bind(k, t, t, t).run() }
 function cookie(req, name) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|; )' + name + '=([^;]+)')); return m ? m[1] : null }
+const sessionCookie = (tok, days) => `zf3=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(days * 86400)}`;
+async function startSession(db, userId) {
+  const tok = rand(32);
+  await db.prepare(`INSERT INTO z3_sessions (token, user_id, expires) VALUES (?, ?, ?)`).bind(tok, userId, Date.now() + SESSION_DAYS * 86400e3).run();
+  return tok;
+}
 async function whoami(req, db) {
-  const tok = cookie(req, 'zf_s'); if (!tok) return null;
-  const s = await db.prepare(`SELECT uid, col, expires FROM sessions WHERE token = ?`).bind(tok).first();
-  if (!s || s.expires < Date.now()) return null;
-  const doc = await getDoc(db, s.col, s.uid);
-  if (!doc || (s.col === 'workers' && doc.active === false)) return null;
-  const role = s.col === 'staff' ? (['dev', 'boss', 'admin', 'pm'].includes(doc.role) ? doc.role : 'pm') : 'worker';
-  return { id: s.uid, col: s.col, role, gm: GM.includes(role), doc, tok };
+  const tok = cookie(req, 'zf3'); if (!tok) return null;
+  const u = await db.prepare(`SELECT u.* FROM z3_sessions s JOIN z3_users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`).bind(tok, Date.now()).first();
+  if (!u || !u.active) return null;
+  u.tok = tok; return u;
 }
-
-/* ---------- what each role may read ---------- */
-const SECRET = ['pw', 'pwh', 'salt'];
-const PROFILE = ['fullName', 'uid', 'birthday', 'email', 'emerg', 'emergPhone'];
-function view(u, col, id, d) {
-  if (!d) return null;
-  const o = clone(d);
-  for (const k of SECRET) delete o[k];
-  if (col === 'pending') return u.gm ? o : null;
-  if (col === 'punch') return (u.role === 'worker' && o.w !== u.id) ? null : o;
-  if (u.gm) return o;
-  if (col === u.col && id === u.id) { delete o.rate; delete o.ot; delete o.siteRates; return o }
-  if (col === 'staff' || col === 'workers') for (const k of PROFILE) delete o[k];
-  if (col === 'staff') return { name: o.name, role: o.role };
-  if (col === 'workers') {
-    if (u.role === 'worker') return { name: o.name, trade: o.trade, lvl: o.lvl, active: o.active };
-    delete o.rate; delete o.ot; delete o.siteRates; return o;
-  }
-  if (col === 'sites') { delete o.rate; return o }
-  if (col === 'days') { delete o.adj; return o }
+async function body(req) { try { return await req.json() } catch { return {} } }
+async function notify(db, n) {
+  await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(uid('n'), n.role || null, n.user || null, n.kind, JSON.stringify(n.data || {}), n.site || null, n.worker || null, Date.now()).run();
+}
+const pubUser = (u, me) => {
+  const o = { id: u.id, acc: u.acc, name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active };
+  if (me.role === 'boss' || me.id === u.id) o.rate = u.rate;
   return o;
+};
+function monthRange(d) { const m = d.slice(0, 7); return [m + '-01', m + '-31'] }
+function payrollOf(rows) {
+  const by = {};
+  for (const r of rows) {
+    if (!r.t_in) continue;
+    const p = by[r.user_id] || (by[r.user_id] = { days: 0, ot: 0 });
+    p.days += 1;
+    if (r.t_out) p.ot += Math.max(0, (r.t_out - r.t_in) / 3600e3 - OT_AFTER);
+  }
+  for (const k in by) by[k].ot = Math.round(by[k].ot * 2) / 2;
+  return by;
 }
 
-/* ---------- what each role may write ---------- */
-async function withPassword(incoming, existing) {
-  const out = { ...incoming };
-  for (const k of SECRET) delete out[k];
-  if (typeof incoming.pw === 'string' && incoming.pw.length >= 16) {
-    out.salt = rand(16); out.pwh = await pbkdf2(incoming.pw, out.salt);
-  } else if (existing) { if (existing.pwh) { out.pwh = existing.pwh; out.salt = existing.salt } else if (existing.pw) out.pw = existing.pw }
-  return out;
+/* ---------- read: everything the signed-in person may see for one date ---------- */
+async function state(db, me, date) {
+  const today = klDate(), tomorrow = addDays(today, 1);
+  const staff = me.role === 'boss' || me.role === 'manager';
+  const [teams, sites, assign] = await Promise.all([
+    db.prepare(`SELECT * FROM z3_teams ORDER BY created`).all(),
+    db.prepare(`SELECT * FROM z3_sites WHERE active = 1 ORDER BY created`).all(),
+    db.prepare(`SELECT * FROM z3_assign WHERE date = ?`).bind(date).all(),
+  ]);
+  let assignRows = assign.results;
+  let users, gaps = [], avail = [];
+  if (staff) {
+    users = (await db.prepare(`SELECT * FROM z3_users WHERE active = 1 ORDER BY created`).all()).results;
+    gaps = (await db.prepare(`SELECT * FROM z3_gaps WHERE date = ? ORDER BY created`).bind(date).all()).results;
+    avail = (await db.prepare(`SELECT user_id, yes FROM z3_avail WHERE date = ?`).bind(date).all()).results;
+  } else {
+    const mine = assignRows.find(a => a.user_id === me.id);
+    assignRows = mine ? assignRows.filter(a => a.site_id === mine.site_id) : [];
+    const ids = [...new Set([me.id, ...assignRows.map(a => a.user_id)])];
+    users = (await db.prepare(`SELECT * FROM z3_users WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
+    avail = (await db.prepare(`SELECT user_id, yes FROM z3_avail WHERE date = ? AND user_id = ?`).bind(date, me.id).all()).results;
+  }
+  const tAvail = await db.prepare(`SELECT yes FROM z3_avail WHERE date = ? AND user_id = ?`).bind(tomorrow, me.id).first();
+  const punch = await db.prepare(`SELECT t_in, t_out FROM z3_punch WHERE date = ? AND user_id = ?`).bind(today, me.id).first();
+  const [m0, m1] = monthRange(today);
+  let payroll = {};
+  if (me.role === 'boss') payroll = payrollOf((await db.prepare(`SELECT * FROM z3_punch WHERE date BETWEEN ? AND ?`).bind(m0, m1).all()).results);
+  else if (me.role === 'worker') payroll = payrollOf((await db.prepare(`SELECT * FROM z3_punch WHERE user_id = ? AND date BETWEEN ? AND ?`).bind(me.id, m0, m1).all()).results);
+  const read = await db.prepare(`SELECT ts FROM z3_reads WHERE user_id = ?`).bind(me.id).first();
+  const notifs = (await db.prepare(`SELECT * FROM z3_notifs WHERE (user_id = ? OR (user_id IS NULL AND role = ?)) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role).all()).results
+    .map(n => ({ id: n.id, kind: n.kind, data: JSON.parse(n.data || '{}'), siteId: n.site_id, workerId: n.worker_id, created: n.created, time: klTime(n.created), read: !!(read && n.created <= read.ts) }));
+  return {
+    ver: BUILD, today, date, otRate: OT_RATE,
+    me: pubUser(me, me),
+    teams: teams.results.map(t => ({ id: t.id, name: t.name, dot: t.dot, code: me.role === 'boss' ? t.code : undefined })),
+    sites: sites.results.map(s => ({ id: s.id, code: s.code, name: s.name, time: s.time, req: s.req, note: s.note })),
+    users: users.map(u => pubUser(u, me)),
+    assign: assignRows.map(a => ({ user: a.user_id, site: a.site_id, confirmed: !!a.confirmed, absent: !!a.absent })),
+    gaps: gaps.map(g => ({ id: g.id, site: g.site_id, prevName: g.prev_name, reason: g.reason, time: g.time })),
+    avail: avail.map(a => ({ user: a.user_id, yes: !!a.yes })),
+    availTomorrow: tAvail ? !!tAvail.yes : null,
+    punch: punch ? { in: punch.t_in, out: punch.t_out } : null,
+    payroll, notifs,
+  };
 }
-function pmOwnsSite(db, u) { return async sid => { if (!sid) return false; const s = await getDoc(db, 'sites', sid); return !!s && s.pm === u.id } }
 
-async function write(db, u, { op, col, id, data }) {
-  if (!COLS.includes(col) || col === 'punch') return 'collection';
-  if (typeof id !== 'string' || !/^[A-Za-z0-9_\-.:@+~]{1,120}$/.test(id)) return 'id';
-  if (op !== 'delete' && !isObj(data)) return 'data';
-  const existing = await getDoc(db, col, id);
-
-  // Own password changes go through /api/profile, which checks the current password first.
-
-  if (col === 'pending' && op !== 'delete') return 'forbidden';
-  if (u.gm && (col === 'staff' || col === 'workers') && op !== 'delete' && data.uid !== undefined && data.uid !== (existing && existing.uid)) {
-    if (data.uid && !UID_RE.test(data.uid)) return 'uid';
-    if (data.uid && await uidTaken(db, data.uid, id)) return 'uidtaken';
-  }
-  if (u.gm) {
-    if (col === 'staff') {
-      const touchesDev = (existing && existing.role === 'dev') || (data && data.role === 'dev');
-      if (touchesDev && u.role !== 'dev') return 'forbidden';
-      if (op === 'delete' && id === u.id) return 'forbidden';
+/* ---------- write actions, each checks who may do it ---------- */
+async function act(db, me, b) {
+  const staff = me.role === 'boss' || me.role === 'manager';
+  const boss = me.role === 'boss';
+  const today = klDate();
+  const date = DATE_RE.test(b.date || '') ? b.date : today;
+  const user = async id => id ? db.prepare(`SELECT * FROM z3_users WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
+  const site = async id => id ? db.prepare(`SELECT * FROM z3_sites WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
+  const siteInfo = s => ({ code: s.code, name: s.name, time: s.time, date });
+  const fillGap = async sid => { const g = await db.prepare(`SELECT id FROM z3_gaps WHERE date = ? AND site_id = ? ORDER BY created LIMIT 1`).bind(date, sid).first(); if (g) await db.prepare(`DELETE FROM z3_gaps WHERE id = ?`).bind(g.id).run(); return !!g };
+  switch (b.type) {
+    case 'assign': case 'move': {
+      if (!staff) return bad('forbidden', 403);
+      const w = await user(b.user), s = await site(b.to || b.site);
+      if (!w || !s || w.role !== 'worker') return bad('notfound', 404);
+      await db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) VALUES (?, ?, ?, 0, 0) ON CONFLICT (date, user_id) DO UPDATE SET site_id = excluded.site_id, confirmed = 0, absent = 0`).bind(date, w.id, s.id).run();
+      const filled = await fillGap(s.id);
+      await notify(db, { user: w.id, kind: 'assigned', data: siteInfo(s), site: s.id });
+      return json({ ok: true, filled });
     }
-    if (op === 'delete') { await delDoc(db, col, id); return null }
-    if (op === 'set') {
-      const d = (col === 'staff' || col === 'workers') ? await withPassword(data, existing) : data;
-      await putDoc(db, col, id, d); return null;
+    case 'unassign': {
+      if (!staff) return bad('forbidden', 403);
+      const w = await user(b.user), s = await site(b.site);
+      if (!w || !s) return bad('notfound', 404);
+      const reason = REASONS.includes(b.reason) ? b.reason : 'reassign';
+      await db.prepare(`DELETE FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id).run();
+      await db.prepare(`INSERT INTO z3_gaps (id, date, site_id, prev_name, reason, time, created) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(uid('g'), date, s.id, w.name, reason, klTime(), Date.now()).run();
+      await db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET yes = excluded.yes`).bind(date, w.id, reason === 'reassign' ? 1 : 0).run();
+      await notify(db, { role: 'boss', kind: 'gap', data: { code: s.code, prev: w.name, reason, date }, site: s.id });
+      return json({ ok: true });
     }
-    if (op === 'update') { await putDoc(db, col, id, merge(existing ? clone(existing) : (col === 'days' ? { date: id, groups: {}, entries: {} } : {}), data)); return null }
-    return 'op';
-  }
-
-  if (u.role === 'pm') {
-    const owns = pmOwnsSite(db, u);
-    if (col === 'workers') {
-      if (op !== 'set' || existing) return 'forbidden';
-      await putDoc(db, col, id, { name: String(data.name || '').slice(0, 80), phone: '', trade: String(data.trade || '').slice(0, 60), lvl: data.lvl === 'sup' ? 'sup' : 'wk', rate: 0, ot: 0, siteRates: {}, active: true });
-      return null;
+    case 'addSite': {
+      if (!staff) return bad('forbidden', 403);
+      const code = str(b.code, 40); if (!code) return bad('code');
+      const id = uid('s');
+      await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`)
+        .bind(id, code, str(b.name, 80) || code, str(b.time, 40), Math.max(1, Math.min(200, parseInt(b.req, 10) || 1)), str(b.note, 300), Date.now()).run();
+      return json({ ok: true, id });
     }
-    if (col === 'sites') {
-      if (op !== 'set' || existing) return 'forbidden';
-      await putDoc(db, col, id, { name: String(data.name || '').slice(0, 80), code: String(data.code || '').slice(0, 30), loc: '', pm: u.id, rate: 0, active: true });
-      return null;
-    }
-    if (col === 'days') {
-      if (op === 'delete') return 'forbidden';
-      const patch = op === 'set' ? { groups: data.groups || {}, entries: data.entries || {} } : data;
-      if ('adj' in patch) return 'forbidden';
-      for (const k of Object.keys(patch)) if (!['groups', 'entries', 'date'].includes(k)) return 'forbidden';
-      const cur = existing ? clone(existing) : { date: id, groups: {}, entries: {} };
-      const after = merge(clone(cur), patch);
-      // groups: both old and new site must be the PM's own
-      for (const gid of Object.keys(patch.groups || {})) {
-        const was = cur.groups && cur.groups[gid], now = after.groups && after.groups[gid];
-        if (was && !(await owns(was.site))) return 'forbidden';
-        if (now && !(await owns(now.site))) return 'forbidden';
+    case 'editSite': {
+      if (!staff) return bad('forbidden', 403);
+      const s = await site(b.site); if (!s) return bad('notfound', 404);
+      const f = { code: b.code != null ? str(b.code, 40) || s.code : s.code, name: b.name != null ? str(b.name, 80) : s.name, time: b.time != null ? str(b.time, 40) : s.time, req: b.req != null ? Math.max(1, Math.min(200, parseInt(b.req, 10) || s.req)) : s.req, note: b.note != null ? str(b.note, 300) : s.note };
+      await db.prepare(`UPDATE z3_sites SET code = ?, name = ?, time = ?, req = ?, note = ? WHERE id = ?`).bind(f.code, f.name, f.time, f.req, f.note, s.id).run();
+      if (b.note != null && f.note !== s.note) {
+        const ws = (await db.prepare(`SELECT user_id FROM z3_assign WHERE date >= ? AND site_id = ?`).bind(today, s.id).all()).results;
+        for (const r of ws) await notify(db, { user: r.user_id, kind: 'note', data: { code: f.code, note: f.note }, site: s.id });
       }
-      // entries: may only move people out of/into the PM's own groups (or unassigned / leave)
-      const siteOf = (day, e) => e && e.g && day.groups && day.groups[e.g] ? day.groups[e.g].site : null;
-      for (const wid of Object.keys(patch.entries || {})) {
-        const was = cur.entries && cur.entries[wid], now = after.entries && after.entries[wid];
-        const ws = siteOf(cur, was), ns = siteOf(after, now);
-        if (ws && !(await owns(ws))) return 'forbidden';
-        if (ns && !(await owns(ns))) return 'forbidden';
-        if (now && now.g && !ns) return 'forbidden';
-      }
-      if (existing && existing.adj) after.adj = existing.adj;
-      await putDoc(db, col, id, after);
-      return null;
+      return json({ ok: true });
     }
-    return 'forbidden';
+    case 'removeSite': {
+      if (!boss) return bad('forbidden', 403);
+      const s = await site(b.site); if (!s) return bad('notfound', 404);
+      await db.batch([db.prepare(`UPDATE z3_sites SET active = 0 WHERE id = ?`).bind(s.id), db.prepare(`DELETE FROM z3_assign WHERE site_id = ? AND date >= ?`).bind(s.id, today), db.prepare(`DELETE FROM z3_gaps WHERE site_id = ? AND date >= ?`).bind(s.id, today)]);
+      return json({ ok: true });
+    }
+    case 'newTeam': {
+      if (!boss) return bad('forbidden', 403);
+      const name = str(b.name, 60), code = str(b.code, 16).toUpperCase();
+      if (!name || !/^[A-Z0-9]{3,16}$/.test(code)) return bad('team');
+      if (await db.prepare(`SELECT 1 FROM z3_teams WHERE code = ?`).bind(code).first()) return bad('codetaken');
+      const n = (await db.prepare(`SELECT COUNT(*) AS n FROM z3_teams`).first()).n;
+      await db.prepare(`INSERT INTO z3_teams (id, name, code, dot, created) VALUES (?, ?, ?, ?, ?)`).bind(uid('t'), name, code, DOTS[n % DOTS.length], Date.now()).run();
+      return json({ ok: true });
+    }
+    case 'editTeam': {
+      if (!boss) return bad('forbidden', 403);
+      const t = await db.prepare(`SELECT * FROM z3_teams WHERE id = ?`).bind(String(b.team)).first(); if (!t) return bad('notfound', 404);
+      const name = str(b.name, 60) || t.name, code = (str(b.code, 16) || t.code).toUpperCase();
+      if (!/^[A-Z0-9]{3,16}$/.test(code)) return bad('team');
+      if (code !== t.code && await db.prepare(`SELECT 1 FROM z3_teams WHERE code = ?`).bind(code).first()) return bad('codetaken');
+      await db.prepare(`UPDATE z3_teams SET name = ?, code = ? WHERE id = ?`).bind(name, code, t.id).run();
+      return json({ ok: true });
+    }
+    case 'editUser': {
+      if (!boss) return bad('forbidden', 403);
+      const w = await user(b.id); if (!w) return bad('notfound', 404);
+      const role = ROLES.includes(b.role) ? b.role : w.role;
+      if (w.id === me.id && role !== 'boss') return bad('self');
+      const team = b.team === '' ? null : (b.team != null ? String(b.team) : w.team_id);
+      const rate = b.rate != null && !isNaN(Number(b.rate)) ? Math.max(0, Math.min(100000, Number(b.rate))) : w.rate;
+      await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, rate = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
+        .bind(role, team, rate, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
+      return json({ ok: true });
+    }
+    case 'deactivate': {
+      if (!boss) return bad('forbidden', 403);
+      const w = await user(b.id); if (!w || w.id === me.id) return bad('notfound', 404);
+      await db.batch([db.prepare(`UPDATE z3_users SET active = 0 WHERE id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date >= ?`).bind(w.id, today)]);
+      return json({ ok: true });
+    }
+    case 'resetPin': {
+      if (!boss) return bad('forbidden', 403);
+      const w = await user(b.id); if (!w) return bad('notfound', 404);
+      if (!PIN_RE.test(b.pin || '')) return bad('pin');
+      const f = await pinFields(b.pin);
+      await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(w.id, me.tok)]);
+      return json({ ok: true });
+    }
+    case 'changePin': {
+      if (!PIN_RE.test(b.pin || '')) return bad('pin');
+      if (!same(await pbkdf2(String(b.old || ''), me.pin_salt), me.pin_hash)) return bad('oldpin', 403);
+      const f = await pinFields(b.pin);
+      await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, me.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(me.id, me.tok)]);
+      return json({ ok: true });
+    }
+    case 'avatar': {
+      const w = await user(b.id); if (!w) return bad('notfound', 404);
+      if (!(staff || w.id === me.id)) return bad('forbidden', 403);
+      const data = String(b.data || '');
+      if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 200000) return bad('image');
+      await db.prepare(`UPDATE z3_users SET avatar = ?, avatar_v = avatar_v + 1 WHERE id = ?`).bind(data, w.id).run();
+      return json({ ok: true });
+    }
+    case 'avail': {
+      if (me.role !== 'worker') return bad('forbidden', 403);
+      const d = DATE_RE.test(b.date || '') && b.date >= today ? b.date : addDays(today, 1);
+      await db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET yes = excluded.yes`).bind(d, me.id, b.yes ? 1 : 0).run();
+      return json({ ok: true });
+    }
+    case 'confirm': case 'absent': {
+      if (me.role !== 'worker') return bad('forbidden', 403);
+      const a = await db.prepare(`SELECT * FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
+      if (!a) return bad('notassigned', 404);
+      const abs = b.type === 'absent';
+      await db.prepare(`UPDATE z3_assign SET confirmed = ?, absent = ? WHERE date = ? AND user_id = ?`).bind(abs ? 0 : 1, abs ? 1 : 0, date, me.id).run();
+      if (abs) {
+        const s = await site(a.site_id);
+        for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'absent', data: { code: s ? s.code : '', name: me.name, date }, site: a.site_id, worker: me.id });
+      }
+      return json({ ok: true });
+    }
+    case 'punch': {
+      if (me.role !== 'worker') return bad('forbidden', 403);
+      const p = await db.prepare(`SELECT * FROM z3_punch WHERE date = ? AND user_id = ?`).bind(today, me.id).first();
+      if (!p) await db.prepare(`INSERT INTO z3_punch (date, user_id, t_in) VALUES (?, ?, ?)`).bind(today, me.id, Date.now()).run();
+      else if (!p.t_out) await db.prepare(`UPDATE z3_punch SET t_out = ? WHERE date = ? AND user_id = ?`).bind(Date.now(), today, me.id).run();
+      else return bad('done');
+      return json({ ok: true, time: klTime() });
+    }
+    case 'readAll': {
+      await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = excluded.ts`).bind(me.id, Date.now()).run();
+      return json({ ok: true });
+    }
   }
-  return 'forbidden'; // admin and workers are read-only
+  return bad('unknown');
 }
 
 /* ---------- routes ---------- */
 async function api(req, env, url) {
-  const db = env.DB;
-  const p = url.pathname;
-  if (req.method === 'POST' && !(req.headers.get('content-type') || '').includes('application/json')) return bad('json only', 415);
-  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+  const db = env.DB, p = url.pathname, post = req.method === 'POST';
+  if (post && req.headers.get('origin') && new URL(req.headers.get('origin')).host !== url.host) return bad('origin', 403);
 
-  if (p === '/api/login' && req.method === 'POST') {
-    const name = norm(body.uid || body.name), h = String(body.h || '');
-    if (!name || h.length < 16) return bad('missing', 400);
-    if (await locked(db, name)) return bad('locked', 429);
-    const all = await accounts(db);
-    const hit = all.filter(r => (r.d.uid ? norm(r.d.uid) === name : (r.col !== 'pending' && norm(r.d.name) === name)) && !(r.col === 'workers' && r.d.active === false));
-    let ok = null;
-    for (const r of hit) {
-      if (r.d.pwh && same(await pbkdf2(h, r.d.salt), r.d.pwh)) { ok = r; break }
-      if (!r.d.pwh && r.d.pw && same(r.d.pw, h)) { // older account: upgrade the stored password
-        const salt = rand(16), pwh = await pbkdf2(h, salt), d = { ...r.d, salt, pwh }; delete d.pw;
-        await putDoc(db, r.col, r.id, d); ok = r; break;
-      }
-    }
-    if (!ok) {
-      await fail(db, name);
-      const noPw = hit.length && hit.every(r => !r.d.pwh && !r.d.pw);
-      return bad(noPw ? 'nopw' : 'bad', 401);
-    }
-    if (ok.col === 'pending') return bad('pending', 403);
-    await db.prepare(`DELETE FROM fails WHERE name = ?`).bind(name).run();
-    return session(db, ok.id, ok.col);
+  if (p === '/api/setup' && !post) return json({ needed: !(await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) });
+  if (p === '/api/setup' && post) {
+    const b = await body(req);
+    if (await locked(db, 'setup')) return bad('locked', 429);
+    if (await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) return bad('done', 409);
+    if (!same(await sha256(str(b.code, 64).toUpperCase()), SETUP_HASH)) { await fail(db, 'setup'); return bad('setupcode', 403) }
+    const acc = str(b.acc, 24), name = str(b.name, 60);
+    if (!ACC_RE.test(acc)) return bad('acc');
+    if (!name) return bad('name');
+    if (!PIN_RE.test(b.pin || '')) return bad('pin');
+    const id = uid('u');
+    await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'boss', NULL, '', 0, 0, 1, ?, ?, ?)`)
+      .bind(id, acc, name, str(b.phone, 30), ...Object.values(await pinFields(b.pin)), Date.now()).run();
+    const tok = await startSession(db, id);
+    return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+  }
+  if (p === '/api/login' && post) {
+    const b = await body(req), acc = str(b.acc, 24), key = 'acc:' + acc.toLowerCase();
+    if (await locked(db, key)) return bad('locked', 429);
+    const u = await db.prepare(`SELECT * FROM z3_users WHERE acc = ?`).bind(acc).first();
+    if (!u || !u.active || !same(await pbkdf2(String(b.pin || ''), u.pin_salt), u.pin_hash)) { await fail(db, key); return bad('wrong', 401) }
+    await db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind(key).run();
+    const tok = await startSession(db, u.id);
+    return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+  }
+  if (p === '/api/invite' && !post) {
+    const code = str(url.searchParams.get('code'), 16);
+    const t = code ? await db.prepare(`SELECT name FROM z3_teams WHERE code = ?`).bind(code).first() : null;
+    return t ? json({ team: t.name }) : bad('invite', 404);
+  }
+  if (p === '/api/signup' && post) {
+    const b = await body(req);
+    const ipKey = 'signup:' + (req.headers.get('cf-connecting-ip') || '');
+    if (await locked(db, ipKey)) return bad('locked', 429);
+    const t = await db.prepare(`SELECT * FROM z3_teams WHERE code = ?`).bind(str(b.invite, 16)).first();
+    if (!t) { await fail(db, ipKey); return bad('invite') }
+    const acc = str(b.acc, 24), name = str(b.name, 60), avatar = String(b.avatar || '');
+    if (!ACC_RE.test(acc)) return bad('acc');
+    if (!name) return bad('name');
+    if (!PIN_RE.test(b.pin || '')) return bad('pin');
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar) || avatar.length > 200000) return bad('image');
+    if (await db.prepare(`SELECT 1 FROM z3_users WHERE acc = ?`).bind(acc).first()) return bad('acctaken', 409);
+    const id = uid('u');
+    await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, avatar, avatar_v, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'worker', ?, '', 0, ?, 1, 1, 1, ?, ?, ?)`)
+      .bind(id, acc, name, str(b.phone, 30), t.id, avatar, ...Object.values(await pinFields(b.pin)), Date.now()).run();
+    await notify(db, { role: 'boss', kind: 'joined', data: { name, team: t.name }, worker: id });
+    const tok = await startSession(db, id);
+    return json({ ok: true, team: t.name }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
   }
 
-  if (p === '/api/signup' && req.method === 'POST') {
-    const ip = 'su:' + (req.headers.get('cf-connecting-ip') || 'local');
-    const f = await db.prepare(`SELECT n, ts FROM fails WHERE name = ?`).bind(ip).first();
-    if (f && f.n >= 5 && Date.now() - f.ts < 3600e3) return bad('locked', 429);
-    const fullName = String(body.fullName || '').trim().replace(/\s+/g, ' '), uid = String(body.uid || '').trim(), h = String(body.h || '');
-    if (fullName.length < 2 || fullName.length > 100) return bad('fullname');
-    if (!UID_RE.test(uid)) return bad('uid');
-    if (h.length < 16) return bad('missing');
-    if (await uidTaken(db, uid, null)) return bad('uidtaken', 409);
-    const salt = rand(16), pwh = await pbkdf2(h, salt);
-    const clean = (v, n) => String(v || '').trim().slice(0, n);
-    await putDoc(db, 'pending', 'p_' + rand(8), { fullName, uid, phone: clean(body.phone, 30), birthday: clean(body.birthday, 10), created: Date.now(), salt, pwh });
-    await db.prepare(`INSERT INTO fails (name, n, ts) VALUES (?, 1, ?) ON CONFLICT (name) DO UPDATE SET n = CASE WHEN ? - ts > 3600000 THEN 1 ELSE n + 1 END, ts = ?`).bind(ip, Date.now(), Date.now(), Date.now()).run();
-    return json({ ok: true });
+  const me = await whoami(req, db);
+  if (!me) return bad('auth', 401);
+  if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
+  if (p === '/api/state' && !post) {
+    const d = url.searchParams.get('date');
+    return json(await state(db, me, DATE_RE.test(d || '') ? d : addDays(klDate(), 1)));
   }
-
-  if (p === '/api/pk/login-options' && req.method === 'POST') {
-    const cid = rand(12), ch = b64u(crypto.getRandomValues(new Uint8Array(32)));
-    await db.batch([db.prepare(`DELETE FROM challenges WHERE exp < ?`).bind(Date.now()), db.prepare(`INSERT INTO challenges (id, ch, kind, exp) VALUES (?, ?, 'auth', ?)`).bind(cid, ch, Date.now() + 120e3)]);
-    return json({ cid, challenge: ch, rpId: url.hostname });
+  const av = p.match(/^\/api\/avatar\/([A-Za-z0-9_]+)$/);
+  if (av && !post) {
+    const u = await db.prepare(`SELECT avatar FROM z3_users WHERE id = ?`).bind(av[1]).first();
+    if (!u || !u.avatar) return new Response(null, { status: 404 });
+    const [, type, b64] = u.avatar.match(/^data:(image\/[a-z]+);base64,(.*)$/) || [];
+    if (!b64) return new Response(null, { status: 404 });
+    return new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'private, max-age=604800' } });
   }
-
-  if (p === '/api/pk/login' && req.method === 'POST') {
-    const c = await db.prepare(`SELECT ch, exp FROM challenges WHERE id = ? AND kind = 'auth'`).bind(String(body.cid || '')).first();
-    await db.prepare(`DELETE FROM challenges WHERE id = ?`).bind(String(body.cid || '')).run();
-    if (!c || c.exp < Date.now()) return bad('expired', 401);
-    const cred = await db.prepare(`SELECT uid, col, pk, alg FROM creds WHERE id = ?`).bind(String(body.id || '')).first();
-    if (!cred) return bad('nocred', 401);
-    try {
-      const cdjB = ub64u(body.cdj), ad = ub64u(body.ad), sig = ub64u(body.sig);
-      const cd = JSON.parse(new TextDecoder().decode(cdjB));
-      if (cd.type !== 'webauthn.get' || cd.challenge !== c.ch || cd.origin !== url.origin) return bad('bad', 401);
-      const rpHash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(url.hostname)));
-      if (!rpHash.every((v, i) => v === ad[i]) || !(ad[32] & 1) || !(ad[32] & 4)) return bad('bad', 401);
-      const signed = new Uint8Array([...ad, ...new Uint8Array(await crypto.subtle.digest('SHA-256', cdjB))]);
-      if (!(await verifySig(cred.alg, ub64u(cred.pk), sig, signed))) return bad('bad', 401);
-    } catch (e) { return bad('bad', 401) }
-    const doc = await getDoc(db, cred.col, cred.uid);
-    if (!doc || (cred.col === 'workers' && doc.active === false)) return bad('bad', 401);
-    return session(db, cred.uid, cred.col);
-  }
-
-  const u = await whoami(req, db);
-  if (!u) return bad('login', 401);
-
-  if (p === '/api/session') return json({ me: u.id, role: u.role });
-
-  if (p === '/api/profile' && req.method === 'POST') {
-    const d = clone(u.doc);
-    if (body.newH || (body.uid !== undefined && body.uid !== d.uid)) {
-      const oldH = String(body.oldH || '');
-      const okOld = d.pwh ? same(await pbkdf2(oldH, d.salt), d.pwh) : (d.pw ? same(d.pw, oldH) : false);
-      if (!okOld) { await fail(db, 'pf:' + u.id); return bad('oldpw', 403) }
-    }
-    if (body.uid !== undefined && body.uid !== d.uid) {
-      if (!UID_RE.test(body.uid)) return bad('uid');
-      if (await uidTaken(db, body.uid, u.id)) return bad('uidtaken', 409);
-      d.uid = body.uid;
-    }
-    for (const [k, n] of [['phone', 30], ['birthday', 10], ['email', 80], ['emerg', 80], ['emergPhone', 30]]) if (body[k] !== undefined) d[k] = String(body[k] || '').trim().slice(0, n);
-    if (typeof body.newH === 'string' && body.newH.length >= 16) { d.salt = rand(16); d.pwh = await pbkdf2(body.newH, d.salt); delete d.pw }
-    await putDoc(db, u.col, u.id, d);
-    return json({ ok: true });
-  }
-
-  if (p === '/api/approve' && req.method === 'POST') {
-    if (!u.gm) return bad('forbidden', 403);
-    const pend = await getDoc(db, 'pending', String(body.pid || ''));
-    if (!pend) return bad('gone', 404);
-    const link = { uid: pend.uid, fullName: pend.fullName, phone: pend.phone, birthday: pend.birthday, salt: pend.salt, pwh: pend.pwh };
-    let col, id, doc;
-    if (body.to === 'worker' && body.id) {
-      col = 'workers'; id = String(body.id); doc = await getDoc(db, col, id);
-      if (!doc) return bad('gone', 404);
-      if (doc.uid) return bad('linked', 409);
-      doc = { ...doc, ...link, phone: pend.phone || doc.phone || '' }; delete doc.pw;
-    } else if (body.to === 'worker') {
-      col = 'workers'; id = 'w_' + rand(6);
-      doc = { name: pend.fullName, trade: '', lvl: 'wk', rate: 0, ot: 0, siteRates: {}, active: true, ...link };
-    } else if (body.to === 'staff' && ['pm', 'admin', 'boss'].includes(body.role)) {
-      col = 'staff'; id = 'st_' + rand(6);
-      doc = { name: pend.fullName, role: body.role, ...link };
-    } else return bad('to');
-    await putDoc(db, col, id, doc);
-    await delDoc(db, 'pending', String(body.pid));
-    return json({ ok: true, col, id });
-  }
-
-  if (p === '/api/pk/reg-options' && req.method === 'POST') {
-    const ch = b64u(crypto.getRandomValues(new Uint8Array(32))), cid = rand(12);
-    await db.prepare(`INSERT INTO challenges (id, ch, uid, col, kind, exp) VALUES (?, ?, ?, ?, 'reg', ?)`).bind(cid, ch, u.id, u.col, Date.now() + 120e3).run();
-    const mine = (await db.prepare(`SELECT id FROM creds WHERE uid = ? AND col = ?`).bind(u.id, u.col).all()).results.map(r => r.id);
-    return json({ cid, challenge: ch, rp: { name: 'Zenyf', id: url.hostname }, user: { id: b64u(new TextEncoder().encode(u.col + ':' + u.id)), name: u.doc.uid || u.doc.name, displayName: u.doc.fullName || u.doc.name }, exclude: mine });
-  }
-
-  if (p === '/api/pk/register' && req.method === 'POST') {
-    const c = await db.prepare(`SELECT ch, uid, col, exp FROM challenges WHERE id = ? AND kind = 'reg'`).bind(String(body.cid || '')).first();
-    await db.prepare(`DELETE FROM challenges WHERE id = ?`).bind(String(body.cid || '')).run();
-    if (!c || c.exp < Date.now() || c.uid !== u.id || c.col !== u.col) return bad('expired', 400);
-    const cd = JSON.parse(new TextDecoder().decode(ub64u(body.cdj)));
-    if (cd.type !== 'webauthn.create' || cd.challenge !== c.ch || cd.origin !== url.origin) return bad('bad', 400);
-    const alg = Number(body.alg);
-    if (![-7, -257].includes(alg)) return bad('alg', 400);
-    try { await importKey(alg, ub64u(body.pk)) } catch (e) { return bad('pk', 400) }
-    await db.prepare(`INSERT OR REPLACE INTO creds (id, uid, col, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(String(body.id), u.id, u.col, String(body.pk), alg, String(body.label || '').slice(0, 60), Date.now()).run();
-    return json({ ok: true });
-  }
-
-  if (p === '/api/pk/list') {
-    const r = (await db.prepare(`SELECT id, label, created FROM creds WHERE uid = ? AND col = ? ORDER BY created`).bind(u.id, u.col).all()).results;
-    return json({ list: r });
-  }
-
-  if (p === '/api/pk/delete' && req.method === 'POST') {
-    await db.prepare(`DELETE FROM creds WHERE id = ? AND uid = ? AND col = ?`).bind(String(body.id || ''), u.id, u.col).run();
-    return json({ ok: true });
-  }
-
-  if (p === '/api/logout' && req.method === 'POST') {
-    await db.prepare(`DELETE FROM sessions WHERE token = ?`).bind(u.tok).run();
-    return json({ ok: true }, 200, { 'set-cookie': 'zf_s=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' });
-  }
-
-  if (p === '/api/sync') {
-    const since = Math.max(0, parseInt(url.searchParams.get('since') || '0', 10) || 0);
-    const rows = (await db.prepare(`SELECT col, id, data, rev, deleted FROM docs WHERE rev > ? ORDER BY rev`).bind(since).all()).results;
-    const now = (await db.prepare(`SELECT v FROM meta WHERE k = 'rev'`).first()).v;
-    const docs = [];
-    for (const r of rows) {
-      if (r.deleted) { docs.push({ col: r.col, id: r.id, del: 1 }); continue }
-      const v = view(u, r.col, r.id, JSON.parse(r.data));
-      docs.push(v ? { col: r.col, id: r.id, data: v } : { col: r.col, id: r.id, del: 1 });
-    }
-    return json({ now, docs, ver: '__BUILD__' });
-  }
-
-  if (p === '/api/doc' && req.method === 'POST') {
-    const err = await write(db, u, body);
-    return err ? bad(err, err === 'forbidden' ? 403 : 400) : json({ ok: true });
-  }
-
-  if (p === '/api/punch' && req.method === 'POST') {
-    if (u.col !== 'workers') return bad('forbidden', 403);
-    const type = body.type === 'out' ? 'out' : 'in';
-    const now = Date.now(), d = klDate(now), id = d + '_' + u.id;
-    const cur = (await getDoc(db, 'punch', id)) || { w: u.id, d };
-    if (type === 'in' && cur.in) return bad('already', 409);
-    if (type === 'out' && !cur.in) return bad('notin', 409);
-    cur[type] = now;
-    await putDoc(db, 'punch', id, cur);
-    return json({ ok: true, at: now });
-  }
-
-  return bad('not found', 404);
+  if (p === '/api/act' && post) return act(db, me, await body(req));
+  return bad('notfound', 404);
 }
 
 export default {
   async fetch(req, env) {
-    const clip = new URL(req.url).pathname.match(/^\/zeni-v5\/([a-z]{2}\d+)\.mp3$/);
-    if(clip){
-      const data=ZEN_AUDIO[clip[1]];
-      if(!data)return new Response(null,{status:404});
-      const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
-      const headers={'Content-Type':'audio/mpeg','Cache-Control':'public,max-age=86400','Accept-Ranges':'bytes'};
-      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('Range')||'');
-      if(!range)return new Response(bytes,{headers});
-      const start=+range[1],end=range[2]?Math.min(+range[2],bytes.length-1):bytes.length-1;
-      if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+bytes.length}});
-      headers['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length;
-      return new Response(bytes.slice(start,end+1),{status:206,headers});
-    }
-    if (!env.DB) return new Response('Zenyfuu: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
-    ready = ready || init(env.DB).catch(e => { ready = null; throw e });
-    await ready;
+    if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
     const url = new URL(req.url);
     try {
-      if (url.pathname.startsWith('/api/')) return await api(req, env, url);
+      if (url.pathname.startsWith('/api/')) {
+        ready = ready || init(env.DB).catch(e => { ready = null; throw e });
+        await ready;
+        return await api(req, env, url);
+      }
       if (ICONS[url.pathname]) return new Response(Uint8Array.from(atob(ICONS[url.pathname]), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
       if (url.pathname === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
       if (url.pathname === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
