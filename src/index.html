@@ -14,7 +14,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -30,6 +30,7 @@
               600: '#9c7112',
             }
           },
+          fontSize: { xs: ['13px', '18px'], sm: ['15px', '21px'] },
           fontFamily: {
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
@@ -78,10 +79,10 @@
     /* 磨砂玻璃卡片 + 指针追踪聚光光晕 (--mx, --my) */
     .glass-card {
       position: relative;
-      background: linear-gradient(165deg, rgba(16, 26, 48, 0.78) 0%, rgba(7, 13, 28, 0.88) 100%);
+      background: linear-gradient(165deg, rgba(16, 26, 48, 0.88) 0%, rgba(7, 13, 28, 0.93) 100%);
       backdrop-filter: blur(22px) saturate(145%);
       -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
         0 20px 44px -18px rgba(0, 0, 0, 0.82);
@@ -109,7 +110,7 @@
       background: linear-gradient(180deg, rgba(15, 24, 46, 0.86) 0%, rgba(6, 11, 24, 0.92) 100%);
       backdrop-filter: blur(26px) saturate(160%);
       -webkit-backdrop-filter: blur(26px) saturate(160%);
-      border: 1px solid rgba(245, 220, 147, 0.22);
+      border: 1px solid rgba(212, 165, 49, 0.42);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.15),
         0 20px 46px -12px rgba(0, 0, 0, 0.92);
@@ -293,6 +294,48 @@
     }
     .zeni-eye { transform-origin: center; animation: zeniBlink 3.5s infinite; }
 
+    /* 出勤表 */
+    .still .animate-pop, .still.animate-pop { animation: none; }
+    .sheet-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(212,165,49,.4) transparent; }
+    .sheet { border-collapse: separate; border-spacing: 0; font-size: 12px; width: max-content; min-width: 100%; }
+    .sheet th { font-weight: 600; color: #cbd5e1; }
+    .sheet thead th { padding: 8px 1.5px 6px; text-align: center; font-family: 'JetBrains Mono', monospace; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .sheet thead th span { display: block; font-size: 11px; line-height: 1.4; opacity: .85; font-family: inherit; }
+    .sheet thead th b { display: block; font-size: 12px; line-height: 20px; border-radius: 7px; }
+    .sheet thead th.is-sun { color: #fb923c; }
+    .sheet thead th.is-today { color: #f5dc93; }
+    .sheet thead th.is-today b { background: #d4a531; color: #040711; font-weight: 800; }
+    .sheet .is-today { background: rgba(212,165,49,.1); }
+    .sheet tr > th:first-child { position: sticky; inset-inline-start: 0; z-index: 2; background: #0a1224; text-align: start; padding-inline: 12px 6px; min-width: 126px; max-width: 126px; color: #f8fafc; font-size: 13px; font-family: inherit; border-inline-end: 1px solid rgba(212,165,49,.3); box-shadow: 8px 0 14px -8px rgba(0,0,0,.85); }
+    [dir=rtl] .sheet tr > th:first-child { box-shadow: -8px 0 14px -8px rgba(0,0,0,.85); }
+    .sheet td { padding: 2px 1.5px; text-align: center; }
+    .sheet td > button, .sheet td > span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 38px; height: 44px; border-radius: 9px; background: rgba(255,255,255,.045); color: #cbd5e1; line-height: 1.05; font-family: 'JetBrains Mono', monospace; border: 1px solid transparent; }
+    .sheet td > span { opacity: .45; }
+    .sheet td b { font-size: 13px; font-weight: 700; } .sheet td u { text-decoration: none; color: #94a3b8; font-size: 15px; }
+    .sheet td i { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; color: #6ee7b7; background: rgba(2,44,34,.88); border: 1px solid rgba(52,211,153,.35); border-radius: 4px; padding: 1px 2px; letter-spacing: -.04em; }
+    .sheet td em { font-style: normal; font-size: 11px; font-weight: 700; color: #fcd34d; font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans Bengali', 'Noto Naskh Arabic', sans-serif; }
+    .sheet td i, .sheet td b, .ltr-n { direction: ltr; unicode-bidi: isolate; }
+    .sheet .v-full { background: rgba(212,165,49,.27); border-color: rgba(212,165,49,.35); color: #f5dc93; }
+    .sheet .v-half { background: linear-gradient(135deg, rgba(212,165,49,.42) 50%, rgba(255,255,255,.04) 50%); border-color: rgba(212,165,49,.28); color: #f8fafc; }
+    .sheet .v-off { background: rgba(245,158,11,.15); border-color: rgba(251,191,36,.35); }
+    .sheet .v-adj { box-shadow: inset 0 0 0 1.5px #f5dc93; }
+    .sheet .v-adj::after { content: ''; position: absolute; top: 3px; inset-inline-end: 3px; width: 5px; height: 5px; border-radius: 50%; background: #f5dc93; }
+    .sheet td > button:hover { border-color: rgba(245,220,147,.6); }
+    .sheet .tot { padding: 0 10px; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f5dc93; } .sheet .tot.ot { color: #6ee7b7; }
+    .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .lg::before { content: ''; width: 11px; height: 11px; border-radius: 3px; background: var(--c); box-shadow: var(--s, none); }
+
+    /* 品牌字标与各语言字体（Gemini 审查 2026-12-24） */
+    [dir=rtl] .nm { text-align: right; }
+    .wordmark { font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 800; letter-spacing: .14em; }
+    html[lang=bn] body { font-family: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif; }
+    html[lang=ur] body { font-family: 'Noto Naskh Arabic', 'Inter', system-ui, sans-serif; }
+    html[lang=bn] body :not(.wordmark), html[lang=ur] body :not(.wordmark) { letter-spacing: 0 !important; }
+    html[lang=bn] .text-xs, html[lang=bn] .text-sm, html[lang=bn] .text-base { line-height: 1.6; }
+    html[lang=ur] .text-xs, html[lang=ur] .text-sm, html[lang=ur] .text-base { line-height: 1.7; }
+    .dock-label { font-size: 11px; font-weight: 700; line-height: 1.25; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html[lang=ur] .dock-label, html[lang=bn] .dock-label { font-size: 11.5px; line-height: 1.5; }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -319,8 +362,8 @@
     <main id="app-main" class="w-full max-w-[920px] mx-auto px-3 sm:px-5 pt-5 pb-28 flex-1"></main>
 
     <!-- 底部居中悬浮岛 Dock（手机 & 电脑完全一致） -->
-    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-[460px]">
-      <div id="bottom-dock" class="glass-island rounded-full p-1.5 flex items-center justify-around gap-1"></div>
+    <nav class="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-16px)] max-w-[540px]" style="bottom:calc(10px + env(safe-area-inset-bottom))">
+      <div id="bottom-dock" class="glass-island rounded-[24px] p-[5px] grid grid-flow-col auto-cols-fr gap-[2px]"></div>
     </nav>
   </div>
 
@@ -389,7 +432,7 @@
      */
     const I18N = {
       zh: {
-        brand: '泽尼夫',
+        brand: 'ZENYF',
         tagline: '人脸点名 · 零电话现场调度',
         signIn: '登录',
         signUp: '自助注册',
@@ -1083,8 +1126,57 @@
       }
     };
 
+    // 新功能的文字（出勤表、输入文字、指纹登录）
+    Object.assign(I18N.zh, {
+      segPay: '薪资', segSheet: '出勤表', payRules: '计薪规则', otRateL: '加班每小时（马币）', hoursL: '一天正常几小时', halfL: '少于几小时算半天', halfHint: '填 0 表示不自动算半天', rulesSaved: '计薪规则已保存', exportCsv: '导出表格', exported: '表格已下载',
+      dayTitle: (n, d) => `${n} · ${d}`, manDayL: '出勤天数', otL: '加班小时', clockL: '打卡时间', noClock: '没有打卡记录', backAuto: '恢复打卡数据', daySaved: '出勤已更新', editedHint: '点格子可以修改出勤和加班 · 金框是改过的 · 休 = 报了请假', offMark: '休', monthTotal: '合计', noRows: '这个月还没有队员资料', loadingL: '读取中…',
+      impBtn: '输入文字', impTitle: '输入排班文字', impHint: '把 WhatsApp 的排班文字贴进来，会自动认出站点和队员。', impRead: '读取', impApply: (d) => `排入 ${d}`, impNone: '读不到站点和名单，请检查格式', impNewSite: '新站点', impUnknown: (n) => `有 ${n} 个名字找不到（橙色），不会排入。请先让他们注册，或改成注册时的名字。`, impDone: (n) => `已排入 ${n} 人`, pasteDate: '日期',
+      pkLogin: '用指纹 / 人脸登录', pkTitle: '指纹 / 人脸登录', pkAdd: '在这部手机开启', pkNone: '还没有开启', pkDel: '移除', pkOk: '已开启，下次可以直接用指纹或人脸登录', pkFail: '没有开启成功', pkLoginFail: '登录没有成功。请先用密码登录，再到「我的」开启', pkGone: '已移除', langPick: '选择语言', errValue: '数字不对，请检查'
+    });
+    Object.assign(I18N.en, {
+      segPay: 'Pay', segSheet: 'Attendance', payRules: 'Pay Rules', otRateL: 'Overtime per hour (RM)', hoursL: 'Normal hours per day', halfL: 'Half day if under (hours)', halfHint: '0 = never count half days automatically', rulesSaved: 'Pay rules saved', exportCsv: 'Export Sheet', exported: 'Sheet downloaded',
+      dayTitle: (n, d) => `${n} · ${d}`, manDayL: 'Man-days', otL: 'Overtime hours', clockL: 'Clock times', noClock: 'No clock record', backAuto: 'Use Clock Data', daySaved: 'Attendance updated', editedHint: 'Tap a cell to correct it · Gold outline = corrected · Off = booked off', offMark: 'Off', monthTotal: 'Total', noRows: 'No crew records this month', loadingL: 'Loading…',
+      impBtn: 'Input Text', impTitle: 'Input Roster Text', impHint: 'Paste the WhatsApp roster. Sites and crew are recognised automatically.', impRead: 'Read', impApply: (d) => `Assign for ${d}`, impNone: 'No sites or names found. Please check the format.', impNewSite: 'new site', impUnknown: (n) => `${n} name(s) not found (orange) and will be skipped. Ask them to sign up, or use their sign-up name.`, impDone: (n) => `${n} assigned`, pasteDate: 'Date',
+      pkLogin: 'Sign in with fingerprint / face', pkTitle: 'Fingerprint / Face Sign-In', pkAdd: 'Turn On for This Phone', pkNone: 'Not turned on yet', pkDel: 'Remove', pkOk: 'Turned on. Next time you can sign in with your fingerprint or face.', pkFail: 'Could not turn it on', pkLoginFail: 'That did not work. Sign in with your PIN first, then turn it on in Profile.', pkGone: 'Removed', langPick: 'Choose Language', errValue: 'Please check the numbers'
+    });
+    Object.assign(I18N.ms, {
+      segPay: 'Gaji', segSheet: 'Kehadiran', payRules: 'Peraturan Gaji', otRateL: 'Lebih masa sejam (RM)', hoursL: 'Jam biasa sehari', halfL: 'Separuh hari jika kurang (jam)', halfHint: '0 = tidak kira separuh hari secara automatik', rulesSaved: 'Peraturan gaji disimpan', exportCsv: 'Eksport Jadual', exported: 'Jadual dimuat turun',
+      dayTitle: (n, d) => `${n} · ${d}`, manDayL: 'Hari bekerja', otL: 'Jam lebih masa', clockL: 'Masa rekod', noClock: 'Tiada rekod masuk', backAuto: 'Guna Data Rekod', daySaved: 'Kehadiran dikemas kini', editedHint: 'Ketik petak untuk betulkan · Bingkai emas = dibetulkan · Cuti = lapor cuti', offMark: 'Cuti', monthTotal: 'Jumlah', noRows: 'Tiada rekod pekerja bulan ini', loadingL: 'Memuatkan…',
+      impBtn: 'Masukkan Teks', impTitle: 'Masukkan Teks Jadual', impHint: 'Tampal jadual WhatsApp. Tapak dan pekerja dikenal pasti secara automatik.', impRead: 'Baca', impApply: (d) => `Tugaskan untuk ${d}`, impNone: 'Tiada tapak atau nama ditemui. Sila semak format.', impNewSite: 'tapak baharu', impUnknown: (n) => `${n} nama tidak ditemui (oren) dan akan dilangkau. Minta mereka daftar, atau guna nama pendaftaran.`, impDone: (n) => `${n} orang ditugaskan`, pasteDate: 'Tarikh',
+      pkLogin: 'Log masuk dengan cap jari / wajah', pkTitle: 'Log Masuk Cap Jari / Wajah', pkAdd: 'Aktifkan di Telefon Ini', pkNone: 'Belum diaktifkan', pkDel: 'Buang', pkOk: 'Diaktifkan. Lain kali boleh log masuk dengan cap jari atau wajah.', pkFail: 'Tidak dapat diaktifkan', pkLoginFail: 'Tidak berjaya. Log masuk dengan PIN dahulu, kemudian aktifkan di Profil.', pkGone: 'Dibuang', langPick: 'Pilih Bahasa', errValue: 'Sila semak nombor'
+    });
+    I18N.bn = { ...I18N.en,
+      tagline: 'মুখ দেখে হাজিরা · ফোন ছাড়াই কাজের বণ্টন', signIn: 'লগ ইন', signUp: 'নিবন্ধন', accountId: 'অ্যাকাউন্ট আইডি', pinLabel: '৬ সংখ্যার পিন', pinConfirmLabel: 'পিন আবার লিখুন', enterWorkspace: 'প্রবেশ করুন', completeSignUp: 'নিবন্ধন করে দলে যোগ দিন',
+      roleBoss: 'বস', roleManager: 'ম্যানেজার', roleWorker: 'কর্মী', uploadFace: 'মুখের ছবি দিন', inviteCode: 'দলের আমন্ত্রণ কোড', inviteMatched: 'দল পাওয়া গেছে: ', inviteInvalid: 'আমন্ত্রণ কোড ঠিক নয়। আবার দেখুন।', realName: 'পুরো নাম', realNamePlaceholder: 'পুরো নাম লিখুন', phoneLabel: 'ফোন নম্বর', phonePlaceholder: 'ফোন নম্বর লিখুন',
+      today: 'আজ', tomorrow: 'আগামীকাল', dayAfter: 'পরশু', tabDispatch: 'কাজ বণ্টন', tabCrewWall: 'কর্মীদের মুখ', tabAlerts: 'খবর', tabPayroll: 'বেতন', tabProfile: 'আমার', tabToday: 'হাজিরা', allTeams: 'সব দল', standbyPool: 'অপেক্ষমাণ কর্মী', standbyCount: 'জন অপেক্ষায়', poolHint: 'মুখ টেনে সাইটে ছাড়ুন · কার্ড দেখতে মুখে চাপুন', dropToPoolHint: 'ছেড়ে দিলে অপেক্ষমাণ তালিকায় ফিরবে', poolEmpty: 'এখন কোনো কর্মী অপেক্ষায় নেই', addSite: 'সাইট যোগ', siteSchedule: 'সাইটের কাজ', dragTip: 'এক সাইট থেকে অন্য সাইটে টেনে নিন', shortBy: 'কম', personUnit: 'জন', fullCrew: 'পূর্ণ', edit: 'বদলান', gapSlot: 'খালি জায়গা', tapToFill: 'পূরণ করতে চাপুন', notifiedBoss: 'বসকে জানানো হয়েছে', prevWorker: 'আগে: ', needMorePrefix: 'আরও', needMoreSuffix: 'জন লাগবে — মুখ টেনে আনুন', dropAssignTo: 'ছেড়ে দিয়ে দিন', dropMoveTo: 'ছেড়ে দিয়ে সরান', gapAlertTitle: 'জরুরি: লোক কম', gapAlertSub: 'ফোন ছাড়াই এক চাপে পূরণ', quickFill: 'এখনই পূরণ', noticeTitle: 'নোটিশ',
+      confirmMoveMsg: (n, a, b) => `${n}-কে ${a} থেকে ${b}-এ সরাবেন?`, confirmRemovePoolMsg: (n, a) => `${n}-কে ${a} থেকে অপেক্ষমাণ তালিকায় ফেরাবেন?`, btnConfirmMove: 'সরান', btnConfirmRemove: 'বাদ দিন', btnCancel: 'বাতিল', btnClose: 'বন্ধ', btnSave: 'সংরক্ষণ', removeTitle: (n) => `কর্মী বাদ: ${n}`, removeSub: (s) => `কারণ বাছুন। ${s}-এ জায়গা খালি হবে এবং বসকে জানানো হবে।`, reasonReassign: 'সাইটে অদলবদল (তালিকায় ফেরত)', reasonSick: 'অসুস্থ / চিকিৎসা ছুটি', reasonEmergency: 'পারিবারিক জরুরি', reasonTraffic: 'যাতায়াতে দেরি', returnPoolTag: 'তালিকায় ফেরত', fillModalTitle: (s) => `${s}-এর জন্য বদলি বাছুন`, noStandbyAvailable: 'কোনো কর্মী খালি নেই',
+      teamInviteTitle: 'দলের আমন্ত্রণ কোড', teamInviteSub: 'লিংক পাঠান, নতুনরা নিজেরাই দলে যোগ দিয়ে মুখের ছবি দেবে', newTeam: 'নতুন দল', copyLink: 'লিংক কপি', searchPlaceholder: 'নাম বা আইডি দিয়ে খুঁজুন...', onlyNewcomers: 'শুধু নতুন', newBadge: 'নতুন', assignedAt: 'সাইট', standbyStatus: 'অপেক্ষায়', leaveStatus: 'ছুটি', faceCardTitle: 'মুখের কার্ড', currentSite: 'বর্তমান সাইট', unassigned: 'সাইট নেই', changePhoto: 'ছবি বদলান', removeFromSite: 'বাদ দিন', quickAssign: 'সাইটে দিন', roleLabel: 'ভূমিকা', teamLabel: 'দল', rateLabel: 'দৈনিক মজুরি (RM)',
+      clockTitle: 'সাইটে হাজিরা', clockIn: 'কাজ শুরু', clockOut: 'কাজ শেষ', clockedAt: 'সময়', tapToClock: 'চাপ দিন', tomorrowAvail: 'আগামীকাল আসতে পারবেন?', availLocked: 'আগামীকাল আসবেন', availPending: 'এখনও জানাননি', availDeadline: 'রাত ১০টার মধ্যে', bookNow: 'জানান', myTask: 'আমার কাজ', confirmedBadge: 'নিশ্চিত', absentPendingBadge: 'আসতে পারবে না', pendingConfirmBadge: 'নিশ্চিত করেননি', siteNotePrefix: 'নোট: ', teammatesLabel: 'সঙ্গীরা (চিনতে মুখে চাপুন)', btnConfirmAttend: 'আসব', btnCannotAttend: 'আসতে পারব না', noTaskYet: 'এখনও সাইট দেওয়া হয়নি', waitDispatchHint: 'আপনি জানিয়েছেন আসবেন। ম্যানেজার সাইট দেবেন।', pleaseBookHint: 'উপরে "জানান" চাপুন, আগামীকাল আসবেন কি না বলুন।', modalBookTitle: 'আগামীকাল আসবেন?', modalBookDesc: (n) => `${n}, রাত ১০টার আগে জানান আগামীকাল কাজে আসতে পারবেন কি না। তাহলে ফোন ছাড়াই সাইট দেওয়া যাবে।`, btnCanWork: 'আগামীকাল আসব', btnRestTomorrow: 'আগামীকাল ছুটি', btnLater: 'পরে',
+      payrollEst: 'এ মাসের আনুমানিক বেতন', daysWorked: 'কাজের দিন', dayUnit: 'দিন', otHours: 'ওভারটাইম', hourUnit: 'ঘণ্টা', dailyRate: 'দৈনিক মজুরি', teamCount: 'মোট কর্মী', totalManDays: 'মোট কাজের দিন', totalPayroll: 'মোট বেতন', langSetting: 'ভাষা', signOut: 'লগ আউট', markAllRead: 'সব পড়া হয়েছে', noAlerts: 'নতুন খবর নেই', waTitle: 'দৈনিক তালিকা', waCopy: 'কপি করুন', waCopied: 'তালিকা কপি হয়েছে', waHeader: 'দৈনিক তালিকা', waCrewLabel: 'কর্মী: ', waGapLabel: 'খালি: ', waNoteLabel: 'নোট: ', waPending: 'কেউ নেই',
+      addSiteTitle: 'নতুন সাইট', siteCodePh: 'সাইট কোড (যেমন KUL22)', siteNamePh: 'সাইটের নাম', siteTimeDefault: '08:30', siteReqPh: 'কত জন লাগবে', siteNotePh: 'নোট', saveAndNotify: 'সংরক্ষণ ও জানান', newTeamTitle: 'নতুন দল ও কোড', teamNamePh: 'দলের নাম', teamCodePh: 'আমন্ত্রণ কোড (যেমন D777)', zeniWelcome: (n) => `স্বাগতম, ${n}!`, zeniAssigned: (n, s) => `${n} এখন ${s}-এ`, zeniFilled: (s) => `${s}-এর খালি জায়গা পূরণ হয়েছে!`, zeniMoved: (n, s) => `${n}-কে ${s}-এ সরানো হয়েছে`, toastMoved: (n, s) => `${n}-কে ${s}-এ সরানো হয়েছে`, toastReturned: (n, s) => `${n} তালিকায় ফিরেছে। ${s}-এর খালি জায়গা বসকে জানানো হয়েছে।`, toastRemoved: (n) => `${n} বাদ। বসকে জানানো হয়েছে।`, toastCopiedInvite: (a, c) => `${a}-এর লিংক কপি হয়েছে (${c})`, toastPhotoUpdated: (n) => `${n}-এর ছবি বদলানো হয়েছে`, toastSavedProfile: 'তথ্য সংরক্ষণ হয়েছে', toastClockIn: (x) => `কাজ শুরু (${x})`, toastClockOut: (x) => `কাজ শেষ (${x})`, toastConfirmed: 'নিশ্চিত করা হয়েছে', toastReportedAbsent: 'ম্যানেজারকে জানানো হয়েছে, ফোন লাগবে না', toastLockedAvail: 'জানানো হয়েছে: আগামীকাল আসবেন', toastRestAvail: 'জানানো হয়েছে: আগামীকাল ছুটি', toastSignedUp: (x) => `${x}-এ স্বাগতম!`, toastPinMismatch: 'দুই পিন মেলেনি', toastSignedOut: 'লগ আউট হয়েছে',
+      nameLabel: 'নাম', skillLabel: 'কাজের ধরন', errWrong: 'আইডি বা পিন ভুল', errLocked: 'অনেকবার চেষ্টা হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন।', errAcc: 'আইডি: ২–২৪টি ইংরেজি অক্ষর বা সংখ্যা', errAccTaken: 'এই আইডি অন্য কেউ নিয়েছে', errPin: 'পিন ৬ সংখ্যার হতে হবে', errImage: 'আগে মুখের পরিষ্কার ছবি দিন', errInvite: 'আমন্ত্রণ কোড ঠিক নয়', errNet: 'সংযোগ সমস্যা। আবার চেষ্টা করুন।', errGeneric: 'হয়নি। আবার চেষ্টা করুন।', errOldPin: 'বর্তমান পিন ভুল', changePin: 'পিন বদলান', oldPin: 'বর্তমান পিন', newPin: 'নতুন পিন (৬ সংখ্যা)', pinChanged: 'পিন বদলানো হয়েছে', resetPin: 'পিন রিসেট', resetPinPh: 'নতুন ৬ সংখ্যার পিন', pinResetDone: (n) => `${n}-এর পিন রিসেট হয়েছে`, deactivate: 'অ্যাকাউন্ট বন্ধ', deactivateMsg: (n) => `${n}-এর অ্যাকাউন্ট বন্ধ করবেন? আর লগ ইন করতে পারবে না।`, deactivated: (n) => `${n}-এর অ্যাকাউন্ট বন্ধ হয়েছে`, noTeam: 'দল নেই', noTeamsHint: 'এখনও দল নেই। দল বানিয়ে লিংক পাঠান।', noSitesHint: 'এখনও সাইট নেই। "সাইট যোগ" চাপুন।', clockDone: 'আজকের কাজ শেষ', editSiteTitle: (s) => `সাইট বদলান ${s}`, removeSite: 'সাইট মুছুন', removeSiteMsg: (s) => `${s} মুছবেন? আজ থেকে এর সব কাজ মুছে যাবে।`, siteRemoved: 'সাইট মোছা হয়েছে', siteSaved: 'সাইট সংরক্ষণ হয়েছে', teamCreated: 'দল তৈরি হয়েছে', notBooked: 'জানায়নি', faceRequired: 'নিবন্ধনে মুখের পরিষ্কার ছবি লাগবে',
+      nAssignedT: (d) => `নতুন কাজ: ${d.code}`, nAssignedM: (d) => `আপনার সাইট: ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''})।`, nGapT: (d) => `${d.code}-এ লোক কম (আগে: ${d.prev})`, nGapM: (d, r) => `কারণ: ${r} (${d.date})। পূরণ করতে চাপুন।`, nAbsentT: (d) => `${d.code}: ${d.name} আসবে না`, nAbsentM: (d) => `${d.name} ${d.date} আসতে পারবে না। বদলি দিন।`, nJoinedT: (d) => `নতুন সদস্য: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team}-এ যোগ দিয়েছে।`, nNoteT: (d) => `${d.code}-এর নোট বদলেছে`,
+      segPay: 'বেতন', segSheet: 'হাজিরা', payRules: 'বেতনের নিয়ম', otRateL: 'ওভারটাইম প্রতি ঘণ্টা (RM)', hoursL: 'দিনে সাধারণ ঘণ্টা', halfL: 'এর কম হলে আধা দিন (ঘণ্টা)', halfHint: '0 = নিজে থেকে আধা দিন ধরা হবে না', rulesSaved: 'নিয়ম সংরক্ষণ হয়েছে', exportCsv: 'শিট ডাউনলোড', exported: 'শিট ডাউনলোড হয়েছে', manDayL: 'কাজের দিন', otL: 'ওভারটাইম ঘণ্টা', clockL: 'সময়', noClock: 'হাজিরার রেকর্ড নেই', backAuto: 'হাজিরার তথ্য ব্যবহার', daySaved: 'হাজিরা বদলানো হয়েছে', editedHint: 'ঠিক করতে ঘরে চাপুন · সোনালি দাগ = বদলানো · ছুটি = ছুটি জানিয়েছে', offMark: 'ছুটি', monthTotal: 'মোট', noRows: 'এ মাসে কোনো রেকর্ড নেই', loadingL: 'লোড হচ্ছে…', impBtn: 'লেখা দিন', impTitle: 'তালিকার লেখা দিন', impHint: 'WhatsApp-এর তালিকা এখানে পেস্ট করুন।', impRead: 'পড়ুন', impApply: (d) => `${d}-এর জন্য দিন`, impNone: 'সাইট বা নাম পাওয়া যায়নি', impNewSite: 'নতুন সাইট', impUnknown: (n) => `${n}টি নাম পাওয়া যায়নি (কমলা), বাদ যাবে।`, impDone: (n) => `${n} জনকে দেওয়া হয়েছে`,
+      pkLogin: 'আঙুলের ছাপ / মুখ দিয়ে লগ ইন', pkTitle: 'আঙুলের ছাপ / মুখ দিয়ে লগ ইন', pkAdd: 'এই ফোনে চালু করুন', pkNone: 'এখনও চালু হয়নি', pkDel: 'সরান', pkOk: 'চালু হয়েছে। পরের বার আঙুলের ছাপ বা মুখ দিয়ে লগ ইন করুন।', pkFail: 'চালু করা যায়নি', pkLoginFail: 'হয়নি। আগে পিন দিয়ে লগ ইন করে "আমার" পাতায় চালু করুন।', pkGone: 'সরানো হয়েছে', langPick: 'ভাষা বাছুন', errValue: 'সংখ্যা ঠিক নয়' };
+    I18N.ur = { ...I18N.en,
+      tagline: 'چہرے سے حاضری · فون کے بغیر کام کی تقسیم', signIn: 'لاگ ان', signUp: 'رجسٹر', accountId: 'اکاؤنٹ آئی ڈی', pinLabel: '6 ہندسوں کا پن', pinConfirmLabel: 'پن دوبارہ لکھیں', enterWorkspace: 'داخل ہوں', completeSignUp: 'رجسٹر ہو کر ٹیم میں شامل ہوں',
+      roleBoss: 'باس', roleManager: 'مینیجر', roleWorker: 'کارکن', uploadFace: 'چہرے کی تصویر', inviteCode: 'ٹیم کا دعوتی کوڈ', inviteMatched: 'ٹیم مل گئی: ', inviteInvalid: 'دعوتی کوڈ درست نہیں۔ دوبارہ دیکھیں۔', realName: 'پورا نام', realNamePlaceholder: 'پورا نام لکھیں', phoneLabel: 'فون نمبر', phonePlaceholder: 'فون نمبر لکھیں',
+      today: 'آج', tomorrow: 'کل', dayAfter: 'پرسوں', tabDispatch: 'کام کی تقسیم', tabCrewWall: 'کارکنوں کے چہرے', tabAlerts: 'اطلاعات', tabPayroll: 'تنخواہ', tabProfile: 'میرا', tabToday: 'حاضری', allTeams: 'تمام ٹیمیں', standbyPool: 'دستیاب کارکن', standbyCount: 'دستیاب', poolHint: 'چہرہ کھینچ کر سائٹ پر چھوڑیں · کارڈ کے لیے چہرے پر دبائیں', dropToPoolHint: 'چھوڑنے پر کارکن فہرست میں واپس جائے گا', poolEmpty: 'ابھی کوئی کارکن دستیاب نہیں', addSite: 'سائٹ شامل کریں', siteSchedule: 'سائٹ کا شیڈول', dragTip: 'ایک سائٹ سے دوسری پر کھینچیں', shortBy: 'کمی', personUnit: 'افراد', fullCrew: 'مکمل', edit: 'تبدیل', gapSlot: 'خالی جگہ', tapToFill: 'پُر کرنے کے لیے دبائیں', notifiedBoss: 'باس کو بتا دیا گیا', prevWorker: 'پہلے: ', needMorePrefix: 'مزید', needMoreSuffix: 'درکار — چہرہ یہاں لائیں', dropAssignTo: 'یہاں لگائیں:', dropMoveTo: 'یہاں منتقل کریں:', gapAlertTitle: 'فوری: کارکن کم ہیں', gapAlertSub: 'فون کے بغیر ایک بار دبا کر پُر کریں', quickFill: 'ابھی پُر کریں', noticeTitle: 'اطلاع',
+      confirmMoveMsg: (n, a, b) => `${n} کو ${a} سے ${b} منتقل کریں؟`, confirmRemovePoolMsg: (n, a) => `${n} کو ${a} سے فہرست میں واپس بھیجیں؟`, btnConfirmMove: 'منتقل کریں', btnConfirmRemove: 'ہٹائیں', btnCancel: 'منسوخ', btnClose: 'بند کریں', btnSave: 'محفوظ کریں', removeTitle: (n) => `کارکن ہٹائیں: ${n}`, removeSub: (s) => `وجہ چنیں۔ ${s} پر جگہ خالی ہوگی اور باس کو بتایا جائے گا۔`, reasonReassign: 'سائٹ پر تبدیلی (فہرست میں واپس)', reasonSick: 'بیماری / طبی چھٹی', reasonEmergency: 'گھریلو ہنگامی صورت', reasonTraffic: 'سفر میں تاخیر', returnPoolTag: 'فہرست میں واپس', fillModalTitle: (s) => `${s} کے لیے متبادل چنیں`, noStandbyAvailable: 'کوئی کارکن دستیاب نہیں',
+      teamInviteTitle: 'ٹیم کے دعوتی کوڈ', teamInviteSub: 'لنک بھیجیں، نئے لوگ خود ٹیم میں شامل ہو کر تصویر لگائیں گے', newTeam: 'نئی ٹیم', copyLink: 'لنک کاپی', searchPlaceholder: 'نام یا آئی ڈی سے تلاش...', onlyNewcomers: 'صرف نئے', newBadge: 'نیا', assignedAt: 'سائٹ', standbyStatus: 'دستیاب', leaveStatus: 'چھٹی', faceCardTitle: 'چہرہ کارڈ', currentSite: 'موجودہ سائٹ', unassigned: 'سائٹ نہیں', changePhoto: 'تصویر بدلیں', removeFromSite: 'ہٹائیں', quickAssign: 'سائٹ پر لگائیں', roleLabel: 'کردار', teamLabel: 'ٹیم', rateLabel: 'یومیہ اجرت (RM)',
+      clockTitle: 'سائٹ پر حاضری', clockIn: 'کام شروع', clockOut: 'کام ختم', clockedAt: 'وقت', tapToClock: 'دبائیں', tomorrowAvail: 'کل آ سکتے ہیں؟', availLocked: 'کل آئیں گے', availPending: 'ابھی نہیں بتایا', availDeadline: 'رات 10 بجے تک', bookNow: 'بتائیں', myTask: 'میرا کام', confirmedBadge: 'تصدیق شدہ', absentPendingBadge: 'نہیں آ سکتے', pendingConfirmBadge: 'تصدیق باقی', siteNotePrefix: 'نوٹ: ', teammatesLabel: 'ساتھی (پہچاننے کے لیے دبائیں)', btnConfirmAttend: 'آؤں گا', btnCannotAttend: 'نہیں آ سکتا', noTaskYet: 'ابھی سائٹ نہیں ملی', waitDispatchHint: 'آپ نے بتا دیا کہ کل آئیں گے۔ مینیجر سائٹ دے گا۔', pleaseBookHint: 'اوپر "بتائیں" دبائیں کہ کل آئیں گے یا نہیں۔', modalBookTitle: 'کل آئیں گے؟', modalBookDesc: (n) => `${n}، رات 10 بجے سے پہلے بتائیں کہ کل کام پر آ سکتے ہیں یا نہیں، تاکہ فون کے بغیر سائٹ مل جائے۔`, btnCanWork: 'کل آؤں گا', btnRestTomorrow: 'کل چھٹی', btnLater: 'بعد میں',
+      payrollEst: 'اس ماہ کی متوقع تنخواہ', daysWorked: 'کام کے دن', dayUnit: 'دن', otHours: 'اوور ٹائم', hourUnit: 'گھنٹے', dailyRate: 'یومیہ اجرت', teamCount: 'کل کارکن', totalManDays: 'کل کام کے دن', totalPayroll: 'کل تنخواہ', langSetting: 'زبان', signOut: 'لاگ آؤٹ', markAllRead: 'سب پڑھ لیا', noAlerts: 'کوئی نئی اطلاع نہیں', waTitle: 'روزانہ فہرست', waCopy: 'کاپی کریں', waCopied: 'فہرست کاپی ہو گئی', waHeader: 'روزانہ فہرست', waCrewLabel: 'کارکن: ', waGapLabel: 'خالی: ', waNoteLabel: 'نوٹ: ', waPending: 'کوئی نہیں',
+      addSiteTitle: 'نئی سائٹ', siteCodePh: 'سائٹ کوڈ (مثلاً KUL22)', siteNamePh: 'سائٹ کا نام', siteTimeDefault: '08:30', siteReqPh: 'کتنے کارکن', siteNotePh: 'نوٹ', saveAndNotify: 'محفوظ کر کے بتائیں', newTeamTitle: 'نئی ٹیم اور کوڈ', teamNamePh: 'ٹیم کا نام', teamCodePh: 'دعوتی کوڈ (مثلاً D777)', zeniWelcome: (n) => `خوش آمدید، ${n}!`, zeniAssigned: (n, s) => `${n} اب ${s} پر`, zeniFilled: (s) => `${s} کی خالی جگہ پُر ہو گئی!`, zeniMoved: (n, s) => `${n} کو ${s} منتقل کر دیا`, toastMoved: (n, s) => `${n} کو ${s} منتقل کر دیا`, toastReturned: (n, s) => `${n} فہرست میں واپس۔ ${s} کی خالی جگہ باس کو بتا دی گئی۔`, toastRemoved: (n) => `${n} کو ہٹا دیا۔ باس کو بتا دیا گیا۔`, toastCopiedInvite: (a, c) => `${a} کا لنک کاپی ہو گیا (${c})`, toastPhotoUpdated: (n) => `${n} کی تصویر بدل گئی`, toastSavedProfile: 'معلومات محفوظ ہو گئیں', toastClockIn: (x) => `کام شروع (${x})`, toastClockOut: (x) => `کام ختم (${x})`, toastConfirmed: 'تصدیق ہو گئی', toastReportedAbsent: 'مینیجر کو بتا دیا گیا، فون کی ضرورت نہیں', toastLockedAvail: 'بتا دیا گیا: کل آئیں گے', toastRestAvail: 'بتا دیا گیا: کل چھٹی', toastSignedUp: (x) => `${x} میں خوش آمدید!`, toastPinMismatch: 'دونوں پن ایک جیسے نہیں', toastSignedOut: 'لاگ آؤٹ ہو گئے',
+      nameLabel: 'نام', skillLabel: 'کام کی قسم', errWrong: 'آئی ڈی یا پن غلط ہے', errLocked: 'بہت زیادہ کوششیں۔ 10 منٹ بعد دوبارہ کوشش کریں۔', errAcc: 'آئی ڈی: 2–24 انگریزی حروف یا ہندسے', errAccTaken: 'یہ آئی ڈی پہلے سے استعمال میں ہے', errPin: 'پن 6 ہندسوں کا ہونا چاہیے', errImage: 'پہلے چہرے کی صاف تصویر لگائیں', errInvite: 'دعوتی کوڈ درست نہیں', errNet: 'کنکشن کا مسئلہ۔ دوبارہ کوشش کریں۔', errGeneric: 'نہیں ہوا۔ دوبارہ کوشش کریں۔', errOldPin: 'موجودہ پن غلط ہے', changePin: 'پن بدلیں', oldPin: 'موجودہ پن', newPin: 'نیا پن (6 ہندسے)', pinChanged: 'پن بدل گیا', resetPin: 'پن ری سیٹ', resetPinPh: 'نیا 6 ہندسوں کا پن', pinResetDone: (n) => `${n} کا پن ری سیٹ ہو گیا`, deactivate: 'اکاؤنٹ بند کریں', deactivateMsg: (n) => `${n} کا اکاؤنٹ بند کریں؟ وہ دوبارہ لاگ ان نہیں کر سکیں گے۔`, deactivated: (n) => `${n} کا اکاؤنٹ بند ہو گیا`, noTeam: 'ٹیم نہیں', noTeamsHint: 'ابھی کوئی ٹیم نہیں۔ ٹیم بنا کر لنک بھیجیں۔', noSitesHint: 'ابھی کوئی سائٹ نہیں۔ "سائٹ شامل کریں" دبائیں۔', clockDone: 'آج کا کام ختم', editSiteTitle: (s) => `سائٹ تبدیل کریں ${s}`, removeSite: 'سائٹ حذف کریں', removeSiteMsg: (s) => `${s} حذف کریں؟ آج سے اس کا تمام شیڈول ختم ہو جائے گا۔`, siteRemoved: 'سائٹ حذف ہو گئی', siteSaved: 'سائٹ محفوظ ہو گئی', teamCreated: 'ٹیم بن گئی', notBooked: 'نہیں بتایا', faceRequired: 'رجسٹریشن کے لیے چہرے کی صاف تصویر ضروری ہے',
+      nAssignedT: (d) => `نیا کام: ${d.code}`, nAssignedM: (d) => `آپ کی سائٹ: ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''})۔`, nGapT: (d) => `${d.code} پر کمی (پہلے: ${d.prev})`, nGapM: (d, r) => `وجہ: ${r} (${d.date})۔ پُر کرنے کے لیے دبائیں۔`, nAbsentT: (d) => `${d.code}: ${d.name} نہیں آئیں گے`, nAbsentM: (d) => `${d.name} ${d.date} کو نہیں آ سکتے۔ متبادل لگائیں۔`, nJoinedT: (d) => `نیا رکن: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team} میں شامل ہو گئے۔`, nNoteT: (d) => `${d.code} کا نوٹ بدل گیا`,
+      segPay: 'تنخواہ', segSheet: 'حاضری', payRules: 'تنخواہ کے اصول', otRateL: 'اوور ٹائم فی گھنٹہ (RM)', hoursL: 'دن کے عام گھنٹے', halfL: 'اس سے کم ہو تو آدھا دن (گھنٹے)', halfHint: '0 = آدھا دن خود سے نہیں گنا جائے گا', rulesSaved: 'اصول محفوظ ہو گئے', exportCsv: 'شیٹ ڈاؤن لوڈ', exported: 'شیٹ ڈاؤن لوڈ ہو گئی', manDayL: 'کام کے دن', otL: 'اوور ٹائم گھنٹے', clockL: 'وقت', noClock: 'حاضری کا ریکارڈ نہیں', backAuto: 'اصل حاضری استعمال کریں', daySaved: 'حاضری بدل گئی', editedHint: 'درست کرنے کے لیے خانے پر دبائیں · سنہری کنارہ = بدلا ہوا · چھٹی = چھٹی بتائی', offMark: 'چھٹی', monthTotal: 'کل', noRows: 'اس ماہ کوئی ریکارڈ نہیں', loadingL: 'لوڈ ہو رہا ہے…', impBtn: 'متن ڈالیں', impTitle: 'فہرست کا متن ڈالیں', impHint: 'WhatsApp کی فہرست یہاں پیسٹ کریں۔', impRead: 'پڑھیں', impApply: (d) => `${d} کے لیے لگائیں`, impNone: 'سائٹ یا نام نہیں ملے', impNewSite: 'نئی سائٹ', impUnknown: (n) => `${n} نام نہیں ملے (نارنجی)، چھوڑ دیے جائیں گے۔`, impDone: (n) => `${n} افراد لگا دیے گئے`,
+      pkLogin: 'فنگر پرنٹ / چہرے سے لاگ ان', pkTitle: 'فنگر پرنٹ / چہرے سے لاگ ان', pkAdd: 'اس فون پر چالو کریں', pkNone: 'ابھی چالو نہیں', pkDel: 'ہٹائیں', pkOk: 'چالو ہو گیا۔ اگلی بار فنگر پرنٹ یا چہرے سے لاگ ان کریں۔', pkFail: 'چالو نہیں ہو سکا', pkLoginFail: 'نہیں ہوا۔ پہلے پن سے لاگ ان کریں، پھر "میرا" میں چالو کریں۔', pkGone: 'ہٹا دیا گیا', langPick: 'زبان چنیں', errValue: 'نمبر درست نہیں' };
+    // Dock 短标签与出勤表图例
+    for (const [k, v] of Object.entries({"zh": {"dock": {"dispatch": "排班", "wall": "团队", "alerts": "通知", "payroll": "薪资", "profile": "我的", "today": "打卡"}, "lgFull": "全天", "lgHalf": "半天", "lgOt": "加班", "lgOff": "休息", "lgAdj": "手动改过"}, "en": {"dock": {"dispatch": "Dispatch", "wall": "Crew", "alerts": "Alerts", "payroll": "Payroll", "profile": "Me", "today": "Clock"}, "lgFull": "Full day", "lgHalf": "Half day", "lgOt": "Overtime", "lgOff": "Off", "lgAdj": "Edited"}, "ms": {"dock": {"dispatch": "Jadual", "wall": "Kru", "alerts": "Notis", "payroll": "Gaji", "profile": "Profil", "today": "Hadir"}, "lgFull": "Sehari", "lgHalf": "Setengah hari", "lgOt": "Lebih masa", "lgOff": "Cuti", "lgAdj": "Diubah"}, "bn": {"dock": {"dispatch": "শিডিউল", "wall": "টিম", "alerts": "খবর", "payroll": "বেতন", "profile": "আমি", "today": "হাজিরা"}, "lgFull": "পুরো দিন", "lgHalf": "অর্ধেক দিন", "lgOt": "ওভারটাইম", "lgOff": "ছুটি", "lgAdj": "বদলানো"}, "ur": {"dock": {"dispatch": "شیڈول", "wall": "ٹیم", "alerts": "اطلاع", "payroll": "تنخواہ", "profile": "میرا", "today": "حاضری"}, "lgFull": "پورا دن", "lgHalf": "آدھا دن", "lgOt": "اوور ٹائم", "lgOff": "چھٹی", "lgAdj": "تبدیل شدہ"}})) Object.assign(I18N[k], v);
+    const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
+
     const t = () => I18N[state.lang] || I18N.zh;
-    const loc = (obj) => (typeof obj === 'string' ? obj : (obj[state.lang] || obj.zh || obj.en));
+    const loc = (obj) => (typeof obj === 'string' ? obj : (obj[state.lang] || obj.en || obj.zh));
 
     /**
      * ============================================================================
@@ -1154,7 +1246,7 @@
     const BUILD = '__BUILD__';
     const LS = { get: k => { try { return localStorage.getItem(k) } catch (_) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (_) {} } };
     const state = {
-      lang: ['zh', 'en', 'ms'].includes(LS.get('z3lang')) ? LS.get('z3lang') : 'en',
+      lang: LANGS.some(x => x[0] === LS.get('z3lang')) ? LS.get('z3lang') : 'en',
       isLoggedIn: false,
       setupNeeded: false,
       authTab: 'login',
@@ -1177,7 +1269,10 @@
       people: [],
       workers: [],
       sites: [],
-      notifications: []
+      notifications: [],
+      month: '',
+      monthData: null,
+      payTab: 'pay'
     };
 
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1200,7 +1295,7 @@
     // 三种语言各算一份，通知切换语言时也能即时变
     function notifText(n) {
       const out = { title: {}, msg: {} };
-      for (const lg of ['zh', 'en', 'ms']) {
+      for (const lg of Object.keys(I18N)) {
         const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, esc(v)]));
         const rl = ({ reassign: L.reasonReassign, sick: L.reasonSick, emergency: L.reasonEmergency, traffic: L.reasonTraffic })[d.reason] || d.reason || '';
         if (n.kind === 'assigned') { out.title[lg] = L.nAssignedT(d); out.msg[lg] = L.nAssignedM(d) }
@@ -1221,10 +1316,10 @@
       const av = new Map(r.avail.map(a => [a.user, a.yes]));
       const asg = new Map(r.assign.map(a => [a.user, a]));
       state.people = r.users.map(u => {
-        const a = asg.get(u.id) || {}, p = r.payroll[u.id] || { days: 0, ot: 0 };
+        const a = asg.get(u.id) || {};
         return {
           id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : u.role === 'boss' ? t().roleBoss : t().roleManager)),
-          phone: esc(u.phone), rate: u.rate || 0, days: p.days, ot: p.ot, isNew: u.isNew,
+          phone: esc(u.phone), rate: u.rate || 0, isNew: u.isNew,
           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
         };
@@ -1260,22 +1355,30 @@
 
     function errText(e) {
       const L = t();
-      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, team: L.errTeam })[e && e.message] || L.errGeneric;
+      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
     }
 
     async function loadState() {
-      const r = await api('/api/state?date=' + curDate());
+      const want = curDate();
+      const r = await api('/api/state?date=' + want);
+      if (state.today && want !== curDate()) return false; // the date was changed meanwhile
       state.isLoggedIn = true;
+      const sig = JSON.stringify(r);
+      if (sig === state.sig && state.raw) return false;
+      state.sig = sig;
       buildModel(r);
+      return true;
     }
 
     async function refresh() {
-      try { await loadState() } catch (e) {
+      let changed = true;
+      try { changed = await loadState() } catch (e) {
         if (e.status === 401) { state.isLoggedIn = false; state.user = null; renderAll(); return }
         throw e;
       }
       if (dragState) return;
       if (!state.isLoggedIn) return renderAll();
+      if (!changed) return;
       renderTopBar();
       renderBottomDock();
       renderMain();
@@ -1288,6 +1391,7 @@
         const r = await api('/api/act', { type, date: curDate(), ...data });
         if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, okType);
         await refresh();
+        if (state.currentTab === 'payroll') loadMonth();
         return r;
       } catch (e) {
         if (e.status === 401) { state.isLoggedIn = false; renderAll(); }
@@ -1340,23 +1444,23 @@
      * 6. 纯净语言切换 & Toast & Zeni 3.1 被动陪伴
      * ============================================================================
      */
+    function applyLang() {
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : state.lang;
+      document.documentElement.dir = state.lang === 'ur' ? 'rtl' : 'ltr';
+    }
     function setLang(lang) {
       state.lang = lang;
       LS.set('z3lang', lang);
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      applyLang();
       if (state.raw) buildModel(state.raw);
       renderAll();
     }
     function langSwitcherHTML(compact = false) {
-      const opts = [
-        { code: 'zh', label: '中文' },
-        { code: 'en', label: 'English' },
-        { code: 'ms', label: 'Melayu' }
-      ];
+      const opts = LANGS.map(([code, label]) => ({ code, label }));
       return `
-        <div class="inline-flex items-center bg-black/50 p-0.5 rounded-full border border-white/10">
+        <div dir="ltr" class="inline-flex flex-wrap items-center bg-black/50 p-0.5 rounded-full border border-white/10">
           ${opts.map(o => `
-            <button type="button" onclick="setLang('${o.code}')" class="tactile ${compact ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-400 hover:text-white'}">
+            <button type="button" onclick="setLang('${o.code}')" class="tactile ${compact ? 'px-2 py-1 text-[12px]' : 'px-3 py-1 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-300 hover:text-white'}">
               ${o.label}
             </button>
           `).join('')}
@@ -1364,9 +1468,12 @@
       `;
     }
 
-    function cycleLang() {
-      const order = ['zh', 'en', 'ms'];
-      setLang(order[(order.indexOf(state.lang) + 1) % order.length]);
+    function openLangModal() {
+      openModal(`
+        <div class="w-full max-w-xs glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
+          <h3 class="text-base font-bold text-white mb-3.5">${t().langPick}</h3>
+          <div class="space-y-2">${LANGS.map(([c, l]) => `<button type="button" onclick="closeModal(); setLang('${c}')" class="tactile w-full py-3 rounded-2xl text-sm font-bold border ${state.lang === c ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-200'}">${l}</button>`).join('')}</div>
+        </div>`);
     }
 
     function showToast(message, type = 'gold') {
@@ -1439,8 +1546,8 @@
           <div class="flex justify-end mb-4">${langSwitcherHTML(true)}</div>
           <div class="flex flex-col items-center text-center mb-6">
             <div class="emblem-float emblem-badge w-20 h-20 rounded-3xl flex items-center justify-center mb-3.5">${shieldLogoSVG('w-12 h-12')}</div>
-            <h1 class="text-2xl font-extrabold tracking-widest text-white">${L.brand}</h1>
-            <p class="text-xs text-slate-400 mt-1">${L.tagline}</p>
+            <h1 class="wordmark text-2xl text-white">${L.brand}</h1>
+            <p class="text-xs text-slate-300 mt-1">${L.tagline}</p>
           </div>`;
 
       if (state.setupNeeded) {
@@ -1448,7 +1555,7 @@
         <div class="w-full max-w-[430px] glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden animate-pop">
           ${head}
           <h2 class="text-base font-bold text-white mb-1">${L.setupTitle}</h2>
-          <p class="text-xs text-slate-400 mb-5">${L.setupSub}</p>
+          <p class="text-xs text-slate-300 mb-5">${L.setupSub}</p>
           <form onsubmit="handleSetup(event)" class="space-y-3.5">
             <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.setupCode}</label>
               <input id="st-code" type="text" required autocomplete="off" class="${inputCls('font-mono uppercase')}" /></div>
@@ -1474,8 +1581,8 @@
         <div class="w-full max-w-[430px] glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden animate-pop">
           ${head}
           <div class="grid grid-cols-2 gap-1.5 bg-black/50 p-1 rounded-2xl border border-white/10 mb-6">
-            <button type="button" onclick="state.authTab='login'; renderAuthGate()" class="tactile py-2.5 rounded-xl text-xs sm:text-sm font-bold ${isLogin ? 'btn-gold' : 'text-slate-400 hover:text-white'}">${L.signIn}</button>
-            <button type="button" onclick="state.authTab='signup'; renderAuthGate()" class="tactile py-2.5 rounded-xl text-xs sm:text-sm font-bold ${!isLogin ? 'btn-gold' : 'text-slate-400 hover:text-white'}">${L.signUp}</button>
+            <button type="button" onclick="state.authTab='login'; renderAuthGate()" class="tactile py-2.5 rounded-xl text-xs sm:text-sm font-bold ${isLogin ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${L.signIn}</button>
+            <button type="button" onclick="state.authTab='signup'; renderAuthGate()" class="tactile py-2.5 rounded-xl text-xs sm:text-sm font-bold ${!isLogin ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${L.signUp}</button>
           </div>
 
           ${isLogin ? `
@@ -1490,6 +1597,7 @@
                        class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white tracking-[0.4em] font-mono" />
               </div>
               <button type="submit" class="tactile btn-gold w-full py-3.5 rounded-2xl font-bold text-sm">${L.enterWorkspace}</button>
+              ${pkOK ? `<button type="button" onclick="pkSignIn()" class="tactile w-full py-3 rounded-2xl bg-white/[0.05] border border-white/10 text-xs font-semibold text-gold-200">${L.pkLogin}</button>` : ''}
             </form>
           ` : `
             <form onsubmit="handleSignup(event)" class="space-y-3.5">
@@ -1497,10 +1605,10 @@
                 <label for="su-avatar-file" class="tactile relative w-24 h-24 rounded-full bg-black/50 border-2 border-dashed border-gold-400/65 flex items-center justify-center overflow-hidden cursor-pointer">
                   ${state.signupAvatar
                     ? `<img src="${state.signupAvatar}" class="w-full h-full object-cover" />`
-                    : `<div class="text-center px-2"><svg class="w-7 h-7 text-gold-300 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-[10px] font-semibold text-gold-200">${L.uploadFace}</span></div>`}
+                    : `<div class="text-center px-2"><svg class="w-7 h-7 text-gold-300 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-[11px] font-semibold text-gold-200">${L.uploadFace}</span></div>`}
                 </label>
                 <input id="su-avatar-file" type="file" accept="image/*" capture="user" class="hidden" onchange="onSignupPhoto(event)" />
-                <span class="text-[11px] text-slate-400 mt-2">${L.faceRequired}</span>
+                <span class="text-[12px] text-slate-300 mt-2">${L.faceRequired}</span>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">${L.inviteCode}</label>
@@ -1602,6 +1710,9 @@
       state.isLoggedIn = false;
       state.user = null;
       state.raw = null;
+      state.sig = '';
+      state.monthData = null;
+      state.dateOffset = 1;
       state.authTab = 'login';
       showToast(t().toastSignedOut, 'gold');
       renderAll();
@@ -1611,19 +1722,23 @@
      * 9. 顶部悬浮胶囊导航栏 & 底部悬浮岛 Dock
      * ============================================================================
      */
+    const DAY_MIN = -31, DAY_MAX = 31;
     function dateLabelStr() {
-      const L = t();
-      const d = curDate();
-      const prefix = state.dateOffset === 0 ? L.today : state.dateOffset === 1 ? L.tomorrow : L.dayAfter;
-      return `${prefix} · ${d.slice(5, 7)}/${d.slice(8, 10)}`;
+      const L = t(), d = curDate(), o = state.dateOffset;
+      const prefix = o === 0 ? L.today : o === 1 ? L.tomorrow : o === 2 ? L.dayAfter : new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
+      return `${prefix} · ${d.slice(8, 10)}/${d.slice(5, 7)}`;
     }
+
+    let shiftTimer = null;
     function shiftDate(delta) {
-      const next = Math.max(0, Math.min(2, state.dateOffset + delta));
+      const next = Math.max(DAY_MIN, Math.min(DAY_MAX, state.dateOffset + delta));
       if (next === state.dateOffset) return;
       state.dateOffset = next;
       renderTopBar();
-      refresh().catch(err => showToast(errText(err), 'orange'));
+      clearTimeout(shiftTimer);
+      shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 180);
     }
+
     function renderTopBar() {
       const L = t();
       const roleName = state.user.role === 'boss' ? L.roleBoss : state.user.role === 'manager' ? L.roleManager : L.roleWorker;
@@ -1636,27 +1751,26 @@
           </div>
           <div class="leading-tight hidden sm:block">
             <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
-              <span>${L.brand}</span>
-              <span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[10px] font-semibold">${roleName}</span>
+              <span class="wordmark">${L.brand}</span>
+              <span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[11px] font-semibold">${roleName}</span>
             </div>
-            <div class="text-[10px] text-slate-400">${loc(state.user.name)}</div>
+            <div class="text-[11px] text-slate-300">${loc(state.user.name)}</div>
           </div>
         </div>
 
         <div class="flex items-center bg-black/45 rounded-full border border-white/10 px-1 py-0.5">
-          <button type="button" onclick="shiftDate(-1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <button type="button" onclick="shiftDate(-1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white">
+            <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <span class="px-2 text-[11px] sm:text-xs font-semibold font-mono text-slate-100 whitespace-nowrap">${dateLabelStr()}</span>
-          <button type="button" onclick="shiftDate(1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          <span class="px-1 sm:px-2 min-w-[58px] text-center text-[12px] sm:text-xs font-semibold text-slate-100 whitespace-nowrap leading-tight">${dateLabelStr().split(' · ').map((x, i) => `<span class="block sm:inline ${i ? 'font-mono text-gold-200' : ''}">${i ? `<span class="hidden sm:inline text-slate-300"> · </span>` : ''}${x}</span>`).join('')}</span>
+          <button type="button" onclick="shiftDate(1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white">
+            <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <div class="hidden md:block">${langSwitcherHTML(true)}</div>
-          <button type="button" onclick="cycleLang()" class="md:hidden tactile px-2.5 h-9 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-bold text-gold-200">
-            ${state.lang === 'zh' ? '中' : state.lang === 'en' ? 'EN' : 'MS'}
+          <button type="button" onclick="openLangModal()" aria-label="${L.langSetting}" class="tactile min-w-9 px-2.5 h-9 rounded-full bg-white/[0.06] border border-white/10 text-[12px] font-bold text-gold-200">
+            ${LANGS.find(x => x[0] === state.lang)[2]}
           </button>
 
           ${state.user.role !== 'worker' ? `
@@ -1667,12 +1781,11 @@
             </button>
           ` : ''}
 
-          <button type="button" onclick="switchTab('alerts')" class="tactile relative w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center">
+          <span class="relative inline-flex"><button type="button" onclick="switchTab('alerts')" class="tactile relative w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
-            ${unread > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-obsidian">${unread}</span>` : ''}
-          </button>
+          </button>${unread > 0 ? `<span class="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-obsidian">${unread}</span>` : ''}</span>
         </div>
       `;
     }
@@ -1711,14 +1824,14 @@
       document.getElementById('bottom-dock').innerHTML = items.map(item => {
         const active = state.currentTab === item.id;
         return `
-          <button type="button" onclick="switchTab('${item.id}')" class="tactile relative flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full transition-all ${active ? 'btn-gold' : 'text-slate-400 hover:text-white'}">
+          <button type="button" onclick="switchTab('${item.id}')" class="tactile relative min-w-0 flex flex-col items-center justify-center gap-[3px] py-[7px] px-[2px] rounded-[18px] transition-all ${active ? 'btn-gold' : 'text-slate-300 hover:text-white'}">
             <div class="relative">
-              <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/>
               </svg>
-              ${item.badge > 0 && !active ? `<span class="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">${item.badge}</span>` : ''}
+              ${item.badge > 0 && !active ? `<span class="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">${item.badge}</span>` : ''}
             </div>
-            <span class="text-[10px] font-bold leading-none whitespace-nowrap">${item.label}</span>
+            <span class="dock-label">${(L.dock || {})[item.id === 'dispatch' && role === 'worker' ? 'today' : item.id] || item.label}</span>
           </button>
         `;
       }).join('');
@@ -1727,6 +1840,7 @@
     function switchTab(tab) {
       if (state.user.role === 'manager' && tab === 'payroll') tab = 'dispatch';
       state.currentTab = tab;
+      if (tab === 'payroll') loadMonth();
       if (tab === 'alerts') {
         const had = state.notifications.some(n => !n.read);
         state.notifications.forEach(n => n.read = true);
@@ -1736,12 +1850,23 @@
       renderBottomDock();
       renderMain();
     }
+    let lastView = '';
     function renderMain() {
       const root = document.getElementById('app-main');
+      const view = state.currentTab + '|' + state.lang + '|' + state.dateOffset;
+      root.classList.toggle('still', view === lastView);
+      lastView = view;
+      const sh = document.getElementById('sheet-scroll'), sx = sh ? [sh.scrollLeft, state.month] : null;
+      renderMainNow(root);
+      const s2 = document.getElementById('sheet-scroll');
+      if (s2 && sx && sx[1] === state.month) s2.scrollLeft = sx[0];
+      else if (s2 && state.month === state.today.slice(0, 7)) { const td = s2.querySelector('th.is-today'); if (td) { const a = td.getBoundingClientRect(), b = s2.getBoundingClientRect(); s2.scrollLeft += document.documentElement.dir === 'rtl' ? Math.min(0, a.left - b.left - 4) : Math.max(0, a.right - b.right + 4) } }
+    }
+    function renderMainNow(root) {
       if (state.currentTab === 'wall') { root.innerHTML = renderCrewWall(); return; }
       if (state.currentTab === 'alerts') { root.innerHTML = renderAlertsView(); return; }
       if (state.currentTab === 'payroll') { root.innerHTML = renderPayrollView(); return; }
-      if (state.currentTab === 'profile') { root.innerHTML = renderProfileView(); return; }
+      if (state.currentTab === 'profile') { root.innerHTML = renderProfileView(); pkList(); return; }
 
       if (state.user.role === 'worker') {
         root.innerHTML = renderWorkerView();
@@ -1767,11 +1892,11 @@
         <div class="space-y-5 animate-pop">
           <!-- 团队筛选胶囊 -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+            <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams}
             </button>
             ${state.teams.map(tm => `
-              <button type="button" onclick="state.selectedDispatchTeam='${tm.id}'; renderMain()" class="tactile px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedDispatchTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+              <button type="button" onclick="state.selectedDispatchTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedDispatchTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
                 <span class="w-2 h-2 rounded-full ${tm.dot}"></span>
                 <span>${loc(tm.name)}</span>
               </button>
@@ -1786,17 +1911,17 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
                   <span>${L.gapAlertTitle} (${allGaps.length})</span>
                 </div>
-                <span class="text-[11px] text-orange-300/80">${L.gapAlertSub}</span>
+                <span class="text-[12px] text-orange-300/80">${L.gapAlertSub}</span>
               </div>
               <div class="space-y-2">
                 ${allGaps.map(g => `
                   <div class="rounded-2xl bg-black/45 border border-orange-500/30 p-3 flex items-center justify-between gap-3">
                     <div>
                       <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-mono text-[11px]">${g.siteCode}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-mono text-[12px]">${g.siteCode}</span>
                         <span>${L.prevWorker}${g.prevName}</span>
                       </div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">${g.reason} · ${g.time}</div>
+                      <div class="text-[12px] text-slate-300 mt-0.5">${g.reason} · ${g.time}</div>
                     </div>
                     <button type="button" onclick="openFillGapModal('${g.siteId}')" class="tactile btn-gold px-4 py-2 rounded-full text-xs font-bold shrink-0">${L.quickFill}</button>
                   </div>
@@ -1814,11 +1939,9 @@
                   <span>${L.standbyPool}</span>
                   <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-200 text-xs font-mono">${pool.length} ${L.standbyCount}</span>
                 </h2>
-                <p class="text-xs text-slate-400 mt-0.5">${L.poolHint}</p>
+                <p class="text-xs text-slate-300 mt-0.5">${L.poolHint}</p>
               </div>
-              <button type="button" onclick="openAddSiteModal()" class="tactile px-3.5 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-xs font-semibold">
-                + ${L.addSite}
-              </button>
+              <button type="button" onclick="openImportModal()" class="tactile h-9 px-3.5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-200 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/></svg>${L.impBtn}</button>
             </div>
 
             <div id="pool-drop-hint" class="hidden mb-3 py-2 rounded-2xl bg-gold-500/15 border border-dashed border-gold-300 text-center text-xs font-bold text-gold-200">
@@ -1826,7 +1949,7 @@
             </div>
 
             ${pool.length === 0 ? `
-              <div class="py-7 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-400">${L.poolEmpty}</div>
+              <div class="py-7 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-300">${L.poolEmpty}</div>
             ` : `
               <div class="flex flex-wrap gap-3 sm:gap-4 pt-1">
                 ${pool.map(w => {
@@ -1836,12 +1959,12 @@
                          data-worker-id="${w.id}" data-source-site="" data-draggable="true">
                       <div class="relative w-14 h-14 rounded-full p-[2px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-lg group-hover:scale-105 transition-transform">
                         <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
-                        ${w.isNew ? `<span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-[9px] font-extrabold shadow">${L.newBadge}</span>` : ''}
+                        ${w.isNew ? `<span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-[11px] font-extrabold shadow">${L.newBadge}</span>` : ''}
                         <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${tm ? tm.dot : 'bg-emerald-400'} ring-2 ring-obsidian"></span>
                       </div>
                       <div class="text-center leading-tight">
-                        <div class="text-xs font-bold text-slate-100">${loc(w.name)}</div>
-                        <div class="text-[10px] text-slate-400">${loc(w.skill)}</div>
+                        <div dir="auto" class="text-xs font-bold text-slate-100">${loc(w.name)}</div>
+                        <div class="text-[11px] text-slate-300">${loc(w.skill)}</div>
                       </div>
                     </div>
                   `;
@@ -1852,14 +1975,15 @@
 
           <!-- 站点排班卡片列表 -->
           <section>
-            <div class="flex items-center justify-between mb-3 px-1">
-              <h3 class="text-sm font-bold text-slate-200">${L.siteSchedule} (${state.sites.length})</h3>
-              <span class="text-xs text-slate-400">${L.dragTip}</span>
+            <div class="flex items-center justify-between gap-2 mb-3 px-1">
+              <div class="min-w-0"><h3 class="text-sm font-bold text-slate-100">${L.siteSchedule} (${state.sites.length})</h3>
+              <p class="text-xs text-slate-300 mt-0.5">${L.dragTip}</p></div>
+              <button type="button" onclick="openAddSiteModal()" class="tactile shrink-0 h-9 px-3 rounded-xl bg-white/[0.07] border border-white/15 text-slate-200 text-xs font-semibold">+ ${L.addSite}</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               ${state.sites.map(s => renderSiteCard(s, isBoss)).join('')}
             </div>
-            ${state.sites.length === 0 ? `<div class="glass-card rounded-3xl py-10 text-center text-xs text-slate-400">${L.noSitesHint}</div>` : ''}
+            ${state.sites.length === 0 ? `<div class="glass-card rounded-3xl py-10 text-center text-xs text-slate-300">${L.noSitesHint}</div>` : ''}
           </section>
         </div>
       `;
@@ -1881,18 +2005,18 @@
               <div>
                 <div class="flex items-center gap-2">
                   <span class="font-mono font-extrabold text-base text-white">${loc(site.code)}</span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.length}/${site.req}</span>
+                  <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.length}/${site.req}</span>
                 </div>
-                <div class="text-xs text-slate-400 mt-0.5">${loc(site.name)} · ${loc(site.time)}</div>
+                <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
               </div>
-              <span class="text-[11px] font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
+              <span class="text-[12px] font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
                 ${hasGaps ? `${L.shortBy} ${site.gaps.length} ${L.personUnit}` : shortage === 0 ? L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
               </span>
             </div>
 
-            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[11px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
+            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
               <span class="truncate">${loc(site.note)}</span>
-              <span class="text-[10px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
+              <span class="text-[11px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
             </button>
 
             <div class="flex flex-wrap gap-2 items-center">
@@ -1903,9 +2027,9 @@
                   <div class="leading-tight pr-0.5">
                     <div class="text-xs font-bold text-white flex items-center gap-1">
                       <span>${loc(w.name)}</span>
-                      ${w.confirmed ? '<span class="text-emerald-400 text-[10px]">✓</span>' : ''}
+                      ${w.confirmed ? '<span class="text-emerald-400 text-[11px]">✓</span>' : ''}
                     </div>
-                    ${w.absent ? `<div class="text-[9px] text-orange-300 font-semibold">${L.absentPendingBadge}</div>` : ''}
+                    ${w.absent ? `<div class="text-[11px] text-orange-300 font-semibold">${L.absentPendingBadge}</div>` : ''}
                   </div>
                   <button type="button" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openRemoveModal('${site.id}', '${w.id}')"
                           class="tactile w-5 h-5 rounded-full bg-white/10 hover:bg-orange-500 text-slate-300 hover:text-white flex items-center justify-center text-xs">×</button>
@@ -1916,12 +2040,12 @@
                 <button type="button" onclick="${isBoss ? `openFillGapModal('${site.id}')` : ''}"
                         class="tactile gap-slot w-full px-3 py-2 rounded-2xl border-2 border-dashed flex items-center justify-between gap-2 text-left">
                   <span class="text-xs font-bold text-orange-300">${L.gapSlot} · ${isBoss ? L.tapToFill : L.notifiedBoss}</span>
-                  <span class="text-[10px] text-orange-200/80">${L.prevWorker}${g.prevName}</span>
+                  <span class="text-[11px] text-orange-200/80">${L.prevWorker}${g.prevName}</span>
                 </button>
               `).join('')}
 
               ${assigned.length === 0 && site.gaps.length === 0 ? `
-                <div class="w-full py-5 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-500">
+                <div class="w-full py-5 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-400">
                   ${L.needMorePrefix} ${site.req} ${L.needMoreSuffix}
                 </div>
               ` : ''}
@@ -1938,17 +2062,46 @@
      * 11. 团队人脸照片墙 & 邀请码管理
      * ============================================================================
      */
-    function renderCrewWall() {
+    function wallGridHTML() {
       const L = t();
-      const isBoss = state.user.role === 'boss';
       const q = state.wallQuery.trim().toLowerCase();
       const list = state.people.filter(w => {
         if (state.selectedWallTeam !== 'ALL' && w.teamId !== state.selectedWallTeam) return false;
         if (state.wallOnlyNew && !w.isNew) return false;
-        if (q && !loc(w.name).toLowerCase().includes(q) && !w.acc.toLowerCase().includes(q)) return false;
+        if (q && !w.name.toLowerCase().includes(esc(q)) && !w.acc.toLowerCase().includes(q)) return false;
         return true;
       });
 
+      return `
+            ${list.map(w => {
+              const tm = getTeam(w.teamId);
+              const site = getWorkerSite(w.id);
+              return `
+                <button type="button" onclick="openFaceCard('${w.id}')" class="tactile glass-card rounded-3xl p-4 flex flex-col items-center text-center group">
+                  <div class="relative w-24 h-24 rounded-full p-[2.5px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-xl mb-3 group-hover:scale-105 transition-transform">
+                    <img src="${w.avatar}" alt="${loc(w.name)}" loading="lazy" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
+                    ${w.isNew ? `<span class="absolute -top-1 -right-1 px-2 py-0.5 rounded-full bg-gold-400 text-obsidian text-[11px] font-extrabold shadow">${L.newBadge}</span>` : ''}
+                  </div>
+                  <div class="text-sm font-bold text-white">${loc(w.name)}</div>
+                  <div class="text-[12px] text-slate-300 mt-0.5">${w.acc}${w.skill ? ' · ' + loc(w.skill) : ''}</div>
+                  <div class="mt-2.5 flex items-center gap-1.5 flex-wrap justify-center">
+                    <span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-[11px] text-slate-300 flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full ${tm ? tm.dot : 'bg-slate-400'}"></span>
+                      ${tm ? loc(tm.short) : L.noTeam}
+                    </span>
+                    ${w.role !== 'worker' ? '' : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${site ? 'bg-emerald-500/20 text-emerald-300' : w.available ? 'bg-gold-500/20 text-gold-200' : 'bg-white/[0.06] text-slate-300'}">
+                      ${site ? `${L.assignedAt} ${loc(site.code)}` : w.available ? L.standbyStatus : w.available === false ? L.leaveStatus : L.notBooked}
+                    </span>`}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+`;
+    }
+
+    function renderCrewWall() {
+      const L = t();
+      const isBoss = state.user.role === 'boss';
       return `
         <div class="space-y-5 animate-pop">
           ${isBoss ? `
@@ -1956,11 +2109,11 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 class="text-sm sm:text-base font-bold text-white">${L.teamInviteTitle}</h2>
-                  <p class="text-xs text-slate-400 mt-0.5">${L.teamInviteSub}</p>
+                  <p class="text-xs text-slate-300 mt-0.5">${L.teamInviteSub}</p>
                 </div>
                 <button type="button" onclick="openNewTeamModal()" class="tactile btn-gold px-4 py-2 rounded-full text-xs font-bold">+ ${L.newTeam}</button>
               </div>
-              ${state.teams.length === 0 ? `<div class="py-4 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-400">${L.noTeamsHint}</div>` : ''}
+              ${state.teams.length === 0 ? `<div class="py-4 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-300">${L.noTeamsHint}</div>` : ''}
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 ${state.teams.map(tm => {
                   const cnt = state.workers.filter(w => w.teamId === tm.id).length;
@@ -1971,11 +2124,11 @@
                           <span class="w-2.5 h-2.5 rounded-full ${tm.dot}"></span>
                           <span class="text-xs font-bold text-white">${loc(tm.name)}</span>
                         </div>
-                        <span class="text-[11px] font-mono text-slate-400">${cnt} ${L.personUnit}</span>
+                        <span class="text-[12px] font-mono text-slate-300">${cnt} ${L.personUnit}</span>
                       </div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-mono text-sm font-extrabold text-gold-200 tracking-wider">${tm.code}</span>
-                        <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile px-3 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[11px] font-semibold">
+                        <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile px-3 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[12px] font-semibold">
                           ${L.copyLink}
                         </button>
                       </div>
@@ -1988,7 +2141,7 @@
 
           <!-- 搜索与筛选 -->
           <div class="flex flex-col sm:flex-row gap-2.5">
-            <input type="text" value="${state.wallQuery}" oninput="state.wallQuery=this.value; renderMain()" placeholder="${L.searchPlaceholder}"
+            <input type="search" value="${esc(state.wallQuery)}" oninput="state.wallQuery=this.value; document.getElementById('wall-grid').innerHTML=wallGridHTML()" placeholder="${L.searchPlaceholder}"
                    class="flex-1 px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-xs sm:text-sm text-white" />
             <button type="button" onclick="state.wallOnlyNew=!state.wallOnlyNew; renderMain()"
                     class="tactile px-4 py-2.5 rounded-full text-xs font-bold border ${state.wallOnlyNew ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
@@ -1997,11 +2150,11 @@
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onclick="state.selectedWallTeam='ALL'; renderMain()" class="tactile px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedWallTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+            <button type="button" onclick="state.selectedWallTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedWallTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams} (${state.people.length})
             </button>
             ${state.teams.map(tm => `
-              <button type="button" onclick="state.selectedWallTeam='${tm.id}'; renderMain()" class="tactile px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedWallTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+              <button type="button" onclick="state.selectedWallTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedWallTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
                 <span class="w-2 h-2 rounded-full ${tm.dot}"></span>
                 <span>${loc(tm.name)}</span>
               </button>
@@ -2009,30 +2162,8 @@
           </div>
 
           <!-- 人脸照片墙网格 -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
-            ${list.map(w => {
-              const tm = getTeam(w.teamId);
-              const site = getWorkerSite(w.id);
-              return `
-                <button type="button" onclick="openFaceCard('${w.id}')" class="tactile glass-card rounded-3xl p-4 flex flex-col items-center text-center group">
-                  <div class="relative w-24 h-24 rounded-full p-[2.5px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-xl mb-3 group-hover:scale-105 transition-transform">
-                    <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
-                    ${w.isNew ? `<span class="absolute -top-1 -right-1 px-2 py-0.5 rounded-full bg-gold-400 text-obsidian text-[10px] font-extrabold shadow">${L.newBadge}</span>` : ''}
-                  </div>
-                  <div class="text-sm font-bold text-white">${loc(w.name)}</div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">${w.acc} · ${loc(w.skill)}</div>
-                  <div class="mt-2.5 flex items-center gap-1.5 flex-wrap justify-center">
-                    <span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-[10px] text-slate-300 flex items-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full ${tm ? tm.dot : 'bg-slate-400'}"></span>
-                      ${tm ? loc(tm.short) : ''}
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${site ? 'bg-emerald-500/20 text-emerald-300' : w.available ? 'bg-gold-500/20 text-gold-200' : 'bg-white/[0.06] text-slate-400'}">
-                      ${site ? `${L.assignedAt} ${loc(site.code)}` : w.available ? L.standbyStatus : L.leaveStatus}
-                    </span>
-                  </div>
-                </button>
-              `;
-            }).join('')}
+          <div id="wall-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+            ${wallGridHTML()}
           </div>
         </div>
       `;
@@ -2060,7 +2191,7 @@
               <img src="${me.avatar}" alt="${loc(me.name)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-gold-400/70" />
               <div>
                 <div class="text-xs font-bold text-white">${L.tomorrowAvail}</div>
-                <div class="text-[11px] mt-0.5 ${availT === true ? 'text-emerald-400' : availT === false ? 'text-slate-400' : 'text-gold-300'}">
+                <div class="text-[12px] mt-0.5 ${availT === true ? 'text-emerald-400' : availT === false ? 'text-slate-300' : 'text-gold-300'}">
                   ${availT === true ? L.availLocked : availT === false ? L.btnRestTomorrow : `${L.availPending} · ${L.availDeadline}`}
                 </div>
               </div>
@@ -2069,14 +2200,14 @@
           </div>
 
           <section class="glass-card rounded-[32px] p-7 text-center">
-            <div class="text-xs text-slate-400 tracking-widest uppercase">${L.clockTitle}</div>
+            <div class="text-xs text-slate-300 tracking-widest uppercase">${L.clockTitle}</div>
             <div id="live-clock" class="text-4xl font-mono font-extrabold text-white tracking-wider mt-1.5 mb-8">00:00:00</div>
             <div class="orb-wrap mb-3">
               ${done ? '' : '<div class="orb-ring-1"></div><div class="orb-ring-2"></div>'}
               <button type="button" ${done ? 'disabled' : 'onclick="toggleClockIn()"'}
                       class="tactile clock-orb w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 font-extrabold ${done ? 'bg-white/[0.06] text-slate-300 border border-white/10' : state.clockedIn ? 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-obsidian' : 'btn-gold'}">
                 <span class="text-base tracking-wide">${done ? L.clockDone : state.clockedIn ? L.clockOut : L.clockIn}</span>
-                <span class="text-[11px] font-mono opacity-85">${done ? `${fmtTime(p.in)} – ${fmtTime(p.out)}` : state.clockedIn ? `${L.clockedAt} ${state.clockInTime}` : L.tapToClock}</span>
+                <span class="text-[12px] font-mono opacity-85">${done ? `${fmtTime(p.in)} – ${fmtTime(p.out)}` : state.clockedIn ? `${L.clockedAt} ${state.clockInTime}` : L.tapToClock}</span>
               </button>
             </div>
           </section>
@@ -2084,7 +2215,7 @@
           <section class="glass-card rounded-3xl p-5">
             <div class="flex items-center justify-between mb-3.5">
               <h3 class="text-sm font-bold text-white">${L.myTask} · <span class="font-mono text-gold-200">${dateLabelStr()}</span></h3>
-              ${mySite ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
+              ${mySite ? `<span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
             </div>
 
             ${mySite ? `
@@ -2100,7 +2231,7 @@
 
                 ${teammates.length > 0 ? `
                   <div>
-                    <div class="text-[11px] text-slate-400 mb-2">${L.teammatesLabel}</div>
+                    <div class="text-[12px] text-slate-300 mb-2">${L.teammatesLabel}</div>
                     <div class="flex items-center gap-2 flex-wrap">
                       ${teammates.map(tm => `
                         <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
@@ -2120,7 +2251,7 @@
             ` : `
               <div class="py-8 text-center rounded-2xl border border-dashed border-white/10 space-y-1.5">
                 <div class="text-sm font-semibold text-slate-300">${L.noTaskYet}</div>
-                <p class="text-xs text-slate-500 px-4">${availT === true ? L.waitDispatchHint : L.pleaseBookHint}</p>
+                <p class="text-xs text-slate-400 px-4">${availT === true ? L.waitDispatchHint : L.pleaseBookHint}</p>
               </div>
             `}
           </section>
@@ -2141,11 +2272,11 @@
             <h2 class="text-base font-bold text-white">${L.tabAlerts}</h2>
             <button type="button" onclick="markAllRead()" class="tactile px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-xs text-slate-300">${L.markAllRead}</button>
           </div>
-          ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-500">${L.noAlerts}</div>` : items.map(n => `
+          ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noAlerts}</div>` : items.map(n => `
             <div onclick="handleAlertClick('${n.id}')" class="tactile glass-card rounded-2xl p-4 cursor-pointer border-l-4 ${n.type === 'urgent' ? 'border-l-orange-500' : n.type === 'success' ? 'border-l-emerald-500' : 'border-l-gold-400'}">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold ${n.type === 'urgent' ? 'text-orange-400' : 'text-white'}">${loc(n.title)}</span>
-                <span class="text-xs font-mono text-slate-400">${n.time}</span>
+                <span class="text-xs font-mono text-slate-300">${n.time}</span>
               </div>
               <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${loc(n.msg)}</p>
             </div>
@@ -2173,58 +2304,330 @@
       }
     }
 
+    // ---------- 考勤薪资：薪资列表 + 每月出勤表 ----------
+    const LOCALE = { zh: 'zh-CN', en: 'en-GB', ms: 'ms-MY', bn: 'bn-BD', ur: 'ur-PK' };
+    const monthName = (m) => new Intl.DateTimeFormat(LOCALE[state.lang] + '-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(m + '-01T00:00:00Z'));
+    const money = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const num = (n) => String(Math.round((n || 0) * 100) / 100);
+
+    async function loadMonth(m) {
+      m = m || state.month || state.today.slice(0, 7);
+      state.month = m;
+      try {
+        const d = await api('/api/month?m=' + m);
+        if (state.month !== m) return;
+        state.monthData = d;
+      } catch (e) { showToast(errText(e), 'orange'); return }
+      if (state.currentTab === 'payroll') renderMain();
+    }
+    function shiftMonth(n) {
+      const [y, m] = state.month.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+      if (x > state.today.slice(0, 7)) return;
+      state.monthData = null;
+      renderMain();
+      loadMonth(x);
+    }
+    function monthBar() {
+      const last = state.month >= state.today.slice(0, 7);
+      const arrow = (n, path, off) => `<button type="button" onclick="shiftMonth(${n})" ${off ? 'disabled' : ''} class="tactile w-9 h-9 rounded-full flex items-center justify-center text-slate-300 ${off ? 'opacity-25' : 'hover:text-white'}"><svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
+      return `<div class="inline-flex items-center bg-black/45 rounded-full border border-white/10 px-1 py-0.5">${arrow(-1, 'M15 19l-7-7 7-7', false)}<span class="px-2 text-xs font-semibold text-slate-100 whitespace-nowrap">${monthName(state.month)}</span>${arrow(1, 'M9 5l7 7-7 7', last)}</div>`;
+    }
+
     function renderPayrollView() {
       const L = t();
-      if (state.user.role === 'worker') {
-        const me = getWorker(state.user.id) || state.workers[0];
-        const est = Math.round(me.days * me.rate + me.ot * state.raw.otRate);
-        return `
-          <div class="max-w-md mx-auto space-y-4 animate-pop">
-            <div class="glass-card rounded-3xl p-6">
-              <div class="text-xs text-slate-400">${L.payrollEst}</div>
-              <div class="text-3xl font-mono font-extrabold text-gold-200 mt-1">${L.currency} ${est.toLocaleString()}</div>
-              <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10 text-center">
-                <div><div class="text-[11px] text-slate-400">${L.daysWorked}</div><div class="text-base font-mono font-bold text-white mt-0.5">${me.days} ${L.dayUnit}</div></div>
-                <div><div class="text-[11px] text-slate-400">${L.otHours}</div><div class="text-base font-mono font-bold text-emerald-400 mt-0.5">${me.ot} ${L.hourUnit}</div></div>
-                <div><div class="text-[11px] text-slate-400">${L.dailyRate}</div><div class="text-base font-mono font-bold text-slate-200 mt-0.5">${L.currency} ${me.rate}</div></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      const totalPay = state.workers.reduce((sum, w) => sum + Math.round(w.days * w.rate + w.ot * state.raw.otRate), 0);
-      const totalDays = state.workers.reduce((sum, w) => sum + w.days, 0);
+      if (!state.month) state.month = state.today.slice(0, 7);
+      const d = state.monthData;
+      if (!d || d.month !== state.month) return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div><div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.loadingL}</div></div>`;
+      if (state.user.role === 'worker') return renderMyMonth(d);
+      const sheet = state.payTab === 'sheet';
+      const seg = (k, label, on) => `<button type="button" onclick="state.payTab='${k}'; renderMain()" class="tactile px-3.5 sm:px-5 py-2 rounded-xl text-xs font-bold ${on ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${label}</button>`;
+      const days = d.rows.reduce((s, r) => s + r.days, 0), pay = d.rows.reduce((s, r) => s + r.pay, 0);
       return `
         <div class="space-y-4 animate-pop">
-          <div class="grid grid-cols-3 gap-3">
-            <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">${L.teamCount}</div><div class="text-2xl font-mono font-bold text-white mt-1">${state.workers.length}</div></div>
-            <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">${L.totalManDays}</div><div class="text-2xl font-mono font-bold text-emerald-400 mt-1">${totalDays}</div></div>
-            <div class="glass-card rounded-2xl p-4"><div class="text-xs text-slate-400">${L.totalPayroll}</div><div class="text-xl sm:text-2xl font-mono font-bold text-gold-200 mt-1">${L.currency} ${totalPay.toLocaleString()}</div></div>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet)}${seg('sheet', L.segSheet, sheet)}</div>
+            ${monthBar()}
           </div>
-          <div class="glass-card rounded-3xl overflow-hidden divide-y divide-white/[0.06]">
-            ${state.workers.map(w => {
-              const pay = Math.round(w.days * w.rate + w.ot * state.raw.otRate);
-              return `
-                <button type="button" onclick="openFaceCard('${w.id}')" class="tactile w-full px-4 py-3 flex items-center justify-between text-xs hover:bg-white/[0.03] text-left">
-                  <div class="flex items-center gap-3">
-                    <img src="${w.avatar}" class="w-9 h-9 rounded-full object-cover ring-1 ring-gold-400/50" />
-                    <div>
-                      <div class="font-bold text-white">${loc(w.name)}</div>
-                      <div class="text-[11px] text-slate-400">${loc(w.skill)} · ${L.currency} ${w.rate}</div>
-                    </div>
-                  </div>
-                  <div class="text-right font-mono">
-                    <div class="text-gold-200 font-bold">${L.currency} ${pay.toLocaleString()}</div>
-                    <div class="text-[10px] text-slate-400">${w.days}${L.dayUnit} · ${w.ot}${L.hourUnit}</div>
-                  </div>
-                </button>
-              `;
-            }).join('')}
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
+            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
+            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalPayroll}</div><div class="text-base sm:text-2xl leading-7 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter"><span class="text-[11px] sm:text-sm font-sans font-semibold">${L.currency}</span> ${money(pay)}</div></div>
           </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
+            <button type="button" onclick="exportMonth()" class="tactile px-4 py-2 rounded-full bg-gold-500/15 border border-gold-400/40 text-xs font-semibold text-gold-200">${L.exportCsv}</button>
+          </div>
+          ${d.rows.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noRows}</div>` : sheet ? sheetHTML(d) : payListHTML(d)}
         </div>
       `;
     }
+
+    const rowAvatar = (r) => avatarOf(r);
+    function payListHTML(d) {
+      const L = t();
+      return `<div class="glass-card rounded-3xl overflow-hidden divide-y divide-white/[0.06]">
+        ${d.rows.map(r => `
+          <button type="button" ${getWorker(r.id) ? `onclick="openFaceCard('${r.id}')"` : ''} class="tactile w-full px-4 py-3 flex items-center justify-between text-xs hover:bg-white/[0.03] text-start ${r.active ? '' : 'opacity-60'}">
+            <span class="flex items-center gap-3 min-w-0">
+              <img src="${rowAvatar(r)}" loading="lazy" class="w-9 h-9 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
+              <span class="min-w-0"><span class="block font-bold text-white truncate">${esc(r.name)}</span><span class="block text-[12px] text-slate-300 truncate">${r.skill ? esc(r.skill) + ' · ' : ''}${L.currency} ${money(r.rate)}</span></span>
+            </span>
+            <span class="text-end font-mono shrink-0"><span class="block text-gold-200 font-bold">${L.currency} ${money(r.pay)}</span><span class="block text-[11px] text-slate-300">${num(r.days)} ${L.dayUnit} · ${num(r.ot)} ${L.hourUnit}</span></span>
+          </button>`).join('')}
+      </div>`;
+    }
+
+    const daysIn = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const dayVal = (v) => num(v);
+    function sheetHTML(d) {
+      const L = t(), n = daysIn(d.month);
+      const wk = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'narrow', timeZone: 'UTC' });
+      let head = '';
+      for (let i = 1; i <= n; i++) {
+        const k = d.month + '-' + pad2(i), x = new Date(k + 'T00:00:00Z'), sun = x.getUTCDay() === 0;
+        head += `<th class="${k === d.today ? 'is-today' : ''} ${sun ? 'is-sun' : ''}"><span>${wk.format(x)}</span><b>${i}</b></th>`;
+      }
+      const body = d.rows.map(r => {
+        let c = '';
+        for (let i = 1; i <= n; i++) {
+          const k = pad2(i), date = d.month + '-' + k, x = r.cells[k] || {}, fut = date > d.today;
+          const inner = x.d || x.adj ? `<b>${dayVal(x.d || 0)}</b>${x.ot ? `<i>+${num(x.ot)}</i>` : ''}` : x.off ? `<em>${L.offMark}</em>` : x.site ? `<u>·</u>` : '';
+          const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''}`;
+          c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
+        }
+        return `<tr><th scope="row"><span class="flex items-center gap-2"><img src="${rowAvatar(r)}" loading="lazy" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm block truncate leading-tight">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
+      }).join('');
+      const lg = (c, l, sh) => `<span class="lg" style="--c:${c}${sh ? ';--s:' + sh : ''}">${l}</span>`;
+      const legend = `<div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}</div>`;
+      return `${legend}<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet"><thead><tr><th scope="col">${L.roleWorker}</th>${head}<th class="tot">${L.dayUnit}</th><th class="tot ot">OT</th></tr></thead><tbody>${body}</tbody></table></div></div>
+        <p class="text-[12px] text-slate-300 px-1">${L.editedHint}</p>`;
+    }
+
+    function openDayModal(id, k) {
+      const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), x = r.cells[k] || {}, date = d.month + '-' + k;
+      const cur = x.d || 0;
+      openModal(`
+        <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
+          <div class="flex items-center gap-3 mb-4"><img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-gold-400" />
+            <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), k + '/' + d.month.slice(5))}</div>
+            <div class="text-[12px] text-slate-300 mt-0.5">${x.site ? esc(x.site) + ' · ' : ''}${x.in ? `${L.clockL} <span class="font-mono">${fmtTime(x.in)} – ${x.out ? fmtTime(x.out) : '…'}</span>` : L.noClock}</div></div></div>
+          <div class="text-xs text-slate-300 mb-1.5">${L.manDayL}</div>
+          <div id="dm-d" data-v="${cur}" class="grid grid-cols-5 gap-1.5 mb-4">${[0, 0.5, 1, 1.5, 2].map(v => `<button type="button" data-v="${v}" onclick="pickDay(this)" class="tactile py-2.5 rounded-xl text-sm font-bold font-mono border ${v === cur ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-300'}">${dayVal(v)}</button>`).join('')}</div>
+          <label class="block text-xs text-slate-300 mb-1.5" for="dm-ot">${L.otL}</label>
+          <input id="dm-ot" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="${num(x.ot)}" class="${inputCls('font-mono mb-5')}" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="saveDay('${id}','${date}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+            <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+          </div>
+          ${x.adj ? `<button type="button" onclick="saveDay('${id}','${date}',true)" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-white/10 text-[12px] font-semibold text-slate-300">${L.backAuto}</button>` : ''}
+        </div>`);
+    }
+    function pickDay(b) {
+      const box = document.getElementById('dm-d');
+      box.dataset.v = b.dataset.v;
+      box.querySelectorAll('button').forEach(x => { x.className = 'tactile py-2.5 rounded-xl text-sm font-bold font-mono border ' + (x === b ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-300') });
+    }
+    async function saveDay(user, day, clear) {
+      const data = clear ? { user, day, clear: 1 } : { user, day, d: Number(document.getElementById('dm-d').dataset.v), ot: Number(val('dm-ot') || 0) };
+      try { await api('/api/act', { type: 'adjust', ...data }) } catch (e) { showToast(errText(e), 'orange'); return }
+      closeModal();
+      showToast(t().daySaved, 'green');
+      loadMonth();
+    }
+
+    function openRulesModal() {
+      const L = t(), c = state.monthData.cfg;
+      const f = (id, label, v, step, hint) => `<div><label for="${id}" class="block text-xs text-slate-300 mb-1">${label}</label><input id="${id}" type="number" inputmode="decimal" min="0" step="${step}" value="${num(v)}" class="${inputCls('font-mono')}" />${hint ? `<p class="text-[12px] text-slate-400 mt-1">${hint}</p>` : ''}</div>`;
+      openModal(`
+        <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
+          <h3 class="text-base font-bold text-white mb-4">${L.payRules}</h3>
+          <div class="space-y-3 mb-5">${f('pr-ot', L.otRateL, c.otRate, '0.5')}${f('pr-h', L.hoursL, c.hours, '0.5')}${f('pr-half', L.halfL, c.halfUnder, '0.5', L.halfHint)}</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="saveRules()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+            <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+          </div>
+        </div>`);
+    }
+    async function saveRules() {
+      try { await api('/api/act', { type: 'config', otRate: val('pr-ot'), hours: val('pr-h'), halfUnder: val('pr-half') || 0 }) } catch (e) { showToast(errText(e), 'orange'); return }
+      closeModal();
+      showToast(t().rulesSaved, 'green');
+      loadMonth();
+    }
+
+    function exportMonth() {
+      const L = t(), d = state.monthData, n = daysIn(d.month);
+      const q = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
+      const head = [L.accountId, L.nameLabel, L.teamLabel];
+      for (let i = 1; i <= n; i++) head.push(i);
+      head.push(L.daysWorked, `${L.otHours} (${L.hourUnit})`, `${L.dailyRate} (RM)`, `${L.segPay} (RM)`);
+      const lines = [head.map(q).join(',')];
+      for (const r of d.rows) {
+        const row = [r.acc, r.name, (state.raw.teams.find(x => x.id === r.teamId) || {}).name || ''];
+        for (let i = 1; i <= n; i++) { const x = r.cells[pad2(i)] || {}; row.push(x.d || x.ot ? num(x.d) + (x.ot ? ` +${num(x.ot)}h` : '') : x.off ? L.offMark : '') }
+        lines.push(row.concat([num(r.days), num(r.ot), num(r.rate), num(r.pay)]).map(q).join(','));
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = `Zenyf ${d.month}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      showToast(L.exported, 'green');
+    }
+
+    function renderMyMonth(d) {
+      const L = t(), r = d.rows[0], n = daysIn(d.month);
+      const wk = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'narrow', timeZone: 'UTC' });
+      let cal = '';
+      for (let i = 0; i < 7; i++) cal += `<div class="text-center text-[11px] text-slate-400 pb-1">${wk.format(new Date(Date.UTC(2024, 0, 1 + i)))}</div>`;
+      const lead = (new Date(d.month + '-01T00:00:00Z').getUTCDay() + 6) % 7;
+      for (let i = 0; i < lead; i++) cal += '<div></div>';
+      for (let i = 1; i <= n; i++) {
+        const k = pad2(i), x = r.cells[k] || {}, isT = d.month + '-' + k === d.today;
+        cal += `<div class="rounded-xl py-1.5 text-center border ${isT ? 'border-gold-300' : 'border-transparent'} ${x.d >= 1 ? 'bg-gold-500/25' : x.d ? 'bg-gold-500/10' : x.off ? 'bg-orange-500/10' : 'bg-white/[0.03]'}">
+          <div class="text-[12px] font-mono ${x.d ? 'text-white font-bold' : 'text-slate-400'}">${i}</div>
+          <div class="ltr-n text-[11px] h-3 leading-3 ${x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d ? (x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : dayVal(x.d)) : x.off ? L.offMark : ''}</div></div>`;
+      }
+      return `
+        <div class="max-w-md mx-auto space-y-4 animate-pop">
+          <div class="flex justify-center">${monthBar()}</div>
+          <div class="glass-card rounded-3xl p-6">
+            <div class="text-xs text-slate-300">${L.payrollEst}</div>
+            <div class="text-3xl font-mono font-extrabold text-gold-200 mt-1">${L.currency} ${money(r.pay)}</div>
+            <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10 text-center">
+              <div><div class="text-[12px] text-slate-300">${L.daysWorked}</div><div class="text-base font-mono font-bold text-white mt-0.5">${num(r.days)} ${L.dayUnit}</div></div>
+              <div><div class="text-[12px] text-slate-300">${L.otHours}</div><div class="text-base font-mono font-bold text-emerald-400 mt-0.5">${num(r.ot)} ${L.hourUnit}</div></div>
+              <div><div class="text-[12px] text-slate-300">${L.dailyRate}</div><div class="text-base font-mono font-bold text-slate-200 mt-0.5">${L.currency} ${money(r.rate)}</div></div>
+            </div>
+          </div>
+          <div class="glass-card rounded-3xl p-4"><div class="text-xs font-bold text-slate-200 mb-3">${L.segSheet}</div><div class="grid grid-cols-7 gap-1">${cal}</div></div>
+        </div>`;
+    }
+
+    // ---------- 输入文字：贴 WhatsApp 排班 ----------
+    const normName = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu, '');
+    function parseRoster(text) {
+      const out = { date: null, groups: [] };
+      let cur = null;
+      const siteKeys = new Set(state.raw.sites.map(s => normName(s.code)));
+      const all = (k) => Object.values(I18N).map(L => L[k].replace(/[：:\s]+$/, '').toLowerCase());
+      const crewL = all('waCrewLabel'), gapL = all('waGapLabel'), noteL = all('waNoteLabel'), none = all('waPending');
+      const open = (code, name, time) => { cur = { code: code.trim(), name: (name || '').trim(), time: (time || '').trim(), note: '', names: [] }; out.groups.push(cur) };
+      for (let line of String(text).split(/\r?\n/)) {
+        line = line.replace(/[*_~✓\u200e\u200f]/g, '').trim();
+        if (!line || /^@/.test(line)) continue;
+        let m = line.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);
+        if (m && !out.groups.length) {
+          const y = m[3].length === 2 ? '20' + m[3] : m[3], iso = `${y}-${pad2(m[2])}-${pad2(m[1])}`;
+          if (!isNaN(Date.parse(iso)) && +m[2] <= 12) out.date = iso;
+          continue;
+        }
+        m = line.match(/^(\d{1,3})\s*[.)、\-]\s*(.*)$/);
+        if (m) { if (cur && m[2].trim()) cur.names.push(m[2].trim()); continue }
+        m = line.match(/^(.+?) · (.+?)(?:\s*\((.*)\))?$/); // Zenyf's own export
+        if (m && !/\(/.test(m[1])) { open(m[1], m[2], m[3]); continue }
+        m = line.match(/^([^:：]{1,20})\s*[:：]\s*(.*)$/);
+        if (m && cur) {
+          const k = m[1].trim().toLowerCase();
+          if (crewL.includes(k)) { if (!none.includes(m[2].trim().toLowerCase())) cur.names.push(...m[2].split(/\s*[\/、,，]\s*/).filter(Boolean)); continue }
+          if (gapL.includes(k)) continue;
+          if (noteL.includes(k)) { cur.note = m[2].trim(); continue }
+        }
+        let rest = line, time = '';
+        const tm = rest.match(/\d{1,2}[:.]\d{2}\s*(?:am|pm)?(?:\s*[-–~]\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?)?|\b\d{1,2}\s*(?:am|pm)\b/i);
+        if (tm) { time = tm[0].trim(); rest = rest.replace(tm[0], ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim() }
+        const known = siteKeys.has(normName(rest)), looks = /^[A-Za-z]{2,}\s?\d+[A-Za-z]?(?=\s|$|\()/.test(rest);
+        if (known || (looks && (!cur || cur.names.length || !cur.note))) {
+          if (!cur || cur.names.length || known || looks) { open(rest, '', time); continue }
+        }
+        if (cur && !cur.names.length) cur.note = (cur.note ? cur.note + ' ' : '') + line;
+      }
+      return out;
+    }
+    function matchRoster(p) {
+      const sites = new Map();
+      state.raw.sites.forEach(s => { const a = normName(s.code), b = normName(s.name); if (!sites.has(a)) sites.set(a, s); if (b && !sites.has(b)) sites.set(b, s) });
+      const ws = state.raw.users.filter(u => u.role === 'worker').map(u => ({ id: u.id, name: u.name, k: normName(u.name), a: normName(u.acc) }));
+      const find = (n) => {
+        const k = normName(n); if (!k) return null;
+        const hit = (l) => l.length === 1 ? l[0] : null;
+        return hit(ws.filter(w => w.k === k)) || hit(ws.filter(w => w.a === k)) || (k.length >= (/^[a-z0-9]+$/.test(k) ? 3 : 2) ? hit(ws.filter(w => w.k.startsWith(k) || String(w.name).toLowerCase().split(/\s+/).some(x => normName(x) === k))) : null);
+      };
+      const used = new Set();
+      return p.groups.map(g => ({ ...g, site: sites.get(normName(g.code)) || null, people: g.names.map(n => { const w = find(n.replace(/\(.*?\)/g, '')); if (!w || used.has(w.id)) return { n, id: null }; used.add(w.id); return { n, id: w.id, name: w.name } }) }));
+    }
+    let roster = null;
+    function openImportModal() {
+      const L = t();
+      roster = null;
+      openModal(`
+        <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop max-h-[88vh] overflow-y-auto no-scrollbar">
+          <h3 class="text-base font-bold text-white mb-1">${L.impTitle}</h3>
+          <p class="text-xs text-slate-300 mb-3">${L.impHint}</p>
+          <textarea id="im-txt" rows="8" oninput="resetImport()" placeholder="16/12/2026&#10;&#10;KUL21 8:30am&#10;1. Ahmad&#10;2. Rahman" class="${inputCls('font-mono text-xs leading-relaxed mb-3')}"></textarea>
+          <div id="im-prev" class="space-y-2 mb-4"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="im-go" type="button" onclick="runImport()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.impRead}</button>
+            <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+          </div>
+        </div>`);
+    }
+    function resetImport() { roster = null; document.getElementById('im-prev').innerHTML = ''; document.getElementById('im-go').textContent = t().impRead }
+    async function runImport() {
+      const L = t(), prev = document.getElementById('im-prev');
+      if (!roster) {
+        const p = parseRoster(document.getElementById('im-txt').value), g = matchRoster(p);
+        if (!g.length) { prev.innerHTML = `<p class="text-xs font-semibold text-orange-300">${L.impNone}</p>`; return }
+        roster = { date: p.date || curDate(), groups: g };
+        const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0), dm = roster.date.slice(8) + '/' + roster.date.slice(5, 7);
+        prev.innerHTML = g.map(x => `<div class="rounded-2xl bg-black/45 border border-white/10 p-3 text-xs">
+          <div class="font-bold text-white"><span class="font-mono">${esc(x.site ? x.site.code : x.code)}</span> ${x.time ? `<span class="text-slate-300 font-normal">${esc(x.time)}</span>` : ''} ${x.site ? '' : `<span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[11px]">${L.impNewSite}</span>`}</div>
+          ${x.note ? `<div class="text-slate-300 mt-0.5">${esc(x.note)}</div>` : ''}
+          <div class="mt-1.5 leading-relaxed">${x.people.map(y => y.id ? `<span class="text-emerald-300">${esc(y.name)}</span>` : `<span class="text-orange-300">${esc(y.n)}</span>`).join('<span class="text-slate-600"> · </span>') || '—'}</div></div>`).join('')
+          + (miss ? `<p class="text-xs text-orange-300">${L.impUnknown(miss)}</p>` : '');
+        document.getElementById('im-go').textContent = L.impApply(dm);
+        return;
+      }
+      const r = roster;
+      const body = { type: 'roster', date: r.date, groups: r.groups.map(x => ({ site: x.site ? x.site.id : null, code: x.code, name: x.name, time: x.time, note: x.note, missing: x.people.filter(y => !y.id).length, users: x.people.filter(y => y.id).map(y => y.id) })) };
+      closeModal();
+      const off = Math.round((Date.parse(r.date) - Date.parse(state.today)) / 864e5);
+      if (off >= DAY_MIN && off <= DAY_MAX) state.dateOffset = off;
+      await act('roster', body, x => L.impDone(x.count));
+    }
+
+    // ---------- 指纹 / 人脸登录 ----------
+    const pkOK = !!(window.PublicKeyCredential && navigator.credentials);
+    const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const ub64u = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((x.length + 3) % 4)), c => c.charCodeAt(0));
+    async function pkSignIn() {
+      try {
+        const o = await api('/api/pk/login-options', {});
+        const a = await navigator.credentials.get({ publicKey: { challenge: ub64u(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: 60000 } });
+        await api('/api/pk/login', { cid: o.cid, id: b64u(a.rawId), cdj: b64u(a.response.clientDataJSON), ad: b64u(a.response.authenticatorData), sig: b64u(a.response.signature) });
+        await enterWorkspace();
+      } catch (e) { showToast(e && e.message === 'net' ? t().errNet : t().pkLoginFail, 'orange') }
+    }
+    async function pkAdd() {
+      try {
+        const o = await api('/api/pk/reg-options', {});
+        const c = await navigator.credentials.create({ publicKey: { challenge: ub64u(o.challenge), rp: o.rp, user: { id: ub64u(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, timeout: 60000, excludeCredentials: o.exclude.map(id => ({ type: 'public-key', id: ub64u(id) })), attestation: 'none' } });
+        const r = c.response;
+        await api('/api/pk/register', { cid: o.cid, id: b64u(c.rawId), cdj: b64u(r.clientDataJSON), pk: b64u(r.getPublicKey()), alg: r.getPublicKeyAlgorithm(), label: (/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(navigator.userAgent) || ['—'])[0] });
+        showToast(t().pkOk, 'green');
+        pkList();
+      } catch (e) { showToast(t().pkFail, 'orange') }
+    }
+    async function pkList() {
+      const el = document.getElementById('pk-list');
+      if (!el) return;
+      try {
+        const r = await api('/api/pk/list');
+        el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center justify-between rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs text-slate-200"><span>${esc(c.label || '—')} · <span class="font-mono text-slate-300">${new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10)}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" class="tactile px-2.5 py-1 rounded-full border border-orange-500/35 text-[12px] text-orange-300">${t().pkDel}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${t().pkNone}</p>`;
+      } catch (_) { el.innerHTML = '' }
+    }
+    async function pkDel(id) { try { await api('/api/pk/delete', { id }); showToast(t().pkGone, 'gold') } catch (e) { showToast(errText(e), 'orange') } pkList() }
 
     function renderProfileView() {
       const L = t();
@@ -2240,9 +2643,9 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-base font-bold text-white">${loc(state.user.name)}</span>
-                <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-200 font-semibold">${roleName}</span>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-200 font-semibold">${roleName}</span>
               </div>
-              <div class="text-xs font-mono text-slate-400 mt-1">${esc(state.user.acc)}</div>
+              <div class="text-xs font-mono text-slate-300 mt-1">${esc(state.user.acc)}</div>
             </div>
           </div>
 
@@ -2259,6 +2662,12 @@
             </div>
             <button type="submit" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
           </form>
+
+          ${pkOK ? `<div class="glass-card rounded-3xl p-4 space-y-2.5">
+            <div class="text-xs font-bold text-slate-300">${L.pkTitle}</div>
+            <div id="pk-list" class="space-y-2"></div>
+            <button type="button" onclick="pkAdd()" class="tactile w-full py-2.5 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-xs font-bold text-gold-200">${L.pkAdd}</button>
+          </div>` : ''}
 
           <button type="button" onclick="signOut()" class="tactile w-full py-3.5 rounded-full bg-white/[0.05] border border-white/10 hover:border-orange-500/50 text-xs font-bold text-slate-300 hover:text-orange-300">
             ${L.signOut}
@@ -2489,13 +2898,13 @@
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
           <h3 class="text-base font-bold text-white mb-1">${L.removeTitle(loc(w.name))}</h3>
-          <p class="text-xs text-slate-400 mb-4">${L.removeSub(loc(s.code))}</p>
+          <p class="text-xs text-slate-300 mb-4">${L.removeSub(loc(s.code))}</p>
           <div class="space-y-2 mb-4">
             ${reasons.map(r => `
               <button type="button" onclick="confirmRemove('${siteId}', '${workerId}', '${r.key}', ${r.toPool})"
                       class="tactile w-full py-2.5 px-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-left text-xs font-semibold text-orange-200">
                 <span>${r.label}</span>
-                ${r.toPool ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200">${L.returnPoolTag}</span>` : ''}
+                ${r.toPool ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200">${L.returnPoolTag}</span>` : ''}
               </button>
             `).join('')}
           </div>
@@ -2517,7 +2926,7 @@
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
           <h3 class="text-base font-bold text-white mb-3">${L.fillModalTitle(loc(s.code))}</h3>
-          ${pool.length === 0 ? `<div class="py-6 text-center text-xs text-slate-400">${L.noStandbyAvailable}</div>` : `
+          ${pool.length === 0 ? `<div class="py-6 text-center text-xs text-slate-300">${L.noStandbyAvailable}</div>` : `
             <div class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto no-scrollbar mb-4">
               ${pool.map(w => `
                 <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${siteId}')"
@@ -2525,7 +2934,7 @@
                   <img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
                   <div class="leading-tight min-w-0">
                     <div class="text-xs font-bold text-white truncate">${loc(w.name)}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${loc(w.skill)}</div>
+                    <div class="text-[11px] text-slate-300 truncate">${loc(w.skill)}</div>
                   </div>
                 </button>
               `).join('')}
@@ -2550,20 +2959,20 @@
 
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-[32px] p-6 border border-gold-400/45 text-center animate-pop max-h-[88vh] overflow-y-auto no-scrollbar">
-          <div class="text-[11px] font-bold tracking-widest text-gold-300 uppercase mb-3">${L.faceCardTitle}</div>
+          <div class="text-[12px] font-bold tracking-widest text-gold-300 uppercase mb-3">${L.faceCardTitle}</div>
           <div class="relative w-[156px] h-[156px] mx-auto rounded-full p-[3px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-2xl mb-4">
             <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
             ${w.isNew ? `<span class="absolute top-1 right-1 px-2.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-xs font-extrabold shadow">${L.newBadge}</span>` : ''}
           </div>
           <h3 class="text-xl font-extrabold text-white">${loc(w.name)}</h3>
-          <div class="text-xs text-slate-400 mt-1 font-mono">${w.acc}${w.phone ? ` · ${w.phone}` : ''}</div>
+          <div class="text-xs text-slate-300 mt-1 font-mono">${w.acc}${w.phone ? ` · ${w.phone}` : ''}</div>
           <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-200">
             <span class="w-2 h-2 rounded-full ${tm ? tm.dot : 'bg-slate-400'}"></span>
             <span>${tm ? loc(tm.name) : L.noTeam}${w.skill ? ` · ${loc(w.skill)}` : ''}</span>
           </div>
 
           <div class="mt-4 rounded-2xl bg-black/45 border border-white/10 p-3 flex items-center justify-between text-xs">
-            <span class="text-slate-400">${L.currentSite}</span>
+            <span class="text-slate-300">${L.currentSite}</span>
             <span class="font-bold ${site ? 'text-emerald-400' : 'text-gold-200'}">${site ? `${loc(site.code)} · ${loc(site.name)}` : L.unassigned}</span>
           </div>
 
@@ -2571,24 +2980,24 @@
             <div class="mt-4 pt-4 border-t border-white/10 space-y-2.5 text-left">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[10px] text-slate-400 mb-1">${L.teamLabel}</label>
+                  <label class="block text-[11px] text-slate-300 mb-1">${L.teamLabel}</label>
                   <select id="fc-team" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
                     <option value="" ${!w.teamId ? 'selected' : ''}>${L.noTeam}</option>
                     ${state.teams.map(x => `<option value="${x.id}" ${w.teamId === x.id ? 'selected' : ''}>${loc(x.name)}</option>`).join('')}
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[10px] text-slate-400 mb-1">${L.roleLabel}</label>
+                  <label class="block text-[11px] text-slate-300 mb-1">${L.roleLabel}</label>
                   <select id="fc-role" ${isSelf ? 'disabled' : ''} class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
                     ${roleOpts.map(([v, l]) => `<option value="${v}" ${w.role === v ? 'selected' : ''}>${l}</option>`).join('')}
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[10px] text-slate-400 mb-1">${L.rateLabel}</label>
+                  <label class="block text-[11px] text-slate-300 mb-1">${L.rateLabel}</label>
                   <input id="fc-rate" type="number" min="0" value="${w.rate}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white font-mono focus:border-gold-400 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-[10px] text-slate-400 mb-1">${L.skillLabel}</label>
+                  <label class="block text-[11px] text-slate-300 mb-1">${L.skillLabel}</label>
                   <input id="fc-skill" type="text" value="${w.skill}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
                 </div>
               </div>
@@ -2598,7 +3007,7 @@
                   <input id="fc-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="${L.resetPinPh}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white font-mono focus:border-gold-400 focus:outline-none" />
                   <button type="button" onclick="bossResetPin('${w.id}')" class="tactile px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
                 </div>
-                <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[11px] font-semibold text-orange-300">${L.deactivate}</button>
+                <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.deactivate}</button>
               `}
             </div>
           ` : ''}
@@ -2614,7 +3023,7 @@
             </div>
           ` : ''}
 
-          <button type="button" onclick="closeModal()" class="tactile mt-3 w-full py-2.5 rounded-full bg-white/[0.05] text-xs text-slate-400 hover:text-white">${L.btnClose}</button>
+          <button type="button" onclick="closeModal()" class="tactile mt-3 w-full py-2.5 rounded-full bg-white/[0.05] text-xs text-slate-300 hover:text-white">${L.btnClose}</button>
         </div>
       `);
     }
@@ -2679,7 +3088,7 @@
               <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${s.id}')" class="tactile w-full p-3 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between text-left">
                 <div>
                   <div class="text-sm font-bold text-white">${loc(s.code)} · ${loc(s.name)}</div>
-                  <div class="text-[11px] text-slate-400">${loc(s.time)} · ${s.assigned.length}/${s.req}</div>
+                  <div class="text-[12px] text-slate-300">${[s.time, s.assigned.length + '/' + s.req].filter(Boolean).join(' · ')}</div>
                 </div>
                 <span class="text-gold-200 text-xs font-bold">→</span>
               </button>
@@ -2739,7 +3148,7 @@
             <button type="button" onclick="confirmEditNote('${siteId}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.saveAndNotify}</button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
           </div>
-          ${isBoss ? `<button type="button" onclick="openRemoveSiteModal('${siteId}')" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-orange-500/35 text-[11px] font-semibold text-orange-300">${L.removeSite}</button>` : ''}
+          ${isBoss ? `<button type="button" onclick="openRemoveSiteModal('${siteId}')" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.removeSite}</button>` : ''}
         </div>
       `);
     }
@@ -2809,16 +3218,16 @@
 
     function openWhatsAppModal() {
       const L = t();
-      const lines = [`*${L.brand} ${L.waHeader} (${dateLabelStr()})*`, ''];
+      const lines = [`*${L.brand} ${L.waHeader} (${dateLabelStr()})*`, curDate().split('-').reverse().join('/'), ''];
       state.sites.forEach(s => {
         const names = s.assigned.map(id => {
           const w = getWorker(id);
           return w ? `${loc(w.name)}${w.confirmed ? '✓' : ''}` : '';
         }).filter(Boolean);
-        lines.push(`*${loc(s.code)} · ${loc(s.name)}* (${loc(s.time)})`);
+        lines.push(`*${loc(s.code)} · ${loc(s.name)}*${s.time ? ` (${loc(s.time)})` : ''}`);
         lines.push(`${L.waCrewLabel}${names.length > 0 ? names.join(' / ') : L.waPending}`);
         if (s.gaps.length > 0) lines.push(`${L.waGapLabel}${s.gaps.length} ${L.personUnit}`);
-        lines.push(`${L.waNoteLabel}${loc(s.note)}`);
+        if (s.note) lines.push(`${L.waNoteLabel}${loc(s.note)}`);
         lines.push('');
       });
       const txt = lines.join('\n').trim();
@@ -2849,7 +3258,7 @@
             <button type="button" onclick="submitAvailability(true)" class="tactile btn-gold w-full py-3.5 rounded-2xl text-sm font-bold">${L.btnCanWork}</button>
             <button type="button" onclick="submitAvailability(false)" class="tactile w-full py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-300">${L.btnRestTomorrow}</button>
           </div>
-          <button type="button" onclick="closeModal()" class="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-300 py-1">${L.btnLater}</button>
+          <button type="button" onclick="closeModal()" class="mt-3 w-full text-center text-xs text-slate-400 hover:text-slate-300 py-1">${L.btnLater}</button>
         </div>
       `);
     }
@@ -2877,7 +3286,7 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
     window.addEventListener('DOMContentLoaded', async () => {
-      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : state.lang;
+      applyLang();
       const params = new URLSearchParams(location.search);
       const inv = params.get('invite');
       if (inv) { state.authTab = 'signup'; state.inviteCode = inv.toUpperCase(); }

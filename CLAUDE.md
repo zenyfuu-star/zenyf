@@ -20,6 +20,14 @@ How to change the site:
 2. `python3 build.py` writes `dist/worker.js` (all non-ASCII escaped).
 3. Test: `node --no-warnings test/dev.mjs /tmp/t.db` (fresh file) then `node test/api_test.mjs <SETUPCODE>`.
 4. Commit, add a line to CHANGELOG.md, push to `main`, wait for the "Workers Builds: zenyf" check, then look at the live page.
-Owner preferences: talks in Chinese; default UI language English; 日/夜 for light/dark in Chinese.
+Owner preferences: talks in Chinese; default UI language English; 日/夜 for light/dark in Chinese. The roster-import button must stay 输入文字 / Input Text (owner's own wording).
+
+Features added 2026-12-24:
+- Payroll month (`GET /api/month?m=YYYY-MM`): pay list + attendance sheet; boss edits a day (`adjust`), pay rules in `z3_config` (`config`: otRate, hours, halfUnder). Managers get 403, workers only their own row.
+- Roster import from WhatsApp text (`parseRoster` / `matchRoster` in the page, `roster` action). It must keep reading Zenyf's own export.
+- Passkeys (`/api/pk/*`, tables z3_creds, z3_chal). Resetting a PIN or deactivating also deletes them.
+- 5 languages (zh/en/ms/bn/ur). ur is RTL; add `dir="auto"` where names are truncated. Dock uses its own short labels (`L.dock`).
+- Design rules from Gemini's review: brand is ZENYF in every language; no text smaller than 11px; no text darker than slate-400; gold text is #f5dc93.
+- Layout check: 360 px and 390 px wide, all 5 languages, every tab, no sideways overflow.
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.
