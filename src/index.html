@@ -304,8 +304,12 @@
     .dock-btn { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 2px; min-height: 54px; border-radius: 20px; color: #cbd5e1; transition: color .16s ease; }
     .dock-btn svg { transition: transform .18s var(--spring); }
     .dock-btn.is-on { color: #f5dc93; }
+    /* 正中间的主按键（比例与颜色：Gemini） */
+    .dock-btn.is-main { flex-grow: 1.28; margin-top: -11px; border-radius: 22px; color: #f5dc93; background: #0b1428; border: 1.5px solid rgba(212, 165, 49, .75); transition: color .16s ease, background .16s ease, box-shadow .2s ease; }
+    .dock-btn.is-main svg { width: 24px; height: 24px; }
+    .dock-btn.is-main.is-on { color: #040711; background: linear-gradient(135deg, #f5dc93, #d4a531); border-color: #f5dc93; box-shadow: 0 6px 16px -2px rgba(212, 165, 49, .65); }
     #bottom-dock.is-drag .dock-btn.is-on svg { transform: scale(1.22) translateY(-2px); }
-    #dock-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; border-radius: 20px; pointer-events: none; will-change: transform; background: linear-gradient(135deg, rgba(252, 231, 162, .26), rgba(212, 165, 49, .18)); border: 1px solid rgba(245, 220, 147, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); transition: border-color .16s ease, box-shadow .16s ease; }
+    #dock-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 0; border-radius: 20px; pointer-events: none; will-change: transform; background: linear-gradient(135deg, rgba(252, 231, 162, .26), rgba(212, 165, 49, .18)); border: 1px solid rgba(245, 220, 147, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); transition: opacity .16s ease, border-color .16s ease, box-shadow .16s ease; }
     #bottom-dock.is-drag #dock-pill { border-color: rgba(245, 220, 147, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 22px -2px rgba(212, 165, 49, .55); }
 
     #ps-box .ps-num { font-size: 26px !important; line-height: 32px; }
@@ -1894,7 +1898,7 @@
             </button>
           ` : ''}
 
-          <span class="relative inline-flex"><button type="button" onclick="switchTab('alerts')" class="tactile relative w-9 h-9 rounded-full bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center">
+          <span class="relative inline-flex"><button type="button" onclick="switchTab('alerts')" aria-label="${L.tabAlerts}" class="tactile relative w-10 h-10 rounded-full border ${state.currentTab === 'alerts' ? 'bg-gold-500/25 border-gold-300 text-gold-200' : 'bg-white/[0.06] border-white/10 text-slate-200'} flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
@@ -1908,38 +1912,24 @@
       const role = state.user.role;
       const unread = state.notifications.filter(n => n.role === role && !n.read).length;
 
-      // 严格角色权限：Boss 5 Tab，Manager 4 Tab（无考勤薪资），Worker 4 Tab
-      let items = [];
-      if (role === 'boss') {
-        items = [
-          { id: 'dispatch', label: L.tabDispatch, icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-          { id: 'wall', label: L.tabCrewWall, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-          { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
-          { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', badge: (state.raw.reviews || []).length },
-          { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
-        ];
-      } else if (role === 'manager') {
-        items = [
-          { id: 'dispatch', label: L.tabDispatch, icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
-          { id: 'wall', label: L.tabCrewWall, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-          { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
-          { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
-        ];
-      } else {
-        items = [
-          { id: 'dispatch', label: L.tabToday, icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
-          { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
-          { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
-          { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
-        ];
-      }
+      // 每天最常用的放正中间：老板 / 经理 = 排班，工人 = 打卡。经理和工人的通知在右上角铃铛
+      const T = {
+        dispatch: role === 'worker'
+          ? { id: 'dispatch', label: L.tabToday, icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' }
+          : { id: 'dispatch', label: L.tabDispatch, icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+        wall: { id: 'wall', label: L.tabCrewWall, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+        alerts: { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
+        payroll: { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', badge: (state.raw.reviews || []).length },
+        profile: { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
+      };
+      const items = (role === 'boss' ? ['wall', 'alerts', 'dispatch', 'payroll', 'profile'] : role === 'manager' ? ['wall', 'dispatch', 'profile'] : ['payroll', 'dispatch', 'profile']).map(x => T[x]);
 
       const box = document.getElementById('bottom-dock'), key = role + '|' + state.lang + '|' + items.length;
       dock.items = items.map(x => x.id);
       if (dock.key !== key || !box.firstChild) {
         dock.key = key;
         box.innerHTML = items.map(item => `
-          <button type="button" class="dock-btn" data-tab="${item.id}" onclick="dockTap('${item.id}')">
+          <button type="button" class="dock-btn ${item.id === 'dispatch' ? 'is-main' : ''}" data-tab="${item.id}" onclick="dockTap('${item.id}')">
             <span class="relative">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>
               <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] leading-[17px] text-center font-bold"></span>
@@ -1967,13 +1957,15 @@
     }
     function dockTo(i, jump) {
       const b = dockBtns()[i], pill = document.getElementById('dock-pill');
-      if (!b || !pill) return;
+      if (!pill) return;
+      pill.style.opacity = b ? '' : '0';
+      if (!b) { dockLight(-1); dock.pos = null; return } // a page that is not in the dock (alerts, opened from the bell)
       dock.w = b.offsetWidth; dock.target = b.offsetLeft; pill.style.width = dock.w + 'px';
       dockLight(i);
       if (dock.pos == null || jump || calm) { dock.pos = dock.target; dock.vel = 0; dockPaint() } else dockRun();
     }
     function dockPaint() {
-      const pill = document.getElementById('dock-pill'); if (!pill) return;
+      const pill = document.getElementById('dock-pill'); if (!pill || dock.pos == null) return;
       const v = Math.min(1.6, Math.abs(dock.vel) / 1000), d = !!(dock.drag && dock.drag.on);
       dock.lift = (dock.lift || 0) + ((d ? 1 : 0) - (dock.lift || 0)) * 0.25;
       const l = dock.lift, sx = 1 + 0.06 * l + Math.min(v * 0.08, 0.14), sy = 1 + 0.1 * l - Math.min(v * 0.04, 0.07);
@@ -1983,6 +1975,7 @@
       if (dock.raf) return;
       let last = performance.now();
       const step = (now) => {
+        if (dock.pos == null) { dock.raf = 0; return }
         let dt = Math.min(0.032, (now - last) / 1000); last = now;
         const free = !(dock.drag && dock.drag.on);
         for (let left = dt; left > 0; left -= 0.004) { // small steps keep the spring stable on slow phones
@@ -2029,9 +2022,11 @@
       const lift = () => { const d = dock.drag; if (!d || d.on) return; d.on = true; box.classList.add('is-drag'); buzz(6); follow(d.x) };
       const follow = (x) => {
         const bs = dockBtns(), a = bs.map(b => b.offsetLeft), min = Math.min(...a), max = Math.max(...a);
+        const i = dockAt(x), pill = document.getElementById('dock-pill');
+        dock.w = bs[i].offsetWidth; pill.style.width = dock.w + 'px'; pill.style.opacity = '';
         let p = x - dock.w / 2; if (p < min) p = min + (p - min) * 0.25; if (p > max) p = max + (p - max) * 0.25;
-        dock.target = p;
-        const i = dockAt(x); if (i !== dock.on) { dockLight(i); buzz(8); dockPeek(i) }
+        dock.target = p; if (dock.pos == null) { dock.pos = p; dock.vel = 0 }
+        if (i !== dock.on) { dockLight(i); buzz(8); dockPeek(i) }
         dockRun();
       };
       box.addEventListener('pointerdown', (e) => {
@@ -2133,7 +2128,7 @@
     }
     const idle = (f) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 120);
     function warmPages() { // draw the other tabs while nothing else is going on, so the first slide is as smooth as the next
-      const todo = dock.items.filter(x => x !== state.currentTab), who = state.user;
+      const todo = [...new Set([...dock.items, 'alerts'])].filter(x => x !== state.currentTab), who = state.user;
       if (todo.includes('payroll') && !state.monthData) loadMonth();
       const next = () => { if (state.user !== who && !(state.user && who && state.user.id === who.id)) return; if (dock.drag) { setTimeout(next, 400); return } const x = todo.shift(); if (!x) return; if (x !== state.currentTab) drawPage(x); idle(next) };
       setTimeout(() => idle(next), 700);
