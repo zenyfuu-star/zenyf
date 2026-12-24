@@ -11,7 +11,7 @@ r = await place('3.139003, 101.686855'); ok(r.lat === 3.139003 && r.lng === 101.
 r = await place('https://www.google.com/maps?q=-8.65,115.21'); ok(r.lat === -8.65, 'q=lat,lng', r);
 r = await place('https://waze.com/ul?ll=3.1%2C101.7&navigate=yes'); ok(r.lat === 3.1 && r.lng === 101.7, 'Waze link', r);
 r = await place('Jalan Kepong 52100'); ok(r.loose && r.place === 'Jalan Kepong 52100', 'plain address: marked as text only', r);
-for (const x of ['https://evil.example/maps/@3.1,101.7', 'http://169.254.169.254/latest', 'https://google.com.evil.example/maps', 'https://goo.gl/other']) ok((await place(x)).error === 'maplink', 'refused: ' + x);
+for (const x of ['https://evil.example/maps/@3.1,101.7', 'http://169.254.169.254/latest', 'https://google.com.evil.example/maps', 'https://goo.gl/other', 'https://maps.app.goo.gl/DEAD']) ok((await place(x)).error === 'maplink', 'refused: ' + x);
 r = await place('https://maps.app.goo.gl/EVIL'); ok(r.lat === null, 'a redirect away from Google is not followed', r);
 ok((await call('/api/place', { text: '3.1,101.7' }, wk)).s === 403, 'workers cannot use it');
 const kep = await place('https://maps.app.goo.gl/KEPONG'), che = await place('https://maps.app.goo.gl/CHERAS');

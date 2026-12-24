@@ -291,6 +291,7 @@ async function readPlace(text) {
   let got = readMapUrl(x);
   for (let i = 0; i < 5 && (got.lat == null || got.approx); i++) { // short links point to the full address
     let r; try { r = await fetch(x.href, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }) } catch { break }
+    if (r.status === 404 || r.status === 410) return null; // a dead link must not be saved as a location
     const to = r.status >= 300 && r.status < 400 && r.headers.get('location'); if (!to) break;
     let n; try { n = new URL(to, x) } catch { break }
     if (n.hostname === 'consent.google.com' && n.searchParams.get('continue')) { try { n = new URL(n.searchParams.get('continue')) } catch { break } }

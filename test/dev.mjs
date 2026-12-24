@@ -15,7 +15,7 @@ if (process.env.MOCK_MAPS) { // stand-in for Google's short links, so tests need
     'https://maps.app.goo.gl/KEPONG': 'https://www.google.com/maps/place/AEON+Mall+Kepong/@3.2101,101.6301,17z/data=!3m1!4b1!4m6!3m5!1s0x31cc:0x1!8m2!3d3.210555!4d101.633777!16s%2Fg%2F1',
     'https://maps.app.goo.gl/CHERAS': 'https://maps.google.com/maps?q=Cheras+LeisureMall,+Jalan+Manis+6,+56100+Kuala+Lumpur&ftid=0x31cc:0x2',
     'https://maps.app.goo.gl/EVIL': 'https://evil.example/x', 'https://goo.gl/maps/OLD': 'https://consent.google.com/m?continue=' + encodeURIComponent('https://www.google.com/maps/@3.05,101.75,15z') };
-  globalThis.fetch = async (u, o) => { u = String(u); if (u.startsWith('http://localhost')) return real(u, o); globalThis.__asked = (globalThis.__asked || []).concat(u); if (u.includes('evil')) { console.log('ESCAPED TO ' + u) } return to[u] ? new Response(null, { status: 302, headers: { location: to[u] } }) : new Response('page', { status: 200 }) };
+  globalThis.fetch = async (u, o) => { u = String(u); if (u.startsWith('http://localhost')) return real(u, o); globalThis.__asked = (globalThis.__asked || []).concat(u); if (u.includes('evil')) { console.log('ESCAPED TO ' + u) } return to[u] ? new Response(null, { status: 302, headers: { location: to[u] } }) : new Response('page', { status: u.includes('DEAD') ? 404 : 200 }) };
 }
 const worker = (await import(pathToFileURL(process.cwd() + '/dist/worker.js'))).default;
 http.createServer(async (req, res) => {
