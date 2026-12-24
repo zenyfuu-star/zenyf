@@ -1400,7 +1400,9 @@
       });
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
-        if (!dragState && m.classList.contains('hidden')) location.reload();
+        // at most once in 2 minutes: while a deploy rolls out, old and new servers can answer in turn
+        const last = +(sessionStorage.getItem('zfReload') || 0);
+        if (!dragState && m.classList.contains('hidden') && Date.now() - last > 12e4) { sessionStorage.setItem('zfReload', String(Date.now())); location.reload() }
       }
     }
 
@@ -2649,11 +2651,11 @@
         </button>${side}</div>`;
     }
     function paySummaryHTML(d) {
-      const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
+      const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || (!r.rate && r.days > 0)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
       const pc = paid + due > 0 ? Math.round(paid / (paid + due) * 100) : 0;
       return `<div class="glass-card rounded-3xl p-4 sm:p-5 border-gold-400/40">
         <div class="text-xs text-slate-300">${monthName(d.month)} · ${L.due}</div>
-        <div class="font-mono font-extrabold text-[32px] leading-10 mt-0.5 ${due > 0 || !paid ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid ? amt(due) : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
+        <div class="font-mono font-extrabold text-[32px] leading-10 mt-0.5 ${due > 0 || !paid || nDue ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid || nDue ? amt(due) : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
         <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-2.5"><div class="h-full rounded-full" style="width:${pc}%;background:linear-gradient(90deg,#d4a531,#10b981);transition:width .42s cubic-bezier(.22,1,.36,1)"></div></div>
         <div class="flex justify-between gap-2 mt-2 text-xs"><span class="text-emerald-300">${L.paidL} ${amt(paid)} (${nPaid})</span><span class="text-slate-300">${L.unpaidL} ${L.ppl(nDue)}</span></div></div>`;
     }
