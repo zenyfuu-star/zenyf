@@ -7,3 +7,7 @@ workers_dev = true
 binding = "DB"
 database_name = "zenyf"
 database_id = "ce12b0c9-f327-449f-8808-d66de450c2b6"
+
+# 03:00 Malaysia time: delete clock-in photos and positions older than 90 days
+[triggers]
+crons = ["0 19 * * *"]

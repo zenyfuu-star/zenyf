@@ -20,6 +20,7 @@ if (process.env.MOCK_MAPS) { // stand-in for Google's short links, so tests need
 const worker = (await import(pathToFileURL(process.cwd() + '/dist/worker.js'))).default;
 http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
+  if (req.url === '/__cron') { await worker.scheduled({}, { DB }); res.end('done'); return } // what Cloudflare does once a day
   const r = new Request('http://localhost:8787' + req.url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
   const out = await worker.fetch(r, { DB });
   const h = {}; out.headers.forEach((v, k) => h[k] = v);

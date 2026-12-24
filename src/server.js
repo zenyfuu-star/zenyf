@@ -35,6 +35,8 @@ const BASE = { rate: 0, ot: 25, hours: 9, half: 0 };
 const FIELDS = ['rate', 'ot', 'hours', 'half'];
 const EPOCH = '2000-01-01'; // "from the beginning"
 const FORGOT = 16 * 3600e3; // still open after this long = forgot to clock out
+const NEAR = 1000; // metres: clocking in further from the site than this is allowed, but marked red (owner's rule, 2026-12-16)
+const KEEP_DAYS = 90; // clock-in photos and exact positions are deleted after this (owner's rule, 2026-12-16)
 const ROLES = ['boss', 'manager', 'worker'];
 const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
 const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
@@ -66,6 +68,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS z3_shift (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, date TEXT NOT NULL, t_in INTEGER NOT NULL, t_out INTEGER, site_id TEXT, place TEXT, extra INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS z3_paid (user_id TEXT NOT NULL, month TEXT NOT NULL, amount REAL NOT NULL, by_id TEXT, ts INTEGER, PRIMARY KEY (user_id, month))`,
   `CREATE TABLE IF NOT EXISTS z3_review (user_id TEXT PRIMARY KEY, day TEXT NOT NULL)`,
+  // Photo and position of one clock-in or clock-out. dist = metres to the site, far = 1 when outside NEAR.
+  `CREATE TABLE IF NOT EXISTS z3_proof (shift_id TEXT NOT NULL, op TEXT NOT NULL, ts INTEGER NOT NULL, photo TEXT, lat REAL, lng REAL, acc INTEGER, dist INTEGER, far INTEGER DEFAULT 0, has_photo INTEGER DEFAULT 0, PRIMARY KEY (shift_id, op))`,
+  `CREATE INDEX IF NOT EXISTS z3_proof_ts ON z3_proof (ts)`,
+  `CREATE TABLE IF NOT EXISTS z3_consent (user_id TEXT PRIMARY KEY, ts INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS z3_shift_user ON z3_shift (user_id, date)`,
   `CREATE INDEX IF NOT EXISTS z3_shift_date ON z3_shift (date)`,
   // Carry the first 3.0 data over (runs once, see init)
@@ -78,12 +84,14 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-const SCHEMA_V = '6';
+const SCHEMA_V = '7';
 // columns added later; "duplicate column" on a second run is expected
-const ALTERS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`);
+const ALTERS = [...['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`), `ALTER TABLE z3_shift ADD COLUMN late INTEGER DEFAULT 0`];
 async function init(db) { // the version check keeps cold starts at one query
-  try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch {}
-  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  let was = 0;
+  try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return; was = r ? Number(r.v) : 0 } catch {}
+  // the carry-over lines ran by version 6 at the latest; running them again could bring back a pay rule the boss deleted
+  await db.batch(SCHEMA.filter(s => was < 6 || !s.startsWith('INSERT')).map(s => db.prepare(s)));
   for (const a of ALTERS) { try { await db.prepare(a).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
   await db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V).run();
 }
@@ -185,6 +193,7 @@ async function month(db, me, m) {
   const own = me.role === 'boss' ? '' : ' AND user_id = ?', args = me.role === 'boss' ? [a, z] : [a, z, me.id];
   const q = async sql => (await db.prepare(sql).bind(...args).all()).results;
   const shifts = await q(`SELECT h.*, COALESCE(s.code, h.place, '') AS code FROM z3_shift h LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.date BETWEEN ? AND ?${own.replace('user_id', 'h.user_id')} ORDER BY h.t_in`);
+  const far = new Set((await q(`SELECT p.shift_id FROM z3_proof p JOIN z3_shift h ON h.id = p.shift_id WHERE h.date BETWEEN ? AND ?${own.replace('user_id', 'h.user_id')} AND p.far = 1`)).map(r => r.shift_id));
   const adj = await q(`SELECT date, user_id, d, ot FROM z3_adjust WHERE date BETWEEN ? AND ?${own}`);
   const off = await q(`SELECT date, user_id FROM z3_avail WHERE date BETWEEN ? AND ?${own} AND yes = 0`);
   const asg = await q(`SELECT a.date, a.user_id, s.code FROM z3_assign a JOIN z3_sites s ON s.id = a.site_id WHERE a.date BETWEEN ? AND ?${own.replace('user_id', 'a.user_id')}`);
@@ -193,7 +202,7 @@ async function month(db, me, m) {
   const cell = r => { const u = cells[r.user_id] || (cells[r.user_id] = {}); const k = r.date.slice(8); return u[k] || (u[k] = {}) };
   for (const r of asg) cell(r).site = r.code;
   for (const r of off) cell(r).off = 1;
-  for (const r of shifts) { const c = cell(r); (c.s || (c.s = [])).push([r.t_in, r.t_out, r.code, r.extra ? 1 : 0]); const k = r.user_id + r.date; (raw[k] || (raw[k] = [])).push(r) }
+  for (const r of shifts) { const c = cell(r); (c.s || (c.s = [])).push([r.t_in, r.t_out, r.code, r.extra ? 1 : 0, far.has(r.id) ? 1 : 0, r.late || 0]); if (far.has(r.id)) c.far = 1; const k = r.user_id + r.date; (raw[k] || (raw[k] = [])).push(r) }
   for (const r of adj) Object.assign(cell(r), { d: r.d, ot: r.ot, adj: 1 });
   const users = me.role === 'boss'
     ? (await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE role = 'worker' OR id IN (SELECT user_id FROM z3_shift WHERE date BETWEEN ? AND ?) ORDER BY created`).bind(a, z).all()).results
@@ -319,6 +328,44 @@ async function myShifts(db, uid) { // recent clock-ins, the one still running, a
   const day = running ? running.date : klNow(now).getUTCHours() < 5 && rows.some(r => r.date === yest) && !rows.some(r => r.date === today) ? yest : today;
   return { now, day, running, rows: rows.filter(r => r.date === day), missed: rows.filter(r => !r.t_out && now - r.t_in > FORGOT) };
 }
+function metres(a, b) { // straight line between two points
+  const R = 6371000, r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(x))));
+}
+function startOf(day, text) { // "08:30", "9am", "7.30pm - 5pm": when work starts that day, or null when the text has no clear time
+  const m = String(text || '').match(/(?:^|[^\d])(\d{1,2})(?:[:.](\d{2}))?(?:\s*([ap])\.?m?(?![a-z]))?/i); if (!m || (!m[2] && !m[3])) return null;
+  let h = +m[1]; const min = +(m[2] || 0), ap = (m[3] || (+m[1] < 12 && /下午|晚|petang|malam/i.test(text.slice(0, m.index + 1)) ? 'p' : '')).toLowerCase();
+  if (ap && (h < 1 || h > 12) || h > 23 || min > 59) return null;
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0;
+  return Date.parse(day + 'T00:00:00Z') - TZ * 3600e3 + (h * 60 + min) * 60e3;
+}
+// What came with a clock-in. Nothing here can stop it: a broken camera or no GPS signal is only written down.
+function proofOf(b, s) {
+  const photo = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(b.photo || '')) && b.photo.length <= 90000 ? b.photo : null;
+  const at = b.lat != null && b.lng != null ? okPt(b.lat, b.lng) : null, acc = at && isFinite(Number(b.acc)) ? Math.max(0, Math.min(99999, Math.round(Number(b.acc)))) : null;
+  const dist = at && s && s.lat != null ? metres(at, s) : null;
+  // the phone's own margin of error counts in the worker's favour
+  return { photo, at, acc, dist, far: dist != null && dist - (acc || 0) > NEAR ? 1 : 0 };
+}
+const saveProof = (db, id, op, ts, p) => db.prepare(`INSERT OR IGNORE INTO z3_proof (shift_id, op, ts, photo, lat, lng, acc, dist, far, has_photo) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM z3_shift WHERE id = ?)`)
+  .bind(id, op, ts, p.photo, p.at ? p.at.lat : null, p.at ? p.at.lng : null, p.acc, p.dist, p.far, p.photo ? 1 : 0, id);
+const purge = db => db.prepare(`UPDATE z3_proof SET photo = NULL, lat = NULL, lng = NULL WHERE ts < ? AND (photo IS NOT NULL OR lat IS NOT NULL)`).bind(Date.now() - KEEP_DAYS * 86400e3).run();
+const PCOLS = `shift_id, op, ts, acc, dist, far, has_photo, photo IS NOT NULL AS shot, lat, lng`; // never the photo itself
+const pubProof = p => p && { ts: p.ts, dist: p.dist, acc: p.acc, far: !!p.far, took: !!p.has_photo, shot: !!p.shot, lat: p.lat, lng: p.lng };
+async function clockLog(db, date) { // everyone's clock-ins of one day, for boss and manager
+  const now = Date.now(), today = klDate(now);
+  const [sh, pf, asg] = await Promise.all([
+    db.prepare(`SELECT h.*, u.name, COALESCE(s.code, h.place, '') AS code, s.lat AS slat FROM z3_shift h JOIN z3_users u ON u.id = h.user_id LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.date = ? ORDER BY h.t_in`).bind(date).all(),
+    db.prepare(`SELECT ${PCOLS} FROM z3_proof WHERE shift_id IN (SELECT id FROM z3_shift WHERE date = ?)`).bind(date).all(),
+    db.prepare(`SELECT a.user_id, u.name, s.code, s.time FROM z3_assign a JOIN z3_users u ON u.id = a.user_id AND u.active = 1 JOIN z3_sites s ON s.id = a.site_id WHERE a.date = ? AND a.absent = 0 AND NOT EXISTS (SELECT 1 FROM z3_shift h WHERE h.date = a.date AND h.user_id = a.user_id)`).bind(date).all(),
+  ]);
+  const by = new Map(pf.results.map(p => [p.shift_id + p.op, p]));
+  return {
+    date, today,
+    rows: sh.results.map(r => ({ id: r.id, user: r.user_id, name: r.name, code: r.code, in: r.t_in, out: r.t_out, extra: !!r.extra, late: r.late || 0, miss: !r.t_out && now - r.t_in > FORGOT, noLoc: !!r.site_id && r.slat == null, pin: pubProof(by.get(r.id + 'in')) || null, pout: pubProof(by.get(r.id + 'out')) || null })),
+    none: date > today ? [] : asg.results.map(a => { const st = startOf(date, a.time); return { user: a.user_id, name: a.name, code: a.code, time: a.time || '', late: st && now > st ? Math.floor((now - st) / 60e3) : 0 } }),
+  };
+}
 
 /* ---------- read: everything the signed-in person may see for one date ---------- */
 async function state(db, me, date) {
@@ -344,6 +391,8 @@ async function state(db, me, date) {
   }
   const tAvail = await db.prepare(`SELECT yes FROM z3_avail WHERE date = ? AND user_id = ?`).bind(tomorrow, me.id).first();
   const sh = me.role === 'worker' ? await myShifts(db, me.id) : null;
+  const far = new Set(sh && sh.rows.length ? (await db.prepare(`SELECT shift_id FROM z3_proof WHERE far = 1 AND shift_id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(sh.rows.map(r => r.id))).all()).results.map(r => r.shift_id) : []);
+  const consent = me.role === 'worker' ? !!(await db.prepare(`SELECT 1 FROM z3_consent WHERE user_id = ?`).bind(me.id).first()) : undefined;
   const siteToday = me.role === 'worker' ? await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ? AND absent = 0`).bind(today, me.id).first() : null;
   const read = await db.prepare(`SELECT ts FROM z3_reads WHERE user_id = ?`).bind(me.id).first();
   const notifs = (await db.prepare(`SELECT * FROM z3_notifs WHERE (user_id = ? OR (user_id IS NULL AND role = ?)) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role).all()).results
@@ -358,7 +407,8 @@ async function state(db, me, date) {
     gaps: gaps.map(g => ({ id: g.id, site: g.site_id, prevName: g.prev_name, reason: g.reason, time: g.time })),
     avail: avail.map(a => ({ user: a.user_id, yes: !!a.yes })),
     availTomorrow: tAvail ? !!tAvail.yes : null,
-    shifts: sh ? sh.rows.map(r => ({ id: r.id, in: r.t_in, out: r.t_out, site: r.site_id, code: r.code, extra: !!r.extra, miss: !r.t_out && sh.now - r.t_in > FORGOT })) : [],
+    shifts: sh ? sh.rows.map(r => ({ id: r.id, in: r.t_in, out: r.t_out, site: r.site_id, code: r.code, extra: !!r.extra, miss: !r.t_out && sh.now - r.t_in > FORGOT, late: r.late || 0, far: far.has(r.id) })) : [],
+    consent, near: NEAR,
     siteToday: siteToday ? siteToday.site_id : null,
     notifs,
     reviews: me.role === 'boss' ? await reviews(db, users) : undefined,
@@ -603,10 +653,14 @@ async function act(db, me, b) {
     case 'punch': { // op 'in' any number of times a day, op 'out' closes the running one; no approval needed
       if (me.role !== 'worker') return bad('forbidden', 403);
       const h = await myShifts(db, me.id), now = h.now;
+      if (b.photo || b.lat != null) { if (!(await db.prepare(`SELECT 1 FROM z3_consent WHERE user_id = ?`).bind(me.id).first())) b = { ...b, photo: null, lat: null, lng: null } }
       if (b.op === 'out') {
         if (!h.running) return bad('noshift', 409);
-        await db.prepare(`UPDATE z3_shift SET t_out = ? WHERE id = ? AND t_out IS NULL`).bind(now, h.running.id).run();
-        return json({ ok: true, time: klTime(now) });
+        const at = h.running.site_id ? await db.prepare(`SELECT * FROM z3_sites WHERE id = ?`).bind(h.running.site_id).first() : null, p = proofOf(b, at);
+        await db.batch([db.prepare(`UPDATE z3_shift SET t_out = ? WHERE id = ? AND t_out IS NULL`).bind(now, h.running.id), saveProof(db, h.running.id, 'out', now, p)]);
+        if (p.far && !(await db.prepare(`SELECT 1 FROM z3_proof WHERE shift_id = ? AND op = 'in' AND far = 1`).bind(h.running.id).first()))
+          for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'far', data: { name: me.name, code: h.running.code, time: klTime(now), km: (p.dist / 1000).toFixed(1), op: 'out' }, site: h.running.site_id, worker: me.id });
+        return json({ ok: true, time: klTime(now), far: !!p.far, dist: p.dist });
       }
       if (b.op !== 'in') return bad('value');
       if (h.running) return json({ ok: true, time: klTime(h.running.t_in), already: true });
@@ -616,11 +670,20 @@ async function act(db, me, b) {
       if (!s && !place) { const a = await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ?`).bind(today, me.id).first(); if (a) s = await site(a.site_id) }
       // back on the same site within 2 hours = carried on after a break; anything else = extra call-out
       const extra = !!last && (now - last.t_out >= 2 * 3600e3 || (s ? s.id : place) !== (last.site_id || last.place || ''));
-      await db.prepare(`INSERT INTO z3_shift (id, user_id, date, t_in, site_id, place, extra) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_shift WHERE user_id = ? AND t_out IS NULL AND t_in > ?)`)
-        .bind(uid('h'), me.id, h.day, now, s ? s.id : null, place || null, extra ? 1 : 0, me.id, now - FORGOT).run();
+      // late = minutes after the site's start time, first clock-in of the day only. Shown to boss and manager; pay is not touched.
+      const st = s && !last ? startOf(h.day, s.time) : null, mins = st ? Math.floor((now - st) / 60e3) : 0, late = mins > 0 && mins < 240 ? mins : 0;
+      const id = uid('h'), p = proofOf(b, s);
+      await db.batch([db.prepare(`INSERT INTO z3_shift (id, user_id, date, t_in, site_id, place, extra, late) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_shift WHERE user_id = ? AND t_out IS NULL AND t_in > ?)`)
+        .bind(id, me.id, h.day, now, s ? s.id : null, place || null, extra ? 1 : 0, late, me.id, now - FORGOT), saveProof(db, id, 'in', now, p)]);
+      if (p.far) for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'far', data: { name: me.name, code: s.code, time: klTime(now), km: (p.dist / 1000).toFixed(1), op: 'in' }, site: s.id, worker: me.id });
       if (extra) for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'extra', data: { name: me.name, code: s ? s.code : place, time: klTime(now), date: h.day }, site: s ? s.id : null, worker: me.id });
       if (h.missed.length && !h.rows.length) await notify(db, { role: 'boss', kind: 'missed', data: { name: me.name, date: h.missed[h.missed.length - 1].date }, worker: me.id });
-      return json({ ok: true, time: klTime(now), extra });
+      return json({ ok: true, time: klTime(now), extra, far: !!p.far, dist: p.dist });
+    }
+    case 'consent': { // PDPA: the worker agreed to photo + location for attendance
+      if (me.role !== 'worker') return bad('forbidden', 403);
+      await db.prepare(`INSERT OR IGNORE INTO z3_consent (user_id, ts) VALUES (?, ?)`).bind(me.id, Date.now()).run();
+      return json({ ok: true });
     }
     case 'readAll': {
       await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = excluded.ts`).bind(me.id, Date.now()).run();
@@ -754,6 +817,18 @@ async function api(req, env, url) {
     const m = url.searchParams.get('m') || '';
     return json(await month(db, me, /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : klDate().slice(0, 7)));
   }
+  if (p === '/api/clock' && !post) {
+    if (me.role === 'worker') return bad('forbidden', 403);
+    const d = url.searchParams.get('date') || '';
+    return json(await clockLog(db, DATE_RE.test(d) ? d : klDate()));
+  }
+  const sp = p.match(/^\/api\/shot\/([A-Za-z0-9_]+)\/(in|out)$/);
+  if (sp && !post) { // a clock-in photo: boss, manager, or the person in it
+    const r = await db.prepare(`SELECT p.photo, h.user_id FROM z3_proof p JOIN z3_shift h ON h.id = p.shift_id WHERE p.shift_id = ? AND p.op = ?`).bind(sp[1], sp[2]).first();
+    if (r && me.role === 'worker' && r.user_id !== me.id) return bad('forbidden', 403);
+    if (!r || !r.photo) return new Response(null, { status: 404 });
+    return new Response(Uint8Array.from(atob(r.photo.slice(r.photo.indexOf(',') + 1)), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' } });
+  }
   if (p === '/api/pay' && !post) {
     if (me.role !== 'boss') return bad('forbidden', 403);
     const r = await payInfo(db, url.searchParams.get('scope'), url.searchParams.get('id'));
@@ -784,6 +859,9 @@ async function api(req, env, url) {
 const inviteOf = url => { const c = (url.searchParams.get('invite') || '').toUpperCase(); return /^[A-Z0-9]{3,16}$/.test(c) ? c : '' };
 
 export default {
+  async scheduled(ev, env) { // once a day, see wrangler.toml
+    await init(env.DB); await purge(env.DB);
+  },
   async fetch(req, env) {
     if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
     const url = new URL(req.url);

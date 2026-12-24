@@ -346,6 +346,9 @@
     .sheet .v-off { background: rgba(245,158,11,.15); border-color: rgba(251,191,36,.35); }
     .sheet .v-adj { box-shadow: inset 0 0 0 1.5px #f5dc93; }
     .sheet .v-adj::after { content: ''; position: absolute; top: 3px; inset-inline-end: 3px; width: 5px; height: 5px; border-radius: 50%; background: #f5dc93; }
+    .sheet .v-far { border-color: #fb7185; }
+    .sheet .v-far::before { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 6px; height: 6px; border-radius: 50%; background: #fb7185; }
+    #pf-video { transform: scaleX(-1); }
     .sheet td > button:hover { border-color: rgba(245,220,147,.6); }
     .sheet .tot { padding: 0 10px; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f5dc93; } .sheet .tot.ot { color: #6ee7b7; }
     .lg { display: inline-flex; align-items: center; gap: 5px; }
@@ -1260,6 +1263,19 @@
       bn: { goToday: "আজ এখানে যান", goUrgent: "জরুরি, এখানে যান", goNav: "পথ দেখান", goMap: "ম্যাপ", noLocW: "ঠিকানা দেওয়া হয়নি। বস বা ম্যানেজারকে জিজ্ঞাসা করুন।", noSiteT: "আজ কোনো সাইট দেওয়া হয়নি", locL: "ঠিকানা", locPh: "Google Maps লিংক দিন", locPaste: "পেস্ট", locHere: "আমি এখন যেখানে আছি", locFind: "Google Maps এ খুঁজুন", locTest: "খুলে দেখুন", locNone: "ঠিকানা নেই", locOnce: "একবার দিলেই হবে। যাকে পাঠাবেন সে পাবে।", locLoose: "শুধু লেখা, ভুল হতে পারে। লিংক দিন।", locApprox: "ঠিক জায়গা কি না খুলে দেখুন", locBusy: "পড়া হচ্ছে…", locBad: "Google Maps এর লিংক দিন", locGeo: "অবস্থান পাওয়া যায়নি। অনুমতি দিন।", locSet: "ঠিকানা দেওয়া হয়েছে", locDel: "মুছুন", goOff: s => `আজকের কাজ শেষ · ${s}`, locAcc: n => `প্রায় ${n} মিটার পর্যন্ত সঠিক`, nMovedT: d => `${d.code} এর ঠিকানা বদলেছে`, nMovedM: d => `নতুন ঠিকানা: ${d.place || 'ম্যাপ দেখুন'}। যাওয়ার আগে আবার পথ দেখান চাপুন।` },
       ur: { goToday: "آج یہاں جائیں", goUrgent: "ہنگامی، یہاں جائیں", goNav: "راستہ", goMap: "نقشہ", noLocW: "جگہ ابھی نہیں لگی۔ باس یا مینیجر سے پوچھیں۔", noSiteT: "آج کی سائٹ ابھی نہیں دی گئی", locL: "جگہ", locPh: "Google Maps کا لنک لگائیں", locPaste: "پیسٹ", locHere: "جہاں میں ابھی ہوں", locFind: "Google Maps میں ڈھونڈیں", locTest: "کھول کر دیکھیں", locNone: "جگہ نہیں لگی", locOnce: "ایک بار لگائیں۔ جسے بھیجیں گے اسے مل جائے گی۔", locLoose: "صرف لکھائی ہے، غلط ہو سکتی ہے۔ لنک بہتر ہے۔", locApprox: "کھول کر دیکھیں کہ جگہ درست ہے", locBusy: "پڑھا جا رہا ہے…", locBad: "Google Maps کا لنک لگائیں", locGeo: "مقام نہیں ملا۔ اجازت دیں۔", locSet: "جگہ لگ گئی", locDel: "ہٹائیں", goOff: s => `آج کا کام ختم · ${s}`, locAcc: n => `تقریباً ${n} میٹر تک درست`, nMovedT: d => `${d.code} کی جگہ بدل گئی`, nMovedM: d => `نئی جگہ: ${d.place || 'نقشہ دیکھیں'}۔ جانے سے پہلے دوبارہ راستہ دبائیں۔` },
     })) Object.assign(I18N[k], v);
+    // 拍照 + 定位打卡、打卡记录
+    for (const [k, v] of Object.entries({
+      zh: { pfAskT: '打卡需要拍照和位置', pfAsk: '每次上下班打卡会拍一张自拍，并记录当时的位置，只用来核对出勤。只有老板、经理和你自己看得到。照片和准确位置 3 个月后自动删除。只有打卡那一刻才会记录，平时不会追踪你。', pfAgree: '同意，继续', pfSkip: '不拍照，直接打卡', pfSkipNote: '老板会看到这次没有照片和位置', pfCamWait: '正在打开相机…', pfCamBad: '相机打不开，请允许使用相机', pfCamBtn: '用手机相机拍', pfLoc: '正在定位…', pfOk: x => `在站点范围内 · ${x}`, pfFar: x => `你离站点 ${x}`, pfFarSub: '仍然可以打卡，但会标红并通知老板', pfNoLoc: '拿不到位置，请允许手机定位', pfNoLocSub: '仍然可以打卡', pfSaved: '已记录位置', pfGoIn: '拍照，上班打卡', pfGoOut: '拍照，下班打卡', pfBusy: '打卡中…', pfSign: '打卡时会拍照并记录位置，只用来核对出勤，3 个月后自动删除。',
+        clT: '打卡记录', clSub: '照片、位置、迟到、还没打卡的人', clSee: '查看', clOn: n => `${n} 人已打卡`, clLook: n => `${n} 个要留意`, clNone: '还没打卡', clNoneN: n => `${n} 人还没打卡`, clLate: n => `迟到 ${n} 分钟`, clOver: n => `过了 ${n} 分钟`, clFar: x => `离站点 ${x}`, clFarTag: '不在站点', clNoPhoto: '没有照片', clNoGps: '没有位置', clNoSite: '站点还没设地点，无法比对', clGone: '照片已满 3 个月，已删除', clReg: '注册照片', clEmpty: '这天没有打卡记录', clOld: '更新前的打卡，没有照片', clBack: '返回', clAcc: n => `误差 ${n} 米`, nFarT: d => `不在站点打卡 · ${d.name}`, nFarM: d => `${d.time} ${d.op === 'out' ? '下班' : '上班'}打卡，离 ${d.code} 约 ${d.km} 公里` },
+      en: { pfAskT: 'Clock-in uses a photo and your location', pfAsk: 'Each clock-in and clock-out takes a selfie and notes where you are, only to check attendance. Only your boss, managers and you can see it. Photos and exact positions are deleted after 3 months. Nothing is recorded at any other time.', pfAgree: 'Agree and Continue', pfSkip: 'Clock without a photo', pfSkipNote: 'Your boss will see there is no photo or location', pfCamWait: 'Opening camera…', pfCamBad: 'Camera did not open. Please allow it.', pfCamBtn: 'Use phone camera', pfLoc: 'Finding your location…', pfOk: x => `At the site · ${x}`, pfFar: x => `You are ${x} from the site`, pfFarSub: 'You can still clock. It is marked red and your boss is told.', pfNoLoc: 'No location. Please allow it on your phone.', pfNoLocSub: 'You can still clock', pfSaved: 'Location noted', pfGoIn: 'Take Photo & Clock In', pfGoOut: 'Take Photo & Clock Out', pfBusy: 'Saving…', pfSign: 'Clocking in takes a photo and your location, only to check attendance. Deleted after 3 months.',
+        clT: 'Clock Records', clSub: 'Photos, location, late, not in yet', clSee: 'Open', clOn: n => `${n} clocked in`, clLook: n => `${n} to check`, clNone: 'Not clocked in', clNoneN: n => `${n} not in yet`, clLate: n => `${n} min late`, clOver: n => `${n} min past start`, clFar: x => `${x} from site`, clFarTag: 'Off site', clNoPhoto: 'No photo', clNoGps: 'No location', clNoSite: 'This site has no location yet, cannot compare', clGone: 'Photo deleted after 3 months', clReg: 'Sign-up photo', clEmpty: 'No clock-ins on this day', clOld: 'Before the update, no photo', clBack: 'Back', clAcc: n => `±${n} m`, nFarT: d => `Off site · ${d.name}`, nFarM: d => `Clocked ${d.op === 'out' ? 'out' : 'in'} at ${d.time}, about ${d.km} km from ${d.code}` },
+      ms: { pfAskT: 'Rekod masa guna foto dan lokasi', pfAsk: 'Setiap kali masuk dan tamat kerja, satu swafoto dan lokasi anda direkod, hanya untuk semak kehadiran. Hanya bos, pengurus dan anda boleh melihatnya. Foto dan lokasi tepat dipadam selepas 3 bulan. Tiada rakaman pada masa lain.', pfAgree: 'Setuju, teruskan', pfSkip: 'Rekod tanpa foto', pfSkipNote: 'Bos akan nampak tiada foto dan lokasi', pfCamWait: 'Membuka kamera…', pfCamBad: 'Kamera tidak dapat dibuka. Sila benarkan.', pfCamBtn: 'Guna kamera telefon', pfLoc: 'Mencari lokasi…', pfOk: x => `Di tapak · ${x}`, pfFar: x => `Anda ${x} dari tapak`, pfFarSub: 'Masih boleh rekod. Ditanda merah dan bos dimaklumkan.', pfNoLoc: 'Tiada lokasi. Sila benarkan di telefon.', pfNoLocSub: 'Masih boleh rekod', pfSaved: 'Lokasi direkod', pfGoIn: 'Ambil Foto & Masuk', pfGoOut: 'Ambil Foto & Tamat', pfBusy: 'Menyimpan…', pfSign: 'Rekod masa mengambil foto dan lokasi, hanya untuk semak kehadiran. Dipadam selepas 3 bulan.',
+        clT: 'Rekod Masa', clSub: 'Foto, lokasi, lewat, belum masuk', clSee: 'Buka', clOn: n => `${n} sudah masuk`, clLook: n => `${n} perlu disemak`, clNone: 'Belum masuk', clNoneN: n => `${n} belum masuk`, clLate: n => `Lewat ${n} minit`, clOver: n => `${n} minit berlalu`, clFar: x => `${x} dari tapak`, clFarTag: 'Luar tapak', clNoPhoto: 'Tiada foto', clNoGps: 'Tiada lokasi', clNoSite: 'Tapak ini belum ada lokasi, tidak dapat dibanding', clGone: 'Foto dipadam selepas 3 bulan', clReg: 'Foto daftar', clEmpty: 'Tiada rekod pada hari ini', clOld: 'Sebelum kemas kini, tiada foto', clBack: 'Kembali', clAcc: n => `±${n} m`, nFarT: d => `Luar tapak · ${d.name}`, nFarM: d => `${d.op === 'out' ? 'Tamat' : 'Masuk'} kerja pada ${d.time}, kira-kira ${d.km} km dari ${d.code}` },
+      bn: { pfAskT: 'হাজিরায় ছবি ও অবস্থান লাগে', pfAsk: 'প্রতিবার কাজ শুরু ও শেষের সময় একটি সেলফি ও আপনার অবস্থান রাখা হয়, শুধু হাজিরা দেখার জন্য। শুধু বস, ম্যানেজার ও আপনি দেখতে পাবেন। ছবি ও সঠিক অবস্থান ৩ মাস পরে মুছে যায়। অন্য সময় কিছুই রাখা হয় না।', pfAgree: 'রাজি, এগিয়ে যান', pfSkip: 'ছবি ছাড়া হাজিরা', pfSkipNote: 'বস দেখবেন ছবি ও অবস্থান নেই', pfCamWait: 'ক্যামেরা খুলছে…', pfCamBad: 'ক্যামেরা খোলেনি। অনুমতি দিন।', pfCamBtn: 'ফোনের ক্যামেরা', pfLoc: 'অবস্থান খোঁজা হচ্ছে…', pfOk: x => `সাইটে আছেন · ${x}`, pfFar: x => `আপনি সাইট থেকে ${x} দূরে`, pfFarSub: 'তবু হাজিরা দিতে পারবেন। লাল দাগ হবে, বস জানবেন।', pfNoLoc: 'অবস্থান পাওয়া যায়নি। ফোনে অনুমতি দিন।', pfNoLocSub: 'তবু হাজিরা দিতে পারবেন', pfSaved: 'অবস্থান রাখা হয়েছে', pfGoIn: 'ছবি তুলে কাজ শুরু', pfGoOut: 'ছবি তুলে কাজ শেষ', pfBusy: 'সংরক্ষণ হচ্ছে…', pfSign: 'হাজিরার সময় ছবি ও অবস্থান নেওয়া হয়, শুধু হাজিরা দেখার জন্য। ৩ মাস পরে মুছে যায়।',
+        clT: 'হাজিরার রেকর্ড', clSub: 'ছবি, অবস্থান, দেরি, এখনও আসেনি', clSee: 'দেখুন', clOn: n => `${n} জন এসেছে`, clLook: n => `${n}টি দেখুন`, clNone: 'হাজিরা দেয়নি', clNoneN: n => `${n} জন আসেনি`, clLate: n => `${n} মিনিট দেরি`, clOver: n => `${n} মিনিট পার`, clFar: x => `সাইট থেকে ${x}`, clFarTag: 'সাইটের বাইরে', clNoPhoto: 'ছবি নেই', clNoGps: 'অবস্থান নেই', clNoSite: 'সাইটের ঠিকানা নেই, মেলানো যাচ্ছে না', clGone: '৩ মাস পরে ছবি মুছে গেছে', clReg: 'নিবন্ধনের ছবি', clEmpty: 'এই দিনে হাজিরা নেই', clOld: 'আপডেটের আগের, ছবি নেই', clBack: 'ফিরে যান', clAcc: n => `±${n} মি`, nFarT: d => `সাইটের বাইরে · ${d.name}`, nFarM: d => `${d.time} এ ${d.op === 'out' ? 'কাজ শেষ' : 'কাজ শুরু'}, ${d.code} থেকে প্রায় ${d.km} কিমি দূরে` },
+      ur: { pfAskT: 'حاضری میں تصویر اور مقام لگتا ہے', pfAsk: 'ہر بار کام شروع اور ختم کرتے وقت ایک سیلفی اور آپ کا مقام محفوظ ہوتا ہے، صرف حاضری دیکھنے کے لیے۔ صرف باس، مینیجر اور آپ دیکھ سکتے ہیں۔ تصویر اور درست مقام 3 ماہ بعد مٹ جاتے ہیں۔ باقی وقت کچھ محفوظ نہیں ہوتا۔', pfAgree: 'منظور ہے، آگے بڑھیں', pfSkip: 'تصویر کے بغیر حاضری', pfSkipNote: 'باس دیکھیں گے کہ تصویر اور مقام نہیں', pfCamWait: 'کیمرا کھل رہا ہے…', pfCamBad: 'کیمرا نہیں کھلا۔ اجازت دیں۔', pfCamBtn: 'فون کا کیمرا', pfLoc: 'مقام ڈھونڈا جا رہا ہے…', pfOk: x => `سائٹ پر ہیں · ${x}`, pfFar: x => `آپ سائٹ سے ${x} دور ہیں`, pfFarSub: 'پھر بھی حاضری لگ سکتی ہے۔ سرخ نشان ہوگا اور باس کو اطلاع ہوگی۔', pfNoLoc: 'مقام نہیں ملا۔ فون میں اجازت دیں۔', pfNoLocSub: 'پھر بھی حاضری لگ سکتی ہے', pfSaved: 'مقام محفوظ ہو گیا', pfGoIn: 'تصویر لیں، کام شروع', pfGoOut: 'تصویر لیں، کام ختم', pfBusy: 'محفوظ ہو رہا ہے…', pfSign: 'حاضری کے وقت تصویر اور مقام لیا جاتا ہے، صرف حاضری دیکھنے کے لیے۔ 3 ماہ بعد مٹ جاتا ہے۔',
+        clT: 'حاضری کا ریکارڈ', clSub: 'تصویر، مقام، دیر، ابھی نہیں آئے', clSee: 'کھولیں', clOn: n => `${n} آ چکے`, clLook: n => `${n} دیکھیں`, clNone: 'حاضری نہیں لگی', clNoneN: n => `${n} نہیں آئے`, clLate: n => `${n} منٹ دیر`, clOver: n => `${n} منٹ گزر گئے`, clFar: x => `سائٹ سے ${x}`, clFarTag: 'سائٹ سے باہر', clNoPhoto: 'تصویر نہیں', clNoGps: 'مقام نہیں', clNoSite: 'سائٹ کی جگہ نہیں لگی، موازنہ ممکن نہیں', clGone: '3 ماہ بعد تصویر مٹ گئی', clReg: 'اندراج کی تصویر', clEmpty: 'اس دن کوئی حاضری نہیں', clOld: 'اپ ڈیٹ سے پہلے، تصویر نہیں', clBack: 'واپس', clAcc: n => `±${n} م`, nFarT: d => `سائٹ سے باہر · ${d.name}`, nFarM: d => `${d.time} پر ${d.op === 'out' ? 'کام ختم' : 'کام شروع'}، ${d.code} سے تقریباً ${d.km} کلومیٹر دور` },
+    })) Object.assign(I18N[k], v);
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1307,16 +1323,16 @@
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
-    function compressPhoto(file, cb) {
+    function compressPhoto(file, cb, px = 200, q = 0.82) {
       const url = URL.createObjectURL(file), img = new Image(); // object URL: a 12 MP photo must not be copied into memory as text
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = 200;
-        canvas.height = 200;
+        canvas.width = px;
+        canvas.height = px;
         const s = Math.min(img.naturalWidth, img.naturalHeight);
-        canvas.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 200, 200);
+        canvas.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, px, px);
         URL.revokeObjectURL(url);
-        cb(canvas.toDataURL('image/jpeg', 0.82));
+        cb(canvas.toDataURL('image/jpeg', q));
       };
       img.onerror = () => { URL.revokeObjectURL(url); showToast(t().errPhoto, 'orange') };
       img.src = url;
@@ -1388,6 +1404,7 @@
         else if (n.kind === 'extra') { out.title[lg] = L.nExtraT(d); out.msg[lg] = L.nExtraM(d) }
         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
+        else if (n.kind === 'far') { out.title[lg] = L.nFarT(d); out.msg[lg] = L.nFarM(d) }
         else { out.title[lg] = n.kind; out.msg[lg] = '' }
       }
       return out;
@@ -1417,7 +1434,7 @@
       }));
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
-        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
+        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'far'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, created: n.created };
       });
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
@@ -1707,6 +1724,7 @@
                 </label>
                 <input id="su-avatar-file" type="file" accept="image/*" capture="user" class="hidden" onchange="onSignupPhoto(event)" />
                 <span class="text-[12px] text-slate-300 mt-2">${L.faceRequired}</span>
+                <span class="text-[12px] text-slate-400 mt-1 text-center leading-snug">${L.pfSign}</span>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">${L.inviteCode}</label>
@@ -2373,6 +2391,10 @@
       const isBoss = state.user.role === 'boss';
       return `
         <div class="space-y-5 animate-pop">
+          <button type="button" onclick="openClockLog()" class="tactile glass-card w-full rounded-3xl p-4 flex items-center gap-3 text-start border-gold-400/45">
+            <span class="w-11 h-11 rounded-2xl btn-gold flex items-center justify-center shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3.2 2"/></svg></span>
+            <span class="min-w-0 flex-1"><span class="block text-base font-bold text-white">${L.clT}</span><span class="block text-xs text-slate-300">${L.clSub}</span></span>
+            <span class="shrink-0 text-sm font-bold text-gold-200">${L.clSee}</span></button>
           ${isBoss ? `
             <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2466,12 +2488,146 @@
       return `<section class="glass-card rounded-3xl p-5"><h3 class="text-sm font-bold text-white mb-3">${L.ckToday}</h3>
         ${all.map((s, i) => { const p = all[i - 1], gap = p && p.out ? s.in - p.out : 0;
           return `${gap >= 6e5 ? `<div class="ms-[4px] ps-4 py-1.5 border-s border-dashed border-white/25 text-[12px] text-slate-400">${L.ckGap(hrs(gap))}</div>` : i ? '<div class="h-1.5"></div>' : ''}
-          <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+          <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.far ? 'bg-rose-400' : s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
             <span class="font-mono font-bold text-gold-200 truncate min-w-0">${esc(s.code) || '—'}</span>${s.extra ? `<span class="shrink-0 px-1.5 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-400 text-[11px] font-bold">${L.ckExtra}</span>` : ''}
             <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
-            ${s.out ? `<span class="shrink-0 w-12 text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
+            ${s.out ? `<span class="shrink-0 w-12 text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>${s.far ? `<div class="ps-5 text-[12px] font-semibold text-rose-300">${L.clFarTag}</div>` : ''}` }).join('')}</section>`;
     }
-    function clockIn(extra = {}) { buzz(15); return act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)) }
+    function clockIn(extra = {}) { buzz(15); return openProof('in', extra) }
+    // --- selfie + position. Anything that fails (camera, GPS) is only noted: nobody is kept from clocking in. ---
+    let pf = null; // { op, extra, cam: wait|on|bad|shot, geo: wait|ok|bad, pos, photo, stream, busy }
+    const metresText = (m) => m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`;
+    function distM(a, b) { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return Math.round(12742000 * Math.asin(Math.min(1, Math.sqrt(x)))) }
+    function openProof(op, extra = {}) {
+      const { run } = shiftNow();
+      const site = extra.place ? null : getSite(op === 'out' ? run && run.site : extra.site || state.raw.siteToday);
+      pf = { op, extra, site, code: site ? site.code : esc(extra.place || (run && run.code) || ''), cam: 'wait', geo: 'wait', photo: '' };
+      state.raw.consent ? startProof() : askConsent();
+    }
+    function askConsent() {
+      const L = t();
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
+        <h3 class="text-lg font-extrabold text-white">${L.pfAskT}</h3>
+        <p class="text-sm text-slate-200 leading-relaxed mt-2.5 mb-5">${L.pfAsk}</p>
+        <button type="button" onclick="agreeProof(this)" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.pfAgree}</button>
+        <button type="button" onclick="sendProof(true)" class="tactile w-full mt-2.5 min-h-[44px] py-2 rounded-2xl bg-white/[0.06] border border-white/15 text-sm font-semibold text-slate-200">${L.pfSkip}<span class="block text-[12px] font-normal text-slate-400">${L.pfSkipNote}</span></button></div>`);
+    }
+    async function agreeProof(btn) {
+      btn.disabled = true;
+      try { await api('/api/act', { type: 'consent' }) } catch (e) { btn.disabled = false; showToast(errText(e), 'orange'); return }
+      state.raw.consent = true; state.sig = ''; if (pf) startProof();
+    }
+    function startProof() {
+      const L = t(), me = pf;
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
+        <div class="flex items-center justify-between gap-2"><div class="min-w-0"><h3 class="text-lg font-extrabold text-white">${pf.op === 'in' ? L.clockIn : L.clockOut}</h3>${pf.code ? `<div dir="auto" class="font-mono text-sm font-bold text-gold-200 truncate">${pf.code}</div>` : ''}</div><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile shrink-0 w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <div class="relative w-[208px] h-[208px] mx-auto my-4 rounded-full p-[3px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600"><div class="relative w-full h-full rounded-full overflow-hidden bg-obsidian"><video id="pf-video" playsinline muted autoplay class="w-full h-full object-cover"></video><div id="pf-over" class="absolute inset-0 rounded-full flex flex-col items-center justify-center text-center gap-2 px-5 text-sm text-slate-200 bg-obsidian"></div></div></div>
+        <input id="pf-file" type="file" accept="image/*" capture="user" class="hidden" onchange="proofFile(event)" />
+        <div id="pf-geo" class="min-h-[58px]"></div>
+        <button id="pf-go" type="button" onclick="sendProof()" class="tactile btn-gold w-full h-[54px] mt-3.5 rounded-2xl text-base font-extrabold"></button>
+        <button id="pf-skip" type="button" onclick="sendProof(true)" class="tactile hidden w-full mt-2.5 h-11 rounded-2xl bg-white/[0.06] border border-white/15 text-sm font-semibold text-slate-200">${L.pfSkip}</button></div>`);
+      drawProof(); openCam(me);
+      me.geoDone = new Promise(done => {
+        const end = (geo, pos) => { if (me.geo === 'wait') { me.geo = geo; me.pos = pos; if (pf === me) drawProof() } done() };
+        if (!navigator.geolocation) return end('bad');
+        navigator.geolocation.getCurrentPosition(p => end('ok', { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) }), () => end('bad'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
+        setTimeout(() => end('bad'), 25000); // the permission question was never answered
+      });
+    }
+    async function openCam(me) {
+      me.cam = 'wait'; me.photo = ''; drawProof();
+      setTimeout(() => { if (pf === me && me.cam === 'wait') { me.cam = 'bad'; drawProof() } }, 12000);
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
+        if (pf !== me || me.photo) { st.getTracks().forEach(x => x.stop()); return }
+        const v = document.getElementById('pf-video'); me.stream = st; v.srcObject = st;
+        await v.play(); if (pf === me && !me.photo) { me.cam = 'on'; drawProof() }
+      } catch (_) { if (pf === me && !me.photo) { stopCam(me); me.cam = 'bad'; drawProof() } }
+    }
+    function stopCam(me = pf) { if (me && me.stream) { me.stream.getTracks().forEach(x => x.stop()); me.stream = null } }
+    function proofFile(e) { const f = e.target.files && e.target.files[0], me = pf; e.target.value = ''; if (f && me) compressPhoto(f, url => { if (pf !== me) return; stopCam(me); me.photo = url; me.cam = 'shot'; drawProof() }, 360, 0.7) }
+    function grabFrame() { // the middle square of the live picture, about 20 KB
+      const v = document.getElementById('pf-video'); if (!v || !v.videoWidth) return '';
+      const c = document.createElement('canvas'), n = Math.min(v.videoWidth, v.videoHeight); c.width = c.height = 360;
+      c.getContext('2d').drawImage(v, (v.videoWidth - n) / 2, (v.videoHeight - n) / 2, n, n, 0, 0, 360, 360);
+      return c.toDataURL('image/jpeg', 0.7);
+    }
+    function drawProof() {
+      const L = t(), over = document.getElementById('pf-over'), geo = document.getElementById('pf-geo'), go = document.getElementById('pf-go'); if (!pf || !over) return;
+      over.style.display = pf.cam === 'on' ? 'none' : '';
+      over.innerHTML = pf.cam === 'shot' ? `<img src="${pf.photo}" alt="" class="absolute inset-0 w-full h-full object-cover" />` : pf.cam === 'wait' ? L.pfCamWait : `<span>${L.pfCamBad}</span><button type="button" onclick="document.getElementById('pf-file').click()" class="tactile px-3.5 h-11 rounded-full border border-gold-400/60 bg-gold-500/20 text-gold-200 text-sm font-bold">${L.pfCamBtn}</button>`;
+      const site = pf.site && pf.site.loc && pf.site.loc.lat != null ? pf.site.loc : null, m = pf.pos && site ? distM(pf.pos, site) : null, far = m != null && m - (pf.pos.acc || 0) > (state.raw.near || 1000);
+      const box = (c, a, b) => `<div class="rounded-2xl border px-3.5 py-2.5 ${c}"><div class="flex items-start gap-1.5 text-sm font-bold">${pinSVG('w-4 h-4 mt-0.5')}<span class="min-w-0">${a}</span></div>${b ? `<div class="text-[12px] text-slate-200 mt-0.5 ps-[22px]">${b}</div>` : ''}</div>`;
+      const nn = (x) => `<span class="ltr-n">${x}</span>`;
+      geo.innerHTML = pf.geo === 'wait' ? box('border-white/15 bg-white/[0.04] text-slate-200', L.pfLoc) : pf.geo === 'bad' ? box('border-amber-400/50 bg-amber-400/10 text-amber-400', L.pfNoLoc, L.pfNoLocSub)
+        : m == null ? box('border-white/15 bg-white/[0.04] text-slate-200', L.pfSaved) : far ? box('border-rose-400/70 bg-rose-500/15 text-rose-300', L.pfFar(nn(metresText(m))), L.pfFarSub) : box('border-emerald-500/45 bg-emerald-500/10 text-emerald-300', L.pfOk(nn(metresText(m))));
+      const ready = (pf.cam === 'on' || pf.cam === 'shot') && !pf.busy;
+      go.innerHTML = pf.busy ? L.pfBusy : pf.op === 'in' ? L.pfGoIn : L.pfGoOut; go.disabled = !ready; go.style.opacity = ready ? '' : '.45';
+      document.getElementById('pf-skip').classList.toggle('hidden', pf.cam !== 'bad' || !!pf.busy);
+    }
+    async function sendProof(skip) {
+      const me = pf; if (!me || me.busy) return;
+      if (!skip && !me.photo) { me.photo = grabFrame(); if (!me.photo) { me.cam = 'bad'; drawProof(); return } stopCam(me); me.cam = 'shot' }
+      me.busy = true; buzz(15); drawProof();
+      if (me.geoDone) await Promise.race([me.geoDone, new Promise(r => setTimeout(r, 6000))]); // give GPS a moment, never more
+      for (let i = 0; state.busy && i < 40; i++) await new Promise(r => setTimeout(r, 100));
+      const r = await act('punch', { op: me.op, ...me.extra, ...(me.photo ? { photo: me.photo } : {}), ...(me.pos || {}) });
+      if (!r) { me.busy = false; if (pf === me) drawProof(); return } // the message is on screen; press again
+      if (pf === me) closeModal();
+      const L = t(); showToast(r.far ? `${me.op === 'in' ? L.toastClockIn(r.time) : L.toastClockOut(r.time)} · ${L.clFar(metresText(r.dist))}` : me.op === 'in' ? L.toastClockIn(r.time) : L.toastClockOut(r.time), r.far ? 'orange' : 'green');
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && pf && pf.cam === 'on' && !pf.busy) closeModal() }); // phones freeze the camera in the background
+
+    // --- boss and manager: who clocked in, where, with which face ---
+    let cl = null; // { date, d }
+    async function openClockLog(date) {
+      const day = date || state.today; cl = { date: day, d: null }; const me = cl; drawClockLog();
+      try { me.d = await api('/api/clock?date=' + day) } catch (e) { if (cl === me) { closeModal(); showToast(errText(e), 'orange') } return }
+      if (cl === me && modalOpen()) drawClockLog();
+    }
+    const clFace = (r) => { const w = getWorker(r.user); return w ? w.avatar : avatarOf({ id: r.user }) };
+    const clTags = (r) => { // everything worth a second look
+      const L = t(), P = [r.pin, r.pout].filter(Boolean), far = P.filter(p => p.far).sort((a, b) => b.dist - a.dist)[0], o = [];
+      if (far) o.push(['rose', L.clFar(`<span class="ltr-n">${metresText(far.dist)}</span>`)]);
+      if (r.late) o.push(['orange', L.clLate(r.late)]);
+      if (r.miss) o.push(['orange', L.ckMiss]);
+      if (P.some(p => !p.took)) o.push(['amber', L.clNoPhoto]);
+      if (P.some(p => p.acc == null)) o.push(['amber', L.clNoGps]);
+      return o;
+    };
+    const clTag = ([c, x]) => `<span class="px-1.5 py-0.5 rounded-full text-[11px] font-bold border ${c === 'rose' ? 'bg-rose-500/15 border-rose-400/60 text-rose-300' : c === 'orange' ? 'bg-orange-500/15 border-orange-500/45 text-orange-300' : 'bg-amber-400/10 border-amber-400/45 text-amber-400'}">${x}</span>`;
+    const clShot = (r, op, cls) => { const p = op === 'in' ? r.pin : r.pout; return p && p.shot ? `<img src="/api/shot/${r.id}/${op}" alt="" class="${cls} object-cover bg-obsidian" />` : '' };
+    function drawClockLog() {
+      const L = t(), d = cl.d, nav = 'tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-200 text-lg';
+      const rows = d ? d.rows.map(r => [r, clTags(r)]).sort((a, b) => (b[1].length ? 1 : 0) - (a[1].length ? 1 : 0)) : [], look = rows.filter(x => x[1].length).length;
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
+        <div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.clT}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnClose}" class="${nav}">×</button></div>
+        <div class="flex items-center justify-center gap-3 my-3"><button type="button" aria-label="-1" onclick="openClockLog('${addDays(cl.date, -1)}')" class="${nav}">‹</button><span class="min-w-[110px] text-center text-sm font-bold text-gold-200">${cl.date === state.today ? L.today + ' ' : ''}<span class="ltr-n font-mono">${dm(cl.date)}</span></span><button type="button" aria-label="+1" ${cl.date >= state.today ? 'disabled style="opacity:.3"' : ''} onclick="openClockLog('${addDays(cl.date, 1)}')" class="${nav}">›</button></div>
+        ${!d ? `<div class="py-12 text-center text-sm text-slate-300">${L.loadingL}</div>` : `
+        <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold mb-3"><span class="text-emerald-300">${L.clOn(new Set(d.rows.map(r => r.user)).size)}</span>${look ? `<span class="text-rose-300">${L.clLook(look)}</span>` : ''}${d.none.length ? `<span class="text-orange-300">${L.clNoneN(d.none.length)}</span>` : ''}</div>
+        <div class="space-y-2">
+          ${!rows.length && !d.none.length ? `<div class="py-10 text-center rounded-2xl border border-dashed border-white/10 text-sm text-slate-300">${L.clEmpty}</div>` : ''}
+          ${d.none.map(n => `<div class="flex items-center gap-2.5 rounded-2xl border border-orange-500/35 bg-orange-500/10 p-2.5"><img src="${clFace(n)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><div class="min-w-0 flex-1"><div dir="auto" class="text-sm font-bold text-white truncate">${esc(n.name)}</div><div class="text-[12px] text-slate-300 truncate"><span class="font-mono text-gold-200">${esc(n.code)}</span>${n.time ? ' · ' + esc(n.time) : ''}</div></div><div class="shrink-0 text-end text-[12px] font-bold text-orange-300">${L.clNone}${n.late && n.late < 900 ? `<div class="font-normal">${L.clOver(n.late)}</div>` : ''}</div></div>`).join('')}
+          ${rows.map(([r, tg]) => { const far = [r.pin, r.pout].some(p => p && p.far); return `<button type="button" onclick="openClockOne('${r.id}')" class="tactile w-full text-start rounded-2xl border p-2.5 ${far ? 'border-rose-400/70 bg-rose-500/10' : 'border-white/10 bg-white/[0.04]'}">
+            <span class="flex items-center gap-2.5"><span class="flex shrink-0"><img src="${clFace(r)}" alt="" class="w-11 h-11 rounded-full object-cover" />${clShot(r, 'in', 'w-11 h-11 rounded-full -ms-3 ring-2 ring-gold-400')}</span>
+            <span class="min-w-0 flex-1"><span dir="auto" class="block text-sm font-bold text-white truncate">${esc(r.name)}</span><span class="block text-[12px] font-mono text-gold-200 truncate">${esc(r.code) || '—'}</span></span>
+            <span class="shrink-0 text-end text-xs text-slate-100"><span class="ltr-n font-mono block">${fmtTime(r.in)} –${r.out ? ' ' + fmtTime(r.out) : ''}</span>${r.out ? `<span class="text-slate-300">${hrs(r.out - r.in)} ${L.hourUnit}</span>` : r.miss ? '' : `<span class="text-emerald-300 font-bold">${L.ckRun}</span>`}</span></span>
+            ${tg.length || r.extra ? `<span class="flex flex-wrap gap-1.5 mt-2">${tg.map(clTag).join('')}${r.extra ? clTag(['amber', L.ckExtra]) : ''}</span>` : ''}</button>` }).join('')}
+        </div>`}</div>`);
+    }
+    function openClockOne(id) { // sign-up photo next to the clock-in photos, so a boss can see it is the same person
+      const L = t(), r = cl.d.rows.find(x => x.id === id); if (!r) return;
+      const pic = 'w-full aspect-square rounded-2xl';
+      const side = (op, ts) => { const p = op === 'in' ? r.pin : r.pout; if (!ts) return '';
+        return `<div class="flex items-center gap-3 rounded-2xl border p-3 ${p && p.far ? 'border-rose-400/70 bg-rose-500/10' : 'border-white/10 bg-black/30'}"><div class="w-[112px] shrink-0">${clShot(r, op, pic) || `<div class="${pic} border border-dashed border-white/20 flex items-center justify-center text-center text-[12px] text-slate-300 px-2">${!p ? L.clOld : p.took ? L.clGone : L.clNoPhoto}</div>`}</div>
+          <div class="min-w-0 text-sm"><div class="font-bold text-white">${op === 'in' ? L.clockIn : L.clockOut}</div><div class="ltr-n font-mono text-lg font-extrabold text-gold-200">${fmtTime(ts)}</div>
+          ${p ? `<div class="text-[12px] ${p.far ? 'text-rose-300 font-bold' : p.dist != null ? 'text-emerald-300' : 'text-slate-300'}">${p.dist != null ? `${L.clFar(`<span class="ltr-n">${metresText(p.dist)}</span>`)}${p.acc ? ` <span class="ltr-n font-normal text-slate-400">${L.clAcc(p.acc)}</span>` : ''}` : p.acc == null ? L.clNoGps : r.noLoc ? L.clNoSite : L.pfSaved}</div>${p.lat != null ? `<a href="${gm}search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener" class="tactile inline-flex items-center h-9 px-3 mt-1.5 rounded-xl border border-white/20 text-xs font-semibold text-slate-200">${L.goMap}</a>` : ''}` : ''}</div></div>` };
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
+        <div class="flex items-center gap-3"><img src="${clFace(r)}" alt="" class="w-[84px] h-[84px] rounded-2xl object-cover ring-2 ring-gold-400/70 shrink-0" /><div class="min-w-0"><div dir="auto" class="text-lg font-extrabold text-white break-words">${esc(r.name)}</div><div class="text-[12px] text-slate-300">${L.clReg}</div><div class="text-sm font-mono text-gold-200 truncate">${esc(r.code) || '—'} · <span class="ltr-n">${dm(cl.date)}</span></div></div></div>
+        ${clTags(r).length ? `<div class="flex flex-wrap gap-1.5 mt-3">${clTags(r).map(clTag).join('')}</div>` : ''}
+        <div class="space-y-2.5 mt-3.5">${side('in', r.in)}${side('out', r.out)}</div>
+        <button type="button" onclick="drawClockLog()" class="tactile btn-gold mt-4 w-full h-12 rounded-2xl text-sm font-bold">${L.clBack}</button></div>`);
+    }
     function clockOut(sure) {
       const L = t(), { run } = shiftNow(); if (!run) return;
       const m = Math.floor((Date.now() - run.in) / 6e4);
@@ -2480,7 +2636,7 @@
           <div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.ckNoYet}</button><button type="button" onclick="closeModal(); clockOut(true)" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-sm font-semibold text-slate-200">${L.ckYes}</button></div></div>`);
         return;
       }
-      buzz(15); act('punch', { op: 'out' }, r => L.toastClockOut(r.time));
+      buzz(15); openProof('out');
     }
     let shiftPick = null;
     function openShiftSheet() {
@@ -2623,7 +2779,8 @@
       const n = state.notifications.find(x => x.id === id);
       if (!n) return;
       n.read = true;
-      if (n.workerId) openFaceCard(n.workerId);
+      if (n.kind === 'far') openClockLog(new Date(n.created + 8 * 3600e3).toISOString().slice(0, 10));
+      else if (n.workerId) openFaceCard(n.workerId);
       else if (n.siteId && state.user.role === 'boss') {
         switchTab('dispatch');
         const s = getSite(n.siteId);
@@ -2803,13 +2960,13 @@
         for (let i = 1; i <= n; i++) {
           const k = pad2(i), date = d.month + '-' + k, x = r.cells[k] || {}, fut = date > d.today;
           const inner = x.d || x.adj ? `<b>${dayVal(x.d || 0)}</b>${x.miss && !x.adj ? '<em>!</em>' : x.ot ? `<i>+${num(x.ot)}</i>` : ''}` : x.off ? `<em>${L.offMark}</em>` : x.site ? `<u>·</u>` : '';
-          const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''}`;
+          const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''} ${x.far ? 'v-far' : ''}`;
           c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
         }
         return `<tr><th scope="row"><span class="flex items-center gap-2"><img src="${rowAvatar(r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm block truncate leading-tight">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
       }).join('');
       const lg = (c, l, sh) => `<span class="lg" style="--c:${c}${sh ? ';--s:' + sh : ''}">${l}</span>`;
-      const legend = `<div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}</div>`;
+      const legend = `<div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}${lg('#fb7185', L.clFarTag)}</div>`;
       return `${legend}<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet"><thead><tr><th scope="col">${L.roleWorker}</th>${head}<th class="tot">${L.dayUnit}</th><th class="tot ot">OT</th></tr></thead><tbody>${body}</tbody></table></div></div>
         <p class="text-[12px] text-slate-300 px-1">${L.editedHint}</p>`;
     }
@@ -2821,7 +2978,7 @@
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
           <div class="flex items-center gap-3 mb-4"><img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-gold-400" />
             <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), k + '/' + d.month.slice(5))}</div>
-            <div class="text-[12px] text-slate-300 mt-0.5">${x.s ? x.s.map(a => `<span class="block"><span class="font-mono text-gold-200">${esc(a[2]) || esc(x.site || '')}</span> <span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>${a[3] ? ` <span class="text-amber-400">${L.ckExtra}</span>` : ''}${x.miss && !a[1] ? ` <span class="text-orange-300">${L.ckMiss}</span>` : ''}</span>`).join('') : (x.site ? esc(x.site) + ' · ' : '') + L.noClock}</div></div></div>
+            <div class="text-[12px] text-slate-300 mt-0.5">${x.s ? x.s.map(a => `<span class="block"><span class="font-mono text-gold-200">${esc(a[2]) || esc(x.site || '')}</span> <span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>${a[3] ? ` <span class="text-amber-400">${L.ckExtra}</span>` : ''}${x.miss && !a[1] ? ` <span class="text-orange-300">${L.ckMiss}</span>` : ''}${a[4] ? ` <span class="text-rose-300">${L.clFarTag}</span>` : ''}${a[5] ? ` <span class="text-orange-300">${L.clLate(a[5])}</span>` : ''}</span>`).join('') : (x.site ? esc(x.site) + ' · ' : '') + L.noClock}</div></div></div>
           <div class="text-xs text-slate-300 mb-1.5">${L.manDayL}</div>
           <div id="dm-d" data-v="${cur}" class="grid grid-cols-5 gap-1.5 mb-4">${[0, 0.5, 1, 1.5, 2].map(v => `<button type="button" data-v="${v}" onclick="pickDay(this)" class="tactile py-2.5 rounded-xl text-sm font-bold font-mono border ${v === cur ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-300'}">${dayVal(v)}</button>`).join('')}</div>
           <label class="block text-xs text-slate-300 mb-1.5" for="dm-ot">${L.otL}</label>
@@ -3321,6 +3478,7 @@
       const m = document.getElementById('modal-root');
       m.classList.add('hidden');
       m.classList.remove('flex');
+      stopCam(); pf = null;
       m.innerHTML = '';
       document.body.classList.remove('modal-open');
       if (afterModal) { const f = afterModal; afterModal = null; setTimeout(f, 250) }
