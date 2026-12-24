@@ -327,8 +327,13 @@ async function api(req, env, url) {
     const id = uid('u');
     await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'boss', NULL, '', 0, 0, 1, ?, ?, ?)`)
       .bind(id, acc, name, str(b.phone, 30), ...Object.values(await pinFields(b.pin)), Date.now()).run();
+    // Owner asked (2026-12-24) for a clean start: remove the tables of the older versions
+    // (Claude's v1/v2 and Gemini's 2.x). Cloudflare D1 Time Travel can still restore them for 7 days.
+    const old = (await db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all()).results.map(r => r.name)
+      .filter(n => /^(z2_\w+|docs|meta|sessions|creds|challenges|fails)$/.test(n));
+    for (const n of old) await db.prepare(`DROP TABLE IF EXISTS "${n}"`).run();
     const tok = await startSession(db, id);
-    return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+    return json({ ok: true, cleared: old.length }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
   }
   if (p === '/api/login' && post) {
     const b = await body(req), acc = str(b.acc, 24), key = 'acc:' + acc.toLowerCase();
