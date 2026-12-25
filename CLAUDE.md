@@ -49,6 +49,8 @@ Zenyf 4 (2026-12-25, look by Gemini, section 9b of index.html):
 - `mine` in /api/state = the worker's own wage terms and `earned`, same sum as the payroll page. While clocked in the page shows an estimate (hours / normal hours); afterwards the server's figure.
 - `liven(page)` after drawing: counts numbers up (`data-n`), rings (`data-ring`), lights new windows (`data-lit`), grows bars. The HTML always holds the final value, so nothing depends on the animation. Motion = transform/opacity only; no endless SVG animation on touch screens.
 - Test: `node --no-warnings test/plan_test.mjs <SETUPCODE> <db file>` on a fresh database.
+- Day / night: class `day` or `dark` on <html> (localStorage `zfMode`, default night, set in <head> before the first paint). Plain colour classes get their day value automatically in tools/css.mjs (`TEXT`, `DARK`, `dayColour`); parts with their own CSS are listed under "日间模式" in the page. A new dark hex background must be added to `DARK`. `.kd` = stays dark in both (staff pass). Text needs 4.5:1 in both modes.
+- Uiverse elements (keep their credit comments, MIT): day/night switch `.dn` (`modeHTML(px)`, `setMode()`), checkbox `.nc` (`checkHTML(on, run, label)` inside `<label class="nc-row">`). Every checkbox in the app must use `checkHTML` (owner's rule, 2026-12-25). Update lines in place after a tick; redrawing them would lose the burst.
 - Test for HR and site leads: `node --no-warnings test/hr_test.mjs <SETUPCODE> <db file>` on a fresh database.
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.

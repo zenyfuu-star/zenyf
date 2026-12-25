@@ -44,4 +44,24 @@ const hexA = (h, a) => { h = h.length === 4 ? h.replace(/[0-9a-f]/gi, x => x + x
 css = css.replace(/color-mix\(in (?:oklab|srgb), ?(#[0-9a-fA-F]{3,6}) ([\d.]+)%, transparent\)/g, (_, h, a) => hexA(h, +(a / 100).toFixed(4))).replace(/ in oklab/g, '');
 css = css.replace('</style', '');
 const out = esbuild.transformSync(css, { loader: 'css', minify: true, target: ['safari14', 'chrome90', 'firefox90'], logLevel: 'error' });
-process.stdout.write(out.code);
+// Day mode: every plain colour class gets a second rule under html.day (values: Gemini). Anything inside .kd stays dark.
+const alpha = (h) => { h = h.slice(1); if (h.length < 5) h = h.replace(/./g, x => x + x); return [h.slice(0, 6).toLowerCase(), h.length > 6 ? parseInt(h.slice(6), 16) / 255 : 1] };
+const TEXT = { ffffff: '#0b1630', f1f5f9: '#0b1630', e2e8f0: '#1b2c4d', cbd5e1: '#2b3e60', '94a3b8': '#4b5d7a', f5dc93: '#855a06', ebd07c: '#855a06', '6ee7b7': '#03694a', '34d399': '#03694a', fed7aa: '#b0390a', fdba74: '#b0390a', fb923c: '#b0390a', fbbf24: '#92400e', fda4af: '#be123c', '22d3ee': '#0e7490' };
+const DARK = { '0a1326': '#fffefa', '0a1428': '#fffefa', '0c162b': '#fffefa', '0f1f3e': '#fffefa', '13213f': '#fffefa', '071120': '#f3f8f2', '040711': '#fffefa', '091e1a': '#ecfdf5', '1e1608': '#fff7e6', '200c14': '#fff1f2' };
+const rgba = (r, g, b, a) => `rgba(${r},${g},${b},${+a.toFixed(3)})`;
+function dayColour(prop, v) {
+  const [h, a] = alpha(v);
+  if (prop === 'color') return TEXT[h];
+  if (prop === 'border-color') return h === 'ffffff' ? rgba(11, 22, 48, a * .9 + .06) : ['d4a531', 'e0b84c', 'ebd07c'].includes(h) ? rgba(168, 122, 20, Math.min(1, a + .12)) : null;
+  if (h === '000000') return a > .7 ? 'rgba(11,22,48,.5)' : a > .48 ? '#ece6d8' : '#f7f3e9';
+  if (h === 'ffffff') return a < 1 ? rgba(11, 22, 48, a * .8 + .015) : null;
+  return DARK[h] && a < 1 ? 'rgba(255,254,250,.94)' : DARK[h];
+}
+let day = '';
+for (const m of out.code.matchAll(/([.][^{}@,]+)\{(color|background-color|border-color|--tw-ring-color): ?(#[0-9a-f]{3,8})\}/g)) {
+  const c = dayColour(m[2], m[3]); if (!c || m[1].includes('selection')) continue;
+  const [, cls, pseudo] = m[1].match(/^(.*?)((?:(?<!\\):[a-z-]+)*)$/);
+  day += `html.day ${cls}:not(.kd *)${pseudo}{${m[2]}:${c}}`;
+}
+day += 'html.day .bg-orange-500.text-white{background-color:#c2410c}html.day .bg-rose-500.text-white{background-color:#e11d48}html.day .bg-orange-500.text-white,html.day .bg-rose-500.text-white,html.day .hover\\:bg-orange-500:hover{color:#fff}';
+process.stdout.write(out.code + day);

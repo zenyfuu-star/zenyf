@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <script>try { if (localStorage.getItem('zfMode') === 'day') { document.documentElement.classList.replace('dark', 'day'); document.querySelector('meta[name=theme-color]').content = '#fbf8f1' } } catch (e) {} // before the first paint, so nothing flashes</script>
   <script>var installEvt = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (window.onInstallReady) onInstallReady(); });</script>
   <style>
     :root {
@@ -425,6 +426,143 @@
     .sheet.heads .h3 { background: #10603f; border-color: rgba(52, 211, 153, .55); } .sheet.heads .h3 b { color: #a7f3d0; }
     .sheet.heads.by-who td > button, .sheet.heads.by-who td > span { width: 54px; }
     .sheet.heads.by-who td b { font: 700 11px/14px 'JetBrains Mono', monospace; max-width: 52px; overflow: hidden; white-space: nowrap; letter-spacing: -.02em; }
+
+    /* ==================== 日 / 夜开关 ====================
+       From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/old-falcon-20
+       MIT License, Copyright (c) JkHuger (JkHuger)
+       Changed for Zenyf: class names start with dn-, sizes come from font-size, and the full-screen "difference" layer
+       became the .dn-fill sweep, because inverting the page would turn faces into negatives. */
+    .dn { --dur: .3s; --ring: rgba(212, 165, 49, 0); display: inline-flex; align-items: center; direction: ltr; font-size: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .dn-icon { transition: .3s; }
+    .dn-icon, .dn-toggle { z-index: 1; }
+    .dn-icon, .dn-part { position: absolute; }
+    .dn-icon { display: block; top: .5em; left: .5em; width: 1.5em; height: 1.5em; pointer-events: none; }
+    .dn-part { border-radius: 50%; box-shadow: .4em -.4em 0 .5em #fff inset; top: calc(50% - .5em); left: calc(50% - .5em); width: 1em; height: 1em; transition: box-shadow var(--dur) ease-in-out, opacity var(--dur) ease-in-out, transform var(--dur) ease-in-out; transform: scale(.5); }
+    .dn-part ~ .dn-part { background-color: #fff; border-radius: .05em; top: 50%; left: calc(50% - .05em); transform: rotate(0deg) translateY(.5em); transform-origin: 50% 0; width: .1em; height: .2em; }
+    .dn-part:nth-child(3) { transform: rotate(45deg) translateY(.45em); }
+    .dn-part:nth-child(4) { transform: rotate(90deg) translateY(.45em); }
+    .dn-part:nth-child(5) { transform: rotate(135deg) translateY(.45em); }
+    .dn-part:nth-child(6) { transform: rotate(180deg) translateY(.45em); }
+    .dn-part:nth-child(7) { transform: rotate(225deg) translateY(.45em); }
+    .dn-part:nth-child(8) { transform: rotate(270deg) translateY(.5em); }
+    .dn-part:nth-child(9) { transform: rotate(315deg) translateY(.5em); }
+    .dn-toggle, .dn-wrap { position: relative; }
+    .dn-toggle, .dn-toggle:before { display: block; }
+    .dn input.dn-toggle { font-size: inherit !important; background-color: hsl(48, 90%, 85%); border: 0; border-radius: 25% / 50%; box-shadow: 0 0 0 .125em var(--ring); padding: .25em; margin: 0; width: 6em; height: 3em; -webkit-appearance: none; appearance: none; cursor: pointer; transition: background-color var(--dur) ease-in-out, box-shadow .15s ease-in-out, transform var(--dur) ease-in-out; }
+    .dn-toggle:before { background-color: hsl(48, 90%, 55%); border-radius: 50%; content: ""; width: 2.5em; height: 2.5em; transition: .3s; }
+    .dn input.dn-toggle:checked { background-color: hsl(198, 90%, 15%); }
+    .dn-toggle:checked:before, .dn-toggle:checked ~ .dn-icon { transform: translateX(3em); }
+    .dn-toggle:checked:before { background-color: hsl(198, 90%, 55%); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(1) { box-shadow: .2em -.2em 0 .2em #fff inset; transform: scale(1); top: .2em; left: -.2em; }
+    .dn-toggle:checked ~ .dn-icon .dn-part ~ .dn-part { opacity: 0; }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(2) { transform: rotate(45deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(3) { transform: rotate(90deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(4) { transform: rotate(135deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(5) { transform: rotate(180deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(6) { transform: rotate(225deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(7) { transform: rotate(270deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(8) { transform: rotate(315deg) translateY(.8em); }
+    .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(9) { transform: rotate(360deg) translateY(.8em); }
+    .dn-toggle:focus { outline: transparent; }
+    .dn-toggle:focus-visible { --ring: #d4a531; }
+    .dn-fill { position: fixed; inset: 0; z-index: 95; pointer-events: none; transform: translateX(-100%); }
+
+    /* ==================== 日间模式（配色：Gemini，2026-12-25） ====================
+       The plain colour classes are translated in tools/css.mjs; here are the parts drawn by hand.
+       .kd = keeps its dark look (staff pass). */
+    html.day { color-scheme: light; --bg-obsidian: #f4f1ea; }
+    html.day body { color: #0b1630; background-color: #f4f1ea; }
+    html.day #status-strip { background: #fbf8f1; }
+    html.day #sky .dawn { background: linear-gradient(180deg, #f6e2be 0%, #fbf0d9 45%, #f4f1ea 100%); }
+    html.day #sky .day { background: linear-gradient(180deg, #cfe2fa 0%, #e6f0fc 45%, #f4f1ea 100%); }
+    html.day #sky .dusk { background: linear-gradient(180deg, #ebd0de 0%, #f7dfca 45%, #f4f1ea 100%); }
+    html.day #sky .night { background: linear-gradient(180deg, #cfd7e8 0%, #e4e9f3 45%, #f4f1ea 100%); }
+    html.day #sky b { display: none; }
+    html.day .glass-card { background: #fffefa; border-color: rgba(200, 162, 75, .45); box-shadow: 0 8px 24px -10px rgba(11, 22, 48, .2); }
+    html.day .glass-card::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 165, 49, .1), transparent 62%); }
+    html.day .glass-island { background: #fbf8f1; border-color: rgba(184, 146, 46, .55); box-shadow: 0 12px 28px -14px rgba(11, 22, 48, .4); }
+    html.day .tile { background: #f7f3e9; border-color: rgba(11, 22, 48, .14); }
+    html.day input:not(.dn-toggle):not(.bg-transparent), html.day select, html.day textarea { background-color: #fff !important; border-color: #b9c4d6; color: #0b1630; }
+    html.day ::placeholder { color: #52637d !important; }
+    html.day .dock-btn { color: #475569; } html.day .dock-btn.is-on { color: #855a06; }
+    html.day .dock-btn.is-main { color: #855a06; background: #fffefa; }
+    html.day .dock-btn.is-main.is-on { color: #040711; background: linear-gradient(135deg, #f5dc93, #d4a531); }
+    html.day #dock-pill { background: linear-gradient(135deg, rgba(212, 165, 49, .28), rgba(212, 165, 49, .2)); border-color: rgba(184, 146, 46, .6); }
+    html.day .star-btn::before { background: conic-gradient(rgba(212, 165, 49, .55) 0 62%, #8a5f08 88%, rgba(212, 165, 49, .55)); }
+    html.day .star-btn > span { background: #fffaf0; }
+    html.day .sticky-foot { background: linear-gradient(180deg, rgba(255, 254, 250, 0), #fffefa 26%); }
+    html.day [stroke="#1b3058"] { stroke: #dfe5ee; }
+    html.day [data-ring][stroke="#f5dc93"] { stroke: #d4a531; } html.day [data-ring][stroke="#34d399"], html.day #work-ring { stroke: #10b981; }
+    html.day .tw path[fill="#0a1732"] { fill: #c3cfe2; }
+    html.day .emblem-badge { background: linear-gradient(145deg, #14294f, #0b1730); }
+    html.day .bar > span, html.day .hbar > span { background: #7f9ccb; }
+    html.day .bar.is-off > span, html.day .hbar.is-off > span { background: #dde3ec; }
+    html.day .bar.is-now > span, html.day .hbar.is-pick > span { background: linear-gradient(180deg, #d4a531, #a87a14); }
+    html.day .bar.is-pick > span { background: #10b981; }
+    html.day .hbar > b { color: #855a06; }
+    html.day .gap-slot { background: rgba(249, 115, 22, .1); }
+    html.day .loc-spin { border-color: rgba(133, 90, 6, .25); border-top-color: #855a06; }
+    html.day .sheet { color: #0b1630; }
+    html.day .sheet th { color: #2b3e60; } html.day .sheet thead th { border-bottom-color: rgba(11, 22, 48, .14); }
+    html.day .sheet thead th.is-sun { color: #c2410c; } html.day .sheet thead th.is-today { color: #855a06; }
+    html.day .sheet tr > th:first-child { background: #fffefa; color: #0b1630; border-inline-end-color: rgba(184, 146, 46, .4); box-shadow: none; }
+    html.day .sheet td > button, html.day .sheet td > span { background: #f1ede2; } html.day .sheet td u { color: #52637d; }
+    html.day .sheet td i { color: #065f46; background: #d1fae5; border-color: rgba(4, 120, 87, .35); } html.day .sheet td em { color: #92400e; }
+    html.day .sheet .v-full { background: #f3dfa6; border-color: #dcbb63; color: #5c3d02; }
+    html.day .sheet .v-half { background: linear-gradient(135deg, #f3dfa6 50%, #f1ede2 50%); color: #0b1630; }
+    html.day .sheet .v-off { background: #fdecc8; border-color: #ecc77c; }
+    html.day .sheet .v-adj { box-shadow: inset 0 0 0 1.5px #a87a14; } html.day .sheet .v-adj::after { background: #a87a14; }
+    html.day .sheet .tot { color: #855a06; } html.day .sheet .tot.ot { color: #047857; }
+    html.day .sheet.heads td > button, html.day .sheet.heads td > span { background: #ece8df; }
+    html.day .sheet.heads .h1 { background: #dce8fa; } html.day .sheet.heads .h1 b { color: #12336b; }
+    html.day .sheet.heads .h2 { background: #bde3e8; } html.day .sheet.heads .h2 b { color: #0b4a58; }
+    html.day .sheet.heads .h3 { background: #047857; border-color: #047857; } html.day .sheet.heads .h3 b { color: #fff; }
+    html.day .sheet.heads .hsum { color: #855a06 !important; }
+    html.day .heads td.is-pick { background: rgba(212, 165, 49, .16); } html.day .heads td.is-pick > button { box-shadow: inset 0 0 0 1.5px #a87a14; }
+
+    /* ==================== 勾选框 ====================
+       From Uiverse.io by 00Kubi - https://uiverse.io/00Kubi/hot-dragonfly-56
+       MIT License, Copyright (c) 00Kubi (Kubi)
+       Changed for Zenyf: class names start with nc-, the input stays reachable by keyboard and screen reader, the moving
+       border rests while unchecked, and .nc-quiet keeps boxes that are only being drawn from exploding. */
+    .nc { --primary: #00ffaa; --primary-dark: #00cc88; --size: 30px; position: relative; display: block; flex-shrink: 0; width: var(--size); height: var(--size); -webkit-tap-highlight-color: transparent; }
+    html.day .nc { --primary: #00a870; --primary-dark: #008f60; }
+    .nc-row { cursor: pointer; }
+    .nc input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .nc-frame { position: relative; display: block; width: 100%; height: 100%; pointer-events: none; }
+    .nc-box { position: absolute; inset: 0; background: rgba(0, 0, 0, .8); border-radius: 4px; border: 2px solid var(--primary-dark); transition: all .4s ease; }
+    html.day .nc-box { background: #fff; }
+    .nc-hold { position: absolute; inset: 2px; display: flex; align-items: center; justify-content: center; }
+    .nc-check { width: 80%; height: 80%; fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; transform-origin: center; transition: all .4s cubic-bezier(.16, 1, .3, 1); }
+    .nc-glow { position: absolute; inset: -2px; border-radius: 6px; background: var(--primary); opacity: 0; filter: blur(8px); transform: scale(1.2); transition: all .4s ease; }
+    .nc-lines { position: absolute; inset: 0; border-radius: 4px; overflow: hidden; }
+    .nc-lines i { position: absolute; width: 40px; height: 1px; background: var(--primary); opacity: 0; transition: opacity .4s ease; }
+    .nc-lines i:nth-child(1) { top: 0; left: -100%; } .nc-lines i:nth-child(2) { top: -100%; right: 0; width: 1px; height: 40px; }
+    .nc-lines i:nth-child(3) { bottom: 0; right: -100%; } .nc-lines i:nth-child(4) { bottom: -100%; left: 0; width: 1px; height: 40px; }
+    .nc-dots i { position: absolute; width: 4px; height: 4px; background: var(--primary); border-radius: 50%; opacity: 0; top: 50%; left: 50%; box-shadow: 0 0 6px var(--primary); }
+    .nc-rings { position: absolute; inset: -20px; } .nc-rings i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--primary); opacity: 0; transform: scale(0); }
+    .nc-sparks i { position: absolute; top: 50%; left: 50%; width: 20px; height: 1px; background: linear-gradient(90deg, var(--primary), transparent); opacity: 0; }
+    @media (hover: hover) { .nc-row:hover .nc-box { border-color: var(--primary); transform: scale(1.05); } }
+    .nc input:focus-visible ~ .nc-frame .nc-box { box-shadow: 0 0 0 3px rgba(212, 165, 49, .8); }
+    .nc input:checked ~ .nc-frame .nc-box { border-color: var(--primary); background: rgba(0, 255, 170, .1); }
+    .nc input:checked ~ .nc-frame .nc-check { stroke-dashoffset: 0; transform: scale(1.1); }
+    .nc input:checked ~ .nc-frame .nc-glow { opacity: .2; }
+    .nc input:checked ~ .nc-frame .nc-lines i { opacity: 1; }
+    .nc input:checked ~ .nc-frame .nc-lines i:nth-child(1) { animation: ncFlow1 2s linear infinite; } .nc input:checked ~ .nc-frame .nc-lines i:nth-child(2) { animation: ncFlow2 2s linear infinite; }
+    .nc input:checked ~ .nc-frame .nc-lines i:nth-child(3) { animation: ncFlow3 2s linear infinite; } .nc input:checked ~ .nc-frame .nc-lines i:nth-child(4) { animation: ncFlow4 2s linear infinite; }
+    .nc-many .nc input:checked ~ .nc-frame .nc-lines i { animation: none; opacity: 0; }
+    .nc input:checked ~ .nc-frame .nc-dots i { animation: ncBurst .6s ease-out forwards; }
+    .nc input:checked ~ .nc-frame .nc-rings i { animation: ncRing .6s ease-out forwards; }
+    .nc input:checked ~ .nc-frame .nc-sparks i { animation: ncSpark .6s ease-out forwards; }
+    .nc.nc-quiet .nc-dots i, .nc.nc-quiet .nc-rings i, .nc.nc-quiet .nc-sparks i { animation: none !important; }
+    @keyframes ncFlow1 { to { transform: translateX(200%); } } @keyframes ncFlow2 { to { transform: translateY(200%); } }
+    @keyframes ncFlow3 { to { transform: translateX(-200%); } } @keyframes ncFlow4 { to { transform: translateY(-200%); } }
+    @keyframes ncBurst { 0% { transform: translate(-50%, -50%) scale(1); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--x, 20px)), calc(-50% + var(--y, 20px))) scale(0); opacity: 0; } }
+    @keyframes ncRing { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+    @keyframes ncSpark { 0% { transform: rotate(var(--r, 0deg)) translateX(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--r, 0deg)) translateX(30px) scale(0); opacity: 0; } }
+    .nc-rings i:nth-child(2) { animation-delay: .1s !important; } .nc-rings i:nth-child(3) { animation-delay: .2s !important; }
+    .nc-dots i:nth-child(1) { --x: 25px; --y: -25px; } .nc-dots i:nth-child(2) { --x: -25px; --y: -25px; } .nc-dots i:nth-child(3) { --x: 25px; --y: 25px; } .nc-dots i:nth-child(4) { --x: -25px; --y: 25px; } .nc-dots i:nth-child(5) { --x: 35px; --y: 0px; } .nc-dots i:nth-child(6) { --x: -35px; --y: 0px; } .nc-dots i:nth-child(7) { --x: 0px; --y: 35px; } .nc-dots i:nth-child(8) { --x: 0px; --y: -35px; } .nc-dots i:nth-child(9) { --x: 20px; --y: -30px; } .nc-dots i:nth-child(10) { --x: -20px; --y: 30px; } .nc-dots i:nth-child(11) { --x: 30px; --y: 20px; } .nc-dots i:nth-child(12) { --x: -30px; --y: -20px; }
+    .nc-sparks i:nth-child(1) { --r: 0deg; } .nc-sparks i:nth-child(2) { --r: 90deg; } .nc-sparks i:nth-child(3) { --r: 180deg; } .nc-sparks i:nth-child(4) { --r: 270deg; }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1334,6 +1472,7 @@
     for (const [k, v] of Object.entries({"zh": {"locBad": "认不出这个链接。打开 Google Maps，点那个地点，按「分享」，再按「复制链接」", "locSearch": "这是 Google 搜索的链接，不是地图。请打开 Google Maps App，点地点，按「分享」，再按「复制链接」", "locLong": "请长按上面的框，选「贴上」"}, "en": {"locBad": "Link not recognised. In Google Maps: tap the place, Share, Copy link", "locSearch": "This is a Google Search link, not a map. Open the Google Maps app: tap the place, Share, Copy link", "locLong": "Press and hold the box above, then choose Paste"}, "ms": {"locBad": "Pautan tidak dikenali. Dalam Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locSearch": "Ini pautan Carian Google, bukan peta. Buka Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locLong": "Tekan lama kotak di atas, kemudian pilih Tampal"}, "bn": {"locBad": "লিংক চেনা যাচ্ছে না। Google Maps এ জায়গায় চাপুন, শেয়ার, তারপর লিংক কপি", "locSearch": "এটি Google সার্চের লিংক, ম্যাপ নয়। Google Maps এ জায়গায় চাপুন, শেয়ার, লিংক কপি", "locLong": "উপরের ঘরটি চেপে ধরে পেস্ট বাছুন"}, "ur": {"locBad": "لنک پہچانا نہیں گیا۔ Google Maps میں جگہ دبائیں، شیئر، پھر لنک کاپی کریں", "locSearch": "یہ Google سرچ کا لنک ہے، نقشہ نہیں۔ Google Maps میں جگہ دبائیں، شیئر، لنک کاپی", "locLong": "اوپر والے خانے کو دبا کر رکھیں، پھر پیسٹ چنیں"}})) Object.assign(I18N[k], v);
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
+    for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
     // 带队 PM
     for (const [k, v] of Object.entries({
       zh: { ldBy: "带队", ldNone: "选谁带队", ldMine: "我带队的站点", ldOther: "其他站点", ldMe: "我", ldClear: "先不选", ldPick: (c) => `谁带队 ${c}？`, nLeadT: (d) => `由你带队：${d.code}`, nLeadM: (d) => `${d.by} 安排你带 ${d.code}` },
@@ -1642,6 +1781,23 @@
       if (state.raw) buildModel(state.raw);
       renderAll();
     }
+    // ---------- 日 / 夜（开关外观：Uiverse.io, JkHuger） ----------
+    const isDay = () => document.documentElement.classList.contains('day');
+    function modeHTML(px) {
+      return `<label class="dn" style="font-size:${px}px"><span class="dn-wrap"><input class="dn-toggle" type="checkbox" role="switch" value="dark" aria-label="${t().dnMode}" onchange="setMode(this.checked)" ${isDay() ? '' : 'checked'}><span class="dn-icon">${'<span class="dn-part"></span>'.repeat(9)}</span></span></label>`;
+    }
+    let modeBusy = false;
+    function setMode(night) {
+      const root = document.documentElement, swap = () => { root.classList.toggle('day', !night); root.classList.toggle('dark', night); document.querySelector('meta[name=theme-color]').content = night ? '#040711' : '#fbf8f1'; document.querySelectorAll('.dn-toggle').forEach(x => { x.checked = night }) };
+      LS.set('zfMode', night ? 'night' : 'day'); buzz(12);
+      if (modeBusy || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return }
+      modeBusy = true; // night comes in from the left, day goes the other way, like the original switch
+      const f = document.createElement('div'), a = night ? -100 : 100, go = (x, y, d) => f.animate([{ transform: `translateX(${x}%)` }, { transform: `translateX(${y}%)` }], { duration: d, easing: 'ease-in-out', fill: 'forwards' });
+      f.className = 'dn-fill'; f.style.background = night ? 'linear-gradient(180deg, #0e2c5c, #040711)' : 'linear-gradient(180deg, #cfe2fa, #f4f1ea)'; document.body.appendChild(f);
+      const end = () => { f.remove(); modeBusy = false };
+      go(a, 0, 300).onfinish = () => { swap(); requestAnimationFrame(() => { go(0, -a, 300).onfinish = end }) };
+      setTimeout(() => { if (f.isConnected) { if (isDay() === night) swap(); end() } }, 1200); // a phone that was put to sleep half way
+    }
     function langSwitcherHTML(compact = false) {
       const opts = LANGS.map(([code, label]) => ({ code, label }));
       return `
@@ -1740,7 +1896,7 @@
       const isLogin = state.authTab === 'login';
       const head = `
           <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-80"></div>
-          <div class="flex justify-end mb-4">${langSwitcherHTML(true)}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">${modeHTML(10)}${langSwitcherHTML(true)}</div>
           <div class="flex flex-col items-center text-center mb-6">
             <div class="emblem-float emblem-badge w-20 h-20 rounded-3xl flex items-center justify-center mb-3.5">${shieldLogoSVG('w-12 h-12')}</div>
             <h1 class="wordmark text-2xl text-white">${L.brand}</h1>
@@ -2393,17 +2549,29 @@
       for (const c of cand) if (!used.has(c.w.id) && need.get(c.s.id) > 0) { used.add(c.w.id); need.set(c.s.id, need.get(c.s.id) - 1); rows.push(c) }
       smart = { date: state.raw.date, rows, off: new Set() };
       if (!rows.length) { smart = null; showToast(L.zNobody, 'orange'); return }
-      drawSmart(true);
+      drawSmart();
     }
-    function drawSmart(first) {
-      const L = t(), on = smart.rows.filter(r => !smart.off.has(r.w.id));
-      const html = `<div class="${first ? 'sheet-up ' : ''}w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+    // 勾选框（外观：Uiverse.io, 00Kubi）。用在一行里：<label class="nc-row">…${checkHTML(checked, 'code run on change')}</label>
+    const checkHTML = (on, run, label = '') => `<span class="nc nc-quiet"><input type="checkbox" ${on ? 'checked' : ''} aria-label="${label}" onchange="this.parentNode.classList.remove('nc-quiet'); buzz(8); ${run}"><span class="nc-frame"><span class="nc-box"><span class="nc-hold"><svg viewBox="0 0 24 24" class="nc-check"><path d="M3,12.5l7,7L21,5"/></svg></span><span class="nc-glow"></span><span class="nc-lines">${'<i></i>'.repeat(4)}</span></span><span class="nc-dots">${'<i></i>'.repeat(12)}</span><span class="nc-rings">${'<i></i>'.repeat(3)}</span><span class="nc-sparks">${'<i></i>'.repeat(4)}</span></span></span>`;
+    function smartSite(s) { // the head of one site: its building and what is still missing with the present ticks
+      const L = t(), o = siteWins(s), add = smart.rows.filter(r => r.s.id === s.id && !smart.off.has(r.w.id)).length, left = o.need - add;
+      return `${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="font-mono font-extrabold text-base text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div>`;
+    }
+    function drawSmart() {
+      const L = t(), n = smart.rows.length;
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <p class="text-[13px] leading-5 text-slate-300 mt-0.5">${L.zSmartHow}</p>
-        ${state.sites.map(s => { const list = smart.rows.filter(r => r.s.id === s.id); const o = siteWins(s), add = list.filter(r => !smart.off.has(r.w.id)).length, left = o.need - add; if (!o.need) return '';
-          return `<div class="tile p-3 mt-3"><div class="flex items-end gap-3">${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="font-mono font-extrabold text-base text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div></div>
-            ${list.map(r => { const x = smart.off.has(r.w.id); return `<button type="button" onclick="smart.off.${x ? 'delete' : 'add'}('${r.w.id}'); buzz(8); drawSmart()" class="tactile w-full flex items-center gap-3 pt-2.5 text-start ${x ? 'opacity-45' : ''}"><img src="${r.w.avatar}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate ${x ? 'line-through' : ''}">${r.w.name}</span><span class="block text-[12px] ${r.w.available === true ? 'text-slate-300' : 'text-amber-400'}">${r.w.available === true ? (r.why ? L[r.why] : L.zFreeOne) : L.notBooked + (r.why ? ' · ' + L[r.why] : '')}</span></span><span class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold ${x ? 'border-2 border-white/35' : 'bg-gold-300 text-obsidian'}">${x ? '' : '✓'}</span></button>` }).join('')}</div>` }).join('')}
-        <div class="sticky-foot"><button type="button" ${on.length ? '' : 'disabled style="opacity:.45"'} onclick="applySmart(this)" class="tactile btn-gold w-full h-[52px] shrink-0 rounded-2xl text-base font-extrabold">${L.zApply(on.length)}</button></div></div>`;
-      if (first) openModal(html); else { const m = document.getElementById('modal-root'), y = m.firstElementChild ? m.firstElementChild.scrollTop : 0; paint(m, html); m.firstElementChild.scrollTop = y }
+        ${state.sites.map(s => { const list = smart.rows.filter(r => r.s.id === s.id); if (!siteWins(s).need) return '';
+          return `<div class="tile p-3 mt-3"><div id="sm-${s.id}" class="flex items-end gap-3">${smartSite(s)}</div>
+            ${list.map(r => `<label class="nc-row w-full flex items-center gap-3 pt-2.5 text-start"><img src="${r.w.avatar}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${r.w.name}</span><span class="block text-[12px] ${r.w.available === true ? 'text-slate-300' : 'text-amber-400'}">${r.w.available === true ? (r.why ? L[r.why] : L.zFreeOne) : L.notBooked + (r.why ? ' · ' + L[r.why] : '')}</span></span>${checkHTML(true, `tickSmart(this, '${r.w.id}', '${s.id}')`, r.w.name)}</label>`).join('')}</div>` }).join('')}
+        <div class="sticky-foot"><button id="sm-go" type="button" onclick="applySmart(this)" class="tactile btn-gold w-full h-[52px] shrink-0 rounded-2xl text-base font-extrabold">${L.zApply(n)}</button></div></div>`);
+    }
+    function tickSmart(box, uid, sid) { // only this line, its site and the button change; the other boxes stay as they are
+      if (box.checked) smart.off.delete(uid); else smart.off.add(uid);
+      const row = box.closest('label'), n = smart.rows.length - smart.off.size, go = document.getElementById('sm-go');
+      row.style.opacity = box.checked ? '' : '.55'; row.querySelector('.nm').style.textDecoration = box.checked ? '' : 'line-through';
+      document.getElementById('sm-' + sid).innerHTML = smartSite(getSite(sid));
+      go.innerHTML = t().zApply(n); go.disabled = !n; go.style.opacity = n ? '' : '.45';
     }
     async function applySmart(btn) {
       if (!smart || smart.busy || state.busy) return;
@@ -2416,7 +2584,7 @@
     function passHTML(w, role) {
       const L = t(), tm = getTeam(w.teamId), u = state.raw.users.find(x => x.id === w.id) || state.raw.me, cell = (a, b) => `<span class="min-w-0"><span class="block text-[11px] text-slate-300">${a}</span><span dir="auto" class="nm block text-[13px] font-bold text-white truncate">${b}</span></span>`;
       let line = ''; ['ZEN', 'KUL', 'CYB', 'JHB', 'PNG'].forEach(c => line += tower(c + w.id, Array(10).fill('on'), { w: 68, cls: 'shrink-0' }));
-      return `<div class="holo-wrap"><div class="holo p-4"><div class="line flex items-end justify-center overflow-hidden">${line}</div><div class="sheen"></div>
+      return `<div class="holo-wrap kd"><div class="holo p-4"><div class="line flex items-end justify-center overflow-hidden">${line}</div><div class="sheen"></div>
         <div class="relative flex items-center justify-between"><span class="wordmark text-base text-gold-200">${L.brand}</span><span class="px-2.5 py-1 rounded-full bg-gold-300 text-obsidian text-[12px] font-extrabold">${role}</span></div>
         <div class="relative flex items-center gap-3.5 mt-3"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
           <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="font-mono text-sm text-gold-200">${w.acc}</div></div></div>
@@ -2832,7 +3000,7 @@
           <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
             <span class="font-mono font-bold text-gold-200 truncate min-w-0">${esc(s.code) || '—'}</span>${s.extra ? `<span class="shrink-0 px-1.5 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-400 text-[11px] font-bold">${L.ckExtra}</span>` : ''}
             <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
-            ${s.out ? `<span class="shrink-0 w-12 text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
+            ${s.out ? `<span class="shrink-0 min-w-[48px] whitespace-nowrap text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
     }
     async function clockIn(extra = {}) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
     function clockOut(sure) {
@@ -2861,7 +3029,7 @@
     }
     function pickShift(el) {
       shiftPick = el.dataset.site; buzz(8);
-      document.querySelectorAll('.shift-opt').forEach(b => { b.style.borderColor = b === el ? '#f5dc93' : ''; b.style.background = b === el ? 'rgba(212,165,49,.25)' : '' });
+      document.querySelectorAll('.shift-opt').forEach(b => { b.style.borderColor = b === el ? '#d4a531' : ''; b.style.background = b === el ? 'rgba(212,165,49,.25)' : '' });
       const p = document.getElementById('shift-place'), g = document.getElementById('shift-go');
       p.classList.toggle('hidden', shiftPick !== ''); if (shiftPick === '') p.focus();
       g.disabled = false; g.style.opacity = '';
@@ -3044,7 +3212,7 @@
           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
-            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalPayroll}</div><div class="text-base sm:text-2xl leading-7 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter"><span class="text-[11px] sm:text-sm font-sans font-semibold">${L.currency}</span> ${money(pay)}</div></div>
+            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalPayroll}</div><div class="text-[15px] sm:text-2xl leading-5 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter"><span class="block sm:inline text-[11px] sm:text-sm leading-3 font-sans font-semibold">${L.currency} </span>${money(pay)}</div></div>
           </div>
           <div class="${heads ? 'hidden' : 'flex'} flex-wrap gap-2">
             <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
@@ -3160,7 +3328,7 @@
             i => w.by[i] ? `<button type="button" onclick="openWho('${w.r.id}', ${i})" class="h2"><b dir="auto">${siteLabel(w.by[i][0])}</b>${w.by[i].length > 1 ? `<i>+${w.by[i].length - 1}</i>` : ''}</button>` : '<span><u>·</u></span>', w.n, ` data-who="${w.r.id}"${whoHit(w.r) ? '' : ' hidden'}`)).join('')
         : h.sites.map(s => line(`<span dir="auto" class="nm block font-mono font-bold truncate">${siteLabel(s.code)}</span>`,
             i => { const c = s.by[i] ? s.by[i].length : 0; return c ? `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${i})" class="${c > 5 ? 'h3' : c > 2 ? 'h2' : 'h1'}"><b>${c}</b></button>` : '<span><u>·</u></span>' }, s.sum)).join('')
-          + line(`<span class="block font-bold text-gold-200">${L.hAll}</span>`, i => `<button type="button" onclick="pickHead(${i})"><b style="color:#f5dc93">${h.days[i].size || '·'}</b></button>`, h.sum);
+          + line(`<span class="block font-bold text-gold-200">${L.hAll}</span>`, i => `<button type="button" onclick="pickHead(${i})"><b class="hsum" style="color:#f5dc93">${h.days[i].size || '·'}</b></button>`, h.sum);
       return `<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet heads ${by ? 'by-who' : ''}"><thead><tr><th scope="col">${by ? L.roleWorker : L.hSite}</th>${head}<th class="tot">${by ? L.dayUnit : L.hTimes}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
     }
     const sheetTop = (title, sub, pic = '') => `<div class="flex items-center gap-3">${pic}<div class="min-w-0 flex-1"><h3 dir="auto" class="nm text-lg font-extrabold text-white truncate">${title}</h3><div class="text-[13px] text-slate-300">${sub}</div></div><button type="button" onclick="closeModal()" aria-label="${t().btnCancel}" class="tactile w-10 h-10 shrink-0 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>`;
@@ -3593,6 +3761,10 @@
       return `
         <div class="max-w-md mx-auto space-y-4 animate-pop">
           ${wSelf ? passHTML(wSelf, roleName) : ''}
+
+          <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-slate-200">${L.dnMode}</span>${modeHTML(13)}
+          </div>
 
           <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-200">${L.langSetting}</span>
