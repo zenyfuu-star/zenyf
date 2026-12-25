@@ -35,7 +35,7 @@ Features added 2026-12-24:
 - Who may see a tab: `TABS` / `homeTab()` in the page; on the server `seesPay()` = boss + hr, `staff` = boss + manager. Write checks as a list of who MAY do it, never "not a worker".
 - Headcount (`headData()`, `headsHTML()`; HR tab `heads`, third segment on the boss's payroll page) is counted from the same `/api/month` data as the wages, so both always agree.
 - `z3_sites.lead` = the PM or boss who leads the site (action editSite with `lead`; only a manager or boss can be chosen; the person is told).
-- Dock order (owner's rule): the most used button sits in the exact centre (`.is-main`): dispatch for boss/manager, clock-in for workers. So the number of tabs must stay odd: boss 5, manager 3, hr 3 (headcount in the centre), worker 3 (alerts open from the bell at the top).
+- Dock order (owner's rule): the most used button sits in the exact centre (`.is-main`): dispatch for boss/manager, clock-in for workers. So the number of tabs must stay odd: 3 for everyone (`TABS`). Personal things (staff pass, language, alerts, settings, sign-out) live in the drawer behind the logo, there is no "Me" tab (owner, 2026-12-25).
 - Bottom dock: the gold pill is dragged with the finger (`dock*` functions, spring in JS). Pop-ups: put them in `openModal`; it keeps them inside the visible screen. Use class `sheet-up` for bottom sheets.
 - Roster import from WhatsApp text (`parseRoster` / `matchRoster` in the page, `roster` action). It must keep reading Zenyf's own export.
 - Passkeys (`/api/pk/*`, tables z3_creds, z3_chal). Resetting a PIN or deactivating also deletes them.
@@ -43,7 +43,7 @@ Features added 2026-12-24:
 - Design rules from Gemini's review: brand is ZENYF in every language; no text smaller than 11px; no text darker than slate-400; gold text is #f5dc93.
 - Layout check: 360 px and 390 px wide, all 5 languages, every tab, no sideways overflow.
 Zenyf 4 (2026-12-25, look by Gemini, section 9b of index.html):
-- Sky: `#sky[data-t]` (dawn/day/dusk/night) by Malaysian hour, `setSky()`. `tower(code, wins, {w,k,cls})` draws a site as a building: one window = one person (in / done / on / me / bad / need / ''); the shape comes from the site code. Shared gradients live in the hidden <svg> at the top of <body>.
+- Sky: day mode = `#sky[data-t]` (dawn/day/dusk/night) by Malaysian hour, `setSky()`; night mode = rising stars on 3 canvases (`drawStars()`, paused when idle, in pop-ups and on slow phones). `tower(code, wins, {w,k,cls})` draws a site as a building: one window = one person (in / done / on / me / bad / need / ''); the shape comes from the site code. Shared gradients live in the hidden <svg> at the top of <body>.
 - `boardHTML()` = the day at a glance on top of the dispatch page, from `dayBoard()`; `live` in /api/state = clock-ins of the chosen day (staff only, not for future days). `openLive()` = list of people with call / WhatsApp buttons. "Late" only when the site time can be read, 10 minutes after it.
 - Smart plan: `openSmart()` reads `GET /api/habits`, scores (booked > last site > often > same team), nothing is saved before `applySmart()` -> action `fill`, which only places people who are still free.
 - `mine` in /api/state = the worker's own wage terms and `earned`, same sum as the payroll page. While clocked in the page shows an estimate (hours / normal hours); afterwards the server's figure.
@@ -51,6 +51,7 @@ Zenyf 4 (2026-12-25, look by Gemini, section 9b of index.html):
 - Test: `node --no-warnings test/plan_test.mjs <SETUPCODE> <db file>` on a fresh database.
 - Day / night: class `day` or `dark` on <html> (localStorage `zfMode`, default night, set in <head> before the first paint). Plain colour classes get their day value automatically in tools/css.mjs (`TEXT`, `DARK`, `dayColour`); parts with their own CSS are listed under "日间模式" in the page. A new dark hex background must be added to `DARK`. `.kd` = stays dark in both (staff pass). Text needs 4.5:1 in both modes.
 - Uiverse elements (keep their credit comments, MIT): day/night switch `.dn` (`modeHTML(px)`, `setMode()`), top bar buttons `.tb` (`data-tb`; `tbPlay()` replays the hover effect on a tap, also after the bar was redrawn), login / sign-up form `.au` (`renderAuthGate()`, colours are variables with a day version), checkbox `.nc` (`checkHTML(on, run, label)` inside `<label class="nc-row">`). Every checkbox in the app must use `checkHTML` (owner's rule, 2026-12-25). Update lines in place after a tick; redrawing them would lose the burst.
+- Top bar: logo (`.logo-key`, opens the drawer: `openMenu()`, `menuHTML()`, pages main / lang / set) + date strip (`daysHTML()`, `setDay()`; finger left = day before, right = next day, owner's wording; always left-to-right). Pages without a date show their name instead. Call `drawMenu()` when something in the drawer changes.
 - Test for HR and site leads: `node --no-warnings test/hr_test.mjs <SETUPCODE> <db file>` on a fresh database.
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.

@@ -368,13 +368,6 @@
     #sky .day { background: linear-gradient(180deg, #0e2c5c 0%, #143c74 35%, #0b1936 72%, #040711 100%); }
     #sky .dusk { background: linear-gradient(180deg, #1a1438 0%, #5a2542 34%, #74402a 60%, #040711 100%); }
     #sky .night { background: linear-gradient(180deg, #070f26 0%, #0a1738 45%, #040711 100%); }
-    #sky b { position: absolute; left: 0; right: 0; top: 0; height: 46%; opacity: 0; background-repeat: no-repeat; }
-    #sky[data-t=night] b { opacity: .8; }
-    #sky .s1 { background-image: radial-gradient(circle at 8% 22%, #f5dc93 1px, transparent 1.8px), radial-gradient(circle at 27% 64%, #fff 1px, transparent 1.6px), radial-gradient(circle at 46% 12%, #f5dc93 1px, transparent 1.8px), radial-gradient(circle at 63% 48%, #fff .9px, transparent 1.5px), radial-gradient(circle at 82% 26%, #f5dc93 1.2px, transparent 2px), radial-gradient(circle at 93% 71%, #fff 1px, transparent 1.6px); }
-    #sky .s2 { background-image: radial-gradient(circle at 15% 47%, #fff 1px, transparent 1.6px), radial-gradient(circle at 36% 31%, #f5dc93 1px, transparent 1.8px), radial-gradient(circle at 54% 79%, #fff .9px, transparent 1.5px), radial-gradient(circle at 72% 9%, #f5dc93 1.1px, transparent 1.9px), radial-gradient(circle at 88% 53%, #fff 1px, transparent 1.6px); }
-    @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
-    #sky[data-t=night] .s1 { animation: twinkle 4.5s ease-in-out infinite; }
-    #sky[data-t=night] .s2 { animation: twinkle 3.4s ease-in-out -1.7s infinite; }
 
     .tw { display: block; overflow: visible; }
     .tw .w { transform-box: fill-box; transform-origin: center; }
@@ -430,7 +423,7 @@
        From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/old-falcon-20
        MIT License, Copyright (c) JkHuger (JkHuger)
        Changed for Zenyf: class names start with dn-, sizes come from font-size, and the full-screen "difference" layer
-       became the .dn-fill sweep, because inverting the page would turn faces into negatives. */
+       is gone: inverting the page would turn faces into negatives, and the owner wants the change at once. */
     .dn { --dur: .3s; --ring: rgba(212, 165, 49, 0); display: inline-flex; align-items: center; direction: ltr; font-size: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .dn-icon { transition: .3s; }
     .dn-icon, .dn-toggle { z-index: 1; }
@@ -464,7 +457,6 @@
     .dn-toggle:checked ~ .dn-icon .dn-part:nth-child(9) { transform: rotate(360deg) translateY(.8em); }
     .dn-toggle:focus { outline: transparent; }
     .dn-toggle:focus-visible { --ring: #d4a531; }
-    .dn-fill { position: fixed; inset: 0; z-index: 95; pointer-events: none; transform: translateX(-100%); }
 
     /* ==================== 日间模式（配色：Gemini，2026-12-25） ====================
        The plain colour classes are translated in tools/css.mjs; here are the parts drawn by hand.
@@ -476,7 +468,6 @@
     html.day #sky .day { background: linear-gradient(180deg, #cfe2fa 0%, #e6f0fc 45%, #f4f1ea 100%); }
     html.day #sky .dusk { background: linear-gradient(180deg, #ebd0de 0%, #f7dfca 45%, #f4f1ea 100%); }
     html.day #sky .night { background: linear-gradient(180deg, #cfd7e8 0%, #e4e9f3 45%, #f4f1ea 100%); }
-    html.day #sky b { display: none; }
     html.day .glass-card { background: #fffefa; border-color: rgba(200, 162, 75, .45); box-shadow: 0 8px 24px -10px rgba(11, 22, 48, .2); }
     html.day .glass-card::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 165, 49, .1), transparent 62%); }
     html.day .glass-island { background: #fbf8f1; border-color: rgba(184, 146, 46, .55); box-shadow: 0 12px 28px -14px rgba(11, 22, 48, .4); }
@@ -608,6 +599,52 @@
     .au-face { display: flex; width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; border: 2px dashed var(--hot); align-items: center; justify-content: center; overflow: hidden; cursor: pointer; color: var(--fg); }
     .au-face:active { transform: scale(.96); }
 
+    /* ==================== 顶栏、日期条、菜单抽屉（规格：Gemini，2026-12-25） ==================== */
+    #top-bar { height: 60px; padding: 0 6px; border-radius: 20px; }
+    .logo-key { position: relative; flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #1a3060, #0b1730); border: 1px solid rgba(212, 165, 49, .75); box-shadow: 0 0 14px rgba(212, 165, 49, .35), inset 0 1px 0 rgba(255, 255, 255, .2); transition: transform .2s var(--spring); }
+    .logo-key:active { transform: scale(.92); }
+    .logo-key.is-new::after { content: ''; position: absolute; inset: -1px; border-radius: 15px; border: 2px solid #f5dc93; animation: insRing 1.6s 6 var(--ease); }
+    .logo-dot { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #0b1428; }
+    html.day .logo-dot { box-shadow: 0 0 0 2px #fbf8f1; }
+    #days { position: relative; flex: 1 1 0; min-width: 0; height: 48px; padding: 3px; border-radius: 15px; background: rgba(8, 16, 34, .9); overflow: hidden; direction: ltr; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+    html.day #days { background: #ece6d8; }
+    .days-row { position: relative; height: 42px; display: flex; will-change: transform; }
+    .days-pill { position: absolute; top: 0; bottom: 0; left: 40%; width: 20%; padding: 0 1px; will-change: transform; } .days-pill::before { content: ''; display: block; height: 100%; border-radius: 12px; background: linear-gradient(135deg, #f5dc93, #d4a531); box-shadow: 0 4px 12px rgba(212, 165, 49, .33); transition: transform .2s var(--spring); }
+    #days.is-drag .days-pill::before { transform: scale(1.06); }
+    .day-cell { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e2e8f0; border-radius: 12px; pointer-events: none; }
+    .day-cell small { font-size: 11px; line-height: 14px; color: #94a3b8; max-width: 100%; overflow: hidden; white-space: nowrap; } .day-cell b { font: 700 15px/18px 'JetBrains Mono', monospace; }
+    .day-cell i { position: absolute; bottom: 1px; width: 4px; height: 4px; border-radius: 50%; background: #d4a531; }
+    .day-cell.is-on, .day-cell.is-on small { color: #040711; } .day-cell.is-on small { font-weight: 700; } .day-cell.is-on i { background: #040711; }
+    html.day .day-cell { color: #0b1630; } html.day .day-cell small { color: #4b5d7a; } html.day .day-cell.is-on small { color: #0b1630; }
+    #menu { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s .28s; }
+    #menu.is-open { visibility: visible; transition: none; }
+    .mn-dim { position: absolute; inset: 0; background: rgba(2, 6, 18, .7); opacity: 0; transition: opacity .28s var(--ease); } html.day .mn-dim { background: rgba(11, 22, 48, .45); }
+    #menu.is-open .mn-dim { opacity: 1; }
+    .mn-panel { position: absolute; top: 0; bottom: 0; left: 0; width: min(86vw, 330px); display: flex; flex-direction: column; overflow: hidden; background: #070f21; border-inline-end: 1px solid rgba(212, 165, 49, .4); border-start-end-radius: 28px; border-end-end-radius: 28px; transform: translateX(-104%); transition: transform .28s var(--ease); touch-action: pan-y; }
+    [dir=rtl] .mn-panel { left: auto; right: 0; transform: translateX(104%); }
+    html.day .mn-panel { background: #fbf8f1; }
+    #menu.is-open .mn-panel { transform: none; box-shadow: 0 0 60px rgba(0, 0, 0, .5); }
+    .mn-page { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--sat) + 16px) 14px calc(var(--sab) + 18px); display: flex; flex-direction: column; gap: 4px; scrollbar-width: none; } .mn-page::-webkit-scrollbar { display: none; }
+    .mn-row { width: 100%; min-height: 56px; flex-shrink: 0; padding: 0 8px; border-radius: 16px; display: flex; align-items: center; gap: 14px; text-align: start; font-size: 16px; font-weight: 700; color: #f8fafc; transition: background-color .15s; } html.day .mn-row { color: #0b1630; }
+    .mn-page, .mn-page * { touch-action: pan-y; }
+    .mn-row:active { background: rgba(212, 165, 49, .14); }
+    .mn-row .tb { pointer-events: none; }
+    .tb-gear { --c: #b8860b; }
+    body.menu-open { overflow: hidden; }
+    html.swap *:not(.dn *), html.swap *:not(.dn *)::before, html.swap *:not(.dn *)::after { transition: none !important; }
+
+    /* 夜间的星空背景
+       From Uiverse.io by jaykdoe - https://uiverse.io/jaykdoe/tasty-dragon-12
+       MIT License, Copyright (c) jaykdoe
+       Changed for Zenyf: the same three depths of rising stars at the same density and speed, but drawn on three small canvases
+       instead of 2000 box-shadows (those would need hundreds of MB on a phone); they rest when nobody touches the screen. */
+    #sky { background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%); overflow: hidden; }
+    html:not(.day) #sky i, html.day #sky canvas { display: none; }
+    #sky canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; animation: stRise 25s linear infinite; }
+    #sky canvas:nth-of-type(2) { animation-duration: 50s; } #sky canvas:nth-of-type(3) { animation-duration: 75s; }
+    @keyframes stRise { to { transform: translateY(-1000px); } }
+    body.st-rest #sky canvas, body.modal-open #sky canvas, body.menu-open #sky canvas { animation-play-state: paused; }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -616,7 +653,7 @@
 </head>
 <body class="luxury-canvas font-sans antialiased selection:bg-gold-500/30 selection:text-gold-200">
   <!-- 会随时间变色的天空，和所有大楼共用的颜色 -->
-  <div id="sky" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="dusk"></i><i class="night"></i><b class="s1"></b><b class="s2"></b></div>
+  <div id="sky" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="dusk"></i><i class="night"></i><canvas></canvas><canvas></canvas><canvas></canvas></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="twBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23427c"/><stop offset=".55" stop-color="#132a55"/><stop offset="1" stop-color="#0a1730"/></linearGradient>
     <linearGradient id="twBase" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7112"/><stop offset=".5" stop-color="#f5dc93"/><stop offset="1" stop-color="#9c7112"/></linearGradient>
@@ -637,7 +674,7 @@
     <div id="status-strip"></div>
     <!-- 顶部悬浮磨砂胶囊导航栏 -->
     <header class="sticky z-40 w-[calc(100%-16px)] max-w-[920px] mx-auto">
-      <div id="top-bar" class="glass-island rounded-full px-3 sm:px-4 h-14 flex items-center justify-between gap-2"></div>
+      <div id="top-bar" class="glass-island flex items-center gap-2"></div>
     </header>
 
     <!-- 居中 920px 主内容画布 -->
@@ -648,6 +685,9 @@
       <div id="bottom-dock" class="glass-island rounded-[24px] p-[5px]"></div>
     </nav>
   </div>
+
+  <!-- 菜单抽屉 -->
+  <div id="menu" role="dialog" aria-modal="true" aria-hidden="true"><div class="mn-dim"></div><aside class="mn-panel"><div class="mn-page"></div></aside></div>
 
   <!-- 通用弹窗容器 -->
   <div id="modal-root" class="fixed inset-x-0 z-[65] hidden items-center justify-center bg-black/80"></div>
@@ -1518,6 +1558,7 @@
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
     for (const [k, v] of Object.entries({"zh": {"auForgot": "忘记密码？", "auForgotM": "请老板在「团队」里点你的头像，帮你设一个新密码。", "auNo": "还没有账号？", "auYes": "已经有账号？"}, "en": {"auForgot": "Forgot PIN?", "auForgotM": "Ask your boss to open Crew, tap your photo and set a new PIN for you.", "auNo": "Don't have an account?", "auYes": "Already have an account?"}, "ms": {"auForgot": "Lupa PIN?", "auForgotM": "Minta bos buka Pasukan, ketik foto anda dan tetapkan PIN baharu.", "auNo": "Belum ada akaun?", "auYes": "Sudah ada akaun?"}, "bn": {"auForgot": "পিন ভুলে গেছেন?", "auForgotM": "বসকে বলুন: দলের পাতায় আপনার ছবিতে চাপ দিয়ে নতুন পিন দিতে।", "auNo": "অ্যাকাউন্ট নেই?", "auYes": "অ্যাকাউন্ট আছে?"}, "ur": {"auForgot": "پن بھول گئے؟", "auForgotM": "باس سے کہیں کہ ٹیم میں آپ کی تصویر دبا کر نیا پن لگا دیں۔", "auNo": "اکاؤنٹ نہیں ہے؟", "auYes": "پہلے سے اکاؤنٹ ہے؟"}})) Object.assign(I18N[k], v);
+    for (const [k, v] of Object.entries({"zh": {"mnMenu": "菜单", "mnSet": "设置", "mnWa": "WhatsApp 排班文字"}, "en": {"mnMenu": "Menu", "mnSet": "Settings", "mnWa": "WhatsApp roster text"}, "ms": {"mnMenu": "Menu", "mnSet": "Tetapan", "mnWa": "Teks jadual WhatsApp"}, "bn": {"mnMenu": "মেনু", "mnSet": "সেটিংস", "mnWa": "WhatsApp তালিকা"}, "ur": {"mnMenu": "مینو", "mnSet": "ترتیبات", "mnWa": "WhatsApp فہرست"}})) Object.assign(I18N[k], v);
     // 带队 PM
     for (const [k, v] of Object.entries({
       zh: { ldBy: "带队", ldNone: "选谁带队", ldMine: "我带队的站点", ldOther: "其他站点", ldMe: "我", ldClear: "先不选", ldPick: (c) => `谁带队 ${c}？`, nLeadT: (d) => `由你带队：${d.code}`, nLeadM: (d) => `${d.by} 安排你带 ${d.code}` },
@@ -1538,7 +1579,7 @@
 
     const t = () => I18N[state.lang] || I18N.zh;
     const roleOf = (r) => { const L = t(); return { boss: L.roleBoss, manager: L.roleManager, hr: L.roleHr }[r] || L.roleWorker };
-    const TABS = { boss: ['wall', 'alerts', 'dispatch', 'payroll', 'profile'], manager: ['wall', 'dispatch', 'profile'], hr: ['payroll', 'heads', 'profile'], worker: ['payroll', 'dispatch', 'profile'] }; // the middle one is the most used
+    const TABS = { boss: ['wall', 'dispatch', 'payroll'], manager: ['wall', 'dispatch', 'alerts'], hr: ['payroll', 'heads', 'alerts'], worker: ['payroll', 'dispatch', 'alerts'] }; // the middle one is the most used; everything personal is in the menu behind the logo
     const tabsOf = (r) => TABS[r] || TABS.worker, homeTab = (r) => r === 'hr' ? 'heads' : 'dispatch';
     const loc = (obj) => (typeof obj === 'string' ? obj : (obj[state.lang] || obj.en || obj.zh));
 
@@ -1747,6 +1788,7 @@
       if (dragState) return;
       if (!state.isLoggedIn) return renderAll();
       if (!changed) return;
+      if (menu.open) drawMenu();
       renderTopBar();
       renderBottomDock();
       renderMain();
@@ -1825,23 +1867,19 @@
       applyLang();
       if (state.raw) buildModel(state.raw);
       renderAll();
+      if (menu.open) drawMenu();
     }
     // ---------- 日 / 夜（开关外观：Uiverse.io, JkHuger） ----------
     const isDay = () => document.documentElement.classList.contains('day');
     function modeHTML(px) {
       return `<label class="dn" style="font-size:${px}px"><span class="dn-wrap"><input class="dn-toggle" type="checkbox" role="switch" value="dark" aria-label="${t().dnMode}" onchange="setMode(this.checked)" ${isDay() ? '' : 'checked'}><span class="dn-icon">${'<span class="dn-part"></span>'.repeat(9)}</span></span></label>`;
     }
-    let modeBusy = false;
-    function setMode(night) {
-      const root = document.documentElement, swap = () => { root.classList.toggle('day', !night); root.classList.toggle('dark', night); document.querySelector('meta[name=theme-color]').content = night ? '#040711' : '#fbf8f1'; document.querySelectorAll('.dn-toggle').forEach(x => { x.checked = night }) };
+    function setMode(night) { // at once: no fades anywhere except in the switch itself
+      const root = document.documentElement;
+      root.classList.add('swap'); root.classList.toggle('day', !night); root.classList.toggle('dark', night);
+      document.querySelector('meta[name=theme-color]').content = night ? '#090a0f' : '#fbf8f1'; document.querySelectorAll('.dn-toggle').forEach(x => { x.checked = night });
       LS.set('zfMode', night ? 'night' : 'day'); buzz(12);
-      if (modeBusy || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { swap(); return }
-      modeBusy = true; // night comes in from the left, day goes the other way, like the original switch
-      const f = document.createElement('div'), a = night ? -100 : 100, go = (x, y, d) => f.animate([{ transform: `translateX(${x}%)` }, { transform: `translateX(${y}%)` }], { duration: d, easing: 'ease-in-out', fill: 'forwards' });
-      f.className = 'dn-fill'; f.style.background = night ? 'linear-gradient(180deg, #0e2c5c, #040711)' : 'linear-gradient(180deg, #cfe2fa, #f4f1ea)'; document.body.appendChild(f);
-      const end = () => { f.remove(); modeBusy = false };
-      go(a, 0, 300).onfinish = () => { swap(); requestAnimationFrame(() => { go(0, -a, 300).onfinish = end }) };
-      setTimeout(() => { if (f.isConnected) { if (isDay() === night) swap(); end() } }, 1200); // a phone that was put to sleep half way
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('swap')));
     }
     function langSwitcherHTML(compact = false) {
       const opts = LANGS.map(([code, label]) => ({ code, label }));
@@ -1856,13 +1894,6 @@
       `;
     }
 
-    function openLangModal() {
-      openModal(`
-        <div class="w-full max-w-xs glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
-          <h3 class="text-base font-bold text-white mb-3.5">${t().langPick}</h3>
-          <div class="space-y-2">${LANGS.map(([c, l]) => `<button type="button" onclick="closeModal(); setLang('${c}')" class="tactile w-full py-3 rounded-2xl text-sm font-bold border ${state.lang === c ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-200'}">${l}</button>`).join('')}</div>
-        </div>`);
-    }
 
     function showToast(message, type = 'gold', action) {
       const root = document.getElementById('toast-root');
@@ -1893,7 +1924,7 @@
     let zeniTimer = null;
     function showZeni(text) {
       const el = document.getElementById('zeni-companion');
-      document.getElementById('zeni-msg').textContent = text;
+      document.getElementById('zeni-msg').textContent = unesc(String(text)); // names arrive escaped
       el.classList.remove('zeni-hidden');
       el.classList.add('zeni-visible');
       clearTimeout(zeniTimer);
@@ -2080,6 +2111,7 @@
       }
     }
     async function signOut() {
+      closeMenu();
       try { await api('/api/logout', {}) } catch (_) {}
       state.isLoggedIn = false;
       state.user = null;
@@ -2104,68 +2136,103 @@
     }
 
     let shiftTimer = null;
-    function shiftDate(delta) {
-      const next = Math.max(DAY_MIN, Math.min(DAY_MAX, state.dateOffset + delta));
-      if (next === state.dateOffset) return;
-      state.dateOffset = next;
-      renderTopBar();
-      clearTimeout(shiftTimer);
-      shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 180);
-    }
+    const shiftDate = (delta) => setDay(state.dateOffset + delta);
 
-    const tbTap = { k: '', at: 0 };
-    function tbPlay(k) { const b = document.querySelector(`#top-bar [data-tb="${k}"]`); if (!b) return; b.classList.remove('is-tap'); void b.offsetWidth; b.classList.add('is-tap'); setTimeout(() => b.classList.remove('is-tap'), 450) }
-    document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.tb'); if (!b) return; tbTap.k = b.dataset.tb; tbTap.at = Date.now(); buzz(8); tbPlay(tbTap.k) }, { passive: true });
+    const tbPlay = (b) => { if (!b) return; b.classList.remove('is-tap'); void b.offsetWidth; b.classList.add('is-tap'); setTimeout(() => b.classList.remove('is-tap'), 450) };
+    document.addEventListener('pointerdown', (e) => { const r = e.target.closest && e.target.closest('.tb, .mn-row'); const b = r && (r.classList.contains('tb') ? r : r.querySelector('.tb')); if (b) { buzz(8); tbPlay(b) } }, { passive: true });
+    const unreadN = () => state.notifications.filter(n => n.role === state.user.role && !n.read).length;
+    const dayWord = (o) => { const L = t(); return o === 0 ? L.today : o === 1 ? L.tomorrow : o === 2 ? L.dayAfter : new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long', timeZone: 'UTC' }).format(new Date(addDays(state.today, o) + 'T00:00:00Z')) };
+    function daysHTML() {
+      const wk = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short', timeZone: 'UTC' });
+      return `<div id="days" role="slider" tabindex="0" aria-label="${t().hSite ? dateLabelStr() : ''}" aria-valuenow="${state.dateOffset}" aria-valuetext="${dateLabelStr()}"><div class="days-row"><div class="days-pill"></div>${[-2, -1, 0, 1, 2].map(k => { const o = state.dateOffset + k, d = addDays(state.today, o), out = o < DAY_MIN || o > DAY_MAX; return `<span class="day-cell ${k ? '' : 'is-on'}" ${out ? 'style="opacity:.25"' : ''}><small>${wk.format(new Date(d + 'T00:00:00Z'))}</small><b>${+d.slice(8)}</b>${o === 0 ? '<i></i>' : ''}</span>` }).join('')}</div></div>`;
+    }
     function renderTopBar() {
-      const L = t();
-      const roleName = roleOf(state.user.role);
-      const unread = state.notifications.filter(n => n.role === state.user.role && !n.read).length;
-
-      document.getElementById('top-bar').innerHTML = `
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div class="emblem-badge w-9 h-9 rounded-full flex items-center justify-center shrink-0">
-            ${shieldLogoSVG('w-5 h-5')}
-          </div>
-          <div class="leading-tight hidden sm:block">
-            <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
-              <span class="wordmark">${L.brand}</span>
-              <span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[11px] font-semibold">${roleName}</span>
-            </div>
-            <div class="text-[11px] text-slate-300">${loc(state.user.name)}</div>
-          </div>
-        </div>
-
-        ${state.user.role === 'hr' ? `<div class="min-w-0 flex items-center gap-1.5 text-sm font-bold text-white sm:hidden"><span dir="auto" class="min-w-0 truncate">${loc(state.user.name)}</span><span class="shrink-0 px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[12px]">${roleName}</span></div>` : `
-        <div class="flex items-center bg-black/45 rounded-full border border-white/10 px-1 py-0.5">
-          <button type="button" onclick="shiftDate(-1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white">
-            <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <span class="px-1 sm:px-2 min-w-[58px] text-center text-[12px] sm:text-xs font-semibold text-slate-100 whitespace-nowrap leading-tight">${dateLabelStr().split(' · ').map((x, i) => `<span class="block sm:inline ${i ? 'font-mono text-gold-200' : ''}">${i ? `<span class="hidden sm:inline text-slate-300"> · </span>` : ''}${x}</span>`).join('')}</span>
-          <button type="button" onclick="shiftDate(1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white">
-            <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>`}
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-tb="lang" onclick="openLangModal()" aria-label="${L.langSetting}" class="tb tb-two"><span class="tb-ic">${LANGS.find(x => x[0] === state.lang)[2]}</span></button>
-
-          ${state.user.role === 'boss' || state.user.role === 'manager' ? `
-            <button type="button" data-tb="wa" onclick="openWhatsAppModal()" class="tb tb-four" title="${L.waTitle}" aria-label="${L.waTitle}">
-              <svg class="tb-ic" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.342 5.012L2 22l5.125-1.344A9.97 9.97 0 0012.031 22C17.558 22 22.06 17.515 22.06 12S17.558 2 12.031 2zm0 18.234a8.21 8.21 0 01-4.188-1.147l-.3-.178-3.042.798.812-2.964-.196-.312A8.194 8.194 0 013.805 12c0-4.53 3.69-8.216 8.226-8.216 4.535 0 8.225 3.686 8.225 8.216 0 4.53-3.69 8.234-8.225 8.234zm4.513-6.16c-.247-.124-1.464-.722-1.69-.805-.227-.082-.392-.124-.557.124-.165.247-.64.805-.784.97-.145.165-.29.186-.537.062-.247-.124-1.044-.385-1.99-1.228-.735-.655-1.232-1.465-1.376-1.712-.145-.247-.015-.381.108-.504.111-.111.247-.29.371-.434.124-.144.165-.247.247-.412.083-.165.041-.31-.02-.434-.062-.124-.557-1.342-.764-1.838-.201-.482-.406-.417-.557-.425-.144-.007-.31-.009-.474-.009-.165 0-.433.062-.66.31-.227.247-.866.846-.866 2.064s.887 2.395 1.01 2.56c.124.165 1.746 2.665 4.23 3.738.59.255 1.052.408 1.411.522.593.188 1.132.162 1.559.098.475-.071 1.464-.598 1.67-1.176.207-.578.207-1.073.145-1.176-.062-.103-.227-.165-.474-.289z"/>
-              </svg>
-            </button>
-          ` : ''}
-
-          <span class="relative inline-flex"><button type="button" data-tb="bell" onclick="switchTab('alerts')" aria-label="${L.tabAlerts}" class="tb tb-one ${state.currentTab === 'alerts' ? 'is-on' : ''}">
-            <svg class="tb-ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-            </svg>
-          </button>${unread > 0 ? `<span class="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-obsidian">${unread}</span>` : ''}</span>
-        </div>
-      `;
-      if (Date.now() - tbTap.at < 320) tbPlay(tbTap.k); // the bar is redrawn by the tap itself: let the icon finish its drop
+      if (days.drag) return; // never redraw the strip under a finger
+      const L = t(), bar = document.getElementById('top-bar'), n = unreadN(), tab = state.currentTab, dated = state.user.role !== 'hr' && (tab === 'dispatch' || tab === 'wall');
+      const html = `<button type="button" class="logo-key ${LS.get('zfMenu') ? '' : 'is-new'}" onclick="openMenu()" aria-label="${L.mnMenu}">${shieldLogoSVG('w-9 h-9')}${n ? `<span class="logo-dot ltr-n">${n > 99 ? '99+' : n}</span>` : ''}</button>
+        ${dated ? daysHTML() : `<div class="min-w-0 flex-1 px-3 text-center text-lg font-extrabold text-white truncate">${(L.dock || {})[tab === 'dispatch' ? 'today' : tab] || ''}</div><span class="w-12 shrink-0"></span>`}`;
+      const key = plain(html); if (bar.key === key) return; bar.key = key; bar.innerHTML = html;
     }
+    // ---------- 日期条：滑块往左拖 = 前一天，往右拖 = 后一天 ----------
+    const days = { drag: null };
+    function setDay(o, from = 0) {
+      o = Math.max(DAY_MIN, Math.min(DAY_MAX, o));
+      const moved = o !== state.dateOffset; state.dateOffset = o; renderTopBar();
+      const row = document.querySelector('.days-row'); if (row && from && row.animate && !still()) row.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.34,1.3,.5,1)' });
+      if (!moved) return; clearTimeout(shiftTimer); shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 70);
+    }
+    (function bindDays() {
+      const bar = document.getElementById('top-bar'), pill = () => bar.querySelector('.days-pill'), cells = () => [...bar.querySelectorAll('.day-cell')];
+      const step = (d) => { const a = Math.abs(d.dx); return a < 14 ? 0 : Math.sign(d.dx) * Math.min(2, Math.max(1, Math.round(a / d.w))) };
+      bar.addEventListener('pointerdown', (e) => {
+        const box = e.target.closest('#days'); if (!box || e.button || days.drag) return;
+        const r = box.getBoundingClientRect(), w = (r.width - 6) / 5;
+        days.drag = { id: e.pointerId, box, x0: e.clientX, dx: 0, w, k: 0, tap: Math.max(-2, Math.min(2, Math.floor((e.clientX - r.left - 3) / w) - 2)) };
+        try { box.setPointerCapture(e.pointerId) } catch (_) {}
+      });
+      bar.addEventListener('pointermove', (e) => {
+        const d = days.drag; if (!d || e.pointerId !== d.id) return;
+        d.dx = e.clientX - d.x0; if (!d.on && Math.abs(d.dx) > 5) { d.on = true; d.box.classList.add('is-drag'); buzz(6) }
+        if (!d.on) return;
+        const lim = d.w * 2.1; pill().style.transform = `translateX(${Math.max(-lim, Math.min(lim, d.dx)).toFixed(1)}px)`;
+        const k = step(d); if (k !== d.k) { d.k = k; buzz(8); cells().forEach((c, i) => c.classList.toggle('is-on', i - 2 === k)) }
+      });
+      const end = (e) => {
+        const d = days.drag; if (!d || e.pointerId !== d.id) return; days.drag = null; bar.key = '';
+        const k = d.on ? d.k : e.type === 'pointerup' ? d.tap : 0; buzz(10); setDay(state.dateOffset + k, d.on ? Math.max(-2.1 * d.w, Math.min(2.1 * d.w, d.dx)) : k * d.w);
+      };
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => bar.addEventListener(n, end));
+      bar.addEventListener('keydown', (e) => { if (e.target.id !== 'days') return; const k = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (k) { e.preventDefault(); setDay(state.dateOffset + k); document.getElementById('days').focus() } });
+    })();
+
+    // ---------- 菜单抽屉：点 logo 打开。第一眼是员工证，然后语言、通知、设置 ----------
+    const menu = { open: false, page: 'main' };
+    const ICO = {
+      bell: '<svg class="tb-ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>',
+      wa: '<svg class="tb-ic" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.342 5.012L2 22l5.125-1.344A9.97 9.97 0 0012.031 22C17.558 22 22.06 17.515 22.06 12S17.558 2 12.031 2zm0 18.234a8.21 8.21 0 01-4.188-1.147l-.3-.178-3.042.798.812-2.964-.196-.312A8.194 8.194 0 013.805 12c0-4.53 3.69-8.216 8.226-8.216 4.535 0 8.225 3.686 8.225 8.216 0 4.53-3.69 8.234-8.225 8.234zm4.513-6.16c-.247-.124-1.464-.722-1.69-.805-.227-.082-.392-.124-.557.124-.165.247-.64.805-.784.97-.145.165-.29.186-.537.062-.247-.124-1.044-.385-1.99-1.228-.735-.655-1.232-1.465-1.376-1.712-.145-.247-.015-.381.108-.504.111-.111.247-.29.371-.434.124-.144.165-.247.247-.412.083-.165.041-.31-.02-.434-.062-.124-.557-1.342-.764-1.838-.201-.482-.406-.417-.557-.425-.144-.007-.31-.009-.474-.009-.165 0-.433.062-.66.31-.227.247-.866.846-.866 2.064s.887 2.395 1.01 2.56c.124.165 1.746 2.665 4.23 3.738.59.255 1.052.408 1.411.522.593.188 1.132.162 1.559.098.475-.071 1.464-.598 1.67-1.176.207-.578.207-1.073.145-1.176-.062-.103-.227-.165-.474-.289z"/></svg>',
+      gear: '<svg class="tb-ic" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg>',
+      go: '<svg class="w-5 h-5 shrink-0 text-slate-400 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>'
+    };
+    function menuHTML() {
+      const L = t(), me = getWorker(state.user.id), n = unreadN(), role = state.user.role;
+      const row = (fn, tone, ico, label, end = ICO.go) => `<button type="button" class="mn-row" onclick="${fn}"><span class="tb ${tone}">${ico}</span><span class="min-w-0 flex-1 truncate">${label}</span>${end}</button>`;
+      const head = (title) => `<div class="flex items-center gap-2 mb-3"><button type="button" onclick="menuTo('main')" aria-label="${L.mnMenu}" class="tactile w-11 h-11 shrink-0 rounded-2xl bg-white/[0.07] border border-white/15 text-slate-100 flex items-center justify-center"><svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></button><h2 class="text-xl font-extrabold text-white">${title}</h2></div>`;
+      if (menu.page === 'lang') return head(L.langSetting) + LANGS.map(([c, name, short]) => `<button type="button" class="mn-row" onclick="setLang('${c}')" ${c === state.lang ? 'aria-current="true"' : ''}><span class="tb tb-two ${c === state.lang ? 'is-on' : ''}"><span class="tb-ic">${short}</span></span><span class="flex-1">${name}</span>${c === state.lang ? '<span class="w-7 h-7 rounded-full bg-gold-300 text-obsidian flex items-center justify-center text-sm font-extrabold">✓</span>' : ''}</button>`).join('');
+      if (menu.page === 'set') return head(L.mnSet) + `<div class="space-y-3">
+          <div class="tile px-4 h-[68px] flex items-center justify-between gap-2"><span class="text-base font-bold text-white">${L.dnMode}</span>${modeHTML(14)}</div>
+          ${canInstall() ? `<button type="button" onclick="openInstall()" class="tactile tile w-full p-3.5 flex items-center gap-3 text-start"><img src="/apple-touch-icon.png" alt="" class="w-10 h-10 rounded-xl" /><span class="min-w-0 flex-1"><span class="block text-sm font-bold text-gold-200">${L.insT}</span><span class="block text-[13px] leading-5 text-slate-300">${L.insSub}</span></span></button>` : ''}
+          ${pkOK ? `<div class="tile p-3.5 space-y-2.5"><div class="text-sm font-bold text-white">${L.pkTitle}</div><div id="pk-list" class="space-y-2"></div><button type="button" onclick="pkAdd()" class="tactile w-full h-11 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-sm font-bold text-gold-200">${L.pkAdd}</button></div>` : ''}
+          <form onsubmit="changeMyPin(event)" class="tile p-3.5 space-y-2.5"><div class="text-sm font-bold text-white">${L.changePin}</div>
+            <input id="cp-old" type="password" inputmode="numeric" maxlength="6" required autocomplete="current-password" placeholder="${L.oldPin}" class="${inputCls('font-mono')}" />
+            <input id="cp-new" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="${L.newPin}" class="${inputCls('font-mono')}" />
+            <button type="submit" class="tactile btn-gold w-full h-11 rounded-2xl text-sm font-bold">${L.btnSave}</button></form></div>`;
+      return `${me ? passHTML(me, roleOf(role)) : ''}<div class="h-3 shrink-0"></div>
+        ${row("menuTo('lang')", 'tb-two', `<span class="tb-ic">${LANGS.find(x => x[0] === state.lang)[2]}</span>`, L.langSetting)}
+        ${row("closeMenu(); switchTab('alerts')", 'tb-one', ICO.bell, L.tabAlerts, n ? `<span class="ltr-n min-w-[24px] h-6 px-2 rounded-full bg-rose-500 text-white text-[13px] font-extrabold flex items-center justify-center">${n}</span>` : ICO.go)}
+        ${role === 'boss' || role === 'manager' ? row('closeMenu(); openWhatsAppModal()', 'tb-four', ICO.wa, L.mnWa) : ''}
+        ${row("menuTo('set')", 'tb-gear', ICO.gear, L.mnSet)}
+        <button type="button" onclick="signOut()" class="tactile mt-auto shrink-0 w-full h-12 rounded-2xl border border-white/15 text-sm font-bold text-rose-300">${L.signOut}</button>`;
+    }
+    function drawMenu() {
+      const box = document.querySelector('#menu .mn-page'), html = menuHTML(), key = plain(html); if (box.key === key) return;
+      if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // somebody is typing a PIN
+      box.key = key; paint(box, html); if (menu.page === 'set') pkList();
+    }
+    function openMenu() { if (menu.open) return; menu.open = true; menu.page = 'main'; buzz(10); LS.set('zfMenu', '1'); drawMenu(); const m = document.getElementById('menu'); m.querySelector('.mn-page').scrollTop = 0; m.classList.add('is-open'); m.setAttribute('aria-hidden', 'false'); document.body.classList.add('menu-open'); document.querySelector('.logo-key').classList.remove('is-new') }
+    function closeMenu() { if (!menu.open) return; menu.open = false; const m = document.getElementById('menu'), p = m.querySelector('.mn-panel'); p.style.transform = ''; p.style.transition = ''; m.classList.remove('is-open'); m.setAttribute('aria-hidden', 'true'); document.body.classList.remove('menu-open'); if (m.contains(document.activeElement)) document.activeElement.blur() }
+    function menuTo(page) {
+      const box = document.querySelector('#menu .mn-page'), dir = (page === 'main' ? -1 : 1) * (document.documentElement.dir === 'rtl' ? -1 : 1);
+      setTimeout(() => { if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur(); menu.page = page; drawMenu(); box.scrollTop = 0; if (box.animate && !still()) box.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }) }, page === 'main' ? 0 : 130); // let the icon drop in first
+    }
+    (function bindMenu() { // a finger can push the drawer away again
+      const m = document.getElementById('menu'), p = m.querySelector('.mn-panel'); let g = null;
+      m.querySelector('.mn-dim').addEventListener('click', closeMenu);
+      p.addEventListener('pointerdown', (e) => { if (!e.target.closest('.holo, input')) g = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0 } });
+      p.addEventListener('pointermove', (e) => { if (!g || e.pointerId !== g.id) return; const s = document.documentElement.dir === 'rtl' ? 1 : -1, d = (e.clientX - g.x) * s; if (!g.on && (d < 10 || Math.abs(e.clientY - g.y) > d)) return; g.on = true; g.d = Math.max(0, d); p.style.transition = 'none'; p.style.transform = `translateX(${g.d * s}px)` });
+      const end = () => { if (!g) return; const d = g.d; g = null; p.style.transition = ''; p.style.transform = ''; if (d > 70) closeMenu() };
+      ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, end));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open && !modalOpen()) closeMenu() });
+    })();
 
     function renderBottomDock() {
       const L = t();
@@ -2181,7 +2248,6 @@
         alerts: { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
         payroll: { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', badge: (state.raw.reviews || []).length },
         heads: { id: 'heads', label: L.tabHeads, icon: 'M3 21h18M5 21V6a1 1 0 011-1h7a1 1 0 011 1v15M14 10h4a1 1 0 011 1v10M8 9h3M8 13h3M8 17h3' },
-        profile: { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
       };
       const items = tabsOf(role).map(x => T[x]);
 
@@ -2362,7 +2428,7 @@
       const main = document.getElementById('app-main');
       let page = [...main.children].find(x => x.dataset.page === tab);
       if (!page) { page = document.createElement('div'); page.dataset.page = tab; page.className = 'still'; page.hidden = true; main.appendChild(page) }
-      const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'heads' ? renderHeadsView() : tab === 'profile' ? renderProfileView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
+      const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'heads' ? renderHeadsView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
       const key = plain(html);
       if (page.key === key) return page;
       const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft;
@@ -2379,7 +2445,6 @@
       for (const x of page.parentNode.children) if (x !== page && !x.hidden) x.hidden = true;
       page.hidden = false;
       liven(page);
-      if (tab === 'profile') pkList();
       if (tab === 'dispatch' && state.user.role === 'worker') updateLiveClock();
       const s2 = page.toX != null && page.querySelector('#sheet-scroll');
       if (s2) {
@@ -2405,6 +2470,20 @@
      */
     const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const klHour = () => new Date(Date.now() + 8 * 3600e3).getUTCHours();
+    // ---------- 夜空：三层往上飘的星星 ----------
+    function drawStars() {
+      const w = innerWidth, h = 1000 + Math.max(innerHeight, screen.height || 0), R = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 };
+      document.querySelectorAll('#sky canvas').forEach((c, i) => {
+        if (c.width === w && c.height >= h) return; c.width = w; c.height = h; const x = c.getContext('2d'), r = R(7919 * (i + 1)); x.fillStyle = '#fff';
+        for (let k = Math.ceil([175, 50, 25][i] * w / 1000); k > 0; k--) { const a = Math.floor(r() * w), b = Math.floor(r() * 1000); x.fillRect(a, b, i + 1, i + 1); x.fillRect(a, b + 1000, i + 1, i + 1); if (b + 2000 < h) x.fillRect(a, b + 2000, i + 1, i + 1) }
+      });
+    }
+    let restAt = 0; let slowPhone = false; const wake = () => { clearTimeout(restAt); if (slowPhone) return; document.body.classList.remove('st-rest'); restAt = setTimeout(() => document.body.classList.add('st-rest'), 25000) }; // saves battery on phones left open
+    setTimeout(() => { // a phone that cannot keep up gets a still sky
+      if (isDay() || document.hidden || !matchMedia('(pointer: coarse)').matches) return; const f = []; let l = performance.now();
+      const t = (n) => { f.push(n - l); l = n; if (f.length < 70) requestAnimationFrame(t); else { f.sort((a, b) => a - b); if (f[35] > 30 && !document.hidden) { slowPhone = true; document.body.classList.add('st-rest') } } }; requestAnimationFrame(t);
+    }, 6000);
+    addEventListener('resize', drawStars); ['pointerdown', 'scroll', 'visibilitychange'].forEach(n => document.addEventListener(n, wake, { passive: true }));
     function setSky() {
       const h = klHour(), k = h < 5 || h >= 20 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'dusk', s = document.getElementById('sky');
       if (s.dataset.t === k) return;
@@ -2480,11 +2559,10 @@
         <div class="absolute inset-0 flex flex-col items-center justify-center leading-none"><span class="ltr-n big-n text-white"><span class="text-[30px]">${nTxt(k + 'n', a)}</span><span class="text-sm text-slate-300">/${z}</span></span><span class="text-[12px] font-bold text-slate-200 mt-1">${label}</span></div></div>`;
     }
     const faces = (l) => `<span class="flex shrink-0">${l.slice(0, 3).map((w, i) => `<img src="${w.avatar}" alt="" draggable="false" class="w-7 h-7 rounded-full object-cover ring-2 ring-[#13213f] ${i ? '-ms-2.5' : ''}" />`).join('')}</span>`;
-    function goDay(o) { if (o === state.dateOffset) return; buzz(8); state.dateOffset = o; renderTopBar(); refresh().catch(e => showToast(errText(e), 'orange')) }
+    const goDay = (o) => setDay(o);
     const showSite = (id) => { const c = document.getElementById('site-card-' + id); if (c) c.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }) };
     function boardHTML() {
       const L = t(), b = dayBoard(), dOff = Math.round((Date.parse(b.date) - Date.parse(state.today)) / 864e5), pool = getPool();
-      const day = (o, label) => `<button type="button" onclick="goDay(${o})" class="tactile px-3.5 h-9 rounded-xl text-sm font-bold ${dOff === o ? 'btn-gold' : 'text-slate-200'}">${label}</button>`;
       const last = [...liveOf()].sort((x, y) => (y.out || y.in) - (x.out || x.in))[0], lw = last && getWorker(last.user), late = b.wait.filter(r => r.late).length;
       const tile = (fn, cls, inner) => `<button type="button" onclick="${fn}" class="tactile tile min-w-0 flex-1 px-3 flex items-center gap-2 text-start ${cls}">${inner}</button>`;
       const allShut = b.past && state.sites.length && b.shut === state.sites.length;
@@ -2499,7 +2577,7 @@
         <p class="text-sm text-slate-200 mt-4">${L.noSitesHint}</p><button type="button" onclick="openAddSiteModal()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-base font-extrabold">+ ${L.addSite}</button></section>`;
       const canFill = dOff >= 0 && b.need > 0 && pool.length > 0;
       return `<section id="board" class="glass-card rounded-[28px] p-4 space-y-3.5">
-        <div class="flex items-center justify-between gap-2"><div class="grid grid-cols-2 gap-1 bg-black/45 p-1 rounded-2xl border border-white/10">${day(0, L.today)}${day(1, L.tomorrow)}</div>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-xl font-extrabold text-white">${dayWord(dOff)} <span class="ltr-n font-mono text-base text-gold-200">${dm(b.date)}</span></h2>
           <span class="text-sm font-extrabold text-end whitespace-nowrap ${b.isToday ? 'text-emerald-300' : 'text-gold-200'}">${b.isToday ? `<span class="inline-flex items-center gap-2"><span class="live-dot"></span>${L.zLive}</span>` : b.past ? '' : b.need ? `${L.shortBy} ${b.need} ${L.personUnit}` : b.req ? '✓ ' + L.fullCrew : ''}</span></div>
         <div class="flex items-stretch gap-3">${b.past ? ringHTML('r0' + b.date, b.came, b.all, L.zIn, '#34d399') : ringHTML('r1' + b.date, b.plan, Math.max(b.req, b.plan), L.zPlan, '#f5dc93')}<div class="min-w-0 flex-1 flex flex-col gap-2">${right}</div></div>
         ${state.sites.length ? `<div class="no-scrollbar flex items-start gap-1 overflow-x-auto -mx-4 px-4 pt-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="mt-1 max-w-full truncate font-mono text-[12px] font-bold text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div>
@@ -2590,7 +2668,7 @@
     const untilt = () => document.querySelectorAll('.holo.is-live').forEach(c => { c.classList.remove('is-live'); tilt(c, 0, 0); c.style.removeProperty('--sx') });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => document.addEventListener(n, untilt, { passive: true }));
     document.addEventListener('mouseover', (e) => { if (!e.target.closest('.holo')) untilt() }, { passive: true });
-    if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) { let g0 = null, at = 0; addEventListener('deviceorientation', (e) => { if (state.currentTab !== 'profile' || e.gamma == null || still()) return; const now = performance.now(); if (now - at < 33) return; at = now; const c = document.querySelector('[data-page=profile]:not([hidden]) .holo'); if (!c || c.classList.contains('is-live')) return; if (g0 == null) g0 = e.beta; g0 += (e.beta - g0) * .02; tilt(c, Math.max(-.5, Math.min(.5, e.gamma / 50)), Math.max(-.5, Math.min(.5, (e.beta - g0) / 50))) }, { passive: true }) }
+    if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) { let g0 = null, at = 0; addEventListener('deviceorientation', (e) => { if (!menu.open || e.gamma == null || still()) return; const now = performance.now(); if (now - at < 33) return; at = now; const c = document.querySelector('#menu .holo'); if (!c || c.classList.contains('is-live')) return; if (g0 == null) g0 = e.beta; g0 += (e.beta - g0) * .02; tilt(c, Math.max(-.5, Math.min(.5, e.gamma / 50)), Math.max(-.5, Math.min(.5, (e.beta - g0) / 50))) }, { passive: true }) }
 
     // ---------- 今天赚了多少 ----------
     function earnNow() {
@@ -3748,47 +3826,6 @@
     }
     async function pkDel(id) { try { await api('/api/pk/delete', { id }); showToast(t().pkGone, 'gold') } catch (e) { showToast(errText(e), 'orange') } pkList() }
 
-    function renderProfileView() {
-      const L = t();
-      const roleName = roleOf(state.user.role);
-      const wSelf = getWorker(state.user.id);
-      return `
-        <div class="max-w-md mx-auto space-y-4 animate-pop">
-          ${wSelf ? passHTML(wSelf, roleName) : ''}
-
-          <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-2">
-            <span class="text-sm font-bold text-slate-200">${L.dnMode}</span>${modeHTML(13)}
-          </div>
-
-          <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-200">${L.langSetting}</span>
-            ${langSwitcherHTML(true)}
-          </div>
-
-          <form onsubmit="changeMyPin(event)" class="glass-card rounded-3xl p-4 space-y-2.5">
-            <div class="text-xs font-bold text-slate-300">${L.changePin}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="cp-old" type="password" inputmode="numeric" maxlength="6" required autocomplete="current-password" placeholder="${L.oldPin}" class="${inputCls('font-mono text-xs')}" />
-              <input id="cp-new" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="${L.newPin}" class="${inputCls('font-mono text-xs')}" />
-            </div>
-            <button type="submit" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
-          </form>
-
-          ${pkOK ? `<div class="glass-card rounded-3xl p-4 space-y-2.5">
-            <div class="text-xs font-bold text-slate-300">${L.pkTitle}</div>
-            <div id="pk-list" class="space-y-2"></div>
-            <button type="button" onclick="pkAdd()" class="tactile w-full py-2.5 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-xs font-bold text-gold-200">${L.pkAdd}</button>
-          </div>` : ''}
-
-          ${canInstall() ? `<button type="button" onclick="openInstall()" class="tactile w-full glass-card rounded-3xl p-4 flex items-center gap-3 text-start"><img src="/apple-touch-icon.png" alt="" class="w-10 h-10 rounded-xl" /><span class="flex-1"><span class="block text-sm font-bold text-gold-200">${L.insT}</span><span class="block text-xs text-slate-300">${L.insSub}</span></span></button>` : ''}
-
-          <button type="button" onclick="signOut()" class="tactile w-full py-3.5 rounded-full bg-white/[0.05] border border-white/10 hover:border-orange-500/50 text-xs font-bold text-slate-300 hover:text-orange-300">
-            ${L.signOut}
-          </button>
-        </div>
-      `;
-    }
-
     async function changeMyPin(e) {
       e.preventDefault();
       const pin = val('cp-new');
@@ -4498,7 +4535,7 @@
       if (state.user && state.user.role === 'worker' && state.currentTab === 'dispatch') tickWork();
     }
     setInterval(updateLiveClock, 1000);
-    setSky();
+    setSky(); drawStars(); wake();
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
@@ -4554,7 +4591,7 @@
     async function copyText(x) {
       try { await navigator.clipboard.writeText(x) } catch (_) { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy') } catch (_) {} a.remove() }
     }
-    window.onInstallReady = () => { if (document.getElementById('ins-box')) openInstall(); else if (state.isLoggedIn && state.currentTab === 'profile') renderMain() };
+    window.onInstallReady = () => { if (document.getElementById('ins-box')) openInstall(); else if (menu.open) drawMenu() };
     window.addEventListener('appinstalled', () => { installEvt = null; LS.set('zfInstall', '9999999999999'); showToast(t().insDone, 'green') });
     function maybeInstall() { // first visit on a phone; "later" keeps quiet for 7 days
       if (standalone() || !(isIOS || isAndroid) || Date.now() - Number(LS.get('zfInstall') || 0) < 7 * 864e5) return;
