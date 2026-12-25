@@ -564,6 +564,21 @@
     .nc-dots i:nth-child(1) { --x: 25px; --y: -25px; } .nc-dots i:nth-child(2) { --x: -25px; --y: -25px; } .nc-dots i:nth-child(3) { --x: 25px; --y: 25px; } .nc-dots i:nth-child(4) { --x: -25px; --y: 25px; } .nc-dots i:nth-child(5) { --x: 35px; --y: 0px; } .nc-dots i:nth-child(6) { --x: -35px; --y: 0px; } .nc-dots i:nth-child(7) { --x: 0px; --y: 35px; } .nc-dots i:nth-child(8) { --x: 0px; --y: -35px; } .nc-dots i:nth-child(9) { --x: 20px; --y: -30px; } .nc-dots i:nth-child(10) { --x: -20px; --y: 30px; } .nc-dots i:nth-child(11) { --x: 30px; --y: 20px; } .nc-dots i:nth-child(12) { --x: -30px; --y: -20px; }
     .nc-sparks i:nth-child(1) { --r: 0deg; } .nc-sparks i:nth-child(2) { --r: 90deg; } .nc-sparks i:nth-child(3) { --r: 180deg; } .nc-sparks i:nth-child(4) { --r: 270deg; }
 
+    /* ==================== 右上角小按键 ====================
+       From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/horrible-eel-23
+       MIT License, Copyright (c) vinodjangid07 (Vinod Jangid)
+       Changed for Zenyf: class names start with tb-, sized for the top bar with soft corners, Zenyf's own icons, and a tap
+       plays what the mouse-over plays (.is-tap), because phones have no mouse. */
+    .tb { display: flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 9px; flex-shrink: 0; overflow: hidden; border-radius: 11px; background-color: rgb(44, 44, 44); color: #fff; font-size: 13px; font-weight: 800; transition-duration: .3s; }
+    .tb:active { transform: scale(.9); }
+    .tb.is-tap, .tb.is-on { background-color: var(--c); }
+    .tb.is-tap .tb-ic { animation: tbDrop .3s both; }
+    .tb:focus-visible { outline: 2px solid #d4a531; outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) { .tb:hover { background-color: var(--c); } .tb:hover .tb-ic { animation: tbDrop .3s both; } }
+    .tb-one { --c: #d62976; } .tb-two { --c: #0072b1; } .tb-four { --c: #128C7E; }
+    .tb-ic { display: block; } svg.tb-ic { width: 18px; height: 18px; }
+    @keyframes tbDrop { 0% { transform: translateY(-50px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -2121,6 +2136,9 @@
       shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 180);
     }
 
+    const tbTap = { k: '', at: 0 };
+    function tbPlay(k) { const b = document.querySelector(`#top-bar [data-tb="${k}"]`); if (!b) return; b.classList.remove('is-tap'); void b.offsetWidth; b.classList.add('is-tap'); setTimeout(() => b.classList.remove('is-tap'), 450) }
+    document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.tb'); if (!b) return; tbTap.k = b.dataset.tb; tbTap.at = Date.now(); buzz(8); tbPlay(tbTap.k) }, { passive: true });
     function renderTopBar() {
       const L = t();
       const roleName = roleOf(state.user.role);
@@ -2152,25 +2170,24 @@
         </div>`}
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openLangModal()" aria-label="${L.langSetting}" class="tactile min-w-9 px-2.5 h-9 rounded-full bg-white/[0.06] border border-white/10 text-[12px] font-bold text-gold-200">
-            ${LANGS.find(x => x[0] === state.lang)[2]}
-          </button>
+          <button type="button" data-tb="lang" onclick="openLangModal()" aria-label="${L.langSetting}" class="tb tb-two"><span class="tb-ic">${LANGS.find(x => x[0] === state.lang)[2]}</span></button>
 
           ${state.user.role === 'boss' || state.user.role === 'manager' ? `
-            <button type="button" onclick="openWhatsAppModal()" class="tactile w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center" title="${L.waTitle}">
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <button type="button" data-tb="wa" onclick="openWhatsAppModal()" class="tb tb-four" title="${L.waTitle}" aria-label="${L.waTitle}">
+              <svg class="tb-ic" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.342 5.012L2 22l5.125-1.344A9.97 9.97 0 0012.031 22C17.558 22 22.06 17.515 22.06 12S17.558 2 12.031 2zm0 18.234a8.21 8.21 0 01-4.188-1.147l-.3-.178-3.042.798.812-2.964-.196-.312A8.194 8.194 0 013.805 12c0-4.53 3.69-8.216 8.226-8.216 4.535 0 8.225 3.686 8.225 8.216 0 4.53-3.69 8.234-8.225 8.234zm4.513-6.16c-.247-.124-1.464-.722-1.69-.805-.227-.082-.392-.124-.557.124-.165.247-.64.805-.784.97-.145.165-.29.186-.537.062-.247-.124-1.044-.385-1.99-1.228-.735-.655-1.232-1.465-1.376-1.712-.145-.247-.015-.381.108-.504.111-.111.247-.29.371-.434.124-.144.165-.247.247-.412.083-.165.041-.31-.02-.434-.062-.124-.557-1.342-.764-1.838-.201-.482-.406-.417-.557-.425-.144-.007-.31-.009-.474-.009-.165 0-.433.062-.66.31-.227.247-.866.846-.866 2.064s.887 2.395 1.01 2.56c.124.165 1.746 2.665 4.23 3.738.59.255 1.052.408 1.411.522.593.188 1.132.162 1.559.098.475-.071 1.464-.598 1.67-1.176.207-.578.207-1.073.145-1.176-.062-.103-.227-.165-.474-.289z"/>
               </svg>
             </button>
           ` : ''}
 
-          <span class="relative inline-flex"><button type="button" onclick="switchTab('alerts')" aria-label="${L.tabAlerts}" class="tactile relative w-10 h-10 rounded-full border ${state.currentTab === 'alerts' ? 'bg-gold-500/25 border-gold-300 text-gold-200' : 'bg-white/[0.06] border-white/10 text-slate-200'} flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <span class="relative inline-flex"><button type="button" data-tb="bell" onclick="switchTab('alerts')" aria-label="${L.tabAlerts}" class="tb tb-one ${state.currentTab === 'alerts' ? 'is-on' : ''}">
+            <svg class="tb-ic" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
           </button>${unread > 0 ? `<span class="pointer-events-none absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-obsidian">${unread}</span>` : ''}</span>
         </div>
       `;
+      if (Date.now() - tbTap.at < 320) tbPlay(tbTap.k); // the bar is redrawn by the tap itself: let the icon finish its drop
     }
 
     function renderBottomDock() {
