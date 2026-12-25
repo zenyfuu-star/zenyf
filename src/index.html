@@ -43,23 +43,13 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 深邃午夜黑曜石 + 蓝宝石/香槟金极光 + 细腻点阵网格 */
     .luxury-canvas { background-color: #040711; }
-    .luxury-canvas::before {
-      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
-      background-image:
-        radial-gradient(ellipse 68% 46% at 12% 4%, rgba(37, 99, 235, 0.22) 0%, transparent 65%),
-        radial-gradient(ellipse 56% 42% at 90% 10%, rgba(212, 165, 49, 0.16) 0%, transparent 62%),
-        radial-gradient(ellipse 64% 48% at 50% 98%, rgba(15, 23, 42, 0.92) 0%, transparent 72%),
-        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
-    }
 
     /* 磨砂玻璃卡片 + 指针追踪聚光光晕 (--mx, --my) */
     .glass-card {
       position: relative;
-      background: linear-gradient(165deg, rgba(16, 26, 48, 0.88) 0%, rgba(7, 13, 28, 0.93) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(160deg, rgba(17, 34, 68, 0.95) 0%, rgba(7, 15, 33, 0.96) 100%);
+      border: 1px solid rgba(245, 220, 147, 0.2);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.12),
         0 20px 44px -18px rgba(0, 0, 0, 0.82);
@@ -369,6 +359,57 @@
     .dock-label { font-size: 11px; font-weight: 700; line-height: 1.25; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     html[lang=ur] .dock-label, html[lang=bn] .dock-label { font-size: 11.5px; line-height: 1.5; }
 
+    /* ==================== Zenyf 4（视觉：Gemini，2026-12-25） ==================== */
+    #sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0); }
+    #sky i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s var(--ease); }
+    #sky i.on { opacity: 1; }
+    #sky .dawn { background: linear-gradient(180deg, #1b2c52 0%, #43375a 34%, #74493f 62%, #040711 100%); }
+    #sky .day { background: linear-gradient(180deg, #0e2c5c 0%, #143c74 35%, #0b1936 72%, #040711 100%); }
+    #sky .dusk { background: linear-gradient(180deg, #1a1438 0%, #5a2542 34%, #74402a 60%, #040711 100%); }
+    #sky .night { background: linear-gradient(180deg, #070f26 0%, #0a1738 45%, #040711 100%); }
+    #sky b { position: absolute; left: 0; right: 0; top: 0; height: 46%; opacity: 0; background-repeat: no-repeat; }
+    #sky[data-t=night] b { opacity: .8; }
+    #sky .s1 { background-image: radial-gradient(circle at 8% 22%, #f5dc93 1px, transparent 1.8px), radial-gradient(circle at 27% 64%, #fff 1px, transparent 1.6px), radial-gradient(circle at 46% 12%, #f5dc93 1px, transparent 1.8px), radial-gradient(circle at 63% 48%, #fff .9px, transparent 1.5px), radial-gradient(circle at 82% 26%, #f5dc93 1.2px, transparent 2px), radial-gradient(circle at 93% 71%, #fff 1px, transparent 1.6px); }
+    #sky .s2 { background-image: radial-gradient(circle at 15% 47%, #fff 1px, transparent 1.6px), radial-gradient(circle at 36% 31%, #f5dc93 1px, transparent 1.8px), radial-gradient(circle at 54% 79%, #fff .9px, transparent 1.5px), radial-gradient(circle at 72% 9%, #f5dc93 1.1px, transparent 1.9px), radial-gradient(circle at 88% 53%, #fff 1px, transparent 1.6px); }
+    @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: .9; } }
+    #sky[data-t=night] .s1 { animation: twinkle 4.5s ease-in-out infinite; }
+    #sky[data-t=night] .s2 { animation: twinkle 3.4s ease-in-out -1.7s infinite; }
+
+    .tw { display: block; overflow: visible; }
+    .tw .w { transform-box: fill-box; transform-origin: center; }
+    @keyframes lampBlink { 0%, 60%, 100% { opacity: 1; } 80% { opacity: .25; } }
+    @media (hover: hover) and (pointer: fine) { .tw .lamp { animation: lampBlink 2.4s ease-in-out infinite; } }
+    #city { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; display: flex; justify-content: center; align-items: flex-end; gap: 2px; pointer-events: none; opacity: .9; }
+    #auth-gate > div:not(#city) { z-index: 1; }
+
+    .sticky-foot { position: sticky; bottom: -20px; margin: 14px -20px -20px; padding: 14px 20px 20px; background: linear-gradient(180deg, rgba(7, 15, 33, 0), #070f21 26%); }
+    .cur { font-size: 18px; letter-spacing: 0; margin-inline-end: 6px; }
+    .live-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #34d399; } .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #34d399; animation: liveDot 1.8s ease-out infinite; }
+    @keyframes liveDot { from { transform: scale(1); opacity: .7; } to { transform: scale(2.8); opacity: 0; } }
+    .big-n { font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .tile { background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; }
+
+    /* 一圈流动的金边：只给当下最重要的一个按键 */
+    .star-btn { position: relative; overflow: hidden; isolation: isolate; border-radius: 18px; padding: 2px; }
+    .star-btn::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 460px; height: 460px; margin: -230px 0 0 -230px; background: conic-gradient(rgba(212, 165, 49, .35) 0 62%, #fff3cf 88%, rgba(212, 165, 49, .35)); animation: locSpin 3.6s linear infinite; }
+    .star-btn > span { display: flex; border-radius: 16px; background: linear-gradient(160deg, #13244a, #0b1730); }
+
+    /* 全息员工证 */
+    .holo-wrap { perspective: 900px; }
+    .holo { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid rgba(245, 220, 147, .55); background: linear-gradient(135deg, #14294f 0%, #0a1530 46%, #1a2f5a 74%, #0b1734 100%); box-shadow: 0 26px 46px -22px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .25); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .45s cubic-bezier(.34, 1.45, .5, 1); touch-action: pan-y; }
+    .holo.is-live, .holo.is-live .sheen { transition: none; }
+    .holo .sheen { position: absolute; inset: -40% -80%; pointer-events: none; transform: translate3d(var(--sx, -18%), 0, 0); transition: transform .45s cubic-bezier(.34, 1.45, .5, 1); background: linear-gradient(112deg, transparent 34%, rgba(96, 165, 250, .2) 42%, rgba(232, 121, 249, .16) 47%, rgba(245, 220, 147, .34) 52%, rgba(52, 211, 153, .16) 57%, transparent 66%); }
+    .holo .line { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; opacity: .2; pointer-events: none; }
+
+    .spark { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; }
+    .spark i { position: absolute; left: 0; top: -1.5px; width: 22px; height: 3px; border-radius: 2px; background: #f5dc93; transform-origin: 0 50%; }
+
+    .bar { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; padding: 0 1px; }
+    .bar > span { display: block; width: 100%; border-radius: 3px 3px 1px 1px; background: #35599b; transform-origin: 50% 100%; }
+    .bar.is-now > span { background: linear-gradient(180deg, #f5dc93, #d4a531); }
+    .bar.is-off > span { background: rgba(255, 255, 255, .1); }
+    .bar.is-pick > span { background: #34d399; }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -376,6 +417,13 @@
   <style>__CSS__</style>
 </head>
 <body class="luxury-canvas font-sans antialiased selection:bg-gold-500/30 selection:text-gold-200">
+  <!-- 会随时间变色的天空，和所有大楼共用的颜色 -->
+  <div id="sky" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="dusk"></i><i class="night"></i><b class="s1"></b><b class="s2"></b></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="twBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23427c"/><stop offset=".55" stop-color="#132a55"/><stop offset="1" stop-color="#0a1730"/></linearGradient>
+    <linearGradient id="twBase" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7112"/><stop offset=".5" stop-color="#f5dc93"/><stop offset="1" stop-color="#9c7112"/></linearGradient>
+    <radialGradient id="twGlow"><stop offset="0" stop-color="#d4a531" stop-opacity=".42"/><stop offset="1" stop-color="#d4a531" stop-opacity="0"/></radialGradient>
+  </defs></svg>
 
   <!-- 全局 Toast -->
   <div id="toast-root" style="top:calc(env(safe-area-inset-top, 0px) + 78px)" class="fixed inset-x-4 mx-auto z-[80] max-w-md pointer-events-none flex flex-col gap-2 items-center"></div>
@@ -1268,6 +1316,14 @@
       ur: { goToday: "آج یہاں جائیں", goUrgent: "ہنگامی، یہاں جائیں", goNav: "راستہ", goMap: "نقشہ", noLocW: "جگہ ابھی نہیں لگی۔ باس یا مینیجر سے پوچھیں۔", noSiteT: "آج کی سائٹ ابھی نہیں دی گئی", locL: "جگہ", locPh: "Google Maps کا لنک لگائیں", locPaste: "پیسٹ", locHere: "جہاں میں ابھی ہوں", locFind: "Google Maps میں ڈھونڈیں", locTest: "کھول کر دیکھیں", locNone: "جگہ نہیں لگی", locOnce: "ایک بار لگائیں۔ جسے بھیجیں گے اسے مل جائے گی۔", locLoose: "صرف لکھائی ہے، غلط ہو سکتی ہے۔ لنک بہتر ہے۔", locApprox: "کھول کر دیکھیں کہ جگہ درست ہے", locBusy: "پڑھا جا رہا ہے…", locBad: "Google Maps کا لنک لگائیں", locGeo: "مقام نہیں ملا۔ اجازت دیں۔", locSet: "جگہ لگ گئی", locDel: "ہٹائیں", goOff: s => `آج کا کام ختم · ${s}`, locAcc: n => `تقریباً ${n} میٹر تک درست`, nMovedT: d => `${d.code} کی جگہ بدل گئی`, nMovedM: d => `نئی جگہ: ${d.place || 'نقشہ دیکھیں'}۔ جانے سے پہلے دوبارہ راستہ دبائیں۔` },
     })) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({"zh": {"locBad": "认不出这个链接。打开 Google Maps，点那个地点，按「分享」，再按「复制链接」", "locSearch": "这是 Google 搜索的链接，不是地图。请打开 Google Maps App，点地点，按「分享」，再按「复制链接」", "locLong": "请长按上面的框，选「贴上」"}, "en": {"locBad": "Link not recognised. In Google Maps: tap the place, Share, Copy link", "locSearch": "This is a Google Search link, not a map. Open the Google Maps app: tap the place, Share, Copy link", "locLong": "Press and hold the box above, then choose Paste"}, "ms": {"locBad": "Pautan tidak dikenali. Dalam Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locSearch": "Ini pautan Carian Google, bukan peta. Buka Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locLong": "Tekan lama kotak di atas, kemudian pilih Tampal"}, "bn": {"locBad": "লিংক চেনা যাচ্ছে না। Google Maps এ জায়গায় চাপুন, শেয়ার, তারপর লিংক কপি", "locSearch": "এটি Google সার্চের লিংক, ম্যাপ নয়। Google Maps এ জায়গায় চাপুন, শেয়ার, লিংক কপি", "locLong": "উপরের ঘরটি চেপে ধরে পেস্ট বাছুন"}, "ur": {"locBad": "لنک پہچانا نہیں گیا۔ Google Maps میں جگہ دبائیں، شیئر، پھر لنک کاپی کریں", "locSearch": "یہ Google سرچ کا لنک ہے، نقشہ نہیں۔ Google Maps میں جگہ دبائیں، شیئر، لنک کاپی", "locLong": "اوپر والے خانے کو دبا کر رکھیں، پھر پیسٹ چنیں"}})) Object.assign(I18N[k], v);
+    // Zenyf 4
+    for (const [k, v] of Object.entries({
+      zh: { zLive: "现场", zIn: "已到", zPlan: "已排", zNotIn: "还没到", zNoShow: "没来", zLate: "迟到", zAllIn: "全部到齐", zNobody: "还没有排人", zNone: "还没有人打卡", zLeft: "收工", zGot: "到了", zFree: "可以排的人", zNeed: "缺人", zSmart: "智能排班", zSmartHow: "按大家上次去的站点和队友来排。不要的点一下就拿掉，确认后才会通知。", zLast: "上次也在这里", zOften: "常来这里", zSame: "同一队", zFreeOne: "有空", zList: "这一天的人", zOnSite: "在现场", zWalk: "没排这里，但打了卡", zCall: "打电话", zJoined: "加入日期", zEarn: "今天大约赚了", zEarned: "今天赚了", zBars: "每天开工人数", zSmartSub: (n, m) => `${n} 人可以排，缺 ${m} 人`, zApply: (n) => `确认，排上 ${n} 人`, zFilled: (n) => `已排上 ${n} 人`, zShut: (n) => `${n} 个站点都收工了`, zDays: (n) => `本月打卡 ${n} 天`, zAsk: (n, s, l) => l ? `${n}，你到 ${s} 了吗？` : `${n}，你排在 ${s}，可以来吗？` },
+      en: { zLive: "Live", zIn: "Arrived", zPlan: "Planned", zNotIn: "Not here yet", zNoShow: "Did not come", zLate: "Late", zAllIn: "Everyone is here", zNobody: "Nobody planned yet", zNone: "No clock-ins yet", zLeft: "Finished", zGot: "Arrived", zFree: "Free to send", zNeed: "Short", zSmart: "Smart Plan", zSmartHow: "Based on where people worked last and who is on their team. Tap to leave someone out. Nobody is told until you confirm.", zLast: "Was here last time", zOften: "Often here", zSame: "Same team", zFreeOne: "Free", zList: "People", zOnSite: "On site", zWalk: "Clocked in without a plan", zCall: "Call", zJoined: "Joined", zEarn: "Earned today, about", zEarned: "Earned today", zBars: "People at work per day", zSmartSub: (n, m) => `${n} free, ${m} needed`, zApply: (n) => `Confirm ${n}`, zFilled: (n) => `${n} people assigned`, zShut: (n) => `All ${n} sites finished`, zDays: (n) => `${n} ${n === 1 ? 'day' : 'days'} this month`, zAsk: (n, s, l) => l ? `Hi ${n}, have you reached ${s}?` : `Hi ${n}, you are planned for ${s}. Can you come?` },
+      ms: { zLive: "Langsung", zIn: "Sampai", zPlan: "Dirancang", zNotIn: "Belum sampai", zNoShow: "Tidak datang", zLate: "Lewat", zAllIn: "Semua sudah sampai", zNobody: "Belum ada yang dirancang", zNone: "Belum ada rekod masuk", zLeft: "Selesai", zGot: "Sampai", zFree: "Boleh dihantar", zNeed: "Kurang", zSmart: "Jadual Pintar", zSmartHow: "Ikut tapak terakhir dan rakan sepasukan. Ketik untuk keluarkan seseorang. Tiada siapa dimaklumkan sebelum anda sahkan.", zLast: "Kali lepas di sini", zOften: "Selalu di sini", zSame: "Pasukan sama", zFreeOne: "Lapang", zList: "Senarai orang", zOnSite: "Di tapak", zWalk: "Masuk kerja tanpa jadual", zCall: "Telefon", zJoined: "Tarikh masuk", zEarn: "Pendapatan hari ini, lebih kurang", zEarned: "Pendapatan hari ini", zBars: "Pekerja setiap hari", zSmartSub: (n, m) => `${n} lapang, perlu ${m}`, zApply: (n) => `Sahkan ${n} orang`, zFilled: (n) => `${n} orang telah dijadualkan`, zShut: (n) => `Semua ${n} tapak selesai`, zDays: (n) => `${n} hari bulan ini`, zAsk: (n, s, l) => l ? `Hai ${n}, sudah sampai di ${s}?` : `Hai ${n}, anda dijadualkan ke ${s}. Boleh datang?` },
+      bn: { zLive: "সরাসরি", zIn: "এসেছে", zPlan: "ঠিক করা", zNotIn: "এখনও আসেনি", zNoShow: "আসেনি", zLate: "দেরি", zAllIn: "সবাই এসেছে", zNobody: "কাউকে দেওয়া হয়নি", zNone: "এখনও কেউ হাজিরা দেয়নি", zLeft: "কাজ শেষ", zGot: "এসেছে", zFree: "পাঠানো যাবে", zNeed: "লোক কম", zSmart: "স্মার্ট বণ্টন", zSmartHow: "আগের সাইট ও দলের সাথী দেখে সাজানো। কাউকে বাদ দিতে চাপ দিন। নিশ্চিত করার আগে কেউ জানবে না।", zLast: "গতবার এখানে ছিল", zOften: "প্রায়ই এখানে", zSame: "একই দল", zFreeOne: "খালি আছে", zList: "লোকজন", zOnSite: "সাইটে আছে", zWalk: "তালিকায় নেই, হাজিরা দিয়েছে", zCall: "কল", zJoined: "যোগ দিয়েছে", zEarn: "আজকের আয়, প্রায়", zEarned: "আজকের আয়", zBars: "প্রতিদিন কতজন কাজে", zSmartSub: (n, m) => `${n} জন খালি, ${m} জন দরকার`, zApply: (n) => `নিশ্চিত, ${n} জন`, zFilled: (n) => `${n} জনকে কাজ দেওয়া হয়েছে`, zShut: (n) => `${n}টি সাইটের কাজ শেষ`, zDays: (n) => `এই মাসে ${n} দিন`, zAsk: (n, s, l) => l ? `${n}, আপনি কি ${s} পৌঁছেছেন?` : `${n}, আপনার কাজ ${s} এ। আসতে পারবেন?` },
+      ur: { zLive: "ابھی", zIn: "پہنچے", zPlan: "طے شدہ", zNotIn: "ابھی نہیں آئے", zNoShow: "نہیں آئے", zLate: "دیر", zAllIn: "سب پہنچ گئے", zNobody: "ابھی کوئی طے نہیں", zNone: "ابھی کوئی حاضری نہیں", zLeft: "کام ختم", zGot: "پہنچ گئے", zFree: "بھیجے جا سکتے ہیں", zNeed: "کمی", zSmart: "سمارٹ تقسیم", zSmartHow: "پچھلی سائٹ اور ٹیم کے ساتھیوں کے حساب سے۔ کسی کو نکالنے کے لیے دبائیں۔ تصدیق سے پہلے کسی کو اطلاع نہیں جائے گی۔", zLast: "پچھلی بار یہیں تھے", zOften: "اکثر یہاں", zSame: "ایک ہی ٹیم", zFreeOne: "فارغ", zList: "لوگ", zOnSite: "سائٹ پر", zWalk: "فہرست میں نہیں، حاضری لگائی", zCall: "کال", zJoined: "شمولیت", zEarn: "آج کی کمائی، تقریباً", zEarned: "آج کی کمائی", zBars: "روزانہ کتنے لوگ کام پر", zSmartSub: (n, m) => `${n} فارغ، ${m} درکار`, zApply: (n) => `تصدیق، ${n} لوگ`, zFilled: (n) => `${n} لوگوں کو کام دے دیا`, zShut: (n) => `تمام ${n} سائٹس کا کام ختم`, zDays: (n) => `اس مہینے ${n} دن`, zAsk: (n, s, l) => l ? `${n}، کیا آپ ${s} پہنچ گئے؟` : `${n}، آپ کا کام ${s} پر ہے۔ آ سکتے ہیں؟` },
+    })) Object.assign(I18N[k], v);
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1656,7 +1712,7 @@
           </div>`;
 
       if (state.setupNeeded) {
-        gate.innerHTML = `
+        gate.innerHTML = `${cityHTML()}
         <div class="w-full max-w-[430px] glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden animate-pop">
           ${head}
           <h2 class="text-base font-bold text-white mb-1">${L.setupTitle}</h2>
@@ -1683,7 +1739,7 @@
         return;
       }
 
-      gate.innerHTML = `
+      gate.innerHTML = `${cityHTML()}
         <div class="w-full max-w-[430px] glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden animate-pop">
           ${head}
           <div class="grid grid-cols-2 gap-1.5 bg-black/50 p-1 rounded-2xl border border-white/10 mb-6">
@@ -2134,6 +2190,7 @@
       const tab = state.currentTab, page = drawPage(tab);
       for (const x of page.parentNode.children) if (x !== page && !x.hidden) x.hidden = true;
       page.hidden = false;
+      liven(page);
       if (tab === 'profile') pkList();
       if (tab === 'dispatch' && state.user.role === 'worker') updateLiveClock();
       const s2 = page.toX != null && page.querySelector('#sheet-scroll');
@@ -2154,6 +2211,249 @@
 
     /**
      * ============================================================================
+     * 9b. Zenyf 4：活的天空、会亮灯的大楼、现场、智能排班、全息员工证
+     *     Every picture here is drawn from real data; motion uses transform and opacity only.
+     * ============================================================================
+     */
+    const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const klHour = () => new Date(Date.now() + 8 * 3600e3).getUTCHours();
+    function setSky() {
+      const h = klHour(), k = h < 5 || h >= 20 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'dusk', s = document.getElementById('sky');
+      if (s.dataset.t === k) return;
+      s.dataset.t = k; s.querySelectorAll('i').forEach(i => i.classList.toggle('on', i.className.split(' ')[0] === k));
+    }
+    setInterval(setSky, 6e4);
+
+    // ---------- 大楼：一扇窗 = 一个人 ----------
+    const WIN = { in: '#34d399', done: '#d99a4e', on: '#f5dc93', me: '#ffffff', bad: '#f97316' };
+    const hashOf = (x) => { let h = 7; for (const c of String(x)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h ^ (h >>> 9) };
+    function tower(code, wins, o = {}) {
+      const h = hashOf(code), n = Math.min(wins.length, 24), shape = h % 4;
+      // few people = few big windows, many people = many small ones, so the lights always fill the building
+      const cols = n <= 6 ? 2 + (h >> 3) % 2 : n <= 12 ? 3 : 4, least = n <= 6 ? 3 : 4, rows = Math.max(least, Math.ceil(n / cols)), p = Math.min((cols === 2 ? 20 : cols === 3 ? 16 : 13), 63 / rows), g = p * .24, ww = p - g;
+      const bw = cols * p + g + 6, bh = rows * p + g + 6, x = Math.round(44 - bw / 2), G = 90, y = G - bh;
+      const st = 'fill="url(#twBody)" stroke="rgba(212,165,49,.5)" stroke-width="1"', cap = (d) => `<path d="${d}" stroke="#f5dc93" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".85"/>`;
+      let top = y, s = `<ellipse cx="44" cy="91" rx="40" ry="5" fill="url(#twGlow)"/><path d="M${x - 11} ${G}V${G - bh * .55}h12V${G}zM${x + bw - 1} ${G}V${G - bh * .4}h11V${G}z" fill="#0a1732" opacity=".9"/>`;
+      if (shape === 0) { top = y - 9; s += `<path d="M${x + 7} ${y}v-9h${bw - 14}v9" ${st}/><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" ${st}/>${cap(`M${x + 8} ${y - 9}h${bw - 16}`)}` }
+      else if (shape === 1) { top = y - 12; s += `<path d="M${x} ${G}V${y}L${x + bw} ${y - 12}V${G}z" ${st}/>${cap(`M${x + 1} ${y}L${x + bw - 1} ${y - 12}`)}` }
+      else if (shape === 2) { top = y - 6; s += `<path d="M${x} ${G}V${y - 6}h${bw / 2 - 2}V${y}h4v-6h${bw / 2 - 2}V${G}z" ${st}/>${cap(`M${x + 1} ${y - 6}h${bw / 2 - 4}M${x + bw / 2 + 3} ${y - 6}h${bw / 2 - 4}`)}` }
+      else { top = y - 11; s += `<path d="M${x} ${G}V${y}Q${x} ${y - 11} 44 ${y - 11}T${x + bw} ${y}V${G}z" ${st}/>${cap(`M${x + 5} ${y - 6.5}Q${x + bw * .25} ${y - 11} 44 ${y - 11}T${x + bw - 5} ${y - 6.5}`)}` }
+      const ax = shape === 1 ? x + bw - 4 : shape === 2 ? x + 9 : 44, ah = Math.min(8 + (h >> 7) % 7, Math.max(4, top - 4)), short = wins.some(w => w === 'need' || w === 'bad'), idle = !n;
+      s += `<path d="M${ax} ${top}v${-ah}" stroke="#d4a531" stroke-width="1.3"/><circle ${short ? 'class="lamp" ' : ''}cx="${ax}" cy="${top - ah}" r="2.1" fill="${idle ? '#64748b' : short ? '#fb7185' : '#34d399'}"/>`;
+      const sz = `width="${ww.toFixed(1)}" height="${ww.toFixed(1)}" rx="${Math.min(2.4, ww * .2).toFixed(1)}"`;
+      for (let i = 0; i < rows * cols; i++) {
+        const w = i < n ? wins[i] : '', wx = (x + 3 + g + (i % cols) * p).toFixed(1), wy = (G - 3 - p - Math.floor(i / cols) * p).toFixed(1);
+        s += WIN[w] ? `<rect class="w lit" x="${wx}" y="${wy}" ${sz} fill="${WIN[w]}"/>` : w ? `<rect class="w" x="${wx}" y="${wy}" ${sz} fill="#050b1a" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="2.6 1.7"/>` : `<rect class="w" x="${wx}" y="${wy}" ${sz} fill="#1c3463" opacity=".55"/>`;
+      }
+      return `<svg class="tw ${o.cls || ''}" ${o.k ? `data-lit="${o.k}"` : ''} viewBox="0 0 88 96" width="${o.w || 72}" height="${Math.round((o.w || 72) * 96 / 88)}" aria-hidden="true">${s}<rect x="${x - 3}" y="${G}" width="${bw + 6}" height="2.6" rx="1.3" fill="url(#twBase)"/></svg>`;
+    }
+    function cityHTML() { // the skyline behind the login card; more windows are lit after dark
+      const night = klHour() >= 18 || klHour() < 7; let s = '';
+      ['ZEN', 'KUL21', 'MY352', 'CYB07', 'JHB03', 'PNG11', 'SEL40', 'IPH05', 'KCH02', 'BKI09', 'MLK14'].forEach((c, i) => { const w = []; for (let k = 0; k < 6 + i * 3 % 14; k++) w.push((hashOf(c + k) % 10) < (night ? 7 : 4) ? 'on' : ''); s += tower(c, w, { w: 62 + (i * 37) % 34, cls: 'shrink-0' }) });
+      return `<div id="city">${s}</div>`;
+    }
+
+    // ---------- 现场：这一天谁到了、谁还没到 ----------
+    const liveOf = () => state.raw.live || [];
+    const startOf = (time) => { const m = String(time || '').match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/i); if (!m || (!m[2] && !m[3])) return null; let h = +m[1] % (m[3] ? 12 : 24); if (/pm/i.test(m[3] || '')) h += 12; return h * 60 + +(m[2] || 0) };
+    const cameTo = (uid, sid) => liveOf().filter(x => x.user === uid && (x.site === sid || !x.site));
+    const isOn = (x) => !x.out && !x.miss;
+    function siteWins(site) {
+      const o = { in: [], done: [], on: [], bad: [] };
+      site.assigned.map(getWorker).filter(Boolean).forEach(w => { const c = cameTo(w.id, site.id); (c.length ? (c.some(isOn) ? o.in : o.done) : w.absent ? o.bad : o.on).push(w.id) });
+      const extra = [...new Set(liveOf().filter(x => x.site === site.id && !site.assigned.includes(x.user)).map(x => x.user))];
+      extra.forEach(u => (liveOf().some(x => x.user === u && x.site === site.id && isOn(x)) ? o.in : o.done).push(u));
+      const need = Math.max(0, site.req - (site.assigned.length - o.bad.length)), all = (k) => o[k].map(() => k);
+      return { ...o, need, wins: [...all('in'), ...all('done'), ...all('on'), ...all('bad'), ...Array(need).fill('need')] };
+    }
+    function dayBoard() {
+      const date = state.raw.date, past = date <= state.today, isToday = date === state.today, now = new Date(Date.now() + 8 * 3600e3), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+      const b = { date, past, isToday, need: 0, req: 0, plan: 0, ok: 0, in: [], done: [], wait: [], away: [], walk: [], shut: 0 };
+      state.sites.forEach(s => {
+        const o = siteWins(s), st = startOf(s.time);
+        b.need += o.need; b.req += s.req; b.plan += s.assigned.length - o.bad.length;
+        s.assigned.map(getWorker).filter(Boolean).forEach(w => {
+          const c = cameTo(w.id, s.id), row = { w, s, c }; if (w.confirmed) b.ok++;
+          if (c.length) (c.some(isOn) ? b.in : b.done).push(row); else if (w.absent) b.away.push(row);
+          else b.wait.push({ ...row, late: date < state.today || (isToday && st != null && mins > st + 10) });
+        });
+        if (o.done.length && !o.in.length && !o.on.length) b.shut++;
+      });
+      const seen = new Set([...b.in, ...b.done].map(r => r.w.id));
+      liveOf().forEach(x => { if (seen.has(x.user)) return; const w = getWorker(x.user); if (!w) return; seen.add(x.user); b.walk.push({ w, s: getSite(x.site), c: liveOf().filter(y => y.user === x.user) }); b.wait = b.wait.filter(r => r.w.id !== x.user) });
+      b.came = b.in.length + b.done.length; b.all = b.came + b.wait.length + b.away.length + b.walk.filter(r => state.sites.some(s => s.assigned.includes(r.w.id))).length;
+      b.came += b.all - b.came - b.wait.length - b.away.length;
+      return b;
+    }
+    const nTxt = (k, v, f) => `<span data-n="${v}" data-k="${k}"${f ? ` data-f="${f}"` : ''}>${f ? money(v) : v}</span>`;
+    function ringHTML(k, a, z, label, tone) {
+      const C = 251.3, off = z ? C * (1 - Math.min(1, a / z)) : C;
+      return `<div class="relative w-[108px] h-[108px] shrink-0"><svg viewBox="0 0 96 96" class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" fill="none" stroke="#1b3058" stroke-width="8"/><circle data-ring="${off.toFixed(1)}" data-k="${k}" cx="48" cy="48" r="40" fill="none" stroke="${tone}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off.toFixed(1)}"${a ? '' : ' opacity="0"'}/></svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center leading-none"><span class="ltr-n big-n text-white"><span class="text-[30px]">${nTxt(k + 'n', a)}</span><span class="text-sm text-slate-300">/${z}</span></span><span class="text-[12px] font-bold text-slate-200 mt-1">${label}</span></div></div>`;
+    }
+    const faces = (l) => `<span class="flex shrink-0">${l.slice(0, 3).map((w, i) => `<img src="${w.avatar}" alt="" draggable="false" class="w-7 h-7 rounded-full object-cover ring-2 ring-[#13213f] ${i ? '-ms-2.5' : ''}" />`).join('')}</span>`;
+    function goDay(o) { if (o === state.dateOffset) return; buzz(8); state.dateOffset = o; renderTopBar(); refresh().catch(e => showToast(errText(e), 'orange')) }
+    const showSite = (id) => { const c = document.getElementById('site-card-' + id); if (c) c.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }) };
+    function boardHTML() {
+      const L = t(), b = dayBoard(), dOff = Math.round((Date.parse(b.date) - Date.parse(state.today)) / 864e5), pool = getPool();
+      const day = (o, label) => `<button type="button" onclick="goDay(${o})" class="tactile px-3.5 h-9 rounded-xl text-sm font-bold ${dOff === o ? 'btn-gold' : 'text-slate-200'}">${label}</button>`;
+      const last = [...liveOf()].sort((x, y) => (y.out || y.in) - (x.out || x.in))[0], lw = last && getWorker(last.user), late = b.wait.filter(r => r.late).length;
+      const tile = (fn, cls, inner) => `<button type="button" onclick="${fn}" class="tactile tile min-w-0 flex-1 px-3 flex items-center gap-2 text-start ${cls}">${inner}</button>`;
+      const allShut = b.past && state.sites.length && b.shut === state.sites.length;
+      const right = b.past ? tile('openLive()', late ? 'border-rose-400/60 bg-rose-500/15' : '', b.wait.length ? `<span class="min-w-0 flex-1"><span class="block text-[12px] font-bold ${late ? 'text-rose-300' : 'text-slate-300'}">${b.isToday ? L.zNotIn : L.zNoShow}</span><span class="big-n text-lg leading-6 text-white">${nTxt('w', b.wait.length)}</span></span>${faces(b.wait.map(r => r.w))}`
+            : `<span class="text-sm font-bold ${b.all ? 'text-emerald-300' : 'text-slate-300'}">${b.all ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
+          + tile('openLive()', '', last && lw ? `${faces([lw])}<span class="min-w-0 flex-1 text-[12px] leading-4"><span dir="auto" class="block font-bold text-white truncate">${lw.name}</span><span class="block text-slate-300 truncate"><span class="ltr-n font-mono text-gold-200">${fmtTime(last.out || last.in)}</span> ${last.out ? L.zLeft : L.zGot}</span></span>` : `<span class="text-[13px] text-slate-300">${L.zNone}</span>`)
+        : tile("document.getElementById('pool-drop-zone').scrollIntoView({block:'center',behavior:'smooth'})", '', `<span class="min-w-0 flex-1"><span class="block text-[12px] font-bold text-slate-300">${L.zFree}</span><span class="big-n text-lg leading-6 text-white">${nTxt('p', pool.length)}</span></span>${faces(pool)}`)
+          + tile('openLive()', '', `<span class="min-w-0 flex-1"><span class="block text-[12px] font-bold text-slate-300">${L.confirmedBadge}</span><span class="ltr-n big-n text-lg leading-6 text-white">${nTxt('o', b.ok)}<span class="text-sm text-slate-300">/${b.plan}</span></span></span>`);
+      const dot = (c, x) => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[3px]" style="${c}"></span>${x}</span>`;
+      if (!state.sites.length && !b.walk.length) return `<section id="board" class="glass-card rounded-[28px] p-5 text-center">
+        <div class="flex items-end justify-center gap-1">${tower('MY352', Array(6).fill(''), { w: 70 })}${tower('KUL21', Array(6).fill('need'), { w: 104 })}${tower('SEL40', Array(6).fill(''), { w: 70 })}</div>
+        <p class="text-sm text-slate-200 mt-4">${L.noSitesHint}</p><button type="button" onclick="openAddSiteModal()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-base font-extrabold">+ ${L.addSite}</button></section>`;
+      const canFill = dOff >= 0 && b.need > 0 && pool.length > 0;
+      return `<section id="board" class="glass-card rounded-[28px] p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2"><div class="grid grid-cols-2 gap-1 bg-black/45 p-1 rounded-2xl border border-white/10">${day(0, L.today)}${day(1, L.tomorrow)}</div>
+          <span class="text-sm font-extrabold text-end whitespace-nowrap ${b.isToday ? 'text-emerald-300' : 'text-gold-200'}">${b.isToday ? `<span class="inline-flex items-center gap-2"><span class="live-dot"></span>${L.zLive}</span>` : b.past ? '' : b.need ? `${L.shortBy} ${b.need} ${L.personUnit}` : b.req ? '✓ ' + L.fullCrew : ''}</span></div>
+        <div class="flex items-stretch gap-3">${b.past ? ringHTML('r0' + b.date, b.came, b.all, L.zIn, '#34d399') : ringHTML('r1' + b.date, b.plan, Math.max(b.req, b.plan), L.zPlan, '#f5dc93')}<div class="min-w-0 flex-1 flex flex-col gap-2">${right}</div></div>
+        ${state.sites.length ? `<div class="no-scrollbar flex items-end gap-1 overflow-x-auto -mx-4 px-4 pt-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="mt-1 max-w-full truncate font-mono text-[12px] font-bold text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span></button>` }).join('')}</div>
+        <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300">${b.past ? dot('background:#34d399', L.zIn) + (b.done.length ? dot('background:#d99a4e', L.zLeft) : '') : ''}${dot('background:#f5dc93', b.past ? L.zNotIn : L.zPlan)}${dot('background:#050b1a;box-shadow:inset 0 0 0 1.5px #fbbf24', L.zNeed)}</div>` : ''}
+        ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-start"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
+      </section>`;
+    }
+    const waNum = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length < 8 ? '' : d.startsWith('0') ? '6' + d : d };
+    function openLive() { // everyone of that day in one list; people who are not here yet come first, one tap away
+      const L = t(), b = dayBoard();
+      const row = (r, kind) => {
+        const c = r.c || [], a = c[0], z = c[c.length - 1], num1 = waNum(r.w.phone), run = c.some(isOn);
+        const site = kind === 'walk' ? (r.s ? r.s.code : esc(a && a.code || '')) : r.s.code;
+        return `<div class="flex items-center gap-3 py-2.5 border-t border-white/10"><img src="${r.w.avatar}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" />
+          <div class="min-w-0 flex-1"><div dir="auto" class="nm text-sm font-bold text-white truncate">${r.w.name}</div><div class="text-[12px] text-slate-300 truncate"><span class="font-mono font-bold text-gold-200">${site || '—'}</span>${r.late ? ` · <span class="font-bold text-rose-300">${b.isToday ? L.zLate : L.zNoShow}</span>` : kind === 'away' ? ` · <span class="text-orange-300">${L.absentPendingBadge}</span>` : a ? ` · <span class="ltr-n font-mono">${fmtTime(a.in)}${run ? '' : z.out ? ' – ' + fmtTime(z.out) : ''}</span>` : !b.past && r.w.confirmed ? ` · <span class="text-emerald-300">✓ ${L.confirmedBadge}</span>` : ''}</div></div>
+          ${kind === 'wait' && num1 ? `<a href="tel:+${num1}" aria-label="${L.zCall}" class="tactile w-11 h-11 shrink-0 rounded-2xl bg-white/[0.07] border border-white/15 text-gold-200 flex items-center justify-center"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02z"/></svg></a><a href="https://wa.me/${num1}?text=${encodeURIComponent(L.zAsk(unesc(r.w.name), unesc(r.s.code), b.past))}" target="_blank" rel="noopener" aria-label="WhatsApp" class="tactile w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-3.9-1z"/><path stroke-linecap="round" d="M9 11h6M9 14h3.5"/></svg></a>` : ''}</div>`;
+      };
+      const part = (title, list, kind, tone) => list.length ? `<div class="mt-4"><div class="flex items-center gap-2 text-sm font-extrabold ${tone}">${title} <span class="ltr-n font-mono">${list.length}</span></div>${list.map(r => row(r, kind)).join('')}</div>` : '';
+      const none = !b.in.length && !b.done.length && !b.wait.length && !b.walk.length && !b.away.length;
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="ltr-n font-mono text-sm text-gold-200">${dm(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        ${none ? `<div class="py-10 text-center text-sm text-slate-300">${L.zNobody}</div>` : ''}
+        ${part(b.past ? (b.isToday ? L.zNotIn : L.zNoShow) : L.zPlan, [...b.wait].sort((x, y) => (y.late || 0) - (x.late || 0)), 'wait', b.past ? 'text-rose-300' : 'text-gold-200')}
+        ${part(L.absentPendingBadge, b.away, 'away', 'text-orange-300')}${part(L.zOnSite, b.in, 'in', 'text-emerald-300')}${part(L.zLeft, b.done, 'done', 'text-gold-200')}${part(L.zWalk, b.walk, 'walk', 'text-cyan-400')}</div>`);
+    }
+    const unesc = (s) => { const d = document.createElement('textarea'); d.innerHTML = s; return d.value };
+
+    // ---------- 智能排班：先看，再一键确认 ----------
+    let smart = null;
+    async function openSmart() {
+      const L = t(); if (smart && smart.busy) return;
+      smart = { busy: true }; buzz(10);
+      let h; try { h = await api('/api/habits?date=' + state.raw.date) } catch (e) { smart = null; showToast(errText(e), 'orange'); return }
+      const last = {}, cnt = {};
+      h.rows.forEach(([u, s, n, d]) => { cnt[u + s] = n; if (!last[u] || d > last[u][1]) last[u] = [s, d] });
+      const need = new Map(state.sites.map(s => [s.id, siteWins(s).need])), cand = [], pool = getPool();
+      const teamOnSite = new Map(state.sites.map(s => { const m = {}; s.assigned.map(getWorker).filter(Boolean).forEach(w => { if (w.teamId) m[w.teamId] = (m[w.teamId] || 0) + 1 }); return [s.id, m] }));
+      pool.forEach(w => state.sites.forEach((s, i) => { if (!need.get(s.id)) return; const l = last[w.id] && last[w.id][0] === s.id, c = cnt[w.id + s.id] || 0, tm = w.teamId ? teamOnSite.get(s.id)[w.teamId] || 0 : 0;
+        cand.push({ w, s, v: (w.available === true ? 200 : 0) + (l ? 100 : 0) + Math.min(c, 10) * 5 + Math.min(tm, 5) * 6 - i * .01, why: l ? 'zLast' : c > 1 ? 'zOften' : tm ? 'zSame' : '' }) }));
+      cand.sort((a, b) => b.v - a.v);
+      const used = new Set(), rows = [];
+      for (const c of cand) if (!used.has(c.w.id) && need.get(c.s.id) > 0) { used.add(c.w.id); need.set(c.s.id, need.get(c.s.id) - 1); rows.push(c) }
+      smart = { date: state.raw.date, rows, off: new Set() };
+      if (!rows.length) { smart = null; showToast(L.zNobody, 'orange'); return }
+      drawSmart(true);
+    }
+    function drawSmart(first) {
+      const L = t(), on = smart.rows.filter(r => !smart.off.has(r.w.id));
+      const html = `<div class="${first ? 'sheet-up ' : ''}w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <p class="text-[13px] leading-5 text-slate-300 mt-0.5">${L.zSmartHow}</p>
+        ${state.sites.map(s => { const list = smart.rows.filter(r => r.s.id === s.id); const o = siteWins(s), add = list.filter(r => !smart.off.has(r.w.id)).length, left = o.need - add; if (!o.need) return '';
+          return `<div class="tile p-3 mt-3"><div class="flex items-end gap-3">${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="font-mono font-extrabold text-base text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div></div>
+            ${list.map(r => { const x = smart.off.has(r.w.id); return `<button type="button" onclick="smart.off.${x ? 'delete' : 'add'}('${r.w.id}'); buzz(8); drawSmart()" class="tactile w-full flex items-center gap-3 pt-2.5 text-start ${x ? 'opacity-45' : ''}"><img src="${r.w.avatar}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate ${x ? 'line-through' : ''}">${r.w.name}</span><span class="block text-[12px] ${r.w.available === true ? 'text-slate-300' : 'text-amber-400'}">${r.w.available === true ? (r.why ? L[r.why] : L.zFreeOne) : L.notBooked + (r.why ? ' · ' + L[r.why] : '')}</span></span><span class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-sm font-extrabold ${x ? 'border-2 border-white/35' : 'bg-gold-300 text-obsidian'}">${x ? '' : '✓'}</span></button>` }).join('')}</div>` }).join('')}
+        <div class="sticky-foot"><button type="button" ${on.length ? '' : 'disabled style="opacity:.45"'} onclick="applySmart(this)" class="tactile btn-gold w-full h-[52px] shrink-0 rounded-2xl text-base font-extrabold">${L.zApply(on.length)}</button></div></div>`;
+      if (first) openModal(html); else { const m = document.getElementById('modal-root'), y = m.firstElementChild ? m.firstElementChild.scrollTop : 0; paint(m, html); m.firstElementChild.scrollTop = y }
+    }
+    async function applySmart(btn) {
+      if (!smart || smart.busy || state.busy) return;
+      const pairs = smart.rows.filter(r => !smart.off.has(r.w.id)).map(r => ({ user: r.w.id, site: r.s.id })), date = smart.date;
+      smart.busy = true; btn.style.opacity = '.6'; spark(btn); buzz(15);
+      const r = await act('fill', { date, pairs }, x => t().zFilled(x.count)); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
+    }
+
+    // ---------- 全息员工证 ----------
+    function passHTML(w, role) {
+      const L = t(), tm = getTeam(w.teamId), u = state.raw.users.find(x => x.id === w.id) || state.raw.me, cell = (a, b) => `<span class="min-w-0"><span class="block text-[11px] text-slate-300">${a}</span><span dir="auto" class="nm block text-[13px] font-bold text-white truncate">${b}</span></span>`;
+      let line = ''; ['ZEN', 'KUL', 'CYB', 'JHB', 'PNG'].forEach(c => line += tower(c + w.id, Array(10).fill('on'), { w: 68, cls: 'shrink-0' }));
+      return `<div class="holo-wrap"><div class="holo p-4"><div class="line flex items-end justify-center overflow-hidden">${line}</div><div class="sheen"></div>
+        <div class="relative flex items-center justify-between"><span class="wordmark text-base text-gold-200">${L.brand}</span><span class="px-2.5 py-1 rounded-full bg-gold-300 text-obsidian text-[12px] font-extrabold">${role}</span></div>
+        <div class="relative flex items-center gap-3.5 mt-3"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
+          <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="font-mono text-sm text-gold-200">${w.acc}</div></div></div>
+        <div class="relative grid grid-cols-2 gap-3 mt-3.5 pt-3 border-t border-white/15">${cell(L.teamLabel, tm ? tm.name : w.role === 'boss' ? L.allTeams : L.noTeam)}${cell(L.zJoined, u && u.joined ? `<span class="ltr-n font-mono">${dmy(u.joined)}</span>` : '—')}</div></div></div>`;
+    }
+    const tilt = (c, x, y) => { c.style.setProperty('--ry', (x * 20).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg'); c.style.setProperty('--sx', (x * 60).toFixed(1) + '%') };
+    let tiltAt = 0;
+    document.addEventListener('pointermove', (e) => { const c = e.target.closest && e.target.closest('.holo'); if (!c || still()) return; const now = performance.now(); if (now - tiltAt < 14) return; tiltAt = now; const r = c.getBoundingClientRect(); c.classList.add('is-live'); tilt(c, Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5)), Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5))) }, { passive: true });
+    const untilt = () => document.querySelectorAll('.holo.is-live').forEach(c => { c.classList.remove('is-live'); tilt(c, 0, 0); c.style.removeProperty('--sx') });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => document.addEventListener(n, untilt, { passive: true }));
+    document.addEventListener('mouseover', (e) => { if (!e.target.closest('.holo')) untilt() }, { passive: true });
+    if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) { let g0 = null, at = 0; addEventListener('deviceorientation', (e) => { if (state.currentTab !== 'profile' || e.gamma == null || still()) return; const now = performance.now(); if (now - at < 33) return; at = now; const c = document.querySelector('[data-page=profile]:not([hidden]) .holo'); if (!c || c.classList.contains('is-live')) return; if (g0 == null) g0 = e.beta; g0 += (e.beta - g0) * .02; tilt(c, Math.max(-.5, Math.min(.5, e.gamma / 50)), Math.max(-.5, Math.min(.5, (e.beta - g0) / 50))) }, { passive: true }) }
+
+    // ---------- 今天赚了多少 ----------
+    function earnNow() {
+      const m = state.raw && state.raw.mine, { all, run } = shiftNow(); if (!m) return null;
+      const h = all.reduce((s, x) => s + (x.miss ? 0 : Math.max(0, (x.out || Date.now()) - x.in)), 0) / 3600e3, full = m.hours > 0 ? m.hours : 8;
+      return { h, full, run: !!run, sum: !run || m.fixed ? m.earned : Math.floor((m.rate * Math.min(1, h / full) + m.ot * Math.max(0, h - full)) * 100) / 100 };
+    }
+    function tickWork() {
+      const el = document.getElementById('live-money'), ring = document.getElementById('work-ring'); if (!el && !ring) return;
+      const e = earnNow(); if (!e) return;
+      if (el) { const s = e.sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (el.textContent !== s) el.textContent = s }
+      if (ring) { ring.style.strokeDashoffset = (553 * (1 - Math.min(1, e.h / e.full))).toFixed(1); ring.style.opacity = e.h > 0 ? 1 : 0; ring.style.stroke = e.h > e.full ? '#fbbf24' : '#34d399' }
+    }
+    function spark(el) {
+      if (!el || still()) return; const r = el.getBoundingClientRect(), s = document.createElement('div'); s.className = 'spark'; s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 2 + 'px';
+      const R = Math.min(r.width, r.height) / 2 * .8;
+      for (let i = 0; i < 12; i++) { const b = document.createElement('i'), a = i * 30; s.appendChild(b); if (b.animate) b.animate([{ transform: `rotate(${a}deg) translateX(${R}px) scaleX(1)`, opacity: 1 }, { transform: `rotate(${a}deg) translateX(${R + 62 + (i % 3) * 14}px) scaleX(0)`, opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }) }
+      document.body.appendChild(s); setTimeout(() => s.remove(), 700);
+    }
+
+    // ---------- 薪资页：每天开工人数 ----------
+    function barsHTML(d) {
+      const L = t(), n = daysIn(d.month), v = []; let max = 1;
+      for (let i = 1; i <= n; i++) { let c = 0, w = 0; for (const r of d.rows) { const x = r.cells[pad2(i)]; if (x && x.d) { c++; w += x.w || 0 } } v.push([c, w]); max = Math.max(max, c) }
+      if (!v.some(x => x[0])) return '';
+      const cur = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : n, pick = Math.min(cur, n), tip = (i) => barTip(d, i, v[i - 1]);
+      barVals = v;
+      return `<div class="glass-card rounded-3xl p-4"><div class="flex items-baseline justify-between gap-2"><span class="text-xs font-bold text-slate-200 shrink-0">${L.zBars}</span><span id="bar-tip" class="text-xs text-end text-gold-200 font-semibold">${tip(pick)}</span></div>
+        <div id="bars" data-k="${d.month}" class="flex h-[84px] mt-3" style="direction:ltr">${v.map((x, i) => `<button type="button" onclick="pickBar(${i + 1})" aria-label="${i + 1}" class="bar ${i + 1 === cur && d.month === d.today.slice(0, 7) ? 'is-now' : ''} ${x[0] ? '' : 'is-off'}"><span style="height:${x[0] ? Math.max(8, Math.round(x[0] / max * 100)) : 3}%"></span></button>`).join('')}</div>
+        <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(n / 2)}</span><span>${n}</span></div></div>`;
+    }
+    let barVals = [];
+    const barTip = (d, i, x) => `<span class="ltr-n font-mono">${pad2(i)}/${d.month.slice(5)}</span> · ${t().ppl(x[0])} · ${amt(cents2(x[1]))}`;
+    const cents2 = (n) => Math.round(n * 100) / 100;
+    function pickBar(i) { buzz(6); document.getElementById('bar-tip').innerHTML = barTip(state.monthData, i, barVals[i - 1]); document.querySelectorAll('#bars .bar').forEach((b, k) => b.classList.toggle('is-pick', k === i - 1)) }
+
+    // ---------- 让新画好的一页动起来：数字滚动、圆环、亮灯 ----------
+    const was = new Map();
+    function liven(page) {
+      const quiet = still() || document.hidden;
+      page.querySelectorAll('[data-n]').forEach(el => {
+        const k = page.dataset.page + el.dataset.k, to = +el.dataset.n, from = was.has(k) ? was.get(k) : 0; was.set(k, to);
+        if (quiet || from === to) return;
+        const f = el.dataset.f ? money : String, end = el.textContent, t0 = performance.now(), dec = to % 1 !== 0;
+        const step = () => { if (!el.isConnected) return; const p = Math.min(1, (performance.now() - t0) / 650), v = from + (to - from) * (1 - Math.pow(1 - p, 4)); el.textContent = p < 1 ? f(dec ? Math.round(v * 100) / 100 : Math.round(v)) : end; if (p < 1) setTimeout(() => requestAnimationFrame(step), 24) };
+        el.textContent = f(from); requestAnimationFrame(step);
+      });
+      page.querySelectorAll('[data-ring]').forEach(el => {
+        const k = el.dataset.k, to = +el.dataset.ring, from = was.has(k) ? was.get(k) : 251.3; was.set(k, to);
+        if (!quiet && from !== to && el.animate) el.animate([{ strokeDashoffset: from }, { strokeDashoffset: to }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+      });
+      page.querySelectorAll('[data-lit]').forEach(svg => {
+        const w = [...svg.querySelectorAll('.lit')], now = w.map(x => x.getAttribute('fill')).join(), k = svg.dataset.lit, old = was.get(k); was.set(k, now);
+        if (quiet || old === now || !svg.animate) return;
+        const o = old == null ? [] : old.split(',');
+        w.forEach((r, i) => { if (o[i] === r.getAttribute('fill')) return; r.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, delay: Math.min(i, 12) * 45, easing: 'cubic-bezier(.34,1.45,.5,1)', fill: 'backwards' }) });
+      });
+      const bars = page.querySelector('#bars');
+      if (bars && was.get('bars') !== bars.dataset.k) { was.set('bars', bars.dataset.k); if (!quiet && bars.animate) bars.querySelectorAll('.bar > span').forEach((s, i) => s.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 480, delay: i * 14, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })) }
+    }
+
+    /**
+     * ============================================================================
      * 10. 调度排班视图（老板 & 项目经理）
      * ============================================================================
      */
@@ -2165,6 +2465,7 @@
 
       return `
         <div class="space-y-5 animate-pop">
+          ${boardHTML()}
           <!-- 团队筛选胶囊 -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
@@ -2258,7 +2559,6 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               ${state.sites.map(s => renderSiteCard(s, isBoss)).join('')}
             </div>
-            ${state.sites.length === 0 ? `<div class="glass-card rounded-3xl py-10 text-center text-xs text-slate-300">${L.noSitesHint}</div>` : ''}
           </section>
         </div>
       `;
@@ -2276,19 +2576,20 @@
         <div id="site-card-${site.id}" data-site-id="${site.id}"
              class="site-drop-zone glass-card rounded-3xl p-4 border-l-4 ${barColor} flex flex-col justify-between min-h-[235px]">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-2.5">
-              <div class="min-w-0">
+            <div class="flex items-center gap-3 mb-3">
+              ${tower(site.code, siteWins(site).wins, { w: 88, k: 'c' + site.id + state.raw.date, cls: 'shrink-0' })}
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] leading-5 font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
+                  ${hasGaps ? `${L.shortBy} ${site.gaps.length} ${L.personUnit}` : shortage === 0 ? '✓ ' + L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
+                </div>
                 <div class="flex items-center gap-2">
-                  <span class="font-mono font-extrabold text-base text-white">${loc(site.code)}</span>
+                  <span class="font-mono font-extrabold text-lg text-white truncate">${loc(site.code)}</span>
                   <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.length}/${site.req}</span>
                 </div>
                 <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
                 ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12.5px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
                   : `<button type="button" onclick="openEditNoteModal('${site.id}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-400/50 bg-amber-400/10 text-[12px] font-bold text-amber-400">${pinSVG('w-3.5 h-3.5')}${L.locNone}</button>`}
               </div>
-              <span class="shrink-0 text-[12px] font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
-                ${hasGaps ? `${L.shortBy} ${site.gaps.length} ${L.personUnit}` : shortage === 0 ? L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
-              </span>
             </div>
 
             <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
@@ -2455,19 +2756,21 @@
     const hrs = (ms) => num(Math.round(ms / 360000) / 10);
     const shiftNow = () => { const a = (state.raw && state.raw.shifts) || []; return { all: a, run: a.filter(s => !s.out && !s.miss).pop() || null, done: a.filter(s => s.out) } };
     function clockCardHTML() {
-      const L = t(), { run, done } = shiftNow(), again = !run && done.length > 0;
+      const L = t(), { run, done } = shiftNow(), again = !run && done.length > 0, m = state.raw.mine, pays = !!(m && m.rate > 0);
       const tot = done.reduce((s, x) => s + x.out - x.in, 0), site = getSite(state.raw.siteToday);
       const face = run ? (run.extra ? 'bg-gradient-to-br from-[#fde68a] via-[#f59e0b] to-[#b45309] text-obsidian' : 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-obsidian') : again ? 'bg-[#0a1326] text-gold-200' : 'btn-gold';
       return `<section class="glass-card rounded-[32px] p-6 text-center">
-        <div class="text-xs text-slate-300">${L.clockTitle}</div>
-        <div id="live-clock" class="ltr-n text-4xl font-mono font-extrabold text-white tracking-wider mt-1">00:00:00</div>
+        ${pays && run ? `<div class="text-xs text-slate-300">${L.zEarn} · <span id="live-clock" class="ltr-n font-mono">00:00:00</span></div><div class="ltr-n big-n text-gold-200 text-[42px] leading-[50px] mt-0.5"><span class="cur font-sans">${L.currency}</span><span id="live-money">${money(earnNow().sum)}</span></div>`
+          : `<div class="text-xs text-slate-300">${L.clockTitle}</div><div id="live-clock" class="ltr-n big-n text-[42px] leading-[50px] text-white mt-0.5">00:00:00</div>`}
+        ${pays && !run && done.length ? `<div class="text-sm font-bold text-gold-200 mt-1">${L.zEarned} ${amt(m.earned)}</div>` : ''}
         <div class="text-xs mt-1.5 min-h-[18px] ${done.length ? 'text-emerald-300' : 'text-slate-300'}">${run && (run.code) ? `<span class="text-gold-200 font-bold font-mono">${esc(run.code)}</span>` : done.length ? L.ckDone(done.length, hrs(tot)) : site ? `${L.ckSite} · <span class="text-gold-200 font-bold font-mono">${loc(site.code)}</span>${site.time ? ' · ' + loc(site.time) : ''}` : ''}</div>
-        <div class="orb-wrap mt-7 mb-3">
-          ${again ? '' : '<div class="orb-ring-1"></div><div class="orb-ring-2"></div>'}
+        <div class="orb-wrap mt-5 mb-4" style="width:196px;height:196px;margin-inline:auto">
+          <svg viewBox="0 0 196 196" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true"><circle cx="98" cy="98" r="88" fill="none" stroke="#1b3058" stroke-width="9"/><circle id="work-ring" cx="98" cy="98" r="88" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="553" style="opacity:0"/></svg>
           <button type="button" id="clock-orb" onclick="${run ? 'clockOut()' : again ? 'openShiftSheet()' : 'clockIn()'}" class="tactile clock-orb w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 px-2 font-extrabold ${face}" ${again ? 'style="border:2px solid rgba(245,220,147,.7);box-shadow:0 14px 32px -12px rgba(212,165,49,.4)"' : ''}>
             <span class="text-base leading-tight">${run ? L.clockOut : again ? L.ckAgain : L.clockIn}</span>
-            <span class="text-[12px] leading-tight ${again ? 'text-slate-300 font-semibold' : 'opacity-85'}">${run ? `${L.clockedAt} <span class="ltr-n font-mono">${fmtTime(run.in)}</span>` : again ? L.ckAgainSub : L.tapToClock}</span>
-          </button></div></section>`;
+            <span class="text-[12px] leading-tight ${again ? 'text-slate-300 font-semibold' : 'font-semibold'}">${run ? `${L.clockedAt} <span class="ltr-n font-mono">${fmtTime(run.in)}</span>` : again ? L.ckAgainSub : L.tapToClock}</span>
+          </button></div>
+        ${m && m.month ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/45 text-[13px] font-bold text-gold-200">★ ${L.zDays(m.month)}</span>` : ''}</section>`;
     }
     function shiftListHTML() {
       const L = t(), { all } = shiftNow(); if (!all.length) return '';
@@ -2479,7 +2782,7 @@
             <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
             ${s.out ? `<span class="shrink-0 w-12 text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
     }
-    function clockIn(extra = {}) { buzz(15); return act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)) }
+    async function clockIn(extra = {}) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
     function clockOut(sure) {
       const L = t(), { run } = shiftNow(); if (!run) return;
       const m = Math.floor((Date.now() - run.in) / 6e4);
@@ -2555,10 +2858,10 @@
             ${mySite ? `
               <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-3.5">
                 <div class="flex items-start justify-between">
-                  <div>
+                  <div class="flex items-end gap-3 min-w-0">${tower(mySite.code, [me.absent ? 'bad' : 'me', ...teammates.map(x => x.absent ? 'bad' : 'on'), ...Array(Math.max(0, mySite.req - 1 - teammates.length)).fill('')], { w: 62, k: 'm' + mySite.id + state.raw.date, cls: 'shrink-0' })}<div class="min-w-0 pb-1">
                     <div class="font-mono font-extrabold text-lg text-gold-200">${loc(mySite.code)}</div>
                     <div class="text-sm font-semibold text-white">${loc(mySite.name)}</div>
-                  </div>
+                  </div></div>
                   ${mySite.time ? `<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/[0.06] text-slate-200">${loc(mySite.time)}</span>` : ''}
                 </div>
                 ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-9 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
@@ -2683,7 +2986,7 @@
             <div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet)}${seg('sheet', L.segSheet, sheet)}</div>
             ${monthBar()}
           </div>
-          ${sheet ? '' : reviewHTML() + paySummaryHTML(d)}
+          ${sheet ? '' : reviewHTML() + paySummaryHTML(d) + barsHTML(d)}
           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
@@ -2757,7 +3060,7 @@
       const pc = paid + due > 0 ? Math.round(paid / (paid + due) * 100) : 0;
       return `<div class="glass-card rounded-3xl p-4 sm:p-5 border-gold-400/40">
         <div class="text-xs text-slate-300">${monthName(d.month)} · ${L.due}</div>
-        <div class="font-mono font-extrabold text-[32px] leading-10 mt-0.5 ${due > 0 || !paid || nDue ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid || nDue ? amt(due) : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
+        <div class="font-mono font-extrabold text-[32px] leading-10 mt-0.5 ${due > 0 || !paid || nDue ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid || nDue ? `<span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('due', Math.round(due * 100) / 100, 'm')}</span>` : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
         <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-2.5"><div class="h-full rounded-full" style="width:${pc}%;background:linear-gradient(90deg,#d4a531,#10b981);transition:width .42s cubic-bezier(.22,1,.36,1)"></div></div>
         <div class="flex justify-between gap-2 mt-2 text-xs"><span class="text-emerald-300">${L.paidL} ${amt(paid)} (${nPaid})</span><span class="text-slate-300">${L.unpaidL} ${L.ppl(nDue)}</span></div></div>`;
     }
@@ -2994,7 +3297,7 @@
           <div class="flex justify-center">${monthBar()}</div>
           <div class="glass-card rounded-3xl p-6">
             <div class="text-xs text-slate-300">${L.payrollEst}</div>
-            <div class="flex items-center justify-between gap-2 mt-1"><span class="text-3xl font-mono font-extrabold text-gold-200">${amt(r.pay)}</span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-end">✓ ${L.paidL}<span class="block font-mono text-[11px]">${dm(r.paid.on)}</span></span>` : ''}</div>
+            <div class="flex items-center justify-between gap-2 mt-1"><span class="text-3xl font-mono font-extrabold text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-end">✓ ${L.paidL}<span class="block font-mono text-[11px]">${dm(r.paid.on)}</span></span>` : ''}</div>
             ${r.dayParts.length || r.otParts.length ? `<div class="mt-3 text-xs space-y-1">${calcLines(r)}</div>` : ''}
             <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10 text-center">
               <div><div class="text-[12px] text-slate-300">${L.daysWorked}</div><div class="text-base font-mono font-bold text-white mt-0.5">${num(r.days)} ${L.dayUnit}</div></div>
@@ -3137,19 +3440,7 @@
       const wSelf = getWorker(state.user.id);
       return `
         <div class="max-w-md mx-auto space-y-4 animate-pop">
-          <div class="glass-card rounded-3xl p-5 flex items-center gap-4">
-            <button type="button" onclick="triggerAvatarEdit('${state.user.id}')" class="tactile rounded-full">
-              ${wSelf && wSelf.avatar ? `<img src="${wSelf.avatar}" class="w-16 h-16 rounded-full object-cover ring-2 ring-gold-400" />`
-                : `<div class="emblem-badge w-16 h-16 rounded-2xl flex items-center justify-center">${shieldLogoSVG('w-10 h-10')}</div>`}
-            </button>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-base font-bold text-white">${loc(state.user.name)}</span>
-                <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-200 font-semibold">${roleName}</span>
-              </div>
-              <div class="text-xs font-mono text-slate-300 mt-1">${esc(state.user.acc)}</div>
-            </div>
-          </div>
+          ${wSelf ? passHTML(wSelf, roleName) : ''}
 
           <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-200">${L.langSetting}</span>
@@ -3224,6 +3515,12 @@
       onPointerUp();
     }
 
+    function dragRoll() { // near the top or bottom edge the page scrolls by itself, so far-away sites can be reached
+      const d = dragState; if (!d || !d.isDragging) return;
+      const top = 120, low = innerHeight - 130, v = d.y < top ? -(top - d.y) : d.y > low ? d.y - low : 0;
+      if (v) { const y0 = scrollY; window.scrollBy(0, Math.max(-16, Math.min(16, v * .2))); if (scrollY !== y0) onPointerMove({ clientX: d.x, clientY: d.y }) }
+      requestAnimationFrame(dragRoll);
+    }
     function onPointerMove(e) {
       if (!dragState) return;
       if (!dragState.isDragging && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) {
@@ -3246,6 +3543,8 @@
       }
 
       if (dragState.isDragging && dragState.ghost) {
+        dragState.x = e.clientX; dragState.y = e.clientY;
+        if (!dragState.roll) { dragState.roll = true; requestAnimationFrame(dragRoll) }
         dragState.ghost.style.left = e.clientX + 'px';
         dragState.ghost.style.top = e.clientY + 'px';
 
@@ -3878,8 +4177,10 @@
     function updateLiveClock() {
       const el = document.getElementById('live-clock');
       if (el) el.textContent = new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 19);
+      if (state.user && state.user.role === 'worker' && state.currentTab === 'dispatch') tickWork();
     }
     setInterval(updateLiveClock, 1000);
+    setSky();
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 

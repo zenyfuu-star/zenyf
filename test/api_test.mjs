@@ -68,7 +68,8 @@ let ws = (await st(w1.ck, d)).j;
 ok(ws.me.acc === 'ali' && ws.users.every(u => u.id === ali.id || ws.assign.some(a => a.user === u.id)), 'worker only sees self and site teammates');
 ok(ws.teams.every(t => t.code === undefined) && ws.gaps.length === 0, 'worker sees no codes or gaps');
 ok(ws.notifs.some(n => n.kind === 'assigned'), 'worker notified of assignment');
-ok(!JSON.stringify(ws).includes('"rate"') && (await call('/api/pay?scope=user&id=' + ali.id, null, w1.ck)).s === 403, 'no wages in the worker page data');
+const { mine, ...others } = ws; // `mine` = the worker's own wage terms, which he also sees on his pay page
+ok(mine && !JSON.stringify(others).includes('"rate"') && (await call('/api/pay?scope=user&id=' + ali.id, null, w1.ck)).s === 403, 'the worker page holds nobody else\'s wages');
 
 // worker actions
 ok((await act(w1.ck, { type: 'confirm', date: d })).s === 200, 'worker confirms shift');

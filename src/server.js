@@ -135,7 +135,7 @@ async function notifyMany(db, list) { // one statement, so big crews stay inside
     await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) SELECT json_extract(value,'$.id'), NULL, json_extract(value,'$.u'), json_extract(value,'$.k'), json_extract(value,'$.d'), json_extract(value,'$.s'), NULL, ? FROM json_each(?)`).bind(Date.now(), JSON.stringify(rows.slice(i, i + 200))).run();
 }
 const pubUser = (u, me) => {
-  const o = { id: u.id, acc: u.acc, name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active };
+  const o = { id: u.id, acc: u.acc, name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active, joined: u.created ? klDate(u.created) : null };
   return o;
 };
 /* ---------- attendance and pay for one month ---------- */
@@ -331,6 +331,13 @@ async function myShifts(db, uid) { // recent clock-ins, the one still running, a
   return { now, day, running, rows: rows.filter(r => r.date === day), missed: rows.filter(r => !r.t_out && now - r.t_in > FORGOT) };
 }
 
+async function myDay(db, me, h) { // own wage terms and what today is worth so far (the same sum as the payroll page)
+  const rb = await rulebook(db), r = rb.on(me, null, h.day);
+  const a = await db.prepare(`SELECT d, ot FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(h.day, me.id).first();
+  const n = await db.prepare(`SELECT COUNT(DISTINCT date) AS n FROM z3_shift WHERE user_id = ? AND date BETWEEN ? AND ?`).bind(me.id, h.day.slice(0, 7) + '-01', h.day).first();
+  const x = a || dayOf(h.rows, r, h.now);
+  return { rate: r.rate, ot: r.ot, hours: r.hours, fixed: !!a, earned: cents((x.d || 0) * r.rate + (x.ot || 0) * r.ot), month: n ? n.n : 0 };
+}
 /* ---------- read: everything the signed-in person may see for one date ---------- */
 async function state(db, me, date) {
   const today = klDate(), tomorrow = addDays(today, 1);
@@ -341,11 +348,16 @@ async function state(db, me, date) {
     db.prepare(`SELECT * FROM z3_assign WHERE date = ?`).bind(date).all(),
   ]);
   let assignRows = assign.results;
-  let users, gaps = [], avail = [];
+  let users, gaps = [], avail = [], live;
   if (staff) {
     users = (await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE active = 1 ORDER BY created`).all()).results;
     gaps = (await db.prepare(`SELECT * FROM z3_gaps WHERE date = ? ORDER BY created`).bind(date).all()).results;
     avail = (await db.prepare(`SELECT user_id, yes FROM z3_avail WHERE date = ?`).bind(date).all()).results;
+    if (date <= today) { // who really turned up that day
+      const now = Date.now();
+      live = (await db.prepare(`SELECT h.id, h.user_id, h.t_in, h.t_out, h.site_id, COALESCE(s.code, h.place, '') AS code FROM z3_shift h LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.date = ? ORDER BY h.t_in`).bind(date).all()).results
+        .map(x => ({ user: x.user_id, in: x.t_in, out: x.t_out, site: x.site_id, code: x.code, miss: !x.t_out && now - x.t_in > FORGOT }));
+    }
   } else {
     const mine = assignRows.find(a => a.user_id === me.id);
     assignRows = mine ? assignRows.filter(a => a.site_id === mine.site_id) : [];
@@ -371,9 +383,17 @@ async function state(db, me, date) {
     availTomorrow: tAvail ? !!tAvail.yes : null,
     shifts: sh ? sh.rows.map(r => ({ id: r.id, in: r.t_in, out: r.t_out, site: r.site_id, code: r.code, extra: !!r.extra, miss: !r.t_out && sh.now - r.t_in > FORGOT })) : [],
     siteToday: siteToday ? siteToday.site_id : null,
+    live,
+    mine: sh ? await myDay(db, me, sh) : undefined,
     notifs,
     reviews: me.role === 'boss' ? await reviews(db, users) : undefined,
   };
+}
+
+// where everyone worked in the last 30 days, so the smart plan can send people back to the site they know
+async function habits(db, date) {
+  const rows = (await db.prepare(`SELECT user_id, site_id, COUNT(*) AS n, MAX(date) AS last FROM z3_assign WHERE date >= ? AND date < ? AND absent = 0 GROUP BY user_id, site_id`).bind(addDays(date, -30), date).all()).results;
+  return { date, rows: rows.map(r => [r.user_id, r.site_id, r.n, r.last]) };
 }
 
 /* ---------- write actions, each checks who may do it ---------- */
@@ -395,6 +415,21 @@ async function act(db, me, b) {
       const filled = await fillGap(s.id);
       await notify(db, { user: w.id, kind: 'assigned', data: siteInfo(s), site: s.id });
       return json({ ok: true, filled });
+    }
+    case 'fill': { // the smart plan, after the boss or manager looked it over: only people who are still free are placed
+      if (!staff) return bad('forbidden', 403);
+      if (date < today) return bad('value');
+      const want = (Array.isArray(b.pairs) ? b.pairs.slice(0, 300) : []).map(x => ({ u: String(x.user || ''), s: String(x.site || '') }));
+      const sites = new Map((await db.prepare(`SELECT * FROM z3_sites WHERE active = 1`).all()).results.map(x => [x.id, x]));
+      const free = new Set((await db.prepare(`SELECT id FROM z3_users WHERE active = 1 AND role = 'worker' AND id NOT IN (SELECT user_id FROM z3_assign WHERE date = ?) AND id NOT IN (SELECT user_id FROM z3_avail WHERE date = ? AND yes = 0)`).bind(date, date).all()).results.map(r => r.id));
+      const rows = []; for (const x of want) if (sites.has(x.s) && free.delete(x.u)) rows.push(x);
+      if (!rows.length) return json({ ok: true, count: 0 });
+      await db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) SELECT ?, json_extract(value,'$.u'), json_extract(value,'$.s'), 0, 0 FROM json_each(?) WHERE true ON CONFLICT (date, user_id) DO NOTHING`).bind(date, JSON.stringify(rows)).run();
+      const per = {}; for (const x of rows) per[x.s] = (per[x.s] || 0) + 1;
+      const gone = []; for (const g of (await db.prepare(`SELECT id, site_id FROM z3_gaps WHERE date = ? ORDER BY created`).bind(date).all()).results) if (per[g.site_id] > 0) { per[g.site_id]--; gone.push(g.id) }
+      if (gone.length) await db.prepare(`DELETE FROM z3_gaps WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(gone)).run();
+      await notifyMany(db, rows.map(x => ({ user: x.u, kind: 'assigned', data: siteInfo(sites.get(x.s)), site: x.s })));
+      return json({ ok: true, count: rows.length });
     }
     case 'unassign': {
       if (!staff) return bad('forbidden', 403);
@@ -769,6 +804,11 @@ async function api(req, env, url) {
     if (me.role !== 'boss') return bad('forbidden', 403);
     const r = await payInfo(db, url.searchParams.get('scope'), url.searchParams.get('id'));
     return r ? json(r) : bad('notfound', 404);
+  }
+  if (p === '/api/habits' && !post) {
+    if (me.role === 'worker') return bad('forbidden', 403);
+    const d = url.searchParams.get('date');
+    return json(await habits(db, DATE_RE.test(d || '') ? d : addDays(klDate(), 1)));
   }
   if (p === '/api/place' && post) {
     if (me.role === 'worker') return bad('forbidden', 403);

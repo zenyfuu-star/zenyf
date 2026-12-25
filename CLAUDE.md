@@ -39,5 +39,12 @@ Features added 2026-12-24:
 - 5 languages (zh/en/ms/bn/ur). ur is RTL; add `dir="auto"` where names are truncated. Dock uses its own short labels (`L.dock`).
 - Design rules from Gemini's review: brand is ZENYF in every language; no text smaller than 11px; no text darker than slate-400; gold text is #f5dc93.
 - Layout check: 360 px and 390 px wide, all 5 languages, every tab, no sideways overflow.
+Zenyf 4 (2026-12-25, look by Gemini, section 9b of index.html):
+- Sky: `#sky[data-t]` (dawn/day/dusk/night) by Malaysian hour, `setSky()`. `tower(code, wins, {w,k,cls})` draws a site as a building: one window = one person (in / done / on / me / bad / need / ''); the shape comes from the site code. Shared gradients live in the hidden <svg> at the top of <body>.
+- `boardHTML()` = the day at a glance on top of the dispatch page, from `dayBoard()`; `live` in /api/state = clock-ins of the chosen day (staff only, not for future days). `openLive()` = list of people with call / WhatsApp buttons. "Late" only when the site time can be read, 10 minutes after it.
+- Smart plan: `openSmart()` reads `GET /api/habits`, scores (booked > last site > often > same team), nothing is saved before `applySmart()` -> action `fill`, which only places people who are still free.
+- `mine` in /api/state = the worker's own wage terms and `earned`, same sum as the payroll page. While clocked in the page shows an estimate (hours / normal hours); afterwards the server's figure.
+- `liven(page)` after drawing: counts numbers up (`data-n`), rings (`data-ring`), lights new windows (`data-lit`), grows bars. The HTML always holds the final value, so nothing depends on the animation. Motion = transform/opacity only; no endless SVG animation on touch screens.
+- Test: `node --no-warnings test/plan_test.mjs <SETUPCODE> <db file>` on a fresh database.
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.
