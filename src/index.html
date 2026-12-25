@@ -290,13 +290,24 @@
     .sheet-up { animation: sheetUp .26s var(--ease) both; }
     @media (max-width: 639px) { #modal-root > .sheet-up { align-self: flex-end; } }
 
-    /* 底部菜单：去到哪个，哪个就是金色；金色滑块跟着手指走（手感参数：Gemini） */
+    /* 底部菜单：去到哪个，哪个就是金色。手指按住时，滑块变成一块有弹性的玻璃：会鼓起、顺着方向拉长、放手会弹，里面的图标像透过放大镜看。
+       Movement and light after GlassSurface from React Bits - https://reactbits.dev (MIT + Commons Clause, Copyright (c) David Haz).
+       The original photographs the whole page for real refraction; that is too heavy for site phones, so the pill holds an enlarged copy
+       of the dock instead (.dk-lens). Transform only. */
     #bottom-dock { position: relative; display: flex; touch-action: none; -webkit-user-select: none; user-select: none; }
     .dock-btn { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 2px; min-height: 54px; border-radius: 20px; color: #cbd5e1; transition: color .16s ease; }
-    .dock-btn svg { width: 22px; height: 22px; transition: transform .18s var(--spring); }
-    .dock-btn.is-on { color: #040711; } .dock-btn.is-on svg { transform: scale(1.1); }
-    #bottom-dock.is-drag .dock-btn.is-on svg { transform: scale(1.22) translateY(-2px); }
-    #dock-pill { position: absolute; z-index: 0; top: -4px; bottom: 3px; left: 0; border-radius: 21px; pointer-events: none; will-change: transform; background: linear-gradient(135deg, #f5dc93, #d4a531); border: 1px solid #f5dc93; box-shadow: 0 6px 16px -4px rgba(212, 165, 49, .6); transition: opacity .16s ease; }
+    .dock-btn svg { width: 22px; height: 22px; }
+    #dock-pill { position: absolute; z-index: 2; top: -4px; bottom: 3px; left: 0; border-radius: 22px; overflow: hidden; pointer-events: none; will-change: transform; --g1: #243656; --g2: #101b34; --gi: #f5dc93; background: linear-gradient(165deg, var(--g1), var(--g2)); box-shadow: 0 6px 16px -4px rgba(212, 165, 49, .6); transition: opacity .16s ease, box-shadow .2s ease; }
+    html.day #dock-pill { --g1: #ffffff; --g2: #eee9dc; --gi: #7a5205; }
+    .dk-gold, .dk-rim, .dk-glow, .dk-zoom, .dk-lens { position: absolute; } .dk-gold, .dk-rim, .dk-zoom { inset: 0; border-radius: inherit; }
+    .dk-gold { background: linear-gradient(135deg, #f5dc93, #d4a531); box-shadow: inset 0 0 0 1px #f5dc93; transition: opacity .22s ease; }
+    .dk-zoom { transition: transform .3s cubic-bezier(.3, 1.5, .6, 1); } .dk-lens { top: 9px; left: 0; display: flex; will-change: transform; } .dk-lens .dock-btn, html.day .dk-lens .dock-btn { color: #040711; }
+    .dk-lens .dock-btn { transition: color .16s ease; }
+    .dk-rim { opacity: 0; transition: opacity .2s ease; box-shadow: inset 1px 1.5px 1px rgba(255, 255, 255, .85), inset -1px -1.5px 1px rgba(245, 220, 147, .75), inset 0 0 12px rgba(255, 255, 255, .28), inset 0 -8px 14px -8px rgba(212, 165, 49, .55); }
+    .dk-glow { left: -45px; top: -45px; width: 90px; height: 90px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 68%); transition: opacity .22s ease; }
+    #bottom-dock.is-drag #dock-pill { box-shadow: 0 10px 26px -4px rgba(0, 0, 0, .7), 0 0 20px -4px rgba(212, 165, 49, .6); } html.day #bottom-dock.is-drag #dock-pill { box-shadow: 0 10px 24px -6px rgba(11, 22, 48, .45); }
+    #bottom-dock.is-drag .dk-gold { opacity: .1; } #bottom-dock.is-drag .dk-rim { opacity: 1; } #bottom-dock.is-drag .dk-glow { opacity: .55; } #bottom-dock.is-drag .dk-zoom { transform: scale(1.22); }
+    #bottom-dock.is-drag .dk-lens .dock-btn { color: var(--gi); }
 
     #ps-box .ps-num { font-size: 26px !important; line-height: 32px; }
     .loc-slot { min-height: 84px; padding-block: 6px; line-height: 1.35; } .loc-slot > span { line-height: 1.35; }
@@ -437,6 +448,16 @@
     #app-main > .flip-top { --paper: #08090d; z-index: 2; background: var(--paper); box-shadow: 0 0 0 14px var(--paper), 26px 0 46px 14px rgba(0, 0, 0, .55); } html.day #app-main > .flip-top { --paper: #eceffb; box-shadow: 0 0 0 14px var(--paper), 26px 0 46px 14px rgba(11, 22, 48, .3); }
     #app-main > .flip-top:not(.flip-old) { position: relative; }
 
+    /* ==================== 通知（会动的列表） ==================== */
+    .nt-row { padding-bottom: 10px; } .nt { --c: #f5dc93; position: relative; display: flex; gap: 12px; padding: 12px; border-radius: 20px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; } .nt.is-urgent { --c: #fb923c; } .nt.is-success { --c: #34d399; }
+    html.day .nt { --c: #855a06; } html.day .nt.is-urgent { --c: #c2410c; } html.day .nt.is-success { --c: #047857; }
+    .nt:focus-visible { outline: 2px solid #d4a531; outline-offset: 2px; }
+    .nt-ic { position: relative; width: 42px; height: 42px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); } .nt-ic svg { width: 21px; height: 21px; } .nt-ic img { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; border: 1.5px solid var(--c); }
+    .nt-tx { flex: 1; min-width: 0; } .nt-top { display: flex; align-items: baseline; gap: 10px; } .nt-top b { flex: 1; min-width: 0; font-size: 15px; line-height: 21px; color: #fff; overflow-wrap: anywhere; } .nt.is-urgent b { color: var(--c); } html.day .nt-top b { color: #0b1630; } html.day .nt.is-urgent b { color: var(--c); }
+    .nt time { flex: none; font-size: 12px; line-height: 18px; color: #94a3b8; font-variant-numeric: tabular-nums; } html.day .nt time { color: #4b5d7a; }
+    .nt-msg { display: block; margin-top: 2px; font-size: 13px; line-height: 19px; color: #cbd5e1; overflow-wrap: anywhere; } html.day .nt-msg { color: #2b3e60; }
+    .nt-dot { position: absolute; top: 8px; inset-inline-start: 48px; width: 11px; height: 11px; border-radius: 50%; background: #f43f5e; box-shadow: 0 0 0 2.5px #0d1830; } html.day .nt-dot { box-shadow: 0 0 0 2.5px #fffefa; }
+
     /* ==================== 日间模式（配色：Gemini，2026-12-25） ====================
        The plain colour classes are translated in tools/css.mjs; here are the parts drawn by hand.
        .kd = keeps its dark look (staff pass). */
@@ -449,7 +470,7 @@
     html.day .tile { background: #f7f3e9; border-color: rgba(11, 22, 48, .14); }
     html.day input:not(.ts-in):not(.cs-in):not(.bg-transparent), html.day select, html.day textarea { background-color: #fff !important; border-color: #b9c4d6; color: #0b1630; }
     html.day ::placeholder { color: #52637d !important; }
-    html.day .dock-btn { color: #475569; } html.day .dock-btn.is-on { color: #040711; }
+    html.day .dock-btn { color: #475569; }
     html.day .star-btn::before { background: conic-gradient(rgba(212, 165, 49, .55) 0 62%, #8a5f08 88%, rgba(212, 165, 49, .55)); }
     html.day .star-btn > span { background: #fffaf0; }
     html.day .sticky-foot { background: linear-gradient(180deg, rgba(255, 254, 250, 0), #fffefa 26%); }
@@ -1564,6 +1585,7 @@
     for (const [k, v] of Object.entries({"zh": {"locBad": "认不出这个链接。打开 Google Maps，点那个地点，按「分享」，再按「复制链接」", "locSearch": "这是 Google 搜索的链接，不是地图。请打开 Google Maps App，点地点，按「分享」，再按「复制链接」", "locLong": "请长按上面的框，选「贴上」"}, "en": {"locBad": "Link not recognised. In Google Maps: tap the place, Share, Copy link", "locSearch": "This is a Google Search link, not a map. Open the Google Maps app: tap the place, Share, Copy link", "locLong": "Press and hold the box above, then choose Paste"}, "ms": {"locBad": "Pautan tidak dikenali. Dalam Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locSearch": "Ini pautan Carian Google, bukan peta. Buka Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locLong": "Tekan lama kotak di atas, kemudian pilih Tampal"}, "bn": {"locBad": "লিংক চেনা যাচ্ছে না। Google Maps এ জায়গায় চাপুন, শেয়ার, তারপর লিংক কপি", "locSearch": "এটি Google সার্চের লিংক, ম্যাপ নয়। Google Maps এ জায়গায় চাপুন, শেয়ার, লিংক কপি", "locLong": "উপরের ঘরটি চেপে ধরে পেস্ট বাছুন"}, "ur": {"locBad": "لنک پہچانا نہیں گیا۔ Google Maps میں جگہ دبائیں، شیئر، پھر لنک کاپی کریں", "locSearch": "یہ Google سرچ کا لنک ہے، نقشہ نہیں۔ Google Maps میں جگہ دبائیں، شیئر، لنک کاپی", "locLong": "اوپر والے خانے کو دبا کر رکھیں، پھر پیسٹ چنیں"}})) Object.assign(I18N[k], v);
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
+    for (const [k, v] of Object.entries({ zh: '已删除', en: 'Removed', ms: 'Dibuang', bn: 'সরানো হয়েছে', ur: 'ہٹا دیا گیا' })) I18N[k].ntGone = v;
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
     for (const [k, v] of Object.entries({"zh": {"auForgot": "忘记密码？", "auForgotM": "请老板在「团队」里点你的头像，帮你设一个新密码。", "auNo": "还没有账号？", "auYes": "已经有账号？"}, "en": {"auForgot": "Forgot PIN?", "auForgotM": "Ask your boss to open Crew, tap your photo and set a new PIN for you.", "auNo": "Don't have an account?", "auYes": "Already have an account?"}, "ms": {"auForgot": "Lupa PIN?", "auForgotM": "Minta bos buka Pasukan, ketik foto anda dan tetapkan PIN baharu.", "auNo": "Belum ada akaun?", "auYes": "Sudah ada akaun?"}, "bn": {"auForgot": "পিন ভুলে গেছেন?", "auForgotM": "বসকে বলুন: দলের পাতায় আপনার ছবিতে চাপ দিয়ে নতুন পিন দিতে।", "auNo": "অ্যাকাউন্ট নেই?", "auYes": "অ্যাকাউন্ট আছে?"}, "ur": {"auForgot": "پن بھول گئے؟", "auForgotM": "باس سے کہیں کہ ٹیم میں آپ کی تصویر دبا کر نیا پن لگا دیں۔", "auNo": "اکاؤنٹ نہیں ہے؟", "auYes": "پہلے سے اکاؤنٹ ہے؟"}})) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({"zh": {"mnMenu": "菜单"}, "en": {"mnMenu": "Menu"}, "ms": {"mnMenu": "Menu"}, "bn": {"mnMenu": "মেনু"}, "ur": {"mnMenu": "مینو"}})) Object.assign(I18N[k], v);
@@ -1749,7 +1771,7 @@
       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
-        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
+        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
       });
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
@@ -2309,14 +2331,15 @@
       dock.items = items.map(x => x.id);
       if (dock.key !== key || !box.firstChild) {
         dock.key = key;
+        const face = (item) => `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>`, name = (item) => (L.dock || {})[item.id === 'dispatch' && role === 'worker' ? 'today' : item.id] || item.label;
         box.innerHTML = items.map(item => `
           <button type="button" class="dock-btn" data-tab="${item.id}" onclick="dockTap('${item.id}')">
             <span class="relative">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>
+              ${face(item)}
               <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] leading-[17px] text-center font-bold"></span>
             </span>
-            <span class="dock-label">${(L.dock || {})[item.id === 'dispatch' && role === 'worker' ? 'today' : item.id] || item.label}</span>
-          </button>`).join('') + '<div id="dock-pill" aria-hidden="true"></div>';
+            <span class="dock-label">${name(item)}</span>
+          </button>`).join('') + `<div id="dock-pill" aria-hidden="true"><i class="dk-gold"></i><i class="dk-glow"></i><div class="dk-zoom"><div class="dk-lens">${items.map(item => `<span class="dock-btn"><span>${face(item)}</span><span class="dock-label">${name(item)}</span></span>`).join('')}</div></div><i class="dk-rim"></i></div>`;
         dock.pos = null;
       }
       items.forEach((item, k) => {
@@ -2330,7 +2353,7 @@
     const dock = { items: [], key: '', pos: null, vel: 0, target: 0, w: 0, drag: null, raf: 0, on: -1 };
     const buzz = (ms) => { if (navigator.vibrate) { try { navigator.vibrate(ms) } catch (_) {} } };
     const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dockBtns = () => [...document.querySelectorAll('#bottom-dock .dock-btn')];
+    const dockBtns = () => [...document.querySelectorAll('#bottom-dock > .dock-btn')];
     function dockLight(i) {
       if (dock.on === i && dockBtns()[i] && dockBtns()[i].classList.contains('is-on')) return;
       dock.on = i;
@@ -2341,30 +2364,46 @@
       if (!pill) return;
       pill.style.opacity = b ? '' : '0';
       if (!b) { dockLight(-1); dock.pos = null; return } // a page that is not in the dock (alerts, opened from the bell)
-      dock.w = b.offsetWidth; dock.target = b.offsetLeft; pill.style.width = dock.w + 'px';
+      dock.w = b.offsetWidth; dock.target = b.offsetLeft; pill.style.width = dock.w + 'px'; dockLens();
       dockLight(i);
-      if (dock.pos == null || jump || calm) { dock.pos = dock.target; dock.vel = 0; dockPaint() } else dockRun();
+      if (dock.pos == null || jump || calm) { if (jump || calm) for (const n in jelly) if (n !== 'v') jelly[n] = [0, 0]; dock.pos = dock.target; dock.vel = 0; dockPaint() } else dockRun();
+    }
+    function dockLens() { // the enlarged copy lies exactly over the real buttons
+      const bs = dockBtns(), l = document.querySelector('#dock-pill .dk-lens'), a = bs.map(b => b.offsetLeft); dock.x0 = Math.min(...a);
+      l.style.width = Math.max(...bs.map((b, i) => a[i] + b.offsetWidth)) - dock.x0 + 'px'; l.style.height = bs[0].offsetHeight + 'px';
+    }
+    // the jelly: pressed it swells, pulled it gets longer that way and thinner the other way, let go it wobbles (numbers: GlassSurface)
+    const jelly = { sx: [0, 0], sy: [0, 0], sk: [0, 0], px: [0, 0], py: [0, 0], press: [0, 0], v: 0 };
+    function dockJelly(dt) {
+      const J = jelly, d = dock.drag, on = !!d, rx = dock.w / 2, ry = 32, soft = 10.6;
+      J.v += (dock.vel - J.v) * (1 - Math.exp(-dt * 26));
+      const ax = d && d.on ? d.x - (dock.pos + rx) : 0, ay = d && d.on ? d.y - d.y0 : 0, far = ax * ax + ay * ay, give = 1 / (1 + Math.sqrt(far) / 70);
+      const mx = J.v * .008 + ax * give * .2, my = ay * give * .2, push = Math.hypot(mx, my), most = 4 + soft, amount = push ? most * (1 - Math.exp(-push / most)) / push : 0, across = Math.abs(mx) * amount, down = Math.abs(my) * amount;
+      const to = { sx: across / rx - down / rx * .55, sy: down / 45 - across / 51 * .55, sk: push ? mx * my / push * amount * .7 / (rx + ry) : 0, px: ax * give * .14, py: ay * give * .14, press: on ? 1 / (1 + far / 5000) : 0 };
+      const k = on ? 480 : 262, c = on ? 27 : 11.8; let busy = Math.abs(J.v) > 4;
+      for (const n in to) { const q = J[n]; for (let left = dt; left > 0; left -= .004) { const h = Math.min(.004, left); q[1] += (k * (to[n] - q[0]) - c * q[1]) * h; q[0] += q[1] * h } if (Math.abs(q[1]) > .004 || Math.abs(to[n] - q[0]) > .0006) busy = true; else { q[0] = to[n]; q[1] = 0 } }
+      return busy;
     }
     function dockPaint() {
       const pill = document.getElementById('dock-pill'); if (!pill || dock.pos == null) return;
-      const v = Math.min(1.6, Math.abs(dock.vel) / 1000), d = !!(dock.drag && dock.drag.on);
-      dock.lift = (dock.lift || 0) + ((d ? 1 : 0) - (dock.lift || 0)) * 0.25;
-      const l = dock.lift, sx = 1 + 0.06 * l + Math.min(v * 0.08, 0.14), sy = 1 + 0.1 * l - Math.min(v * 0.04, 0.07);
-      pill.style.transform = `translate3d(${dock.pos.toFixed(2)}px,0,0) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+      const J = jelly, swell = J.press[0] * 14 / Math.max(dock.w, 40), cl = (v) => Math.min(1.8, Math.max(.6, v)), d = dock.drag, f = (v) => v.toFixed(4);
+      pill.style.transform = `translate3d(${(dock.pos + J.px[0]).toFixed(2)}px,${J.py[0].toFixed(2)}px,0) matrix(${f(cl(1 + J.sx[0] + swell))},${f(J.sk[0])},${f(J.sk[0])},${f(cl(1 + J.sy[0] + swell))},0,0)`;
+      pill.querySelector('.dk-lens').style.transform = `translate3d(${(dock.x0 - dock.pos).toFixed(2)}px,0,0)`;
+      if (d) pill.querySelector('.dk-glow').style.transform = `translate3d(${(d.x - dock.pos).toFixed(1)}px,${(d.y + 4).toFixed(1)}px,0)`;
     }
     function dockRun() {
       if (dock.raf) return;
       let last = performance.now();
       const step = (now) => {
         if (dock.pos == null) { dock.raf = 0; return }
-        let dt = Math.min(0.032, (now - last) / 1000); last = now;
-        const free = !(dock.drag && dock.drag.on);
+        const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000)), free = !(dock.drag && dock.drag.on); last = now;
         for (let left = dt; left > 0; left -= 0.004) { // small steps keep the spring stable on slow phones
           const h = Math.min(0.004, left), k = free ? 494 : 1500, c = free ? 33 : 74;
           dock.vel += (k * (dock.target - dock.pos) - c * dock.vel) * h; dock.pos += dock.vel * h;
         }
+        const wobble = dockJelly(dt);
+        if (Math.abs(dock.target - dock.pos) < 0.3 && Math.abs(dock.vel) < 6 && !wobble) { dock.pos = dock.target; dock.vel = 0; dockPaint(); dock.raf = 0; return }
         dockPaint();
-        if (free && Math.abs(dock.target - dock.pos) < 0.3 && Math.abs(dock.vel) < 6 && dock.lift < 0.02) { dock.pos = dock.target; dock.vel = 0; dock.lift = 0; dockPaint(); dock.raf = 0; return }
         dock.raf = requestAnimationFrame(step);
       };
       dock.raf = requestAnimationFrame(step);
@@ -2399,26 +2438,26 @@
     }
     (function bindDock() {
       const box = document.getElementById('bottom-dock');
-      const local = (e) => e.clientX - box.getBoundingClientRect().left - box.clientLeft;
+      const local = (e) => e.clientX - box.getBoundingClientRect().left - box.clientLeft, high = (e) => e.clientY - box.getBoundingClientRect().top - box.clientTop;
       const lift = () => { const d = dock.drag; if (!d || d.on) return; d.on = true; box.classList.add('is-drag'); buzz(6); follow(d.x) };
       const follow = (x) => {
         const bs = dockBtns(), a = bs.map(b => b.offsetLeft), min = Math.min(...a), max = Math.max(...a);
         const i = dockAt(x), pill = document.getElementById('dock-pill');
         dock.w = bs[i].offsetWidth; pill.style.width = dock.w + 'px'; pill.style.opacity = '';
         let p = x - dock.w / 2; if (p < min) p = min + (p - min) * 0.25; if (p > max) p = max + (p - max) * 0.25;
-        dock.target = p; if (dock.pos == null) { dock.pos = p; dock.vel = 0 }
+        dock.target = p; if (!dock.x0 && dock.x0 !== 0) dockLens(); if (dock.pos == null) { dock.pos = p; dock.vel = 0 }
         if (i !== dock.on) { dockLight(i); buzz(8); dockPeek(i) }
         dockRun();
       };
       box.addEventListener('pointerdown', (e) => {
         if (e.button || !dock.items.length) return;
         if (dock.drag) finish(true); // a gesture the phone never ended
-        dock.drag = { id: e.pointerId, x0: local(e), x: local(e), on: false, timer: setTimeout(lift, 120) };
+        dock.drag = { id: e.pointerId, x0: local(e), x: local(e), y0: high(e), y: high(e), on: false, timer: setTimeout(lift, 120) };
         try { box.setPointerCapture(e.pointerId) } catch (_) {}
       });
       box.addEventListener('pointermove', (e) => {
         const d = dock.drag; if (!d || e.pointerId !== d.id) return;
-        d.x = local(e);
+        d.x = local(e); d.y = high(e);
         if (!d.on && Math.abs(d.x - d.x0) > 6) lift();
         if (d.on) follow(d.x);
       });
@@ -2444,7 +2483,7 @@
       window.scrollTo(0, 0);
       if (tab === 'payroll' || tab === 'heads') loadMonth(); // the last figures stay on screen meanwhile
       if (tab === 'alerts') {
-        const had = state.notifications.some(n => !n.read);
+        const had = state.notifications.some(n => !n.read); ntNew.clear(); state.notifications.forEach(n => { if (!n.read) ntNew.add(n.id) });
         state.notifications.forEach(n => n.read = true);
         if (had) api('/api/act', { type: 'readAll' }).catch(() => {});
       }
@@ -2517,7 +2556,7 @@
       const tab = state.currentTab, page = drawPage(tab), old = [...page.parentNode.children].find(x => x !== page && !x.hidden && x.dataset.page && !x.classList.contains('flip-old'));
       for (const x of page.parentNode.children) if (x !== page && !x.hidden && !x.classList.contains('flip-old')) x.hidden = true;
       page.hidden = false;
-      liven(page);
+      liven(page); if (tab === 'alerts') ntEnter(page);
       if (tab === 'dispatch' && state.user.role === 'worker') updateLiveClock();
       const s2 = page.toX != null && page.querySelector('#sheet-scroll');
       if (s2) {
@@ -3269,30 +3308,83 @@
      * 13. 通知中心 / 考勤薪资 / 我的视图
      * ============================================================================
      */
+    // Feed after Animated List from React Bits Pro (behaviour from its public page, code our own): a card grows out of its picture,
+    // the others make room, the time runs, a swipe to either side throws it away.
+    const NT_ICO = {
+      gap: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0z', absent: 'M18 6 6 18M6 6l12 12', extra: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', missed: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+      moved: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zm0-8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', assigned: 'M5 13l4 4L19 7', joined: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', note: 'M8 6h11M8 12h11M8 18h7M4 6h.01M4 12h.01M4 18h.01', lead: 'M5 21V4m0 0h12l-2 4 2 4H5'
+    };
+    const ntNew = new Set(), ntSeen = new Set(); // ntNew = was unread when the page was opened, ntSeen = has made its entrance
     function renderAlertsView() {
-      const L = t();
-      const items = state.notifications.filter(n => n.role === state.user.role);
+      const L = t(), items = state.notifications.filter(n => n.role === state.user.role);
       return `
-        <div class="max-w-2xl mx-auto space-y-3.5 animate-pop">
-          <div class="flex items-center justify-between px-1">
+        <div class="max-w-2xl mx-auto animate-pop">
+          <div class="flex items-center justify-between px-1 mb-3">
             <h2 class="text-base font-bold text-white">${L.tabAlerts}</h2>
             <button type="button" onclick="markAllRead()" class="tactile px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-xs text-slate-300">${L.markAllRead}</button>
           </div>
-          ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noAlerts}</div>` : items.map(n => `
-            <div onclick="handleAlertClick('${n.id}')" class="tactile glass-card rounded-2xl p-4 cursor-pointer border-l-4 ${n.type === 'urgent' ? 'border-l-orange-500' : n.type === 'success' ? 'border-l-emerald-500' : 'border-l-gold-400'}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold ${n.type === 'urgent' ? 'text-orange-400' : 'text-white'}">${loc(n.title)}</span>
-                <span class="text-xs font-mono text-slate-300">${n.time}</span>
-              </div>
-              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">${loc(n.msg)}</p>
-            </div>
-          `).join('')}
+          ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noAlerts}</div>` : `<div id="nt-list">${items.map(n => {
+            const w = n.workerId && getWorker(n.workerId);
+            return `<div class="nt-row" data-nt="${n.id}"><div class="nt glass-card is-${n.type}" role="button" tabindex="0"><span class="nt-ic">${w ? `<img src="${w.avatar}" alt="" draggable="false" />` : `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${NT_ICO[n.kind] || NT_ICO.note}"/></svg>`}</span><span class="nt-tx"><span class="nt-top"><b dir="auto">${loc(n.title)}</b><time data-ts="${n.ts}"></time></span><span class="nt-msg" dir="auto">${loc(n.msg)}</span></span>${ntNew.has(n.id) || !n.read ? '<i class="nt-dot"></i>' : ''}</div></div>`;
+          }).join('')}</div>`}
         </div>
       `;
     }
+    function ntTimes() { // "3 min. ago" keeps running without redrawing the page
+      const f = new Intl.RelativeTimeFormat(LOCALE[state.lang] + '-u-nu-latn', { numeric: 'auto', style: 'narrow' }), now = Date.now();
+      document.querySelectorAll('#nt-list [data-ts]').forEach(el => {
+        const ts = +el.dataset.ts, m = Math.max(0, Math.floor((now - ts) / 6e4)), k = new Date(ts + 8 * 36e5).toISOString();
+        const x = m < 1 ? f.format(0, 'second') : m < 60 ? f.format(-m, 'minute') : m < 720 ? f.format(-Math.floor(m / 60), 'hour') : `${k.slice(8, 10)}/${k.slice(5, 7)} ${k.slice(11, 16)}`;
+        if (el.textContent !== x) el.textContent = x;
+      });
+    }
+    setInterval(() => { if (state.currentTab === 'alerts' && !document.hidden) ntTimes() }, 20000);
+    function ntEnter(page) {
+      const rows = [...page.querySelectorAll('.nt-row')], add = rows.filter(r => !ntSeen.has(r.dataset.nt)), first = !page.ntDone; page.ntDone = true;
+      add.forEach(r => ntSeen.add(r.dataset.nt)); ntTimes();
+      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); api('/api/act', { type: 'readAll' }).catch(() => {}); renderTopBar(); renderBottomDock() } // it arrived while the list was open
+      if (!add.length || still() || document.hidden || !page.animate) return;
+      const wait = first ? 160 : 0, ease = 'cubic-bezier(.22, 1.15, .36, 1)', rtl = document.documentElement.dir === 'rtl';
+      add.slice(0, 9).forEach((r, i) => {
+        const c = r.firstChild, w = c.offsetWidth, h = c.offsetHeight, o = { duration: 620, delay: wait + i * 65, easing: ease, fill: 'backwards' }, cut = w - 66, side = rtl ? `0px 6px ${Math.max(0, h - 66)}px ${cut}px` : `0px ${cut}px ${Math.max(0, h - 66)}px 6px`;
+        c.animate([{ clipPath: `inset(${side} round 20px)`, transform: 'translateY(-14px) scale(.86)', opacity: 0 }, { opacity: 1, offset: .25 }, { clipPath: 'inset(0px 0px 0px 0px round 20px)', transform: 'none', opacity: 1 }], o);
+        c.querySelector('.nt-tx').animate([{ opacity: 0, transform: `translateX(${rtl ? 14 : -14}px)` }, { opacity: 0, offset: .3 }, { opacity: 1, transform: 'none' }], o);
+      });
+      if (!first) { const by = add.reduce((n, r) => n + (rows.indexOf(r) < 9 ? r.offsetHeight : 0), 0); rows.filter(r => !add.includes(r)).slice(0, 12).forEach(r => r.animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], { duration: 520, easing: ease })) } // the others make room
+    }
+    (function bindNotes() {
+      const main = document.getElementById('app-main'); let g = null, moved = 0;
+      const card = (e) => e.target.closest && e.target.closest('.nt');
+      main.addEventListener('pointerdown', (e) => { const c = card(e); if (!c || e.button || g) return; g = { c, id: e.pointerId, x: e.clientX, y: e.clientY, d: 0, v: 0, t: e.timeStamp, on: false } });
+      main.addEventListener('pointermove', (e) => {
+        if (!g || e.pointerId !== g.id) return; const d = e.clientX - g.x;
+        if (!g.on) { if (Math.abs(e.clientY - g.y) > 10 && Math.abs(e.clientY - g.y) > Math.abs(d)) { g = null; return } if (Math.abs(d) < 8) return; g.on = true; try { g.c.setPointerCapture(e.pointerId) } catch (_) {} }
+        const dt = Math.max(1, e.timeStamp - g.t); g.v = g.v * .6 + (d - g.d) / dt * .4; g.t = e.timeStamp; g.d = d;
+        const s = Math.min(.07, Math.abs(g.v) * .035); g.c.style.transform = `translate3d(${d}px,0,0) scale(${1 + s},${1 - s * .8})`; g.c.style.opacity = String(Math.max(.25, 1 - Math.abs(d) / g.c.offsetWidth * .9));
+      });
+      const end = (e) => {
+        if (!g || e.pointerId !== g.id) return; const { c, d, v, on } = g; g = null; if (!on) return; moved = Date.now();
+        if (e.type === 'pointerup' && (Math.abs(d) > c.offsetWidth * .36 || (Math.abs(v) > .55 && Math.abs(d) > 40 && v * d > 0))) return ntDrop(c.parentNode.dataset.nt, d < 0 ? -1 : 1);
+        const from = c.style.transform; c.style.transform = ''; c.style.opacity = ''; if (c.animate && !still()) c.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
+      };
+      ['pointerup', 'pointercancel'].forEach(n => main.addEventListener(n, end));
+      main.addEventListener('click', (e) => { const c = card(e); if (c && Date.now() - moved > 350) handleAlertClick(c.parentNode.dataset.nt) });
+      main.addEventListener('keydown', (e) => { const c = card(e); if (!c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAlertClick(c.parentNode.dataset.nt) } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); ntDrop(c.parentNode.dataset.nt, 1) } });
+    })();
+    async function ntDrop(id, dir) {
+      const row = document.querySelector(`.nt-row[data-nt="${id}"]`), c = row && row.firstChild; if (!row || row.gone) return; row.gone = true; buzz(10);
+      if (c.animate && !still()) {
+        await c.animate([{ transform: c.style.transform || 'none', opacity: c.style.opacity || 1 }, { transform: `translate3d(${dir * (c.offsetWidth + 40)}px,0,0)`, opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+        await row.animate([{ height: row.offsetHeight + 'px' }, { height: '0px' }], { duration: 220, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' }).finished.catch(() => {});
+      }
+      const n = state.notifications.find(x => x.id === id), send = (off) => api('/api/act', { type: 'hideNotif', id, off });
+      state.notifications = state.notifications.filter(x => x.id !== id); state.sig = ''; renderTopBar(); renderBottomDock(); renderMain();
+      try { await send(false) } catch (e) { showToast(errText(e), 'orange'); return refresh().catch(() => {}) }
+      showToast(t().ntGone, 'gold', { label: t().undo, run: async () => { try { await send(true); ntSeen.delete(id); await refresh() } catch (e) { showToast(errText(e), 'orange') } } });
+    }
 
     function markAllRead() {
-      state.notifications.forEach(n => n.read = true);
+      ntNew.clear(); state.notifications.forEach(n => n.read = true);
       api('/api/act', { type: 'readAll' }).catch(() => {});
       renderTopBar();
       renderBottomDock();

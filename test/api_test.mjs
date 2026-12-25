@@ -137,6 +137,13 @@ ok((await call('/api/login', { acc: 'bala', pin: '654321' })).s === 401 && (awai
 for (let i = 0; i < 8; i++) await call('/api/login', { acc: 'ali', pin: '000000' });
 ok((await call('/api/login', { acc: 'ali', pin: '777777' })).j.error === 'locked', 'too many wrong PINs locks the account for a while');
 ok((await call('/api/act', { type: 'readAll' }, bk)).s === 200, 'mark all read');
+{ // swiping a notification away: only for this person, and it can come back
+  const all = (await st(bk)).j.notifs, one = all[0];
+  ok(all.length > 0 && (await act(bk, { type: 'hideNotif', id: one.id })).s === 200, 'notification swiped away');
+  ok(!(await st(bk)).j.notifs.some(n => n.id === one.id), 'it stays away');
+  ok((await act(bk, { type: 'hideNotif', id: one.id, off: true })).s === 200 && (await st(bk)).j.notifs[0].id === one.id, 'undo brings it back');
+  ok((await act(bk, { type: 'hideNotif', id: 'nope' })).s === 400, 'unknown notification refused');
+}
 ok((await fetch(B + '/api/act', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example', cookie: bk }, body: '{"type":"readAll"}' })).status === 403, 'cross-site POST refused');
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
 process.exit(fails ? 1 : 0);

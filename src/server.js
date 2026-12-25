@@ -76,10 +76,11 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS z3_assign_site ON z3_assign (date, site_id)`,
   `CREATE INDEX IF NOT EXISTS z3_gaps_date ON z3_gaps (date)`,
   `CREATE INDEX IF NOT EXISTS z3_notifs_created ON z3_notifs (created)`,
+  `CREATE TABLE IF NOT EXISTS z3_hide (user_id TEXT NOT NULL, notif_id TEXT NOT NULL, PRIMARY KEY (user_id, notif_id))`, // swiped away, for this person only
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-const SCHEMA_V = '7';
+const SCHEMA_V = '8';
 // columns added later; "duplicate column" on a second run is expected
 const ALTERS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT', 'lead TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`);
 async function init(db) { // the version check keeps cold starts at one query
@@ -370,7 +371,7 @@ async function state(db, me, date) {
   const sh = me.role === 'worker' ? await myShifts(db, me.id) : null;
   const siteToday = me.role === 'worker' ? await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ? AND absent = 0`).bind(today, me.id).first() : null;
   const read = await db.prepare(`SELECT ts FROM z3_reads WHERE user_id = ?`).bind(me.id).first();
-  const notifs = (await db.prepare(`SELECT * FROM z3_notifs WHERE (user_id = ? OR (user_id IS NULL AND role = ?)) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role).all()).results
+  const notifs = (await db.prepare(`SELECT * FROM z3_notifs WHERE (user_id = ? OR (user_id IS NULL AND role = ?)) AND id NOT IN (SELECT notif_id FROM z3_hide WHERE user_id = ?) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role, me.id).all()).results
     .map(n => ({ id: n.id, kind: n.kind, data: JSON.parse(n.data || '{}'), siteId: n.site_id, workerId: n.worker_id, created: n.created, time: klTime(n.created), read: !!(read && n.created <= read.ts) }));
   return {
     ver: BUILD, today, date,
@@ -682,6 +683,13 @@ async function act(db, me, b) {
       if (extra) for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'extra', data: { name: me.name, code: s ? s.code : place, time: klTime(now), date: h.day }, site: s ? s.id : null, worker: me.id });
       if (h.missed.length && !h.rows.length) for (const role of ['boss', 'hr']) await notify(db, { role, kind: 'missed', data: { name: me.name, date: h.missed[h.missed.length - 1].date }, worker: me.id });
       return json({ ok: true, time: klTime(now), extra });
+    }
+    case 'hideNotif': { // everyone clears only their own list; the other bosses / managers keep theirs
+      const n = await db.prepare(`SELECT id FROM z3_notifs WHERE id = ? AND (user_id = ? OR (user_id IS NULL AND role = ?))`).bind(String(b.id || ''), me.id, me.role).first();
+      if (!n) return bad('value');
+      if (b.off) await db.prepare(`DELETE FROM z3_hide WHERE user_id = ? AND notif_id = ?`).bind(me.id, n.id).run();
+      else await db.prepare(`INSERT OR IGNORE INTO z3_hide (user_id, notif_id) VALUES (?, ?)`).bind(me.id, n.id).run();
+      return json({ ok: true });
     }
     case 'readAll': {
       await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = excluded.ts`).bind(me.id, Date.now()).run();
