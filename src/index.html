@@ -381,7 +381,6 @@
     @keyframes lampBlink { 0%, 60%, 100% { opacity: 1; } 80% { opacity: .25; } }
     @media (hover: hover) and (pointer: fine) { .tw .lamp { animation: lampBlink 2.4s ease-in-out infinite; } }
     #city { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; display: flex; justify-content: center; align-items: flex-end; gap: 2px; pointer-events: none; opacity: .9; }
-    #auth-gate > div:not(#city) { z-index: 1; }
 
     .sticky-foot { position: sticky; bottom: -20px; margin: 14px -20px -20px; padding: 14px 20px 20px; background: linear-gradient(180deg, rgba(7, 15, 33, 0), #070f21 26%); }
     .cur { font-size: 18px; letter-spacing: 0; margin-inline-end: 6px; }
@@ -578,6 +577,36 @@
     .tb-one { --c: #d62976; } .tb-two { --c: #0072b1; } .tb-four { --c: #128C7E; }
     .tb-ic { display: block; } svg.tb-ic { width: 18px; height: 18px; }
     @keyframes tbDrop { 0% { transform: translateY(-50px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+    /* ==================== 登录 / 注册 ====================
+       From Uiverse.io by Yaya12085 - https://uiverse.io/Yaya12085/short-panda-24
+       MIT License, Copyright (c) Yaya12085 (Yaya Mohamed)
+       Changed for Zenyf: class names start with au-, colours are variables so there is a day version too, and the row of social
+       icons holds the sign-in that really works here (fingerprint / face). */
+    .au { --bg: rgba(17, 24, 39, 1); --fg: rgba(243, 244, 246, 1); --dim: rgba(156, 163, 175, 1); --line: rgba(55, 65, 81, 1); --hot: rgba(167, 139, 250, 1); position: relative; z-index: 1; width: 100%; max-width: 340px; border-radius: .75rem; background-color: var(--bg); padding: 2rem; color: var(--fg); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .8); }
+    html.day .au { --bg: #fffefa; --fg: #111827; --dim: #4b5563; --line: #c3c9d4; box-shadow: 0 16px 36px -18px rgba(11, 22, 48, .35); }
+    .au-title { text-align: center; font-size: 1.5rem; line-height: 2rem; font-weight: 700; margin: 0; }
+    .au-form { margin-top: 1.5rem; }
+    .au-group { margin-top: .25rem; font-size: .875rem; line-height: 1.25rem; min-width: 0; }
+    .au-group + .au-group, .au-two + .au-group, .au-group + .au-two, .au-two + .au-two { margin-top: .85rem; }
+    .au-group > label { display: block; color: var(--dim); margin-bottom: 4px; }
+    .au-group input { width: 100%; border-radius: .375rem; border: 1px solid var(--line) !important; outline: 0; background-color: var(--bg) !important; padding: .75rem 1rem; color: var(--fg) !important; }
+    .au-group input:focus { border-color: var(--hot) !important; }
+    .au-group input.is-pin { letter-spacing: .3em; font-family: 'JetBrains Mono', monospace; }
+    .au-two { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; align-items: end; } .au-two > .au-group { margin-top: 0; } .au-two input { padding: .75rem .7rem; }
+    .au-forgot { display: flex; justify-content: flex-end; margin: 8px 0 14px 0; }
+    .au-link { color: var(--fg); font-size: 14px; line-height: 1.25rem; font-weight: 600; padding: 6px 0; background: none; border: 0; }
+    .au-link:hover, .au-link:active { text-decoration: underline rgba(167, 139, 250, 1); }
+    .au-sign { display: block; width: 100%; background-color: var(--hot); padding: .8rem; text-align: center; color: rgba(17, 24, 39, 1); border: none; border-radius: .375rem; font-size: 1rem; font-weight: 700; transition: transform .2s, filter .2s; }
+    .au-sign:active { transform: scale(.98); filter: brightness(1.08); }
+    .au-or { display: flex; align-items: center; padding-top: 1rem; } .au-or i { height: 1px; flex: 1 1 0%; background-color: var(--line); }
+    .au-or p { margin: 0; padding: 0 .75rem; font-size: .875rem; line-height: 1.25rem; color: var(--dim); text-align: center; }
+    .au-icons { display: flex; justify-content: center; }
+    .au-icon { border-radius: .5rem; padding: .7rem; border: none; background-color: transparent; color: var(--fg); transition: transform .2s; } .au-icon:active { transform: scale(.9); }
+    .au-icon svg { display: block; height: 2rem; width: 2rem; }
+    .au-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .4rem; text-align: center; font-size: 13px; line-height: 1.25rem; color: var(--dim); margin-top: .35rem; }
+    .au-face { display: flex; width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; border: 2px dashed var(--hot); align-items: center; justify-content: center; overflow: hidden; cursor: pointer; color: var(--fg); }
+    .au-face:active { transform: scale(.96); }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1488,6 +1517,7 @@
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
+    for (const [k, v] of Object.entries({"zh": {"auForgot": "忘记密码？", "auForgotM": "请老板在「团队」里点你的头像，帮你设一个新密码。", "auNo": "还没有账号？", "auYes": "已经有账号？"}, "en": {"auForgot": "Forgot PIN?", "auForgotM": "Ask your boss to open Crew, tap your photo and set a new PIN for you.", "auNo": "Don't have an account?", "auYes": "Already have an account?"}, "ms": {"auForgot": "Lupa PIN?", "auForgotM": "Minta bos buka Pasukan, ketik foto anda dan tetapkan PIN baharu.", "auNo": "Belum ada akaun?", "auYes": "Sudah ada akaun?"}, "bn": {"auForgot": "পিন ভুলে গেছেন?", "auForgotM": "বসকে বলুন: দলের পাতায় আপনার ছবিতে চাপ দিয়ে নতুন পিন দিতে।", "auNo": "অ্যাকাউন্ট নেই?", "auYes": "অ্যাকাউন্ট আছে?"}, "ur": {"auForgot": "پن بھول گئے؟", "auForgotM": "باس سے کہیں کہ ٹیم میں آپ کی تصویر دبا کر نیا پن لگا دیں۔", "auNo": "اکاؤنٹ نہیں ہے؟", "auYes": "پہلے سے اکاؤنٹ ہے؟"}})) Object.assign(I18N[k], v);
     // 带队 PM
     for (const [k, v] of Object.entries({
       zh: { ldBy: "带队", ldNone: "选谁带队", ldMine: "我带队的站点", ldOther: "其他站点", ldMe: "我", ldClear: "先不选", ldPick: (c) => `谁带队 ${c}？`, nLeadT: (d) => `由你带队：${d.code}`, nLeadM: (d) => `${d.by} 安排你带 ${d.code}` },
@@ -1906,105 +1936,52 @@
     function inputCls(extra = '') { return `w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white ${extra}` }
 
     function renderAuthGate() {
-      const L = t();
-      const gate = document.getElementById('auth-gate');
-      const isLogin = state.authTab === 'login';
-      const head = `
-          <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-80"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">${modeHTML(10)}${langSwitcherHTML(true)}</div>
-          <div class="flex flex-col items-center text-center mb-6">
-            <div class="emblem-float emblem-badge w-20 h-20 rounded-3xl flex items-center justify-center mb-3.5">${shieldLogoSVG('w-12 h-12')}</div>
-            <h1 class="wordmark text-2xl text-white">${L.brand}</h1>
-            <p class="text-xs text-slate-300 mt-1">${L.tagline}</p>
-          </div>`;
+      const L = t(), gate = document.getElementById('auth-gate'), isLogin = state.authTab === 'login';
+      const top = `<div class="relative z-[1] w-full max-w-[340px] flex flex-wrap items-center justify-between gap-2.5 mb-5">${modeHTML(10)}${langSwitcherHTML(true)}</div>
+        <div class="relative z-[1] flex items-center gap-3 mb-5"><div class="emblem-badge w-12 h-12 rounded-2xl flex items-center justify-center">${shieldLogoSVG('w-7 h-7')}</div><h1 class="wordmark text-2xl text-white">${L.brand}</h1></div>`;
+      const field = (id, label, attrs, cls = '', after = '') => `<div class="au-group"><label for="${id}">${label}</label><input id="${id}" ${attrs} class="${cls}" />${after}</div>`;
+      const pin = (id, label, auto) => field(id, label, `type="password" inputmode="numeric" maxlength="6" required autocomplete="${auto}" placeholder="••••••"`, 'is-pin');
+      const two = (a, b) => `<div class="au-two">${a}${b}</div>`;
+      const go = (tab) => `state.authTab='${tab}'; renderAuthGate(); window.scrollTo(0, 0)`;
+      const camera = `<div class="text-center px-2"><svg class="w-7 h-7 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="block text-[11px] leading-[14px] font-semibold">${L.uploadFace}</span></div>`;
 
-      if (state.setupNeeded) {
-        gate.innerHTML = `${cityHTML()}
-        <div class="w-full max-w-[430px] glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden animate-pop">
-          ${head}
-          <h2 class="text-base font-bold text-white mb-1">${L.setupTitle}</h2>
-          <p class="text-xs text-slate-300 mb-5">${L.setupSub}</p>
-          <form onsubmit="handleSetup(event)" class="space-y-3.5">
-            <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.setupCode}</label>
-              <input id="st-code" type="text" required autocomplete="off" class="${inputCls('font-mono uppercase')}" /></div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.nameLabel}</label>
-                <input id="st-name" type="text" required class="${inputCls()}" /></div>
-              <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.accountId}</label>
-                <input id="st-acc" type="text" required autocomplete="username" class="${inputCls('font-mono')}" /></div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.pinLabel}</label>
-                <input id="st-pin" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="••••••" class="${inputCls('font-mono tracking-widest')}" /></div>
-              <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.pinConfirmLabel}</label>
-                <input id="st-pin2" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="••••••" class="${inputCls('font-mono tracking-widest')}" /></div>
-            </div>
-            <button type="submit" class="tactile btn-gold w-full py-3.5 rounded-2xl font-bold text-sm">${L.setupBtn}</button>
-          </form>
-        </div>`;
-        fillDraft();
-        return;
-      }
+      const card = state.setupNeeded ? `
+        <p class="au-title">${L.setupTitle}</p><p class="text-xs text-center mt-2" style="color:var(--dim)">${L.setupSub}</p>
+        <form class="au-form" onsubmit="handleSetup(event)">
+          ${field('st-code', L.setupCode, 'type="text" required autocomplete="off"', 'font-mono uppercase')}
+          ${two(field('st-name', L.nameLabel, 'type="text" required'), field('st-acc', L.accountId, 'type="text" required autocomplete="username" autocapitalize="off"', 'font-mono'))}
+          ${two(pin('st-pin', L.pinLabel, 'new-password'), pin('st-pin2', L.pinConfirmLabel, 'new-password'))}
+          <button type="submit" class="au-sign mt-5">${L.setupBtn}</button>
+        </form>` : isLogin ? `
+        <p class="au-title">${L.signIn}</p>
+        <form class="au-form" onsubmit="handleLogin(event)">
+          ${field('li-acc', L.accountId, 'type="text" autocomplete="username" autocapitalize="off"', 'font-mono')}
+          ${pin('li-pin', L.pinLabel, 'current-password').replace(' required', '')}
+          <div class="au-forgot"><button type="button" class="au-link" onclick="openForgot()">${L.auForgot}</button></div>
+          <button type="submit" class="au-sign">${L.signIn}</button>
+        </form>
+        ${pkOK ? `<div class="au-or"><i></i><p>${L.pkLogin}</p><i></i></div>
+        <div class="au-icons"><button type="button" class="au-icon" aria-label="${L.pkLogin}" onclick="pkSignIn()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.2 7.4A8.6 8.6 0 0118.8 7.4M3.6 11.9a8.4 8.4 0 0116.8 0c0 2-.1 3.6-.5 5.2M6.7 18.2c.6-1.7.8-3.7.8-6.2a4.5 4.5 0 019 0c0 3.2-.3 5.9-1.2 8.4M12 11.9c0 3.500-.4 6.400-1.600 9"/></svg></button></div>` : '<div class="h-4"></div>'}
+        <div class="au-foot"><span>${L.auNo}</span><button type="button" class="au-link" onclick="${go('signup')}">${L.signUp}</button></div>` : `
+        <p class="au-title">${L.signUp}</p>
+        <form class="au-form" onsubmit="handleSignup(event)">
+          <div class="mb-4"><label for="su-avatar-file" id="su-face" class="au-face">${state.signupAvatar ? `<img src="${state.signupAvatar}" class="w-full h-full object-cover" />` : camera}</label>
+            <input id="su-avatar-file" type="file" accept="image/*" capture="user" class="hidden" onchange="onSignupPhoto(event)" /><p class="text-[12px] text-center mt-2 mb-0" style="color:var(--dim)">${L.faceRequired}</p></div>
+          ${field('su-invite', L.inviteCode, `type="text" value="${esc(state.inviteCode || '')}" oninput="checkInviteInput()"`, 'font-mono uppercase', '<div id="su-invite-msg" class="hidden mt-1.5 text-xs font-semibold"></div>')}
+          ${two(field('su-name', L.realName, `type="text" required placeholder="${L.realNamePlaceholder}"`), field('su-acc', L.accountId, 'type="text" required autocomplete="username" autocapitalize="off"', 'font-mono'))}
+          ${two(pin('su-pin', L.pinLabel, 'new-password'), pin('su-pin2', L.pinConfirmLabel, 'new-password'))}
+          ${field('su-phone', L.phoneLabel, `type="tel" required placeholder="${L.phonePlaceholder}"`, 'font-mono')}
+          <button type="submit" class="au-sign mt-5">${L.completeSignUp}</button>
+        </form>
+        <div class="au-foot mt-3"><span>${L.auYes}</span><button type="button" class="au-link" onclick="${go('login')}">${L.signIn}</button></div>`;
 
-      gate.innerHTML = `${cityHTML()}
-        <div class="w-full max-w-[430px] glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden animate-pop">
-          ${head}
-          <div class="grid grid-cols-2 gap-1.5 bg-black/50 p-1 rounded-2xl border border-white/10 mb-6">
-            <button type="button" onclick="state.authTab='login'; renderAuthGate()" class="tactile py-2.5 rounded-xl text-xs sm:text-sm font-bold ${isLogin ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${L.signIn}</button>
-            <button type="button" onclick="state.authTab='signup'; renderAuthGate()" class="tactile py-2.5 rounded-xl text-xs sm:text-sm font-bold ${!isLogin ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${L.signUp}</button>
-          </div>
-
-          ${isLogin ? `
-            <form onsubmit="handleLogin(event)" class="space-y-4">
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">${L.accountId}</label>
-                <input id="li-acc" type="text" autocomplete="username" autocapitalize="off" class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white font-mono" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">${L.pinLabel}</label>
-                <input id="li-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••"
-                       class="w-full px-4 py-3 rounded-2xl bg-black/50 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white tracking-[0.4em] font-mono" />
-              </div>
-              <button type="submit" class="tactile btn-gold w-full py-3.5 rounded-2xl font-bold text-sm">${L.enterWorkspace}</button>
-              ${pkOK ? `<button type="button" onclick="pkSignIn()" class="tactile w-full py-3 rounded-2xl bg-white/[0.05] border border-white/10 text-xs font-semibold text-gold-200">${L.pkLogin}</button>` : ''}
-            </form>
-          ` : `
-            <form onsubmit="handleSignup(event)" class="space-y-3.5">
-              <div class="flex flex-col items-center py-1">
-                <label for="su-avatar-file" id="su-face" class="tactile relative w-24 h-24 rounded-full bg-black/50 border-2 border-dashed border-gold-400/65 flex items-center justify-center overflow-hidden cursor-pointer">
-                  ${state.signupAvatar
-                    ? `<img src="${state.signupAvatar}" class="w-full h-full object-cover" />`
-                    : `<div class="text-center px-2"><svg class="w-7 h-7 text-gold-300 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="text-[11px] font-semibold text-gold-200">${L.uploadFace}</span></div>`}
-                </label>
-                <input id="su-avatar-file" type="file" accept="image/*" capture="user" class="hidden" onchange="onSignupPhoto(event)" />
-                <span class="text-[12px] text-slate-300 mt-2">${L.faceRequired}</span>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">${L.inviteCode}</label>
-                <input id="su-invite" type="text" value="${esc(state.inviteCode || '')}" oninput="checkInviteInput()" class="${inputCls('font-mono uppercase')}" />
-                <div id="su-invite-msg" class="hidden mt-1.5 text-xs font-semibold"></div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.realName}</label>
-                  <input id="su-name" type="text" required placeholder="${L.realNamePlaceholder}" class="${inputCls()}" /></div>
-                <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.accountId}</label>
-                  <input id="su-acc" type="text" required autocomplete="username" autocapitalize="off" class="${inputCls('font-mono')}" /></div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.pinLabel}</label>
-                  <input id="su-pin" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="••••••" class="${inputCls('font-mono tracking-widest')}" /></div>
-                <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.pinConfirmLabel}</label>
-                  <input id="su-pin2" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="••••••" class="${inputCls('font-mono tracking-widest')}" /></div>
-              </div>
-              <div><label class="block text-xs font-medium text-slate-300 mb-1">${L.phoneLabel}</label>
-                <input id="su-phone" type="tel" required placeholder="${L.phonePlaceholder}" class="${inputCls('font-mono')}" /></div>
-              <button type="submit" class="tactile btn-gold w-full py-3.5 rounded-2xl font-bold text-sm">${L.completeSignUp}</button>
-            </form>
-          `}
-        </div>
-      `;
+      gate.innerHTML = `${cityHTML()}${top}<div class="au animate-pop">${card}</div>`;
       fillDraft();
-      if (!isLogin && (state.inviteCode || val('su-invite'))) checkInviteInput();
+      if (!state.setupNeeded && !isLogin && (state.inviteCode || val('su-invite'))) checkInviteInput();
+    }
+    function openForgot() {
+      const L = t();
+      openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><h3 class="text-base font-bold text-white">${L.auForgot}</h3><p class="text-sm leading-6 text-slate-200 mt-2 mb-4">${L.auForgotM}</p><button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.btnClose}</button></div>`);
     }
     function onSignupPhoto(e) {
       const f = e.target.files && e.target.files[0];
