@@ -70,4 +70,33 @@ await act(boss, 'deactivate', { id: pm2.id }); ok((await call('/api/state', null
 await act(boss, 'editSite', { site: s1, lead: pm.id }); await act(boss, 'editUser', { id: pm.id, role: 'worker' }); ok((await st(boss)).sites.find(s => s.id === s1).lead === null, 'someone who is no PM any more leads no site');
 { const r = await fetch(B + '/'), h = r.headers; ok(/frame-ancestors 'none'/.test(h.get('content-security-policy')) && h.get('x-content-type-options') === 'nosniff' && h.get('strict-transport-security') && (await call('/api/state', null, boss)).h.get('x-content-type-options') === 'nosniff', 'safety headers on page and data') }
 { const u = (await st(w1.ck, K(2))).users.filter(x => x.id !== w1.id); ok(u.length && u.every(x => x.acc === ''), 'crew mates do not see each other\'s sign-in name') }
+// ---- found by Gemini's review (2026-12-25)
+const sql = (q, ...a) => { const db = new DatabaseSync(process.argv[3]); db.exec('PRAGMA busy_timeout = 3000'); const r = /^\s*SELECT/i.test(q) ? db.prepare(q).all(...a) : db.prepare(q).run(...a); db.close(); return r };
+{ const D = K(3), g1 = await join('g1'), g2 = await join('g2'), g3 = await join('g3'), a = (await act(boss, 'addSite', { code: 'GA', req: 3, time: '08:30 Meet' })).j.id, b = (await act(boss, 'addSite', { code: 'GB', req: 3 })).j.id;
+  const two = async (...f) => (await Promise.all(f.map(x => x()))).map(x => x.s).sort().join();
+  let bad = 0; for (let i = 0; i < 6; i++) { if (await two(() => act(boss, 'assign', { user: g1.id, site: a, date: D }), () => act(boss, 'assign', { user: g1.id, site: b, date: D })) !== '200,409') bad++; const at = (await st(boss, D)).assign.find(x => x.user === g1.id).site; if (await two(() => act(boss, 'unassign', { user: g1.id, site: at, reason: 'reassign', date: D }), () => act(boss, 'unassign', { user: g1.id, site: at, reason: 'reassign', date: D })) !== '200,409') bad++ }
+  ok(!bad, 'two people at the same moment: one is done, the other one is told');
+  sql('DELETE FROM z3_gaps WHERE date = ?', D);
+  for (const g of [g1, g2, g3]) await act(boss, 'assign', { user: g.id, site: a, date: D });
+  await act(boss, 'unassign', { user: g1.id, site: a, reason: 'sick', date: D }); await act(boss, 'unassign', { user: g2.id, site: a, reason: 'reassign', date: D }); await act(boss, 'unassign', { user: g3.id, site: a, reason: 'reassign', date: D });
+  const n0 = (await st(g2.ck)).notifs.length, r = await act(boss, 'roster', { date: D, groups: [{ code: 'ga', users: [g1.id, g2.id] }] }), x = await st(boss, D);
+  ok(r.j.count === 1 && r.j.away.join() === g1.id && x.gaps.filter(g => g.site === a).length === 2 && x.sites.filter(s => /^ga$/i.test(s.code)).length === 1 && !x.assign.some(q => q.user === g1.id), 'roster: the sick one is not sent, one newcomer closes one open place, no second site of the same name');
+  await Promise.all([act(boss, 'fill', { date: D, pairs: [{ user: g3.id, site: a }] }), act(boss, 'fill', { date: D, pairs: [{ user: g3.id, site: b }] })]);
+  ok((await st(g3.ck)).notifs.filter(n => n.kind === 'assigned' && n.data.date === D).length === 2 && (await st(boss, D)).assign.filter(q => q.user === g3.id).length === 1, 'two smart plans at once: he is told about one site only');
+  await act(boss, 'move', { user: g2.id, from: a, to: b, date: D }); ok((await act(g2.ck, 'confirm', { date: D, site: a })).s === 409 && (await act(g2.ck, 'confirm', { date: D, site: b })).s === 200, 'nobody confirms a site he was just moved away from');
+  // pay: the page cannot choose an amount
+  const m = T.slice(0, 7); await act(boss, 'setPay', { scope: 'all', start: m + '-01', rate: 100, ot: 10, hours: 8, half: 0 }); await act(boss, 'adjust', { user: g1.id, day: T, d: 1, ot: 0 }); await act(hr.ck, 'pay', { user: g1.id, month: m });
+  const paid = async () => (await call('/api/month?m=' + m, null, boss)).j.rows.find(q => q.id === g1.id)?.paid?.amount;
+  const r1 = await act(hr.ck, 'pay', { user: g1.id, month: m, undo: 1, back: 9999 }); ok(r1.s === 409 && await paid() === 100, 'undo cannot write an amount of one\'s own');
+  await act(boss, 'adjust', { user: g1.id, day: T, d: 1, ot: 2 }); await act(hr.ck, 'pay', { user: g1.id, month: m }); const p2 = await paid(); await act(hr.ck, 'pay', { user: g1.id, month: m, undo: 1, back: 5 }); ok(p2 === 120 && await paid() === 100, 'undo goes back to what was really paid before');
+  await act(boss, 'editUser', { id: g1.id, role: 'manager' }); ok((await call('/api/month?m=' + m, null, boss)).j.rows.some(q => q.id === g1.id && q.pay === 120), 'a worker who became PM keeps his row in the pay list');
+  // fingerprint
+  ok((await call('/api/pk/reg-options', {}, g2.ck)).s === 200, 'right after typing the PIN a fingerprint can be added'); sql('UPDATE z3_sessions SET pin_ts = ? WHERE user_id = ?', Date.now() - 11 * 60e3, g2.id);
+  const q = [await call('/api/pk/reg-options', {}, g2.ck), await call('/api/pk/reg-options', { pin: '000000' }, g2.ck), await call('/api/pk/reg-options', { pin: '123456' }, g2.ck)]; ok(q.map(x => x.j.error || x.s).join() === 'needpin,oldpin,200', 'later only with the PIN');
+  sql('INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)', 'evil', g2.id, 'x', -7, 'x', 1); const c = await act(g2.ck, 'changePin', { old: '123456', pin: '135790' }); ok(c.j.quick === 1 && !sql('SELECT id FROM z3_creds WHERE user_id = ?', g2.id).length, 'a new PIN removes every fingerprint');
+  { let last; for (let i = 0; i < 245; i++) last = await call('/api/pk/login-options', {}); ok(last.s === 429, 'fingerprint calls are limited') }
+  // half day longer than the normal day
+  await act(boss, 'setPay', { scope: 'user', id: g3.id, start: m + '-01', hours: 8, half: 9 }); const d0 = K(T.endsWith('-01') ? 0 : -1); const tIn = Date.parse(d0 + 'T08:00:00+08:00'); sql('INSERT INTO z3_shift (id, user_id, date, t_in, t_out, site_id, place, extra) VALUES (?, ?, ?, ?, ?, NULL, ?, 0)', 'hx', g3.id, d0, tIn, tIn + 8.5 * 36e5, 'x');
+  const cell = (await call('/api/month?m=' + m, null, boss)).j.rows.find(q => q.id === g3.id); ok(cell && cell.pay === 105, 'never half a day and overtime on the same day (' + (cell && cell.pay) + ')');
+}
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

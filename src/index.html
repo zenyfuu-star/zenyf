@@ -136,6 +136,7 @@
                   border-color 0.25s var(--ease),
                   background-color 0.25s var(--ease);
     }
+    .tactile.py-2, .tactile.h-9 { min-height: 40px; } .tactile.w-9.h-9 { min-width: 40px; } /* gloves */
     .tactile:hover {
       border-color: rgba(245, 220, 147, 0.36);
       box-shadow: 0 12px 26px -10px rgba(212, 165, 49, 0.26);
@@ -336,7 +337,7 @@
     .sheet thead th.is-today { color: #f5dc93; }
     .sheet thead th.is-today b { background: #d4a531; color: #040711; font-weight: 800; }
     .sheet .is-today { background: rgba(212,165,49,.1); }
-    .sheet tr > th:first-child { position: sticky; inset-inline-start: 0; z-index: 2; background: #0a1224; text-align: start; padding-inline: 12px 6px; min-width: 126px; max-width: 126px; color: #f8fafc; font-size: 13px; font-family: inherit; border-inline-end: 1px solid rgba(212,165,49,.3); box-shadow: 8px 0 14px -8px rgba(0,0,0,.85); }
+    .sheet tr > th:first-child { position: sticky; inset-inline-start: 0; z-index: 2; background: #0a1224; text-align: start; padding-inline: 10px 5px; min-width: 126px; max-width: 126px; color: #f8fafc; font-size: 13px; font-family: inherit; border-inline-end: 1px solid rgba(212,165,49,.3); box-shadow: 8px 0 14px -8px rgba(0,0,0,.85); }
     [dir=rtl] .sheet tr > th:first-child { box-shadow: -8px 0 14px -8px rgba(0,0,0,.85); }
     .sheet td { padding: 2px 1.5px; text-align: center; }
     .sheet td > button, .sheet td > span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 38px; height: 44px; border-radius: 9px; background: rgba(255,255,255,.045); color: #cbd5e1; line-height: 1.05; font-family: 'JetBrains Mono', monospace; border: 1px solid transparent; }
@@ -402,6 +403,7 @@
     .bar.is-pick > span { background: #34d399; }
 
     /* 站点人数（规格：Gemini，2026-12-25） */
+    #bars, #hbars { touch-action: pan-y; }
     .hbar { flex: 1 1 0; min-width: 0; height: 100%; position: relative; display: flex; align-items: flex-end; padding: 0 1px; }
     .hbar > span { display: block; width: 100%; border-radius: 3px 3px 1px 1px; background: #35599b; transform-origin: 50% 100%; }
     .hbar.is-off > span { background: #1b2c50; }
@@ -578,7 +580,7 @@
     .au-group input:focus { border-color: var(--hot) !important; }
     .au-two { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; align-items: end; } .au-two > .au-group { margin-top: 0; } .au-two input { padding: .75rem .7rem; }
     .au-forgot { display: flex; justify-content: flex-end; margin: 8px 0 14px 0; }
-    .au-link { color: var(--fg); font-size: 14px; line-height: 1.25rem; font-weight: 600; padding: 6px 0; background: none; border: 0; }
+    .au-link { color: var(--fg); font-size: 14px; line-height: 1.25rem; font-weight: 600; padding: 10px 0; margin: -4px 0; background: none; border: 0; }
     .au-link:hover, .au-link:active { text-decoration: underline #d4a531; }
     .au-sign { display: block; width: 100%; background: linear-gradient(135deg, #f5dc93, #d4a531); padding: .8rem; text-align: center; color: rgba(17, 24, 39, 1); border: none; border-radius: .375rem; font-size: 1rem; font-weight: 700; transition: transform .2s, filter .2s; }
     .au-sign:active { transform: scale(.98); filter: brightness(1.08); }
@@ -631,7 +633,7 @@
     #sky video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; } #sky video.is-on { opacity: 1; }
     #sky .v-day, html.day #sky .v-night { display: none; } html.day #sky .v-day { display: block; }
     #sky::after { content: ''; position: absolute; inset: 0; background: rgba(5, 6, 12, .3); } html.day #sky::after { background: rgba(255, 255, 255, .12); }
-    body.is-in #sky::after { background: rgba(5, 6, 12, .54); } html.day body.is-in #sky::after { background: rgba(247, 248, 255, .5); }
+    body.in-app #sky::after { background: rgba(5, 6, 12, .54); } html.day body.in-app #sky::after { background: rgba(247, 248, 255, .5); }
     html:not(.day) .au { --bg: rgba(12, 16, 27, .9); --dim: #b3bccb; background-clip: padding-box; border: 1px solid rgba(231, 189, 100, .2); }
 
     /* ==================== 修改密码 ====================
@@ -647,7 +649,7 @@
     .pn-submit { padding: 1rem 1.25rem; width: 100%; display: flex; align-items: center; gap: .5rem; border-radius: 3rem; background-color: var(--bg-dark); color: var(--bg-light); border: none; cursor: pointer; transition: background-color 300ms, color 300ms; font-weight: 700; font-size: 1rem; }
     .pn-submit.is-ready, .pn-submit:active { background-color: #58bc82; color: #0c2417; } .pn-submit[disabled] { opacity: .6; }
     @media (hover: hover) and (pointer: fine) { .pn-submit:hover { background-color: #58bc82; color: #0c2417; } }
-    .pn-line { color: var(--dim); font-size: 14px; line-height: 21px; text-align: center; } .pn-line button { color: var(--clr); font-weight: 600; padding: 6px; }
+    .pn-line { color: var(--dim); font-size: 14px; line-height: 21px; text-align: center; } .pn-line button { color: var(--clr); font-weight: 600; padding: 10px 6px; }
 
     /* ==================== 六位密码格子 ====================
        CodeSlots from React Bits - https://reactbits.dev (MIT + Commons Clause, Copyright (c) David Haz)
@@ -662,9 +664,9 @@
     .cs-slot { position: relative; flex: 1; min-width: 0; height: 47px; border-radius: var(--cs-r); overflow: hidden; background: var(--cs-slot); transition: background-color .14s ease; }
     html.day .cs-slot { box-shadow: inset 0 0 0 1px rgba(11, 22, 48, .1); }
     .cs-slot.is-active { background: color-mix(in srgb, var(--cs-ink) 13%, var(--cs-slot)); }
-    .cs-dash { position: absolute; top: 50%; left: 50%; width: 22%; height: 2px; margin: -1px 0 0 -11%; border-radius: 2px; background: var(--cs-ink); opacity: .34; } .is-active .cs-dash, .is-in .cs-dash { display: none; }
+    .cs-dash { position: absolute; top: 50%; left: 50%; width: 22%; height: 2px; margin: -1px 0 0 -11%; border-radius: 2px; background: var(--cs-ink); opacity: .34; } .cs-slot.is-active .cs-dash, .cs-slot.is-in .cs-dash { display: none; }
     .cs-digit { position: absolute; inset: 0; display: grid; place-items: center; font: 600 22px/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--cs-digit); opacity: 0; transform: translateY(8px); transition: transform .3s cubic-bezier(.3, 1.45, .6, 1), opacity .18s ease; }
-    .is-in .cs-digit { opacity: 1; transform: none; }
+    .cs-slot.is-in .cs-digit { opacity: 1; transform: none; }
     .cs-caret { position: absolute; top: 28%; left: calc((100% + var(--cs-gap)) / 12 - var(--cs-gap) / 2 - .75px); width: 1.5px; height: 44%; background: var(--cs-ink); opacity: 0; pointer-events: none; } .is-focus .cs-caret.is-on { animation: csBlink 1s linear infinite; }
     @keyframes csBlink { 0%, 42%, 100% { opacity: 1; } 56%, 86% { opacity: 0; } }
     .cs-wash { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--cs-r); background: color-mix(in srgb, var(--cs-accent) 12%, var(--cs-slot)); color: var(--cs-accent); opacity: 0; pointer-events: none; transition: opacity .34s cubic-bezier(.4, 0, .2, 1); } .cs-wash svg { width: 27px; height: 27px; opacity: 0; transform: translateY(6px) scale(.85); transition: transform .36s cubic-bezier(.3, 1.45, .6, 1) .2s, opacity .2s ease .2s; }
@@ -1586,11 +1588,11 @@
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
     for (const [k, v] of Object.entries({
-      zh: { errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
-      en: { errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
-      ms: { errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
-      bn: { errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
-      ur: { errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
+      zh: { otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的 PIN', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
+      en: { otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
+      ms: { otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
+      bn: { otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
+      ur: { otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
     })) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({ zh: '已删除', en: 'Removed', ms: 'Dibuang', bn: 'সরানো হয়েছে', ur: 'ہٹا دیا گیا' })) I18N[k].ntGone = v;
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
@@ -1847,7 +1849,7 @@
         if (who !== epoch) return null;
         try {
           const r = await api('/api/act', body);
-          if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, okType);
+          if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, typeof okType === 'function' ? okType(r) : okType);
           acting.delete(key);
           if (!acting.size) { await refresh().catch(() => {}); if (state.currentTab === 'payroll') loadMonth() }
           return r;
@@ -1939,7 +1941,7 @@
       return `
         <div dir="ltr" class="inline-flex flex-wrap items-center bg-black/50 p-0.5 rounded-full border border-white/10">
           ${opts.map(o => `
-            <button type="button" onclick="setLang('${o.code}')" class="tactile ${compact ? 'px-2 py-1 text-[12px]' : 'px-3 py-1 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-300 hover:text-white'}">
+            <button type="button" onclick="setLang('${o.code}')" class="tactile ${compact ? 'px-2 h-9 text-[12px]' : 'px-3 h-9 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-300 hover:text-white'}">
               ${o.label}
             </button>
           `).join('')}
@@ -1971,7 +1973,7 @@
         el.style.transform = 'translateY(-8px)';
         el.style.transition = 'all 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, action ? 5000 : 2800);
+      }, action ? 5000 : Math.min(7000, Math.max(2800, String(message).length * 60))); // a long message stays long enough to be read
     }
 
     let zeniTimer = null;
@@ -2002,9 +2004,9 @@
         gate.classList.remove('hidden');
         shell.classList.add('hidden');
         renderAuthGate();
-        document.body.classList.remove('is-in');
+        document.body.classList.remove('in-app');
       } else {
-        document.body.classList.add('is-in');
+        document.body.classList.add('in-app');
         gate.classList.add('hidden');
         shell.classList.remove('hidden');
         renderTopBar();
@@ -2054,7 +2056,7 @@
           <div class="mb-4"><label for="su-avatar-file" id="su-face" class="au-face">${state.signupAvatar ? `<img src="${state.signupAvatar}" class="w-full h-full object-cover" />` : camera}</label>
             <input id="su-avatar-file" type="file" accept="image/*" capture="user" class="hidden" onchange="onSignupPhoto(event)" /><p class="text-[12px] text-center mt-2 mb-0" style="color:var(--dim)">${L.faceRequired}</p></div>
           ${field('su-invite', L.inviteCode, `type="text" value="${esc(state.inviteCode || '')}" oninput="checkInviteInput()"`, 'font-mono uppercase', '<div id="su-invite-msg" class="hidden mt-1.5 text-xs font-semibold"></div>')}
-          ${two(field('su-name', L.realName, `type="text" required placeholder="${L.realNamePlaceholder}"`), field('su-acc', L.accountId, 'type="text" required autocomplete="username" autocapitalize="off"', 'font-mono'))}
+          ${two(field('su-name', L.realName, `type="text" required`), field('su-acc', L.accountId, 'type="text" required autocomplete="username" autocapitalize="off"', 'font-mono'))}
           ${pin('su-pin', L.pinLabel, 'new-password')}${pin('su-pin2', L.pinConfirmLabel, 'new-password')}
           ${field('su-phone', L.phoneLabel, `type="tel" required placeholder="${L.phonePlaceholder}"`, 'font-mono')}
           <button type="submit" class="au-sign mt-5">${L.completeSignUp}</button>
@@ -2305,7 +2307,7 @@
       if (menu.page === 'lang') return head(L.langSetting) + LANGS.map(([c, name, short]) => `<button type="button" class="mn-row" onclick="setLang('${c}')" ${c === state.lang ? 'aria-current="true"' : ''}><span class="tb tb-two ${c === state.lang ? 'is-on' : ''}"><span class="tb-ic">${short}</span></span><span class="flex-1">${name}</span>${c === state.lang ? '<span class="w-7 h-7 rounded-full bg-gold-300 text-obsidian flex items-center justify-center text-sm font-extrabold">✓</span>' : ''}</button>`).join('');
       return `${me ? passHTML(me, roleOf(role)) : ''}<div class="h-3 shrink-0"></div>
         <div class="mn-row" onclick="if (!event.target.closest('.ts')) setMode(isDay())"><span class="tb tb-sun">${ICO.sun}</span><span class="min-w-0 flex-1 truncate">${L.dnMode}</span>${modeHTML(15)}</div>
-        ${row("closeMenu(); switchTab('alerts')", 'tb-one', ICO.bell, (L.dock || {}).alerts || L.tabAlerts, n ? `<span class="ltr-n min-w-[24px] h-6 px-2 rounded-full bg-rose-500 text-white text-[13px] font-extrabold flex items-center justify-center">${n}</span>` : ICO.go)}
+        ${row("closeMenu(); switchTab('alerts')", 'tb-one', ICO.bell, (L.dock || {}).alerts || L.tabAlerts, n ? `<span class="ltr-n min-w-[24px] h-6 px-2 rounded-full bg-rose-600 text-white text-[13px] font-extrabold flex items-center justify-center">${n}</span>` : ICO.go)}
         ${row("menuTo('lang')", 'tb-two', `<span class="tb-ic">${LANGS.find(x => x[0] === state.lang)[2]}</span>`, L.langSetting)}
         ${row('openChangePin()', 'tb-gear', ICO.lock, L.changePin)}
         ${pkOK ? row('openQuick()', 'tb-four', ICO.finger, L.qkT) : ''}
@@ -2357,7 +2359,7 @@
           <button type="button" class="dock-btn" data-tab="${item.id}" onclick="dockTap('${item.id}')">
             <span class="relative">
               ${face(item)}
-              <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] leading-[17px] text-center font-bold"></span>
+              <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[11px] leading-[17px] text-center font-bold"></span>
             </span>
             <span class="dock-label">${name(item)}</span>
           </button>`).join('') + `<div id="dock-pill" aria-hidden="true"><i class="dk-gold"></i><i class="dk-glow"></i><div class="dk-zoom"><div class="dk-lens">${items.map(item => `<span class="dock-btn"><span>${face(item)}</span><span class="dock-label">${name(item)}</span></span>`).join('')}</div></div><i class="dk-rim"></i></div>`;
@@ -2881,11 +2883,11 @@
           ${boardHTML()}
           <!-- 团队筛选胶囊 -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+            <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams}
             </button>
             ${state.teams.map(tm => `
-              <button type="button" onclick="state.selectedDispatchTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedDispatchTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+              <button type="button" onclick="state.selectedDispatchTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedDispatchTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
                 <span class="w-2 h-2 rounded-full ${tm.dot}"></span>
                 <span>${loc(tm.name)}</span>
               </button>
@@ -3014,13 +3016,13 @@
                 </div>
                 <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
                 ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12.5px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
-                  : `<button type="button" onclick="openEditNoteModal('${site.id}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-400/50 bg-amber-400/10 text-[12px] font-bold text-amber-400">${pinSVG('w-3.5 h-3.5')}${L.locNone}</button>`}
+                  : `<button type="button" onclick="openEditNoteModal('${site.id}')" class="-my-1.5 h-10 inline-flex items-center"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-400/50 bg-amber-400/10 text-[12px] font-bold text-amber-400">${pinSVG('w-3.5 h-3.5')}${L.locNone}</span></button>`}
               </div>
             </div>
 
             ${leadHTML(site)}
             <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
-              <span class="truncate">${loc(site.note)}</span>
+              <span class="truncate ${site.note ? '' : 'text-slate-400'}">${loc(site.note) || L.siteNotePh}</span>
               <span class="text-[11px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
             </button>
 
@@ -3037,7 +3039,7 @@
                     ${w.absent ? `<div class="text-[11px] text-orange-300 font-semibold">${L.absentPendingBadge}</div>` : ''}
                   </div>
                   <button type="button" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation(); openRemoveModal('${site.id}', '${w.id}')"
-                          class="tactile w-5 h-5 rounded-full bg-white/10 hover:bg-orange-500 text-slate-300 hover:text-white flex items-center justify-center text-xs">×</button>
+                          aria-label="${L.removeTitle(loc(w.name))}" class="group w-10 h-10 -my-1.5 -mx-2.5 shrink-0 flex items-center justify-center"><span class="w-5 h-5 rounded-full bg-white/10 group-hover:bg-orange-500 text-slate-300 group-hover:text-white flex items-center justify-center text-xs">×</span></button>
                 </div>
               `).join('')}
 
@@ -3133,7 +3135,7 @@
                       </div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-mono text-sm font-extrabold text-gold-200 tracking-wider">${tm.code}</span>
-                        <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile px-3 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[12px] font-semibold">
+                        <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile px-3 h-10 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[12px] font-semibold">
                           ${L.copyLink}
                         </button>
                       </div>
@@ -3155,11 +3157,11 @@
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button type="button" onclick="state.selectedWallTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedWallTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+            <button type="button" onclick="state.selectedWallTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedWallTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams} (${state.people.length})
             </button>
             ${state.teams.map(tm => `
-              <button type="button" onclick="state.selectedWallTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedWallTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+              <button type="button" onclick="state.selectedWallTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedWallTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
                 <span class="w-2 h-2 rounded-full ${tm.dot}"></span>
                 <span>${loc(tm.name)}</span>
               </button>
@@ -3201,7 +3203,7 @@
     }
     function shiftListHTML() {
       const L = t(), { all } = shiftNow(); if (!all.length) return '';
-      return `<section class="glass-card rounded-3xl p-5"><h3 class="text-sm font-bold text-white mb-3">${L.ckToday}</h3>
+      return `<section class="glass-card rounded-3xl p-4"><h3 class="text-sm font-bold text-white mb-3">${L.ckToday}</h3>
         ${all.map((s, i) => { const p = all[i - 1], gap = p && p.out ? s.in - p.out : 0;
           return `${gap >= 6e5 ? `<div class="ms-[4px] ps-4 py-1.5 border-s border-dashed border-white/25 text-[12px] text-slate-400">${L.ckGap(hrs(gap))}</div>` : i ? '<div class="h-1.5"></div>' : ''}
           <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
@@ -3268,7 +3270,7 @@
               <div>
                 <div class="text-xs font-bold text-white">${L.tomorrowAvail}</div>
                 <div class="text-[12px] mt-0.5 ${availT === true ? 'text-emerald-400' : availT === false ? 'text-slate-300' : 'text-gold-300'}">
-                  ${availT === true ? L.availLocked : availT === false ? L.btnRestTomorrow : `${L.availPending} · ${L.availDeadline}`}
+                  ${availT === true ? L.availLocked : availT === false ? L.btnRestTomorrow : `<span class="inline-block">${L.availPending}</span> <span class="inline-block">${L.availDeadline}</span>`}
                 </div>
               </div>
             </div>
@@ -3276,7 +3278,7 @@
           </div>
 
 
-          <section class="glass-card rounded-3xl p-5">
+          <section class="glass-card rounded-3xl p-4">
             <div class="flex items-center justify-between mb-3.5">
               <h3 class="text-sm font-bold text-white">${L.myTask} · <span class="font-mono text-gold-200">${dateLabelStr()}</span></h3>
               ${mySite ? `<span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
@@ -3310,7 +3312,7 @@
 
                 ${curDate() < state.today ? '' : `<div class="grid grid-cols-2 gap-2.5 pt-1">
                   <button type="button" onclick="workerConfirmShift()" aria-pressed="${me.confirmed}" class="tactile py-3 rounded-2xl border border-emerald-500/45 text-xs font-bold ${me.confirmed ? 'bg-emerald-500 text-obsidian' : 'bg-emerald-500/20 text-emerald-300'}">${me.confirmed ? '✓ ' : ''}${L.btnConfirmAttend}</button>
-                  <button type="button" onclick="workerReportAbsent()" aria-pressed="${me.absent}" class="tactile py-3 rounded-2xl border border-orange-500/45 text-xs font-bold ${me.absent ? 'bg-orange-500 text-white' : 'bg-orange-500/15 text-orange-300'}">${me.absent ? '✓ ' : ''}${L.btnCannotAttend}</button>
+                  <button type="button" onclick="workerReportAbsent()" aria-pressed="${me.absent}" class="tactile py-3 rounded-2xl border border-orange-500/45 text-xs font-bold ${me.absent ? 'bg-orange-500 text-obsidian' : 'bg-orange-500/15 text-orange-300'}">${me.absent ? '✓ ' : ''}${L.btnCannotAttend}</button>
                 </div>`}
               </div>
             ` : `
@@ -3341,7 +3343,7 @@
         <div class="max-w-2xl mx-auto animate-pop">
           <div class="flex items-center justify-between px-1 mb-3">
             <h2 class="text-base font-bold text-white">${L.tabAlerts}</h2>
-            <button type="button" onclick="markAllRead()" class="tactile px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-xs text-slate-300">${L.markAllRead}</button>
+            <button type="button" onclick="markAllRead()" class="tactile px-3 h-10 rounded-full bg-white/[0.05] border border-white/10 text-xs text-slate-300">${L.markAllRead}</button>
           </div>
           ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noAlerts}</div>` : `<div id="nt-list">${items.map(n => {
             const w = n.workerId && getWorker(n.workerId);
@@ -3459,7 +3461,7 @@
       if (!d || d.month !== state.month) return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div><div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.loadingL}</div></div>`;
       if (state.user.role === 'worker') return renderMyMonth(d);
       const hr = state.user.role === 'hr', sheet = state.payTab === 'sheet', heads = !hr && state.payTab === 'heads';
-      const seg = (k, label, on) => `<button type="button" onclick="state.payTab='${k}'; renderMain()" class="tactile px-3.5 sm:px-5 py-2 rounded-xl text-xs font-bold ${on ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${label}</button>`;
+      const seg = (k, label, on) => `<button type="button" onclick="state.payTab='${k}'; renderMain()" class="tactile px-3.5 sm:px-5 py-2 rounded-xl text-xs font-bold border ${on ? 'btn-gold' : 'border-transparent text-slate-300 hover:text-white'}">${label}</button>`;
       const days = d.rows.reduce((s, r) => s + r.days, 0), pay = d.rows.reduce((s, r) => s + r.pay, 0);
       return `
         <div class="space-y-4 animate-pop">
@@ -3472,7 +3474,7 @@
           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
-            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalPayroll}</div><div class="text-[15px] sm:text-2xl leading-5 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter"><span class="block sm:inline text-[11px] sm:text-sm leading-3 font-sans font-semibold">${L.currency} </span>${money(pay)}</div></div>
+            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300 truncate">${L.totalPayroll}</div><div class="text-[15px] sm:text-2xl leading-7 sm:leading-8 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter">${money(pay)}</div></div>
           </div>
           <div class="${heads ? 'hidden' : 'flex'} flex-wrap gap-2">
             <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
@@ -3517,7 +3519,7 @@
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-1.5"><span dir="auto" class="nm truncate text-sm font-bold text-slate-100">${esc(r.name)}</span>${r.own ? `<span class="shrink-0 px-1.5 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-200 text-[11px] leading-[17px]">${L.ownTag}</span>` : ''}</span>
             <span class="block font-mono font-extrabold text-[16px] leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
-            <span class="block text-[12px] text-slate-300 truncate">${num(r.days)} ${L.dayUnit}${r.ot ? ` · OT ${num(r.ot)} ${L.hourUnit}` : ''}</span>
+            <span class="block text-[12px] text-slate-300 truncate">${num(r.days)} ${L.dayUnit}${r.ot ? ` · ${L.otW} ${num(r.ot)} ${L.hourUnit}` : ''}</span>
             ${r.next ? `<span class="block text-[11px] text-emerald-300 truncate">${L.fromD(dm(r.next.start))} · ${ruleText(r.next)}</span>` : ''}
           </span>
         </button>${side}</div>`;
@@ -3548,6 +3550,16 @@
       for (let i = h.n; i > 0; i--) if (h.days[i].size) return i;
       return h.n;
     }
+    // the bars are thin: the finger may slide over them, the day under it counts when it is lifted
+    document.addEventListener('pointerdown', e => {
+      const box = e.target.closest && e.target.closest('#bars, #hbars'); if (!box || !e.isPrimary) return;
+      const list = [...box.children], at = ev => { const r = box.getBoundingClientRect(); let i = Math.max(0, Math.min(list.length - 1, Math.floor((ev.clientX - r.left) / r.width * list.length))); while (i > 0 && list[i].disabled) i--; return i };
+      let cur = -1; const show = ev => { const i = at(ev); if (i === cur) return; cur = i; if (box.id === 'bars') pickBar(i + 1); else { buzz(4); list.forEach((b, k) => b.classList.toggle('is-pick', k === i)) } };
+      const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { state.sig = ''; renderMain() } } };
+      try { box.setPointerCapture(e.pointerId) } catch (_) {}
+      for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.addEventListener(n, f);
+      show(e);
+    });
     function pickHead(i) { buzz(6); state.headDay = state.month + '-' + pad2(i); renderMain() }
     function headToday() { state.headDay = null; const m = state.today.slice(0, 7); if (state.month !== m) { state.monthData = null; loadMonth(m) } renderMain() }
     const clockSpan = (a) => `<span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>`;
@@ -3628,7 +3640,7 @@
           <div class="flex items-center gap-2.5"><img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
             <div class="min-w-0 flex-1"><div dir="auto" class="nm text-sm font-bold text-slate-100 truncate">${w.name}</div><span class="inline-block px-2 rounded-full bg-gold-500/20 text-gold-200 text-[12px] leading-5 font-bold">${r.unit === 'w' ? L.rvW(r.n) : L.rvM(r.n)}</span></div>
             <div class="text-end shrink-0 text-[12px] text-slate-400">${n > 1 ? `<div class="font-mono ltr-n">${i + 1}/${n}</div>` : ''}<div>${r.last ? `${L.rvLast} <span class="ltr-n font-mono">${dm(r.last)}</span>` : L.rvNever}</div></div></div>
-          <div class="text-xs text-slate-300 mt-2.5">${L.rateF} ${amt(r.rate)} · OT ${amt(r.ot)}</div>
+          <div class="text-xs text-slate-300 mt-2.5">${L.rateF} ${amt(r.rate)} · ${L.otW} ${amt(r.ot)}</div>
           <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="openPaySheet('user','${r.user}')" class="tactile btn-gold h-11 rounded-xl text-xs font-bold">${L.raise}</button><button type="button" onclick="skipReview('${r.user}')" class="tactile h-11 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-semibold text-slate-200">${L.rvSkip}</button></div></div>` }).join('')}</div></div>`;
     }
     async function skipReview(id) {
@@ -3658,7 +3670,7 @@
       try { await api('/api/act', { type: 'pay', user: id, month: m, undo: 1, back: before ? before.amount : null }) } catch (e) { showToast(errText(e), 'orange') }
       loadMonth();
     }
-    const calcLines = (r) => { const L = t(), line = (n, u, v) => `<div class="flex justify-between gap-3"><span class="ltr-n text-slate-300">${num(n)} ${u} × ${money(v)}</span><span class="font-mono text-slate-100">${amt(n * v)}</span></div>`; return r.dayParts.map(([v, n]) => line(n, L.dayUnit, v)).join('') + r.otParts.map(([v, n]) => line(n, 'OT', v)).join('') };
+    const calcLines = (r) => { const L = t(), line = (n, u, v) => `<div class="flex justify-between gap-3"><span class="ltr-n text-slate-300">${num(n)} ${u} × ${money(v)}</span><span class="font-mono text-slate-100">${amt(n * v)}</span></div>`; return r.dayParts.map(([v, n]) => line(n, L.dayUnit, v)).join('') + r.otParts.map(([v, n]) => line(n, L.otU, v)).join('') };
     function openPayCard(id) {
       const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), o = owed(r);
       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
@@ -3697,11 +3709,11 @@
           const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''}`;
           c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
         }
-        return `<tr><th scope="row"><span class="flex items-center gap-2"><img src="${rowAvatar(r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm block truncate leading-tight">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
+        return `<tr><th scope="row"><span class="flex items-center gap-1.5"><img src="${rowAvatar(r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm line-clamp-2 break-words text-[12px] leading-[14px]">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
       }).join('');
       const lg = (c, l, sh) => `<span class="lg" style="--c:${c}${sh ? ';--s:' + sh : ''}">${l}</span>`;
       const legend = `<div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}</div>`;
-      return `${legend}<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet"><thead><tr><th scope="col">${L.roleWorker}</th>${head}<th class="tot">${L.dayUnit}</th><th class="tot ot">OT</th></tr></thead><tbody>${body}</tbody></table></div></div>
+      return `${legend}<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet"><thead><tr><th scope="col">${L.roleWorker}</th>${head}<th class="tot">${L.dayUnit}</th><th class="tot ot">${L.otW}</th></tr></thead><tbody>${body}</tbody></table></div></div>
         <p class="text-[12px] text-slate-300 px-1">${L.editedHint}</p>`;
     }
 
@@ -3870,12 +3882,12 @@
         const k = pad2(i), x = r.cells[k] || {}, isT = d.month + '-' + k === d.today;
         cal += `<div class="rounded-xl py-1.5 text-center border ${isT ? 'border-gold-300' : 'border-transparent'} ${x.d >= 1 ? 'bg-gold-500/25' : x.d ? 'bg-gold-500/10' : x.off ? 'bg-orange-500/10' : 'bg-white/[0.03]'}">
           <div class="text-[12px] font-mono ${x.d ? 'text-white font-bold' : 'text-slate-400'}">${i}</div>
-          <div class="ltr-n text-[11px] h-3 leading-3 ${x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d ? (x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : dayVal(x.d)) : x.off ? L.offMark : ''}</div></div>`;
+          <div class="ltr-n text-[11px] h-3 leading-3 font-bold ${x.ot && x.d ? 'text-emerald-300' : x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d ? (x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : dayVal(x.d)) : x.off ? L.offMark : ''}</div></div>`;
       }
       return `
         <div class="max-w-md mx-auto space-y-4 animate-pop">
           <div class="flex justify-center">${monthBar()}</div>
-          <div class="glass-card rounded-3xl p-6">
+          <div class="glass-card rounded-3xl p-4">
             <div class="text-xs text-slate-300">${L.payrollEst}</div>
             <div class="flex items-center justify-between gap-2 mt-1"><span class="text-3xl font-mono font-extrabold text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-end">✓ ${L.paidL}<span class="block font-mono text-[11px]">${dm(r.paid.on)}</span></span>` : ''}</div>
             ${r.dayParts.length || r.otParts.length ? `<div class="mt-3 text-xs space-y-1">${calcLines(r)}</div>` : ''}
@@ -3979,7 +3991,7 @@
       closeModal();
       const off = Math.round((Date.parse(r.date) - Date.parse(state.today)) / 864e5);
       if (off >= DAY_MIN && off <= DAY_MAX) state.dateOffset = off;
-      await act('roster', body, x => L.impDone(x.count));
+      await act('roster', body, x => L.impDone(x.count) + (x.away && x.away.length ? ' · ' + L.impAway(x.away.map(id => esc(loc((state.workers.find(w => w.id === id) || {}).name || ''))).filter(Boolean).join(', ')) : ''), x => x.away && x.away.length ? 'orange' : 'green');
     }
 
     // ---------- 指纹 / 人脸登录 ----------
@@ -3995,12 +4007,19 @@
       } catch (e) { showToast(e && e.message === 'net' ? t().errNet : t().pkLoginFail, 'orange') }
     }
     async function pkAdd() {
+      const box = document.getElementById('pk-pin'), L = t(); let o;
+      if (box && !PIN6.test(val('pk-pin'))) { pinBad('pk-pin', true); return }
+      try { o = await api('/api/pk/reg-options', box ? { pin: val('pk-pin') } : {}) }
+      catch (e) {
+        if (e.message === 'needpin') { document.getElementById('pk-ask').innerHTML = `<label for="pk-pin" class="block text-xs text-slate-300 mb-1.5">${L.pkPin}</label>${pinHTML('pk-pin', 'current-password')}`; document.getElementById('pk-pin').focus(); return }
+        if (e.message === 'oldpin' && box) pinBad('pk-pin');
+        showToast(errText(e), 'orange'); return;
+      }
       try {
-        const o = await api('/api/pk/reg-options', {});
         const c = await navigator.credentials.create({ publicKey: { challenge: ub64u(o.challenge), rp: o.rp, user: { id: ub64u(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, timeout: 60000, excludeCredentials: o.exclude.map(id => ({ type: 'public-key', id: ub64u(id) })), attestation: 'none' } });
         const r = c.response;
         await api('/api/pk/register', { cid: o.cid, id: b64u(c.rawId), cdj: b64u(r.clientDataJSON), pk: b64u(r.getPublicKey()), alg: r.getPublicKeyAlgorithm(), label: (/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(navigator.userAgent) || ['—'])[0] });
-        showToast(t().pkOk, 'green');
+        showToast(t().pkOk, 'green'); const ask = document.getElementById('pk-ask'); if (ask) ask.innerHTML = '';
         pkList();
       } catch (e) { showToast(t().pkFail, 'orange') }
     }
@@ -4009,7 +4028,7 @@
       if (!el) return;
       try {
         const r = await api('/api/pk/list');
-        el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center justify-between rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs text-slate-200"><span>${esc(c.label || '—')} · <span class="font-mono text-slate-300">${new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10)}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" class="tactile px-2.5 py-1 rounded-full border border-orange-500/35 text-[12px] text-orange-300">${t().pkDel}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${t().pkNone}</p>`;
+        el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center justify-between rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs text-slate-200"><span>${esc(c.label || '—')} · <span class="font-mono text-slate-300">${new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10)}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" class="tactile px-3 h-9 rounded-full border border-orange-500/35 text-[12px] text-orange-300">${t().pkDel}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${t().pkNone}</p>`;
       } catch (_) { el.innerHTML = '' }
     }
     async function pkDel(id) { try { await api('/api/pk/delete', { id }); showToast(t().pkGone, 'gold') } catch (e) { showToast(errText(e), 'orange') } pkList() }
@@ -4018,7 +4037,7 @@
       const L = t();
       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.qkT}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <div class="flex justify-center py-4 text-gold-200"><svg class="w-16 h-16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M5.2 7.4A8.6 8.6 0 0118.8 7.4M3.6 11.9a8.4 8.4 0 0116.8 0c0 2-.1 3.6-.5 5.2M6.7 18.2c.6-1.7.8-3.7.8-6.2a4.5 4.5 0 019 0c0 3.2-.3 5.9-1.2 8.4M12 11.9c0 3.5-.4 6.4-1.6 9"/></svg></div>
-        <p class="text-sm leading-6 text-slate-200 text-center">${L.qkM}</p><div id="pk-list" class="space-y-2 my-4 text-center"></div>
+        <p class="text-sm leading-6 text-slate-200 text-center">${L.qkM}</p><div id="pk-list" class="space-y-2 my-4 text-center"></div><div id="pk-ask" class="mb-4"></div>
         <button type="button" onclick="pkAdd()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.pkAdd}</button></div>`);
       pkList();
     }
@@ -4046,7 +4065,7 @@
       if (!PIN6.test(val('cp-new'))) return no('cp-new', L.errPin, true);
       if (val('cp-new') !== val('cp-new2')) return no('cp-new2', L.toastPinMismatch);
       go.disabled = true;
-      try { await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); ['cp-old', 'cp-new', 'cp-new2'].forEach(pinOk); await new Promise(r => setTimeout(r, 650)); if (document.getElementById('cp-go')) closeModal(); showToast(L.pinChanged, 'green') }
+      try { const r = await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); ['cp-old', 'cp-new', 'cp-new2'].forEach(pinOk); await new Promise(r => setTimeout(r, 650)); if (document.getElementById('cp-go')) closeModal(); if (r.quick && pkOK) { openQuick(); showToast(L.pinQuick, 'green') } else showToast(L.pinChanged, 'green') }
       catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else document.getElementById('cp-msg').textContent = errText(err) }
     }
     /**
@@ -4597,7 +4616,7 @@
           <h3 class="text-base font-bold text-white mb-3.5">${L.addSiteTitle}</h3>
           ${siteForm(null)}
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="confirmAddSite()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+            <button type="button" onclick="confirmAddSite()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.addSite}</button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
           </div>
         </div>
@@ -4733,7 +4752,7 @@
             <button type="button" onclick="submitAvailability(true)" class="tactile btn-gold w-full py-3.5 rounded-2xl text-sm font-bold">${L.btnCanWork}</button>
             <button type="button" onclick="submitAvailability(false)" class="tactile w-full py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-300">${L.btnRestTomorrow}</button>
           </div>
-          <button type="button" onclick="closeModal()" class="mt-3 w-full text-center text-xs text-slate-400 hover:text-slate-300 py-1">${L.btnLater}</button>
+          <button type="button" onclick="closeModal()" class="mt-1 h-11 w-full text-center text-sm text-slate-300">${L.btnLater}</button>
         </div>
       `);
     }
@@ -4742,11 +4761,12 @@
       closeModal();
       act('avail', { date: addDays(state.today, 1), yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
     }
+    const mySite = () => { const a = state.raw.assign.find(x => x.user === state.user.id); return a ? a.site : undefined };
     function workerConfirmShift() {
-      act('confirm', {}, t().toastConfirmed);
+      act('confirm', { site: mySite() }, t().toastConfirmed);
     }
     function workerReportAbsent(sure) {
-      const L = t(); if (sure === true) { closeModal(); act('absent', {}, L.toastReportedAbsent, 'orange'); return }
+      const L = t(); if (sure === true) { closeModal(); act('absent', { site: mySite() }, L.toastReportedAbsent, 'orange'); return }
       openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold leading-6 text-white mb-4">${L.abSure}</p><div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.abNo}</button><button type="button" onclick="workerReportAbsent(true)" class="tactile h-12 rounded-2xl bg-orange-500/15 border border-orange-500/45 text-orange-300 text-sm font-bold">${L.abYes}</button></div></div>`);
     }
     function updateLiveClock() {
