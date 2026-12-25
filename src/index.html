@@ -459,7 +459,7 @@
     html.day .glass-card::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 165, 49, .1), transparent 62%); }
     html.day .glass-island { background: #fbf8f1; border-color: rgba(184, 146, 46, .55); box-shadow: 0 12px 28px -14px rgba(11, 22, 48, .4); }
     html.day .tile { background: #f7f3e9; border-color: rgba(11, 22, 48, .14); }
-    html.day input:not(.ts-in):not(.bg-transparent), html.day select, html.day textarea { background-color: #fff !important; border-color: #b9c4d6; color: #0b1630; }
+    html.day input:not(.ts-in):not(.cs-in):not(.bg-transparent), html.day select, html.day textarea { background-color: #fff !important; border-color: #b9c4d6; color: #0b1630; }
     html.day ::placeholder { color: #52637d !important; }
     html.day .dock-btn { color: #475569; } html.day .dock-btn.is-on { color: #040711; }
     html.day .star-btn::before { background: conic-gradient(rgba(212, 165, 49, .55) 0 62%, #8a5f08 88%, rgba(212, 165, 49, .55)); }
@@ -567,7 +567,6 @@
     .au-group > label { display: block; color: var(--dim); margin-bottom: 4px; }
     .au-group input { width: 100%; border-radius: .375rem; border: 1px solid var(--line) !important; outline: 0; background-color: var(--bg) !important; padding: .75rem 1rem; color: var(--fg) !important; }
     .au-group input:focus { border-color: var(--hot) !important; }
-    .au-group input.is-pin { letter-spacing: .3em; font-family: 'JetBrains Mono', monospace; }
     .au-two { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; align-items: end; } .au-two > .au-group { margin-top: 0; } .au-two input { padding: .75rem .7rem; }
     .au-forgot { display: flex; justify-content: flex-end; margin: 8px 0 14px 0; }
     .au-link { color: var(--fg); font-size: 14px; line-height: 1.25rem; font-weight: 600; padding: 6px 0; background: none; border: 0; }
@@ -644,15 +643,36 @@
     html.day .pn { --clr: #1c7a48; --clr-alpha: #9c9c9c2e; --edge: #8b93a0; --dim: #4b5d7a; }
     .pn-span { width: 100%; display: flex; flex-direction: column; gap: .5rem; }
     .pn-label { align-self: flex-start; color: var(--clr); font-weight: 600; font-size: 15px; }
-    .pn .pn-span input { border-radius: .5rem; padding: 1rem .75rem; width: 100%; border: none; background-color: var(--clr-alpha) !important; outline: 2px solid var(--edge); color: #f8fafc; font: 700 20px/24px 'JetBrains Mono', monospace; letter-spacing: .35em; }
-    html.day .pn .pn-span input { color: #0b1630; }
-    .pn .pn-span input:focus { outline: 2px solid var(--clr); }
-    .pn .pn-span input.is-bad { outline-color: #fb7185; } html.day .pn .pn-span input.is-bad { outline-color: #be123c; }
     .pn-msg { width: 100%; min-height: 20px; margin: -.25rem 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #fda4af; } html.day .pn-msg { color: #be123c; }
     .pn-submit { padding: 1rem 1.25rem; width: 100%; display: flex; align-items: center; gap: .5rem; border-radius: 3rem; background-color: var(--bg-dark); color: var(--bg-light); border: none; cursor: pointer; transition: background-color 300ms, color 300ms; font-weight: 700; font-size: 1rem; }
     .pn-submit.is-ready, .pn-submit:active { background-color: #58bc82; color: #0c2417; } .pn-submit[disabled] { opacity: .6; }
     @media (hover: hover) and (pointer: fine) { .pn-submit:hover { background-color: #58bc82; color: #0c2417; } }
     .pn-line { color: var(--dim); font-size: 14px; line-height: 21px; text-align: center; } .pn-line button { color: var(--clr); font-weight: 600; padding: 6px; }
+
+    /* ==================== 六位密码格子 ====================
+       CodeSlots from React Bits - https://reactbits.dev (MIT + Commons Clause, Copyright (c) David Haz)
+       Rebuilt for Zenyf without React: the real <input> lies invisible on top, so phone keyboards, autofill and screen readers work as
+       usual; the slots only draw what is in it. Every six-digit PIN in the app uses pinHTML(). */
+    .cs { --cs-slot: #171b26; --cs-ink: #f5f5f5; --cs-digit: #fafafa; --cs-danger: #ff8585; --cs-accent: #76dcb4; --cs-gap: 5px; --cs-r: 12px; position: relative; width: 100%; max-width: 330px; padding: 5px; border-radius: 17px; background: #252a36; box-shadow: 0 3px 8px rgba(0, 0, 0, .06); }
+    html.day .cs { --cs-slot: #fffefa; --cs-ink: #111827; --cs-digit: #111827; --cs-danger: #be123c; --cs-accent: #1c7a48; background: #e3dfd3; box-shadow: inset 0 0 0 1px rgba(11, 22, 48, .12); }
+    .cs.is-focus { outline: 1px solid rgba(245, 220, 147, .55); outline-offset: 1px; } html.day .cs.is-focus { outline-color: #8a5f08; }
+    .cs-row { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--cs-r); }
+    .cs-row .cs-in { position: absolute; inset: 0; z-index: 4; width: 100% !important; height: 100%; margin: 0; padding: 0 !important; border: 0 !important; outline: 0 !important; background: transparent !important; color: transparent !important; caret-color: transparent; font-size: 16px !important; opacity: 0; -webkit-appearance: none; appearance: none; }
+    .cs-cells { display: flex; gap: var(--cs-gap); transition: gap .34s cubic-bezier(.4, 0, .2, 1); }
+    .cs-slot { position: relative; flex: 1; min-width: 0; height: 47px; border-radius: var(--cs-r); overflow: hidden; background: var(--cs-slot); transition: background-color .14s ease; }
+    html.day .cs-slot { box-shadow: inset 0 0 0 1px rgba(11, 22, 48, .1); }
+    .cs-slot.is-active { background: color-mix(in srgb, var(--cs-ink) 13%, var(--cs-slot)); }
+    .cs-dash { position: absolute; top: 50%; left: 50%; width: 22%; height: 2px; margin: -1px 0 0 -11%; border-radius: 2px; background: var(--cs-ink); opacity: .34; } .is-active .cs-dash, .is-in .cs-dash { display: none; }
+    .cs-digit { position: absolute; inset: 0; display: grid; place-items: center; font: 600 22px/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--cs-digit); opacity: 0; transform: translateY(8px); transition: transform .3s cubic-bezier(.3, 1.45, .6, 1), opacity .18s ease; }
+    .is-in .cs-digit { opacity: 1; transform: none; }
+    .cs-caret { position: absolute; top: 28%; left: calc((100% + var(--cs-gap)) / 12 - var(--cs-gap) / 2 - .75px); width: 1.5px; height: 44%; background: var(--cs-ink); opacity: 0; pointer-events: none; } .is-focus .cs-caret.is-on { animation: csBlink 1s linear infinite; }
+    @keyframes csBlink { 0%, 42%, 100% { opacity: 1; } 56%, 86% { opacity: 0; } }
+    .cs-wash { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--cs-r); background: color-mix(in srgb, var(--cs-accent) 12%, var(--cs-slot)); color: var(--cs-accent); opacity: 0; pointer-events: none; transition: opacity .34s cubic-bezier(.4, 0, .2, 1); } .cs-wash svg { width: 27px; height: 27px; opacity: 0; transform: translateY(6px) scale(.85); transition: transform .36s cubic-bezier(.3, 1.45, .6, 1) .2s, opacity .2s ease .2s; }
+    .cs.is-ok { --cs-gap: 0px; } .cs.is-ok .cs-wash, .cs.is-ok .cs-wash svg { opacity: 1; transform: none; } .cs.is-ok .cs-digit { opacity: 0; transform: translateY(17px); }
+    .cs.is-bad { animation: csShake .28s ease-in-out; } .cs.is-bad .cs-slot { background: color-mix(in srgb, var(--cs-danger) 14%, var(--cs-slot)); } .cs.is-bad .cs-digit { color: var(--cs-danger); }
+    @keyframes csShake { 20% { transform: translateX(-4px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }
+    .cs-in:-webkit-autofill ~ .cs-cells .cs-slot:not(.is-in) .cs-dash { display: block; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; opacity: .9; }
+    @media (prefers-reduced-motion: reduce) { .cs, .cs * { transition: none !important; animation: none !important; } .is-focus .cs-caret.is-on { opacity: 1; } }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1984,7 +2004,7 @@
       const top = `<div class="relative z-[1] w-full max-w-[340px] flex flex-wrap items-center justify-between gap-2.5 mb-5">${modeHTML(12)}${langSwitcherHTML(true)}</div>
         <div class="relative z-[1] flex items-center gap-3 mb-5"><div class="emblem-badge w-12 h-12 rounded-2xl flex items-center justify-center">${shieldLogoSVG('w-7 h-7')}</div><h1 class="wordmark text-2xl text-white">${L.brand}</h1></div>`;
       const field = (id, label, attrs, cls = '', after = '') => `<div class="au-group"><label for="${id}">${label}</label><input id="${id}" ${attrs} class="${cls}" />${after}</div>`;
-      const pin = (id, label, auto) => field(id, label, `type="password" inputmode="numeric" maxlength="6" required autocomplete="${auto}" placeholder="••••••"`, 'is-pin');
+      const pin = (id, label, auto) => `<div class="au-group"><label for="${id}">${label}</label>${pinHTML(id, auto)}</div>`;
       const two = (a, b) => `<div class="au-two">${a}${b}</div>`;
       const go = (tab) => `state.authTab='${tab}'; renderAuthGate(); window.scrollTo(0, 0)`;
       const camera = `<div class="text-center px-2"><svg class="w-7 h-7 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="block text-[11px] leading-[14px] font-semibold">${L.uploadFace}</span></div>`;
@@ -1994,13 +2014,13 @@
         <form class="au-form" onsubmit="handleSetup(event)">
           ${field('st-code', L.setupCode, 'type="text" required autocomplete="off"', 'font-mono uppercase')}
           ${two(field('st-name', L.nameLabel, 'type="text" required'), field('st-acc', L.accountId, 'type="text" required autocomplete="username" autocapitalize="off"', 'font-mono'))}
-          ${two(pin('st-pin', L.pinLabel, 'new-password'), pin('st-pin2', L.pinConfirmLabel, 'new-password'))}
+          ${pin('st-pin', L.pinLabel, 'new-password')}${pin('st-pin2', L.pinConfirmLabel, 'new-password')}
           <button type="submit" class="au-sign mt-5">${L.setupBtn}</button>
         </form>` : isLogin ? `
         <p class="au-title">${L.signIn}</p>
         <form class="au-form" onsubmit="handleLogin(event)">
           ${field('li-acc', L.accountId, 'type="text" autocomplete="username" autocapitalize="off"', 'font-mono')}
-          ${pin('li-pin', L.pinLabel, 'current-password').replace(' required', '')}
+          ${pin('li-pin', L.pinLabel, 'current-password')}
           <div class="au-forgot"><button type="button" class="au-link" onclick="openForgot()">${L.auForgot}</button></div>
           <button type="submit" class="au-sign">${L.signIn}</button>
         </form>
@@ -2013,7 +2033,7 @@
             <input id="su-avatar-file" type="file" accept="image/*" capture="user" class="hidden" onchange="onSignupPhoto(event)" /><p class="text-[12px] text-center mt-2 mb-0" style="color:var(--dim)">${L.faceRequired}</p></div>
           ${field('su-invite', L.inviteCode, `type="text" value="${esc(state.inviteCode || '')}" oninput="checkInviteInput()"`, 'font-mono uppercase', '<div id="su-invite-msg" class="hidden mt-1.5 text-xs font-semibold"></div>')}
           ${two(field('su-name', L.realName, `type="text" required placeholder="${L.realNamePlaceholder}"`), field('su-acc', L.accountId, 'type="text" required autocomplete="username" autocapitalize="off"', 'font-mono'))}
-          ${two(pin('su-pin', L.pinLabel, 'new-password'), pin('su-pin2', L.pinConfirmLabel, 'new-password'))}
+          ${pin('su-pin', L.pinLabel, 'new-password')}${pin('su-pin2', L.pinConfirmLabel, 'new-password')}
           ${field('su-phone', L.phoneLabel, `type="tel" required placeholder="${L.phonePlaceholder}"`, 'font-mono')}
           <button type="submit" class="au-sign mt-5">${L.completeSignUp}</button>
         </form>
@@ -2070,6 +2090,47 @@
     }
     const val = (id) => (document.getElementById(id)?.value || '').trim();
 
+    // ---------- 六位密码格子 ----------
+    const PINS = 6, pinBox = (id) => { const x = document.getElementById(id); return x && x.closest('.cs') };
+    function pinHTML(id, auto) {
+      return `<div class="cs" dir="ltr"><div class="cs-row"><input id="${id}" class="cs-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${PINS}" autocomplete="${auto}" /><div class="cs-cells" aria-hidden="true">${'<span class="cs-slot"><i class="cs-dash"></i><span class="cs-digit"></span></span>'.repeat(PINS)}</div><i class="cs-caret"></i><span class="cs-wash" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5l4.500 4.500L19 7"/></svg></span></div></div>`;
+    }
+    function pinDraw(x, typed) { // a new digit shows for a moment, then turns into a dot, like the phone does it
+      const box = x.closest('.cs'), v = x.value, on = box.classList.contains('is-focus'), slots = box.querySelectorAll('.cs-slot');
+      clearTimeout(x._dot);
+      slots.forEach((el, i) => {
+        const d = el.lastElementChild, had = el.classList.contains('is-in'), has = i < v.length;
+        if (has) d.textContent = typed && !had && i === v.length - 1 ? v[i] : '\u2022';
+        el.classList.toggle('is-in', has); el.classList.toggle('is-active', on && i === v.length);
+      });
+      if (typed) x._dot = setTimeout(() => slots.forEach(el => { if (el.classList.contains('is-in')) el.lastElementChild.textContent = '\u2022' }), 700);
+      const c = box.querySelector('.cs-caret'); c.classList.toggle('is-on', v.length < PINS); if (v.length < PINS) c.style.left = `calc((100% + var(--cs-gap)) * ${(v.length + .5) / PINS} - var(--cs-gap) / 2 - .75px)`;
+    }
+    function pinBad(id, keep) { // red and a shake; the digits fall out from right to left
+      const box = pinBox(id); if (!box) return; const x = box.querySelector('.cs-in'); buzz(30);
+      clearTimeout(x._bad); box.classList.remove('is-bad'); void box.offsetWidth; box.classList.add('is-bad');
+      if (keep) { x.focus(); return }
+      const full = [...box.querySelectorAll('.is-in')].reverse(); x.value = ''; x.focus();
+      full.forEach((el, k) => setTimeout(() => { if (!x.value) el.classList.remove('is-in') }, 180 + k * 20));
+      x._bad = setTimeout(() => { box.classList.remove('is-bad'); pinDraw(x) }, 620);
+    }
+    function pinOk(id) { const box = pinBox(id); if (box) { box.classList.remove('is-bad'); box.classList.add('is-ok') } }
+    const PIN_NEXT = { 'su-pin': 'su-pin2', 'st-pin': 'st-pin2', 'cp-old': 'cp-new', 'cp-new': 'cp-new2' };
+    document.addEventListener('input', (e) => {
+      const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return;
+      const n = x.parentNode.querySelectorAll('.is-in').length, clean = x.value.replace(/[\u0660-\u0669\u06f0-\u06f9\u09e6-\u09ef]/g, c => { const k = c.charCodeAt(0); return k >= 0x9e6 ? k - 0x9e6 : k & 15 }).replace(/\D/g, ''); // Urdu and Bengali keyboards
+      if (clean !== x.value) x.value = clean;
+      const box = x.closest('.cs'), byHand = /^insert(Text|CompositionText|FromPaste)$/.test(e.inputType || ''); clearTimeout(x._bad); box.classList.remove('is-bad'); pinDraw(x, byHand);
+      if (x.value.length < PINS || n >= PINS || !byHand) return; // the sixth digit has just been typed
+      const next = document.getElementById(PIN_NEXT[x.id]); if (next && next.value.length < PINS) { next.focus(); return }
+      const first = { 'su-pin2': 'su-pin', 'st-pin2': 'st-pin', 'cp-new2': 'cp-new' }[x.id];
+      if (first && val(first).length === PINS && val(first) !== x.value) setTimeout(() => { const m = document.getElementById('cp-msg'); if (m) m.textContent = t().toastPinMismatch; else showToast(t().toastPinMismatch, 'orange'); pinBad(x.id) }, 0);
+      if (x.id === 'li-pin' && val('li-acc')) setTimeout(() => { if (x.isConnected && x.value.length === PINS) x.form.requestSubmit() }, 160); // no need to press "Sign in"
+    }, true);
+    document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('cs-in')) pinDraw(e.target) }, true); // password managers
+    ['focusin', 'focusout'].forEach(n => document.addEventListener(n, (e) => { const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return; x.closest('.cs').classList.toggle('is-focus', n === 'focusin'); pinDraw(x) }));
+    document.addEventListener('selectionchange', () => { const x = document.activeElement; if (x && x.classList.contains('cs-in') && (x.selectionStart !== x.value.length) && x.selectionStart === x.selectionEnd) x.setSelectionRange(x.value.length, x.value.length) }); // typing always goes on at the end
+
     function once(form) { // one press = one request, even with a shaky thumb
       if (form.dataset.busy) return false;
       form.dataset.busy = '1'; setTimeout(() => { delete form.dataset.busy }, 1500);
@@ -2081,7 +2142,7 @@
       const L = t();
       if (!state.signupAvatar) { showToast(L.errImage, 'orange'); document.getElementById('su-face').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       const pin = val('su-pin'), pin2 = val('su-pin2');
-      if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); return; }
+      if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); pinBad(/^\d{6}$/.test(pin) ? 'su-pin2' : 'su-pin'); return; }
       try {
         const r = await api('/api/signup', { invite: val('su-invite').toUpperCase(), name: val('su-name'), acc: val('su-acc'), phone: val('su-phone'), pin, avatar: state.signupAvatar });
         clearDraft();
@@ -2095,7 +2156,7 @@
       if (!once(e.target)) return;
       const L = t();
       const pin = val('st-pin'), pin2 = val('st-pin2');
-      if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); return; }
+      if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); pinBad(/^\d{6}$/.test(pin) ? 'st-pin2' : 'st-pin'); return; }
       try {
         await api('/api/setup', { code: val('st-code'), name: val('st-name'), acc: val('st-acc'), pin });
         state.setupNeeded = false;
@@ -2107,15 +2168,15 @@
       if (!once(e.target)) return;
       try {
         await api('/api/login', { acc: val('li-acc'), pin: val('li-pin') });
-        clearDraft();
-        await enterWorkspace();
-      } catch (err) { showToast(errText(err), 'orange') }
+        clearDraft(); pinOk('li-pin');
+        await enterWorkspace(new Promise(r => setTimeout(r, 480))); // the tick shows while the data is loading
+      } catch (err) { delete e.target.dataset.busy; showToast(errText(err), 'orange'); if (err.message === 'wrong') pinBad('li-pin') }
     }
 
-    async function enterWorkspace() {
+    async function enterWorkspace(after) {
       state.currentTab = 'dispatch';
       LS.set('zfKnown', '1');
-      try { await loadState() } catch (err) { showToast(errText(err), 'orange'); return }
+      try { await loadState(); await after } catch (err) { showToast(errText(err), 'orange'); return }
       renderAll();
       showZeni(t().zeniWelcome(loc(state.user.name)));
       if (state.user.role === 'worker' && !state.hasPromptedBooking && state.raw.availTomorrow === null) {
@@ -3940,7 +4001,7 @@
       pkList();
     }
     function openChangePin() { // stays open until the new PIN is really saved (or × is pressed)
-      const L = t(), f = (id, label, auto) => `<span class="pn-span"><label for="${id}" class="pn-label">${label}</label><input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${auto}" /></span>`;
+      const L = t(), f = (id, label, auto) => `<span class="pn-span"><label for="${id}" class="pn-label">${label}</label>${pinHTML(id, auto)}</span>`;
       openModal(`<div class="w-full max-w-sm glass-card rounded-[28px] p-5 animate-pop"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-extrabold text-white">${L.changePin}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <form class="pn" novalidate onsubmit="changeMyPin(event)" oninput="pinTyped(event)">
           ${f('cp-old', L.oldPin, 'current-password')}${f('cp-new', L.newPin, 'new-password')}${f('cp-new2', L.pinConfirmLabel, 'new-password')}
@@ -3952,20 +4013,18 @@
     }
     const PIN6 = /^\d{6}$/;
     function pinTyped(e) {
-      const x = e.target, clean = x.value.replace(/\D/g, ''); if (clean !== x.value) x.value = clean;
-      x.classList.remove('is-bad'); document.getElementById('cp-msg').textContent = '';
+      document.getElementById('cp-msg').textContent = '';
       document.getElementById('cp-go').classList.toggle('is-ready', ['cp-old', 'cp-new', 'cp-new2'].every(k => PIN6.test(val(k))) && val('cp-new') === val('cp-new2'));
-      if (clean.length === 6 && x.id !== 'cp-new2') document.getElementById(x.id === 'cp-old' ? 'cp-new' : 'cp-new2').focus(); // six digits: on to the next line
     }
     async function changeMyPin(e) {
       e.preventDefault();
       const L = t(), go = document.getElementById('cp-go'); if (go.disabled) return;
-      const no = (id, text) => { const x = document.getElementById(id); document.getElementById('cp-msg').textContent = text; if (x) { x.classList.add('is-bad'); x.focus(); x.select() } buzz(30) };
-      if (!PIN6.test(val('cp-old'))) return no('cp-old', L.errPin);
-      if (!PIN6.test(val('cp-new'))) return no('cp-new', L.errPin);
+      const no = (id, text, keep) => { document.getElementById('cp-msg').textContent = text; pinBad(id, keep) };
+      if (!PIN6.test(val('cp-old'))) return no('cp-old', L.errPin, true);
+      if (!PIN6.test(val('cp-new'))) return no('cp-new', L.errPin, true);
       if (val('cp-new') !== val('cp-new2')) return no('cp-new2', L.toastPinMismatch);
       go.disabled = true;
-      try { await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); closeModal(); showToast(L.pinChanged, 'green') }
+      try { await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); ['cp-old', 'cp-new', 'cp-new2'].forEach(pinOk); await new Promise(r => setTimeout(r, 650)); if (document.getElementById('cp-go')) closeModal(); showToast(L.pinChanged, 'green') }
       catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else document.getElementById('cp-msg').textContent = errText(err) }
     }
     /**
@@ -4308,10 +4367,8 @@
               </div>
               <button type="button" onclick="saveBossStaffEdit('${w.id}')" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
               ${isSelf ? '' : `
-                <div class="grid grid-cols-[1fr_auto] gap-2">
-                  <input id="fc-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="${L.resetPinPh}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white font-mono focus:border-gold-400 focus:outline-none" />
-                  <button type="button" onclick="bossResetPin('${w.id}')" class="tactile px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
-                </div>
+                <label for="fc-pin" class="block text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label>${pinHTML('fc-pin', 'off')}
+                <button type="button" onclick="bossResetPin('${w.id}')" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
                 <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.deactivate}</button>
               `}
             </div>
