@@ -1,0 +1,184 @@
+# kind|text|x,y,w,h|font px/weight|corner radius|night text on own background ; day text on own background|CUT = text is cut off. Screen 390x844. "-" or missing = transparent.
+## 7 calendar
+button|−1|29,35,44,44|16/400|r16|#f1f5f9 on #ffffff/7 ; day #0b1630 on #0b1630/7
+text|December 2026|123,43,143,28|18/800|r0|#ffffff on grad ; day #0b1630 on #fffefa
+button|+1|317,35,44,44|16/400|r16|#f1f5f9 on #ffffff/7 ; day #0b1630 on #0b1630/7
+text|M|29,87,44,28|13/700|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|T|77,87,44,28|13/700|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|W|125,87,44,28|13/700|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|T|173,87,44,28|13/700|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|F|221,87,44,28|13/700|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|S|269,87,44,28|13/700|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|S|317,87,44,28|13/700|r0|#fdba74 on grad ; day #b0390a on #fffefa
+button|1|77,119,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|2|125,119,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|3|173,119,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|4|221,119,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|5|269,119,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|6|317,119,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|7|29,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|8|77,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|9|125,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|10|173,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|11|221,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|12|269,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|13|317,167,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|14|29,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|15|77,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|16|125,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|17|173,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|18|221,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|19|269,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|20|317,215,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|21|29,263,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|22|77,263,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|23|125,263,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|24|173,263,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|25|221,263,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|26|269,263,44,44|18/700|r14|#040711 on grad ; day #040711 on grad
+button|27|317,263,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|28|29,311,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|29|77,311,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|30|125,311,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|31|173,311,44,44|18/700|r14|#f1f5f9 on grad ; day #0b1630 on #fffefa
+button|Today|29,367,332,44|16/700|r16|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+## 8 crew
+button|Menu|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on grad
+text|8|48,12,19,19|11/800|r10|#ffffff on #e11d48 ; day n/a
+text|Tomorrow|103,26,101,28|20/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+text|26/12|212,26,60,28|20/700|r0|#f5dc93 on grad ; day #855a06 on #fbf8f1
+text|Team Invite Codes|29,103,332,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|Share invite links so newcomers au|29,126,332,36|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+button|+ New Team|29,170,112,36|13/700|pill|#090d16 on grad ; day #090d16 on grad
+text|第一施工队|62,235,65,18|13/700|r0|#ffffff on #000000/45 ; day #0b1630 on #f7f3e9
+text|4|339,235,7,18|12/400|r0|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|A888|44,271,39,21|15/800|r0|#f5dc93 on #000000/45 ; day #855a06 on #f7f3e9
+button|Copy Link|262,265,84,32|12/600|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+text|M&E Team|62,339,67,18|13/700|r0|#ffffff on #000000/45 ; day #0b1630 on #f7f3e9
+text|3|339,339,7,18|12/400|r0|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|B666|44,375,39,21|15/800|r0|#f5dc93 on #000000/45 ; day #855a06 on #f7f3e9
+button|Copy Link|262,369,84,32|12/600|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+input|Search crew by name or ID...|12,453,366,40|16/400|pill|#ffffff on #000000/45 ; day #0b1630 on #ffffff
+button|Newcomers Only|12,503,366,40|13/700|pill|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+button|All Teams (9)|12,563,117,32|13/700|pill|#090d16 on grad ; day #090d16 on grad
+button||137,563,113,32|13/700|pill|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+text|第一施工队|168,570,65,18|13/700|r0|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+button||258,563,115,32|13/700|pill|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+text|M&E Team|289,570,67,18|13/700|r0|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+button||12,619,176,240|16/400|r24|#f8fafc on grad ; day #0b1630 on #fffefa
+text|Kuan|81,744,38,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|kuan · Boss|67,767,65,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|No team|65,795,70,21|11/400|pill|#cbd5e1 on #ffffff/6 ; day #2b3e60 on #0b1630/6
+button||202,619,176,240|16/400|r24|#f8fafc on grad ; day #0b1630 on #fffefa
+text|NEW|299,632,43,21|11/800|pill|#040711 on #e0b84c ; day #040711 on #e0b84c
+text|Alex Tan|258,744,63,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|w001|275,767,30,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|第一施工队|250,795,81,21|11/400|pill|#cbd5e1 on #ffffff/6 ; day #2b3e60 on #0b1630/6
+text|At KUL21|258,822,64,21|11/600|pill|#6ee7b7 on #10b981/20 ; day #03694a on #10b981/20
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Payroll|297,807,37,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|Dispatch|172,807,48,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|Payroll|298,807,37,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+## 9 face card
+text|Face Roll-Call Card|37,37,316,18|12/700|r0|#ebd07c on grad ; day #855a06 on #fffefa
+text|NEW|217,71,52,22|13/800|pill|#040711 on #e0b84c ; day #040711 on #e0b84c
+text|Alex Tan|37,239,316,28|20/800|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|w001 · 012345670|37,271,316,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|第一施工队|169,302,65,18|13/400|r0|#e2e8f0 on #ffffff/6 ; day #1b2c4d on #0b1630/6
+text|Assigned Site|50,354,84,18|13/400|r0|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|KUL21 · Oracle|248,354,92,18|13/700|r0|#34d399 on #000000/45 ; day #03694a on #f7f3e9
+button|Change Pay|37,418,316,48|15/700|r16|#f5dc93 on #d4a531/20 ; day #855a06 on #d4a531/20
+text|Team|37,476,154,17|11/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+select||37,497,154,40|16/400|r12|#ffffff on #000000/50 ; day #0b1630 on #ffffff
+text|Role|199,476,154,17|11/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+select||199,497,154,40|16/400|r12|#ffffff on #000000/50 ; day #0b1630 on #ffffff
+text|Trade|37,545,154,17|11/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+input||37,565,154,36|16/400|r12|#ffffff on #000000/50 ; day #0b1630 on #ffffff
+button|Save Changes|37,611,316,40|13/700|r16|#090d16 on grad ; day #090d16 on grad
+text|New 6-digit PIN|37,661,316,22|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+button|Reset PIN|37,760,316,40|13/600|r16|#e2e8f0 on #ffffff/6 ; day #1b2c4d on #0b1630/6
+button|Deactivate|37,810,316,36|12/600|r16|#fdba74 on grad ; day #b0390a on #fffefa
+## 10 payroll
+button|Menu|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on grad
+text|8|48,12,19,19|11/800|r10|#ffffff on #e11d48 ; day n/a
+text|Payroll|71,26,248,28|18/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+button|Pay|17,91,53,36|13/700|r12|#090d16 on grad ; day #090d16 on grad
+button|Attendance|74,91,101,36|13/700|r12|#cbd5e1 on #000000/50 ; day #2b3e60 on #ece6d8
+button|Headcount|180,91,98,36|13/700|r12|#cbd5e1 on #000000/50 ; day #2b3e60 on #ece6d8
+button||17,145,36,36|16/400|pill|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|December 2026|53,154,117,18|13/600|r0|#f1f5f9 on #000000/45 ; day #0b1630 on #f7f3e9
+button||170,145,36,36|16/400|pill|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|December 2026 · To Pay|29,217,332,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|RM|29,252,29,21|18/800|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|17,447.5|64,238,154,38|32/800|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|Paid (0)|29,307,84,18|13/400|r0|#6ee7b7 on grad ; day #03694a on #fffefa
+text|RM 0|59,308,32,16|13/400|r0|#6ee7b7 on grad ; day #03694a on #fffefa
+text|Unpaid 8 people|260,307,101,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|People at work per day|29,375,145,18|13/700|r0|#e2e8f0 on grad ; day #1b2c4d on #fffefa
+text|· 4 people ·|196,375,165,19|13/600|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|25/12|196,377,39,15|13/600|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|RM 460|312,376,49,16|13/600|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+button|1|29,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|2|40,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|3|50,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|4|61,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|5|72,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|6|83,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|7|93,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|8|104,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|9|115,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|10|125,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|11|136,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|12|147,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|13|158,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|14|168,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|15|179,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|16|190,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|17|200,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|18|211,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|19|222,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|20|233,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|21|243,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|22|254,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|23|265,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|24|275,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|25|286,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|26|297,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|27|307,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|28|318,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|29|329,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|30|340,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+button|31|350,406,11,84|16/400|r0|#f8fafc on grad ; day #0b1630 on #fffefa
+text|1|29,494,7,17|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|16|185,494,13,17|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|31|348,494,13,17|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+button|Pay Rules|12,544,95,36|13/600|pill|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+button|Export Sheet|115,544,115,36|13/600|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+button|All 8|12,596,62,36|13/700|pill|#090d16 on grad ; day #090d16 on grad
+button|Unpaid 8|82,596,91,36|13/700|pill|#cbd5e1 on #ffffff/5 ; day #2b3e60 on #0b1630/6
+button|Paid 0|181,596,73,36|13/700|pill|#cbd5e1 on #ffffff/5 ; day #2b3e60 on #0b1630/6
+button||23,659,239,63|16/400|r12|#f8fafc on #0c162b ; day #0b1630 on #fffefa
+text|Alex Tan|77,659,63,21|15/700|r0|#f1f5f9 on #0c162b ; day #0b1630 on #fffefa
+text|Personal|146,660,59,19|11/400|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+text|RM 3,987.5|77,682,96,19|16/800|r0|#f5dc93 on #0c162b ; day #855a06 on #fffefa
+text|20 d · OT 47.5 h|77,704,185,18|12/400|r0|#cbd5e1 on #0c162b ; day #2b3e60 on #fffefa
+button|Mark paid|270,668,97,44|13/700|r12|#f5dc93 on #d4a531/20 ; day #855a06 on #d4a531/20
+button||23,752,239,63|16/400|r12|#f8fafc on #0c162b ; day #0b1630 on #fffefa
+text|Rahim Uddin|77,752,92,21|15/700|r0|#f1f5f9 on #0c162b ; day #0b1630 on #fffefa
+text|RM 2,150|77,775,77,19|16/800|r0|#f5dc93 on #0c162b ; day #855a06 on #fffefa
+text|20 d · OT 7.5 h|77,797,185,18|12/400|r0|#cbd5e1 on #0c162b ; day #2b3e60 on #fffefa
+button|Mark paid|270,761,97,44|13/700|r12|#f5dc93 on #d4a531/20 ; day #855a06 on #d4a531/20
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Payroll|297,807,37,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|Payroll|297,807,37,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1

@@ -1,0 +1,128 @@
+# kind|text|x,y,w,h|font px/weight|corner radius|night text on own background ; day text on own background|CUT = text is cut off. Screen 390x844. "-" or missing = transparent.
+## 18 worker site
+button|菜单|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on grad
+text|2|48,12,19,19|11/800|r10|#ffffff on #e11d48 ; day #ffffff on #e11d48
+text|明日|133,26,40,28|20/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+text|26/12|181,26,60,28|20/700|r0|#f5dc93 on grad ; day #855a06 on #fbf8f1
+button||123,-51,144,144|16/800|pill|#040711 on grad ; day #040711 on grad
+text|下班打卡|163,1,64,20|16/800|r0|#040711 on grad ; day #040711 on grad
+text|已打卡|157,25,75,16|12/600|r0|#040711 on grad ; day #040711 on grad
+text|11:58|196,26,36,14|12/600|r0|#040711 on grad ; day #040711 on grad
+text|★ 本月打卡 20 天|130,135,131,30|13/700|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+text|今日出勤|33,231,324,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|KUL21|53,264,39,18|13/700|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|11:58|275,266,39,15|13/400|r0|#f1f5f9 on grad ; day #0b1630 on #fffefa
+text|进行中|318,265,39,16|13/700|r0|#6ee7b7 on grad ; day #03694a on #fffefa
+text|明日出勤报备|89,341,178,18|13/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|尚未报备明日状态 · 今晚十点截止|89,361,178,36|12/400|r0|#ebd07c on grad ; day #855a06 on #fffefa
+button|立即报备|279,351,82,36|13/700|pill|#090d16 on grad ; day #090d16 on grad
+text|我的排班任务 ·|33,455,204,22|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|明日 · 26/12|135,457,102,18|15/700|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|待确认|301,455,56,22|12/600|pill|#f5dc93 on #d4a531/20 ; day #855a06 on #d4a531/20
+text|KUL21|124,523,54,28|18/800|r0|#f5dc93 on #000000/45 ; day #855a06 on #f7f3e9
+text|Oracle|124,551,54,21|15/600|r0|#ffffff on #000000/45 ; day #0b1630 on #f7f3e9
+text|08:30|281,508,59,26|13/400|pill|#e2e8f0 on #ffffff/6 ; day #1b2c4d on #0b1630/6
+text|现场交接：PPE|50,590,290,38|13/400|r12|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+button|确认出勤|50,646,140,44|13/700|r16|#6ee7b7 on #10b981/20 ; day #03694a on #10b981/20
+button|无法出勤|200,646,140,44|13/700|r16|#fdba74 on #f97316/15 ; day #b0390a on #f97316/15
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|薪资|63,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|打卡|184,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|2|320,776,17,17|11/700|pill|#ffffff on #f43f5e ; day #ffffff on #e11d48
+text|通知|305,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|薪资|63,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|打卡|184,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|通知|305,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+## 19 own pay
+button|菜单|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on grad
+text|2|48,12,19,19|11/800|r10|#ffffff on #e11d48 ; day #ffffff on #e11d48
+text|薪资|71,26,248,28|18/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+button||115,89,36,36|16/400|pill|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|2026年12月|151,98,89,18|13/600|r0|#f1f5f9 on #000000/45 ; day #0b1630 on #f7f3e9
+button||239,89,36,36|16/400|pill|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|本月预估薪资|37,169,316,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|马币|37,202,36,21|18/800|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|3,987.5|79,191,126,35|30/800|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|20 天 × 140|37,239,71,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|马币 2,800|280,240,73,15|13/400|r0|#f1f5f9 on grad ; day #0b1630 on #fffefa
+text|47.5 OT × 25|37,261,79,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|马币 1,187.5|264,262,89,15|13/400|r0|#f1f5f9 on grad ; day #0b1630 on #fffefa
+text|出勤天数|37,316,100,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|20 天|37,336,100,24|16/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|加班时长|145,316,100,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|47.5 小时|145,336,100,24|16/700|r0|#34d399 on grad ; day #03694a on #fffefa
+text|基础日薪|253,316,100,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|马币 140|253,336,100,24|16/700|r0|#e2e8f0 on grad ; day #1b2c4d on #fffefa
+text|出勤表|29,418,332,18|13/700|r0|#e2e8f0 on grad ; day #1b2c4d on #fffefa
+text|一|29,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|二|77,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|三|125,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|四|173,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|五|221,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|六|269,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|日|317,448,44,21|11/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|1|78,480,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|78,498,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|2|126,480,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|126,498,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|3|174,480,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|174,498,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|4|222,480,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|222,498,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|5|270,480,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|270,498,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|6|318,480,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|7|30,528,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|30,546,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|8|78,528,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|78,546,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|9|126,528,42,18|12/400|r0|#94a3b8 on #f97316/10 ; day #4b5d7a on #f97316/10
+text|休|126,546,42,12|11/400|r0|#fdba74 on #f97316/10 ; day #b0390a on #f97316/10
+text|10|174,528,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|174,546,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|11|222,528,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|222,546,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|12|270,528,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|270,546,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|13|318,528,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|14|30,576,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|30,594,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|15|78,576,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|78,594,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|16|126,576,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|126,594,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|17|174,576,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|174,594,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|18|222,576,42,18|12/400|r0|#94a3b8 on #f97316/10 ; day #4b5d7a on #f97316/10
+text|休|222,594,42,12|11/400|r0|#fdba74 on #f97316/10 ; day #b0390a on #f97316/10
+text|19|270,576,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|270,594,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|20|318,576,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|21|30,624,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|30,642,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|22|78,624,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|78,642,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|23|126,624,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|126,642,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|24|174,624,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|+2.5|174,642,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|25|222,624,42,18|12/700|r0|#ffffff on #d4a531/25 ; day #0b1630 on #d4a531/25
+text|✓|222,642,42,12|11/400|r0|#f5dc93 on #d4a531/25 ; day #855a06 on #d4a531/25
+text|26|270,624,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|27|318,624,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|28|30,672,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|29|78,672,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|30|126,672,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+text|31|174,672,42,18|12/400|r0|#94a3b8 on #ffffff/3 ; day #4b5d7a on #0b1630/4
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|薪资|63,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|打卡|184,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|2|320,776,17,17|11/700|pill|#ffffff on #f43f5e ; day #ffffff on #e11d48
+text|通知|305,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|薪资|63,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|打卡|184,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|通知|305,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
