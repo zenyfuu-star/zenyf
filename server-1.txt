@@ -1,0 +1,180 @@
+1: // Zenyf 3 — Cloudflare Worker (server side)
+2: // Design: Gemini (Zenyf 3.1 black-gold). Code: Claude. D1 database bound as DB.
+3: // All tables use the z3_ prefix and are created on first use.
+4: // HTML, LOGO, ICONS are filled in by build.py.
+5: 
+6: const HTML = __HTML__;
+7: const LOGO_B64 = __LOGO__;
+8: const ICONS = __ICONS__;
+9: const BUILD = '__BUILD__';
+10: // sha256 of the one-time owner setup code (only works while there are no accounts at all)
+11: const SETUP_HASH = 'c2731c260a352c4c8002db1908a11cb925444b9f884902c1f2e5ee08acf59614';
+12: 
+13: const manifest = inv => JSON.stringify({
+14:   name: 'Zenyf', short_name: 'Zenyf', id: '/', start_url: inv ? '/?invite=' + inv : '/', scope: '/', display: 'standalone', orientation: 'portrait',
+15:   background_color: '#050509', theme_color: '#050509', description: 'Face roll-call and crew dispatch',
+16:   icons: [
+17:     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+18:     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+19:     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+20:   ],
+21: });
+22: const SW = `const C='zenyf3';
+23: self.addEventListener('install',e=>{self.skipWaiting()});
+24: self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+25: self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+26:  if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
+27:  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{if(res.ok&&u.pathname==='/'){const cp=res.clone();caches.open(C).then(c=>c.put('/',cp))}return res}).catch(()=>caches.match('/').then(x=>x||new Response('Offline',{status:503}))))}
+28: });`;
+29: 
+30: const TZ = 8; // Malaysia
+31: const SESSION_DAYS = 30;
+32: // Pay rules until the boss changes them in the app: day wage, RM per overtime hour, normal hours a day,
+33: // and "less than this many hours counts as half a day" (0 = off).
+34: const BASE = { rate: 0, ot: 25, hours: 9, half: 0 };
+35: const FIELDS = ['rate', 'ot', 'hours', 'half'];
+36: const EPOCH = '2000-01-01'; // "from the beginning"
+37: const FORGOT = 16 * 3600e3; // still open after this long = forgot to clock out
+38: const ROLES = ['boss', 'manager', 'hr', 'worker'];
+39: const seesPay = u => u.role === 'boss' || u.role === 'hr'; // HR works out the wages; the wage rates themselves are set by the boss only
+40: const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
+41: const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
+42: const PIN_RE = /^\d{6}$/;
+43: // a real day of the calendar (2026-02-31 is not one)
+44: const isDay = d => typeof d === 'string' && /^2\d{3}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
+45: const REASONS = ['reassign', 'sick', 'emergency', 'traffic'];
+46: 
+47: const SCHEMA = [
+48:   `CREATE TABLE IF NOT EXISTS z3_users (id TEXT PRIMARY KEY, acc TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, phone TEXT DEFAULT '', role TEXT NOT NULL, team_id TEXT, skill TEXT DEFAULT '', rate REAL DEFAULT 0, avatar TEXT, avatar_v INTEGER DEFAULT 0, is_new INTEGER DEFAULT 1, active INTEGER DEFAULT 1, pin_hash TEXT NOT NULL, pin_salt TEXT NOT NULL, created INTEGER)`,
+49:   `CREATE TABLE IF NOT EXISTS z3_sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL)`,
+50:   `CREATE TABLE IF NOT EXISTS z3_teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE COLLATE NOCASE, dot TEXT, created INTEGER)`,
+51:   `CREATE TABLE IF NOT EXISTS z3_sites (id TEXT PRIMARY KEY, code TEXT NOT NULL, name TEXT DEFAULT '', time TEXT DEFAULT '', req INTEGER DEFAULT 1, note TEXT DEFAULT '', active INTEGER DEFAULT 1, created INTEGER)`,
+52:   `CREATE TABLE IF NOT EXISTS z3_assign (date TEXT NOT NULL, user_id TEXT NOT NULL, site_id TEXT NOT NULL, confirmed INTEGER DEFAULT 0, absent INTEGER DEFAULT 0, PRIMARY KEY (date, user_id))`,
+53:   `CREATE TABLE IF NOT EXISTS z3_gaps (id TEXT PRIMARY KEY, date TEXT NOT NULL, site_id TEXT NOT NULL, prev_name TEXT, reason TEXT, time TEXT, created INTEGER)`,
+54:   `CREATE TABLE IF NOT EXISTS z3_avail (date TEXT NOT NULL, user_id TEXT NOT NULL, yes INTEGER NOT NULL, PRIMARY KEY (date, user_id))`,
+55:   `CREATE TABLE IF NOT EXISTS z3_punch (date TEXT NOT NULL, user_id TEXT NOT NULL, t_in INTEGER, t_out INTEGER, PRIMARY KEY (date, user_id))`,
+56:   `CREATE TABLE IF NOT EXISTS z3_notifs (id TEXT PRIMARY KEY, role TEXT, user_id TEXT, kind TEXT NOT NULL, data TEXT, site_id TEXT, worker_id TEXT, created INTEGER NOT NULL)`,
+57:   `CREATE TABLE IF NOT EXISTS z3_reads (user_id TEXT PRIMARY KEY, ts INTEGER NOT NULL)`,
+58:   `CREATE TABLE IF NOT EXISTS z3_fails (k TEXT PRIMARY KEY, n INTEGER, ts INTEGER)`,
+59:   `CREATE TABLE IF NOT EXISTS z3_adjust (date TEXT NOT NULL, user_id TEXT NOT NULL, d REAL NOT NULL, ot REAL NOT NULL, by_id TEXT, ts INTEGER, PRIMARY KEY (date, user_id))`,
+60:   `CREATE TABLE IF NOT EXISTS z3_config (k TEXT PRIMARY KEY, v TEXT)`,
+61:   `CREATE TABLE IF NOT EXISTS z3_creds (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, pk TEXT NOT NULL, alg INTEGER NOT NULL, label TEXT, created INTEGER)`,
+62:   `CREATE TABLE IF NOT EXISTS z3_chal (id TEXT PRIMARY KEY, ch TEXT NOT NULL, user_id TEXT, kind TEXT NOT NULL, exp INTEGER NOT NULL)`,
+63:   // Pay rules with a start day. scope: all | team | user. NULL = leave as it was, -1 = go back to the level above.
+64:   `CREATE TABLE IF NOT EXISTS z3_pay (id TEXT PRIMARY KEY, scope TEXT NOT NULL, target TEXT NOT NULL, start TEXT NOT NULL, rate REAL, ot REAL, hours REAL, half REAL, by_id TEXT, created INTEGER, UNIQUE (scope, target, start))`,
+65:   // Which team a person was in from which day, so moving someone never changes past pay.
+66:   `CREATE TABLE IF NOT EXISTS z3_member (user_id TEXT NOT NULL, start TEXT NOT NULL, team_id TEXT, PRIMARY KEY (user_id, start))`,
+67:   // One row per clock-in; a day can have several (e.g. 9-18 on site A, 22-02 emergency on site B).
+68:   `CREATE TABLE IF NOT EXISTS z3_shift (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, date TEXT NOT NULL, t_in INTEGER NOT NULL, t_out INTEGER, site_id TEXT, place TEXT, extra INTEGER DEFAULT 0)`,
+69:   `CREATE TABLE IF NOT EXISTS z3_paid (user_id TEXT NOT NULL, month TEXT NOT NULL, amount REAL NOT NULL, by_id TEXT, ts INTEGER, PRIMARY KEY (user_id, month))`,
+70:   `CREATE TABLE IF NOT EXISTS z3_review (user_id TEXT PRIMARY KEY, day TEXT NOT NULL)`,
+71:   `CREATE INDEX IF NOT EXISTS z3_shift_user ON z3_shift (user_id, date)`,
+72:   `CREATE INDEX IF NOT EXISTS z3_shift_date ON z3_shift (date)`,
+73:   `CREATE INDEX IF NOT EXISTS z3_assign_site ON z3_assign (date, site_id)`,
+74:   `CREATE INDEX IF NOT EXISTS z3_gaps_date ON z3_gaps (date)`,
+75:   `CREATE INDEX IF NOT EXISTS z3_notifs_created ON z3_notifs (created)`,
+76:   `CREATE INDEX IF NOT EXISTS z3_notifs_user ON z3_notifs (user_id, created)`,
+77:   `CREATE INDEX IF NOT EXISTS z3_notifs_role ON z3_notifs (role, created)`,
+78:   `CREATE TABLE IF NOT EXISTS z3_hide (user_id TEXT NOT NULL, notif_id TEXT NOT NULL, PRIMARY KEY (user_id, notif_id))`, // swiped away, for this person only
+79:   `CREATE INDEX IF NOT EXISTS z3_sessions_user ON z3_sessions (user_id)`,
+80:   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
+81: ];
+82: let ready = null;
+83: const SCHEMA_V = '9';
+84: const SITE_COLS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT', 'lead TEXT']; // columns added later
+85: async function init(db) { // the version check keeps cold starts at one query
+86:   try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e }
+87:   await db.batch(SCHEMA.map(s => db.prepare(s)));
+88:   const have = new Set((await db.prepare(`SELECT name FROM pragma_table_info('z3_sites')`).all()).results.map(r => r.name));
+89:   for (const c of SITE_COLS) if (!have.has(c.split(' ')[0])) { try { await db.prepare(`ALTER TABLE z3_sites ADD COLUMN ${c}`).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
+90:   await db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V).run();
+91: }
+92: 
+93: /* ---------- helpers ---------- */
+94: const json = (o, status = 200, headers = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+95: const bad = (msg, status = 400) => json({ error: msg }, status);
+96: const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+97: const rand = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+98: const uid = p => p + '_' + Date.now().toString(36) + rand(3);
+99: const klNow = (ms = Date.now()) => new Date(ms + TZ * 3600e3);
+100: const klDate = (ms = Date.now()) => klNow(ms).toISOString().slice(0, 10);
+101: const klTime = (ms = Date.now()) => klNow(ms).toISOString().slice(11, 16);
+102: const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) };
+103: const str = (v, max = 200) => String(v == null ? '' : v).trim().slice(0, max);
+104: async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))) }
+105: async function pbkdf2(secret, salt) {
+106:   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+107:   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256);
+108:   return hex(bits);
+109: }
+110: function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0 }
+111: async function pinFields(pin) { const salt = rand(16); return { pin_hash: await pbkdf2(pin, salt), pin_salt: salt } }
+112: async function locked(db, k, max = 8) { const f = await db.prepare(`SELECT n, ts FROM z3_fails WHERE k = ?`).bind(k).first(); return !!(f && f.n >= max && Date.now() - f.ts < 10 * 60e3) }
+113: // counts a try BEFORE the PIN is looked at, so many guesses sent at the same moment cannot slip through; false = too many
+114: async function mayTry(db, k, max = 8) {
+115:   const t = Date.now(), r = await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET ts = CASE WHEN ? - ts > 600000 OR n < ? THEN ? ELSE ts END, n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END RETURNING n`).bind(k, t, t, max, t, t).first();
+116:   return r.n <= max;
+117: }
+118: const forgive = (db, k) => db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind(k).run();
+119: async function fail(db, k) { const t = Date.now(); await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END, ts = ?`).bind(k, t, t, t).run() }
+120: const UCOLS = `id, acc, name, phone, role, team_id, skill, rate, avatar IS NOT NULL AS has_av, avatar_v, is_new, active, created`; // never load everyone's photo
+121: function cookie(req, name) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)')); return m ? m[1] : null }
+122: const sessionCookie = (tok, days) => `zf3=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(days * 86400)}`;
+123: async function startSession(db, userId) {
+124:   const tok = rand(32);
+125:   await db.prepare(`INSERT INTO z3_sessions (token, user_id, expires) VALUES (?, ?, ?)`).bind('h:' + await sha256(tok), userId, Date.now() + SESSION_DAYS * 86400e3).run();
+126:   return tok;
+127: }
+128: async function whoami(req, db) { // the database only knows the hash of the cookie, so a copy of the database opens no account
+129:   const tok = cookie(req, 'zf3'); if (!tok || !/^[0-9a-f]{64}$/.test(tok)) return null;
+130:   const key = 'h:' + await sha256(tok);
+131:   const u = await db.prepare(`SELECT ${UCOLS}, pin_hash, pin_salt, expires, token FROM z3_sessions s JOIN z3_users u ON u.id = s.user_id WHERE s.token IN (?, ?) AND s.expires > ?`).bind(key, tok, Date.now()).first();
+132:   if (!u || !u.active) return null;
+133:   if (u.token !== key) await db.prepare(`UPDATE OR REPLACE z3_sessions SET token = ? WHERE token = ?`).bind(key, tok).run(); // signed in before 2026-12-25
+134:   u.tok = key; u.cookie = tok; return u;
+135: }
+136: async function body(req) { // always an object, never more than 400 KB
+137:   if (Number(req.headers.get('content-length') || 0) > 400000) return {};
+138:   try { const x = await req.text(), b = x.length > 400000 ? null : JSON.parse(x); return b && typeof b === 'object' && !Array.isArray(b) ? b : {} } catch { return {} }
+139: }
+140: async function tidy(db) { // old things nobody can see any more; runs after a sign-in
+141:   const now = Date.now();
+142:   await db.batch([db.prepare(`DELETE FROM z3_sessions WHERE expires < ?`).bind(now), db.prepare(`DELETE FROM z3_notifs WHERE created < ?`).bind(now - 90 * 86400e3), db.prepare(`DELETE FROM z3_hide WHERE notif_id NOT IN (SELECT id FROM z3_notifs)`), db.prepare(`DELETE FROM z3_fails WHERE ts < ?`).bind(now - 86400e3)]);
+143: }
+144: async function notify(db, n) {
+145:   await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+146:     .bind(uid('n'), n.role || null, n.user || null, n.kind, JSON.stringify(n.data || {}), n.site || null, n.worker || null, Date.now()).run();
+147: }
+148: async function notifyMany(db, list) { // one statement, so big crews stay inside D1's per-request query limit
+149:   if (!list.length) return;
+150:   const rows = list.map(n => ({ id: uid('n'), u: n.user, k: n.kind, d: JSON.stringify(n.data || {}), s: n.site || null }));
+151:   for (let i = 0; i < rows.length; i += 200)
+152:     await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) SELECT json_extract(value,'$.id'), NULL, json_extract(value,'$.u'), json_extract(value,'$.k'), json_extract(value,'$.d'), json_extract(value,'$.s'), NULL, ? FROM json_each(?)`).bind(Date.now(), JSON.stringify(rows.slice(i, i + 200))).run();
+153: }
+154: const pubUser = (u, me) => {
+155:   const o = { id: u.id, acc: u.id === me.id || me.role !== 'worker' ? u.acc : '', name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active, joined: u.created ? klDate(u.created) : null };
+156:   return o;
+157: };
+158: /* ---------- attendance and pay for one month ---------- */
+159: async function rulebook(db, one) { // every rule and team move, ready to ask "what applies to this person on that day?"
+160:   const rules = (await (one ? db.prepare(`SELECT * FROM z3_pay WHERE scope = 'all' OR scope = 'team' OR (scope = 'user' AND target = ?) ORDER BY start`).bind(one) : db.prepare(`SELECT * FROM z3_pay ORDER BY start`)).all()).results;
+161:   const moves = (await (one ? db.prepare(`SELECT * FROM z3_member WHERE user_id = ? ORDER BY start`).bind(one) : db.prepare(`SELECT * FROM z3_member ORDER BY start`)).all()).results;
+162:   const by = new Map(), mv = new Map();
+163:   for (const r of rules) { const k = r.scope + ':' + r.target; (by.get(k) || by.set(k, []).get(k)).push(r) }
+164:   for (const r of moves) (mv.get(r.user_id) || mv.set(r.user_id, []).get(r.user_id)).push(r);
+165:   const list = (scope, id) => by.get(scope + ':' + id) || [];
+166:   const teamOn = (u, day) => { const m = mv.get(u.id); if (!m) return u.team_id; let t = m[0].team_id; for (const x of m) if (x.start <= day) t = x.team_id; return t };
+167:   const levels = (u, team, day) => [u && ['user', list('user', u.id)], (u ? teamOn(u, day) : team) && ['team', list('team', u ? teamOn(u, day) : team)], ['all', list('all', '*')]].filter(Boolean);
+168:   // u = a person, or null with a team id, or null + null for the company default
+169:   function on(u, team, day) {
+170:     const out = { src: {} }, lv = levels(u, team, day);
+171:     for (const f of FIELDS) {
+172:       let v = null, src = 'base';
+173:       for (const [name, rs] of lv) {
+174:         let x = null; for (const r of rs) if (r.start <= day && r[f] != null) x = r[f];
+175:         if (x != null && x !== -1) { v = x; src = name; break }
+176:       }
+177:       // the first wage ever entered also covers the days worked before it was entered
+178:       if (v == null && f === 'rate') for (const [name, rs] of lv) { const r = rs.find(r => r.rate != null && r.rate !== -1 && r.start > day); if (r) { v = r.rate; src = name; break } }
+179:       out[f] = v == null ? BASE[f] : v; out.src[f] = src;
+180:     }
