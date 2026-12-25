@@ -558,8 +558,8 @@
        MIT License, Copyright (c) Yaya12085 (Yaya Mohamed)
        Changed for Zenyf: class names start with au-, colours are variables so there is a day version too, and the row of social
        icons holds the sign-in that really works here (fingerprint / face). */
-    .au { --bg: rgba(17, 24, 39, 1); --fg: rgba(243, 244, 246, 1); --dim: rgba(156, 163, 175, 1); --line: rgba(55, 65, 81, 1); --hot: rgba(167, 139, 250, 1); position: relative; z-index: 1; width: 100%; max-width: 340px; border-radius: .75rem; background-color: var(--bg); padding: 2rem; color: var(--fg); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .8); }
-    html.day .au { --bg: #fffefa; --fg: #111827; --dim: #4b5563; --line: #c3c9d4; box-shadow: 0 16px 36px -18px rgba(11, 22, 48, .35); }
+    .au { --bg: rgba(17, 24, 39, 1); --fg: rgba(243, 244, 246, 1); --dim: rgba(156, 163, 175, 1); --line: rgba(75, 85, 101, 1); --hot: #e7bd64; position: relative; z-index: 1; width: 100%; max-width: 340px; border-radius: .75rem; background-color: var(--bg); padding: 2rem; color: var(--fg); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .8); }
+    html.day .au { --hot: #d4a531; --bg: #fffefa; --fg: #111827; --dim: #4b5563; --line: #c3c9d4; box-shadow: 0 16px 36px -18px rgba(11, 22, 48, .35); }
     .au-title { text-align: center; font-size: 1.5rem; line-height: 2rem; font-weight: 700; margin: 0; }
     .au-form { margin-top: 1.5rem; }
     .au-group { margin-top: .25rem; font-size: .875rem; line-height: 1.25rem; min-width: 0; }
@@ -571,8 +571,8 @@
     .au-two { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; align-items: end; } .au-two > .au-group { margin-top: 0; } .au-two input { padding: .75rem .7rem; }
     .au-forgot { display: flex; justify-content: flex-end; margin: 8px 0 14px 0; }
     .au-link { color: var(--fg); font-size: 14px; line-height: 1.25rem; font-weight: 600; padding: 6px 0; background: none; border: 0; }
-    .au-link:hover, .au-link:active { text-decoration: underline rgba(167, 139, 250, 1); }
-    .au-sign { display: block; width: 100%; background-color: var(--hot); padding: .8rem; text-align: center; color: rgba(17, 24, 39, 1); border: none; border-radius: .375rem; font-size: 1rem; font-weight: 700; transition: transform .2s, filter .2s; }
+    .au-link:hover, .au-link:active { text-decoration: underline #d4a531; }
+    .au-sign { display: block; width: 100%; background: linear-gradient(135deg, #f5dc93, #d4a531); padding: .8rem; text-align: center; color: rgba(17, 24, 39, 1); border: none; border-radius: .375rem; font-size: 1rem; font-weight: 700; transition: transform .2s, filter .2s; }
     .au-sign:active { transform: scale(.98); filter: brightness(1.08); }
     .au-or { display: flex; align-items: center; padding-top: 1rem; } .au-or i { height: 1px; flex: 1 1 0%; background-color: var(--line); }
     .au-or p { margin: 0; padding: 0 .75rem; font-size: .875rem; line-height: 1.25rem; color: var(--dim); text-align: center; }
@@ -627,6 +627,12 @@
     #sky canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; animation: stRise 25s linear infinite; }
     #sky canvas:nth-of-type(2) { animation-duration: 50s; } #sky canvas:nth-of-type(3) { animation-duration: 75s; }
     @keyframes stRise { to { transform: translateY(-1000px); } }
+    /* 登录页的金线：打开时长出来，然后慢慢飘（只在夜间；取代星星和大楼） */
+    #sky #fib { width: 100%; height: 100%; image-rendering: auto; animation: none; display: none; }
+    html:not(.day) body.has-fib #sky #fib { display: block; } html:not(.day) body.has-fib #sky canvas:not(#fib), html:not(.day) body.has-fib #city { display: none; }
+    html:not(.day) body.has-fib #sky { background: radial-gradient(ellipse 120% 70% at 100% 20%, #1c1408 0%, #0d0a08 45%, #07080d 100%); }
+    html:not(.day) body.has-fib .au { --bg: rgba(12, 16, 27, .89); --dim: #b3bccb; background-clip: padding-box; border: 1px solid rgba(231, 189, 100, .2); } html:not(.day) body.has-fib .au input { background-color: rgba(8, 11, 19, .6) !important; }
+    html:not(.day) body.has-fib .emblem-badge { background: #0c1120; }
     body.st-rest #sky canvas, body.modal-open #sky canvas, body.menu-open #sky canvas { animation-play-state: paused; }
 
     /* ==================== 修改密码 ====================
@@ -656,7 +662,7 @@
 </head>
 <body class="luxury-canvas font-sans antialiased selection:bg-gold-500/30 selection:text-gold-200">
   <!-- 会随时间变色的天空，和所有大楼共用的颜色 -->
-  <div id="sky" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="dusk"></i><i class="night"></i><canvas></canvas><canvas></canvas><canvas></canvas></div>
+  <div id="sky" aria-hidden="true"><i class="dawn"></i><i class="day"></i><i class="dusk"></i><i class="night"></i><canvas></canvas><canvas></canvas><canvas></canvas><canvas id="fib"></canvas></div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="twBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23427c"/><stop offset=".55" stop-color="#132a55"/><stop offset="1" stop-color="#0a1730"/></linearGradient>
     <linearGradient id="twBase" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7112"/><stop offset=".5" stop-color="#f5dc93"/><stop offset="1" stop-color="#9c7112"/></linearGradient>
@@ -1881,6 +1887,7 @@
     function setMode(night) { // at once: no fades anywhere except in the switch itself
       const root = document.documentElement;
       root.classList.add('swap'); root.classList.toggle('day', !night); root.classList.toggle('dark', night);
+      if (!state.isLoggedIn) fib.start(); // the gold lines belong to the night
       document.querySelector('meta[name=theme-color]').content = night ? '#090a0f' : '#fbf8f1'; document.querySelectorAll('.ts-in').forEach(x => { x.checked = night });
       LS.set('zfMode', night ? 'night' : 'day'); buzz(12);
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('swap')));
@@ -1953,7 +1960,9 @@
         gate.classList.remove('hidden');
         shell.classList.add('hidden');
         renderAuthGate();
+        fib.start();
       } else {
+        fib.stop();
         gate.classList.add('hidden');
         shell.classList.remove('hidden');
         renderTopBar();
@@ -2498,7 +2507,7 @@
     // ---------- 夜空：三层往上飘的星星 ----------
     function drawStars() {
       const w = innerWidth, h = 1000 + Math.max(innerHeight, screen.height || 0), R = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 };
-      document.querySelectorAll('#sky canvas').forEach((c, i) => {
+      document.querySelectorAll('#sky canvas:not(#fib)').forEach((c, i) => {
         if (c.width === w && c.height >= h) return; c.width = w; c.height = h; const x = c.getContext('2d'), r = R(7919 * (i + 1)); x.fillStyle = '#fff';
         for (let k = Math.ceil([175, 50, 25][i] * w / 1000); k > 0; k--) { const a = Math.floor(r() * w), b = Math.floor(r() * 1000); x.fillRect(a, b, i + 1, i + 1); x.fillRect(a, b + 1000, i + 1, i + 1); if (b + 2000 < h) x.fillRect(a, b + 2000, i + 1, i + 1) }
       });
@@ -2509,6 +2518,78 @@
       const t = (n) => { f.push(n - l); l = n; if (f.length < 70) requestAnimationFrame(t); else { f.sort((a, b) => a - b); if (f[35] > 30 && !document.hidden) { slowPhone = true; document.body.classList.add('st-rest') } } }; requestAnimationFrame(t);
     }, 6000);
     addEventListener('resize', drawStars); ['pointerdown', 'scroll', 'visibilitychange'].forEach(n => document.addEventListener(n, wake, { passive: true }));
+    // ---------- 登录页：金线从右上角长出来（WebGL2；没有 WebGL2 就照旧显示星星） ----------
+    // One ribbon per strand. The vertex shader walks along the strand in 18 steps: early bend, travelling wave, droop.
+    const fib = (() => {
+      const N = 110, SEG = 56, GROW = 2.1, WALK = `#version 300 es
+        precision highp float; uniform vec2 uR; uniform float uT, uG, uD;
+        vec4 rnd(float i) { return fract(sin(vec4(i * 12.9898, i * 78.233, i * 37.719, i * 93.989) + 4.137) * vec4(43758.545, 24634.634, 35791.121, 51237.77)); }
+        vec3 walk(float t, vec4 a, vec4 b, out float len) { // xy in units of U, z = heading
+          float wide = step(1., uR.x / uR.y), x = a.x * 2. - 1., th = sign(x) * pow(abs(x), .8) * mix(.8, .72, wide) + mix(-.62, -.2, wide);
+          len = mix(2.2, 1.9, wide) * (.62 + .5 * b.x); float s0 = .3 + .28 * a.y, fr = 1.7 + 1.9 * a.z, am = .07 + .13 * a.w, ds = t * len / 18., h = 0., s; vec2 p = vec2(0);
+          for (int i = 0; i < 18; i++) { s = (float(i) + .5) * ds; float q = s / s0;
+            h = th * mix(1. - exp(-q), 1. - exp(-q * q), b.y) + sin(s * fr + b.z * 6.283 - uT * (.32 + .3 * b.w)) * am * smoothstep(0., .7, s) - s * s * .11 * (.5 + a.y);
+            h = max(h, -1.62); p += ds * vec2(-cos(h), -sin(h)); }
+          float up = wide * 2. - 1.; return vec3(p.x, p.y * up, h * up); } // phones: out of the bottom corner and up, so the name stays clear
+        vec2 toPx(vec2 p) { float U = max(uR.x, uR.y * .62); return vec2(uR.x * 1.03, uR.y * mix(.955, .4, step(1., uR.x / uR.y))) + p * U; }
+        vec4 clip(vec2 q) { return vec4(q.x / uR.x * 2. - 1., 1. - q.y / uR.y * 2., 0, 1); }`,
+        LINE_V = WALK + `
+        in vec2 aP; out float vX, vT, vL; flat out vec4 vA, vB; out float vW;
+        void main() { float id = float(gl_InstanceID); vec4 a = rnd(id + 1.), b = rnd(id + 301.); a.x = (id + a.x) / ${N}.; float len; vec3 w = walk(aP.x, a, b, len);
+          float blur = b.w > .93 ? 11. : 0., wd = (1.1 + 1.5 * a.w + blur) * uD; vW = (1.1 + 1.5 * a.w) * uD / wd * (.35 + .65 * smoothstep(.08, .34, toPx(w.xy).y / uR.y)); vec2 n = vec2(sin(w.z), -cos(w.z));
+          vX = aP.y; vT = aP.x; vL = len; vA = a; vB = b; gl_Position = clip(toPx(w.xy) + n * aP.y * wd * 1.7); }`,
+        LINE_F = `#version 300 es
+        precision highp float; in float vX, vT, vL, vW; flat in vec4 vA, vB; uniform float uG; out vec4 o;
+        void main() { float g = uG * (1.12 + .2 * vA.z), rev = smoothstep(g, g - .1, vT), e = abs(vA.x * 2. - 1.);
+          float x2 = vX * vX * 2.9, body = exp(-x2 * 2.4), core = exp(-x2 * 14.), end = smoothstep(1., .82, vT);
+          vec3 c = mix(vec3(.906, .741, .392), vec3(.647, .431, .212), clamp(e * .55 + vT * .5, 0., 1.)); c = c * body * .62 + vec3(.969, .902, .769) * core * .5;
+          c *= (.25 + .75 * vB.x) * mix(1., .5, vT) * rev * end * vW * smoothstep(-.02, .1, vT); o = vec4(c, max(c.r, max(c.g, c.b))); }`,
+        DOT_V = WALK + `
+        out float vA; void main() { float id = float(gl_VertexID); vec4 a = rnd(id + 1.), b = rnd(id + 301.), c = rnd(id + 601.); a.x = (id + a.x) / ${N}.; float len; vec3 w = walk(.86 + .1 * c.x, a, b, len);
+          bool big = c.y > .9; gl_Position = clip(toPx(w.xy)); gl_PointSize = (big ? 26. + 40. * c.z : 3. + 5. * c.z * c.z) * uD;
+          vA = smoothstep(.72, 1., uG) * (big ? .1 : .5 + .5 * sin(uT * (.5 + c.w) + c.x * 6.283) * .6) * step(.35, c.w); }`,
+        DOT_F = `#version 300 es
+        precision highp float; in float vA; out vec4 o; void main() { float r = length(gl_PointCoord - .5) * 2.; float k = vA * (exp(-r * r * 3.2) - .04) * step(r, 1.); vec3 c = max(0., k) * vec3(.98, .86, .6); o = vec4(c, c.r); }`;
+      let gl, line, dots, vao, none, raf = 0, on = false, t0 = 0, lastDraw = 0, size = '', gaps = [], poor = false, broken = false;
+      const el = () => document.getElementById('fib');
+      function build() {
+        gl = el().getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' }); if (!gl) return false;
+        const prog = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s) }); gl.bindAttribLocation(p, 0, 'aP'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error('gl'); const u = (n) => gl.getUniformLocation(p, n); return { p, R: u('uR'), T: u('uT'), G: u('uG'), D: u('uD') } };
+        line = prog(LINE_V, LINE_F); dots = prog(DOT_V, DOT_F);
+        const a = new Float32Array((SEG + 1) * 4); for (let i = 0; i <= SEG; i++) a.set([i / SEG, -1, i / SEG, 1], i * 4);
+        vao = gl.createVertexArray(); none = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); // light on light stays soft and never turns into a flat patch
+        size = ''; return true;
+      }
+      function draw(sec) {
+        const c = el(), d = Math.min(1.5, devicePixelRatio || 1), k = innerWidth + (innerWidth > innerHeight && !matchMedia('(pointer: coarse)').matches ? 'x' + innerHeight : ''); // the keyboard changes the height: ignore that
+        if (size !== k) { size = k; const h = matchMedia('(pointer: coarse)').matches ? Math.max(innerHeight, c.parentNode.offsetHeight) : innerHeight; c.style.height = h + 'px'; c.width = Math.round(innerWidth * d); c.height = Math.round(h * d) }
+        gl.viewport(0, 0, c.width, c.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const g = Math.min(1, sec / GROW), grow = g * g * (3 - 2 * g);
+        [[line, vao], [dots, none]].forEach(([p, v]) => { gl.useProgram(p.p); gl.uniform2f(p.R, c.width, c.height); gl.uniform1f(p.T, sec); gl.uniform1f(p.G, grow); gl.uniform1f(p.D, d); gl.bindVertexArray(v); if (v === vao) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, N); else gl.drawArrays(gl.POINTS, 0, N) });
+      }
+      const resting = () => document.hidden || isDay() || document.body.classList.contains('st-rest') || document.body.classList.contains('modal-open');
+      function step(now) {
+        raf = 0; if (!on || isDay()) return;
+        const sec = (now - t0) / 1000;
+        if (lastDraw && sec < GROW) { gaps.push(now - lastDraw); if (gaps.length === 14 && [...gaps].sort((a, b) => a - b)[7] > 45) poor = true } // cannot keep up: show the finished picture and stop
+        if (poor) { draw(GROW + 1); return }
+        if (sec > GROW && resting()) { t0 += 250; setTimeout(() => { if (on && !raf) raf = requestAnimationFrame(step) }, 250); return } // time stands still while nobody looks
+        if (sec < GROW + .3 || now - lastDraw > 30) { draw(sec); lastDraw = now } // 30 pictures a second are plenty for a slow drift
+        raf = requestAnimationFrame(step);
+      }
+      function start() {
+        if (broken || isDay()) return;
+        if (on) { if (!raf) raf = requestAnimationFrame(step); return }
+        try { if (!gl && !build()) throw 0 } catch (_) { broken = true; return }
+        on = true; document.body.classList.add('has-fib'); t0 = performance.now(); lastDraw = 0; gaps = [];
+        if (still() || slowPhone) { draw(GROW + 1); on = !(slowPhone || still()); if (!on) return }
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+      }
+      function stop() { if (!on && !document.body.classList.contains('has-fib')) return; on = false; cancelAnimationFrame(raf); raf = 0; document.body.classList.remove('has-fib'); const c = el(); c.width = c.height = 1; size = '' } // signed in: give the memory back
+      return { start, stop, draw, info: () => ({ on, raf, poor, broken, sec: (performance.now() - t0) / 1000 }), lost() { on = false; gl = null; broken = true; stop(); document.body.classList.remove('has-fib') } };
+    })();
+    document.getElementById('fib').addEventListener('webglcontextlost', () => fib.lost()); addEventListener('resize', () => { if (document.body.classList.contains('has-fib')) fib.start() });
     function setSky() {
       const h = klHour(), k = h < 5 || h >= 20 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : 'dusk', s = document.getElementById('sky');
       if (s.dataset.t === k) return;
