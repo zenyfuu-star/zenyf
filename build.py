@@ -7,6 +7,8 @@ css = subprocess.run(['node', str(root/'tools/css.mjs')], capture_output=True, t
 assert '<' not in css
 assert html.count('__CSS__') == 1
 html = html.replace('__CSS__', css)
+for k in ('day', 'night'):  # the still pictures behind the background films (the films themselves are in public/bg)
+    html = html.replace('__BG_%s__' % k.upper(), 'data:image/jpeg;base64,' + base64.b64encode((root/('src/bg/%s.jpg' % k)).read_bytes()).decode())
 logo = base64.b64encode((root/'src/logo.png').read_bytes()).decode()
 icons = {'/'+n: base64.b64encode((root/'src'/n).read_bytes()).decode() for n in ['icon-192.png','icon-512.png','apple-touch-icon.png']}
 out = (src.replace('__HTML__', json.dumps(html, ensure_ascii=False))
