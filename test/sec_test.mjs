@@ -1,0 +1,73 @@
+// Attack and conflict checks: who may do what, odd input, two people at once. Fresh database:
+//   MOCK_MAPS=1 node --no-warnings test/dev.mjs /tmp/s.db   then   node --no-warnings test/sec_test.mjs <SETUPCODE> /tmp/s.db
+import { DatabaseSync } from 'node:sqlite';
+const B = 'http://localhost:8787', CODE = process.argv[2]; let fails = 0;
+const ok = (c, m) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m) };
+const call = async (path, body, ck, h = {}, raw) => { const r = await fetch(B + path, body !== undefined && body !== null || raw ? { method: 'POST', headers: { 'content-type': 'application/json', ...(ck ? { cookie: ck } : {}), ...h }, body: raw ?? JSON.stringify(body) } : { headers: { ...(ck ? { cookie: ck } : {}), ...h } }); const sc = r.headers.get('set-cookie'); let j = {}; try { j = await r.json() } catch {} return { s: r.status, j, ck: sc ? sc.split(';')[0] : null, h: r.headers } };
+const act = (ck, type, d = {}) => call('/api/act', { type, ...d }, ck), IMG = 'data:image/jpeg;base64,' + Buffer.from('x').toString('base64');
+const K = (n) => new Date(Date.now() + 8 * 36e5 + n * 864e5).toISOString().slice(0, 10), T = K(0), M = K(1), Y = K(-1);
+const boss = (await call('/api/setup', { code: CODE, acc: 'kuan', name: 'Kuan', pin: '246810' })).ck;
+await act(boss, 'newTeam', { name: 'A', code: 'A888' });
+const join = async (acc, name = acc) => { const r = await call('/api/signup', { invite: 'A888', acc, name, pin: '123456', phone: '012', avatar: IMG }); const me = (await call('/api/state', null, r.ck)).j.me; return { ck: r.ck, id: me.id } };
+const w1 = await join('w1'), w2 = await join('w2'), w3 = await join('w3'), pm = await join('pm'), hr = await join('hr'), pm2 = await join('pm2');
+await act(boss, 'editUser', { id: pm.id, role: 'manager' }); await act(boss, 'editUser', { id: pm2.id, role: 'manager' }); await act(boss, 'editUser', { id: hr.id, role: 'hr' });
+const bossId = (await call('/api/state', null, boss)).j.me.id, st = async (ck, d = M) => (await call('/api/state?date=' + d, null, ck)).j;
+const s1 = (await act(boss, 'addSite', { code: 'S1', req: 2 })).j.id, s2 = (await act(boss, 'addSite', { code: 'S2', req: 1 })).j.id;
+
+// ---- who may do what: every action, every role
+const may = { assign: 'bm', move: 'bm', fill: 'bm', unassign: 'bm', addSite: 'bm', editSite: 'bm', removeSite: 'b', roster: 'bm', adjust: 'bh', setPay: 'b', delPay: 'b', followTeam: 'b', review: 'b', pay: 'bh', newTeam: 'b', editTeam: 'b', editUser: 'b', deactivate: 'b', resetPin: 'b', avail: 'w', confirm: 'w', absent: 'w', punch: 'w' };
+const who = { b: boss, m: pm.ck, h: hr.ck, w: w3.ck }; let wrong = [];
+for (const [type, roles] of Object.entries(may)) for (const [r, ck] of Object.entries(who)) if (!roles.includes(r)) { const x = await act(ck, type, { date: M, user: w1.id, id: w1.id, site: s1, to: s1, pin: '999999', month: M.slice(0, 7), day: T, d: 1 }); if (x.s !== 403) wrong.push(type + '/' + r + '=' + x.s) }
+ok(!wrong.length, 'every action refuses the wrong role (' + (wrong.join(' ') || '23 actions x 4 roles') + ')');
+wrong = []; for (const p of ['/api/state', '/api/month', '/api/pay', '/api/habits', '/api/pk/list', '/api/avatar/' + w1.id]) if ((await call(p)).s !== 401) wrong.push(p);
+ok(!wrong.length, 'nothing can be read without signing in ' + wrong);
+ok((await call('/api/month', null, pm.ck)).s === 403 && (await call('/api/pay', null, hr.ck)).s === 403 && (await call('/api/pay', null, w1.ck)).s === 403 && (await call('/api/habits', null, w1.ck)).s === 403, 'wages: PM none, pay rules only the boss');
+{ const m = (await call('/api/month', null, w1.ck)).j; ok(m.rows.length === 1 && m.rows[0].id === w1.id, 'a worker only gets his own month') }
+{ const p = JSON.stringify(await st(pm.ck)); ok(!/"rate"|"amount"|"earned"/.test(p), 'no wage figure reaches the PM') }
+ok((await act(pm.ck, 'avatar', { id: bossId, data: IMG })).s === 403 && (await act(pm.ck, 'avatar', { id: w1.id, data: IMG })).s === 200 && (await act(w1.ck, 'avatar', { id: w2.id, data: IMG })).s === 403, 'photos: PM only for workers, worker only his own');
+ok((await act(boss, 'avatar', { id: w1.id, data: 'data:image/svg+xml;base64,PHN2Zz4=' })).s === 400, 'a drawing with code inside is not accepted as a photo');
+
+// ---- odd input never breaks the server
+wrong = []; for (const raw of ['null', '[]', '"x"', '5', '{', '', '{"type":null}', '{"type":{"a":1}}', '{"type":"assign","user":{"a":1},"site":[1]}', '{"type":"roster","groups":[null,5,{"users":"x"},{"code":{"a":1}}]}', '{"type":"fill","pairs":[1,null]}', '{"type":"setPay","scope":"user","then":5}', '{"type":"pay","month":7}', '{"type":"editSite"}', '{"type":"hideNotif","id":{}}']) { const x = await call('/api/act', null, boss, {}, raw || ' '); if (x.s >= 500) wrong.push(raw + '=' + x.s) }
+for (const p of ['/api/state?date=2026-99-99', '/api/habits?date=2026-02-31', '/api/month?m=2026-13', '/api/pay?scope=user&id=zz', '/api/avatar/zz', '/api/zz']) { const x = await call(p, null, boss); if (x.s >= 500) wrong.push(p + '=' + x.s) }
+for (const p of ['/api/login', '/api/signup', '/api/pk/login', '/api/pk/register', '/api/place']) { const x = await call(p, null, boss, {}, 'null'); if (x.s >= 500) wrong.push(p + '=' + x.s) }
+ok(!wrong.length, 'nonsense gets a clean answer, never a crash ' + wrong);
+ok((await act(boss, 'assign', { user: w1.id, site: s1, date: '2026-02-31' })).j.error === 'value' && (await act(boss, 'adjust', { user: w1.id, day: '2026-02-31', d: 1 })).s === 404 && (await act(boss, 'setPay', { scope: 'user', id: w1.id, start: '2026-02-31', rate: 5 })).j.error === 'value', 'a day that does not exist is refused');
+ok((await call('/api/act', { type: 'readAll' }, boss, { origin: 'null' })).s === 403 && (await call('/api/act', { type: 'readAll' }, boss, { origin: 'http://localhost:8787.evil.com' })).s === 403 && (await call('/api/act', { type: 'readAll' }, boss, { origin: 'http://localhost:8787' })).s === 200, 'other websites cannot press buttons here');
+ok((await act(boss, 'editUser', { id: w1.id, team: 'nope' })).j.error === 'value', 'a team that does not exist is refused');
+
+// ---- two people at once
+ok((await act(boss, 'assign', { user: w1.id, site: s1, date: M })).s === 200, 'boss sends w1 to S1');
+ok((await act(w1.ck, 'confirm', { date: M })).s === 200 && (await act(pm.ck, 'assign', { user: w1.id, site: s1, date: M })).j.same === true && (await st(boss)).assign.find(a => a.user === w1.id).confirmed, 'sending him there again keeps his confirmation');
+ok((await act(pm.ck, 'assign', { user: w1.id, site: s2, date: M })).j.error === 'stale', 'PM with an old screen cannot pull him away without knowing');
+ok((await act(pm.ck, 'move', { user: w1.id, from: s1, to: s2, date: M })).s === 200 && (await act(boss, 'move', { user: w1.id, from: s1, to: s1, date: M })).j.error === 'stale' , 'two moves at once: the second one is told');
+ok((await act(boss, 'unassign', { user: w1.id, site: s1, reason: 'sick', date: M })).j.error === 'stale', 'taking off from the wrong site is refused');
+{ const r = await Promise.all([1, 2, 3].map(() => act(boss, 'unassign', { user: w1.id, site: s2, reason: 'reassign', date: M }))); const g = (await st(boss)).gaps.length; ok(r.some(x => x.s === 200) && g >= 1, 'three taps on remove') }
+{ const n = (await st(w1.ck)).notifs.filter(n => n.kind === 'off'); ok(n.length >= 1 && n[0].data.date === M && n[0].data.code === 'S2', 'the worker is told that he need not go') }
+await act(w2.ck, 'avail', { yes: false, date: M }); await act(boss, 'assign', { user: w2.id, site: s1, date: M }); await act(boss, 'unassign', { user: w2.id, site: s1, reason: 'reassign', date: M });
+ok((await st(boss)).avail.find(a => a.user === w2.id).yes === false, 'his "I rest tomorrow" survives being sent and taken back');
+await act(boss, 'assign', { user: w1.id, site: s2, date: M }); await act(boss, 'assign', { user: w2.id, site: s2, date: M }); { const g0 = (await st(boss)).gaps.filter(g => g.site === s2).length; await act(boss, 'unassign', { user: w2.id, site: s2, reason: 'reassign', date: M }); ok((await st(boss)).gaps.filter(g => g.site === s2).length === g0, 'one too many taken off: nobody is reported missing') }
+{ const a = (await st(boss)).notifs.filter(n => n.kind === 'absent').length; await act(w1.ck, 'absent', { date: M }); await act(w1.ck, 'absent', { date: M }); ok((await st(boss)).notifs.filter(n => n.kind === 'absent').length === a + 1, 'calling off twice tells the boss once'); }
+ok((await act(w1.ck, 'absent', { date: Y })).s === 409 && (await act(w1.ck, 'confirm', { date: Y })).s === 409, 'a past day cannot be confirmed or called off');
+{ const n0 = (await st(w3.ck)).notifs.length; ok((await act(boss, 'assign', { user: w3.id, site: s1, date: Y })).s === 200 && (await st(w3.ck)).notifs.length === n0, 'correcting yesterday sends no message') }
+await act(boss, 'assign', { user: w3.id, site: s1, date: M }); const x3 = (await act(boss, 'addSite', { code: 'GONE' })).j.id; await act(boss, 'move', { user: w3.id, from: s1, to: x3, date: M }); await act(boss, 'removeSite', { site: x3 });
+ok((await st(w3.ck)).notifs[0].kind === 'off', 'a removed site: the people sent there are told');
+{ const r = await Promise.all([1, 2, 3, 4].map(() => act(w3.ck, 'punch', { op: 'in', site: s1 }))); const n = (await st(w3.ck)).shifts.length; ok(n === 1 && r.every(x => x.s === 200), 'four taps on clock-in: one entry') }
+{ await act(w3.ck, 'punch', { op: 'out' }); ok((await act(w3.ck, 'punch', { op: 'out' })).j.error === 'noshift', 'clocking out twice is harmless') }
+
+// ---- a long roster in one go
+{ const groups = Array.from({ length: 40 }, (_, i) => ({ code: 'R' + i, name: 'Site ' + i, time: '8am', users: i ? [] : [w1.id, w2.id], missing: 1 })); const r = await act(pm.ck, 'roster', { groups, date: K(2) }), x = await st(pm.ck, K(2)); ok(r.j.count === 2 && x.sites.filter(s => /^R\d+$/.test(s.code) && s.lead === pm.id).length === 40 && x.assign.length === 2, '40 new sites at once, all led by the PM who pasted them');
+  await act(w1.ck, 'confirm', { date: K(2) }); const id = x.sites.find(s => s.code === 'R0').id; const n0 = (await st(w1.ck)).notifs.length; await act(pm.ck, 'roster', { groups: [{ site: id, time: '9am', note: 'bring boots', users: [w1.id, w2.id] }], date: K(2) }); const y = await st(boss, K(2)), z = y.sites.find(s => s.id === id); ok(z.time === '9am' && z.note === 'bring boots' && y.assign.find(a => a.user === w1.id).confirmed && (await st(w1.ck)).notifs.length === n0, 'the same roster again: times updated, confirmations stay') }
+
+// ---- signing in
+{ const r = await Promise.all(Array.from({ length: 30 }, (_, i) => call('/api/login', { acc: 'w2', pin: String(100000 + i) }))); ok(r.filter(x => x.s === 401).length <= 8 && r.filter(x => x.s === 429).length >= 22, '30 guesses at the same moment: at most 8 are looked at (' + r.filter(x => x.s === 401).length + ')') }
+ok((await call('/api/login', { acc: 'w2', pin: '123456' })).s === 429, 'then even the right PIN has to wait'); await act(boss, 'resetPin', { id: w2.id, pin: '777777' }); ok((await call('/api/login', { acc: 'w2', pin: '777777' })).s === 200, 'a new PIN from the boss opens the account at once');
+{ let last; for (let i = 0; i < 9; i++) last = await act(w1.ck, 'changePin', { old: '00000' + i, pin: '222222' }); ok(last.s === 429, 'the old PIN cannot be guessed on a phone left open') }
+{ let last; for (let i = 0; i < 42; i++) last = await call('/api/invite?code=ZZ' + i); ok(last.s === 429, 'invite codes cannot be tried out') }
+{ const db = new DatabaseSync(process.argv[3], { readOnly: true }), rows = db.prepare('SELECT token FROM z3_sessions').all(), raw = boss.split('=')[1]; ok(rows.every(r => r.token.startsWith('h:')) && !rows.some(r => r.token.includes(raw)) && (await call('/api/state', null, 'zf3=' + rows[0].token)).s === 401 && (await call('/api/state', null, 'zf3=' + rows[0].token.slice(2))).s === 401, 'the database holds no usable sign-in'); db.close() }
+{ const db = new DatabaseSync(process.argv[3]), tok = 'ab'.repeat(32); db.prepare('INSERT INTO z3_sessions (token, user_id, expires) VALUES (?, ?, ?)').run(tok, w3.id, Date.now() + 5 * 864e5); const r = await call('/api/state', null, 'zf3=' + tok), n = db.prepare('SELECT COUNT(*) AS n FROM z3_sessions WHERE token = ?').get(tok).n; ok(r.s === 200 && n === 0 && r.ck === 'zf3=' + tok && (await call('/api/state', null, 'zf3=' + tok)).s === 200, 'people signed in before the change stay signed in, and for another 30 days'); db.close() }
+await act(boss, 'deactivate', { id: pm2.id }); ok((await call('/api/state', null, pm2.ck)).s === 401 && (await act(pm2.ck, 'assign', { user: w1.id, site: s1 })).s === 401, 'a deactivated PM is out at once');
+await act(boss, 'editSite', { site: s1, lead: pm.id }); await act(boss, 'editUser', { id: pm.id, role: 'worker' }); ok((await st(boss)).sites.find(s => s.id === s1).lead === null, 'someone who is no PM any more leads no site');
+{ const r = await fetch(B + '/'), h = r.headers; ok(/frame-ancestors 'none'/.test(h.get('content-security-policy')) && h.get('x-content-type-options') === 'nosniff' && h.get('strict-transport-security') && (await call('/api/state', null, boss)).h.get('x-content-type-options') === 'nosniff', 'safety headers on page and data') }
+{ const u = (await st(w1.ck, K(2))).users.filter(x => x.id !== w1.id); ok(u.length && u.every(x => x.acc === ''), 'crew mates do not see each other\'s sign-in name') }
+console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

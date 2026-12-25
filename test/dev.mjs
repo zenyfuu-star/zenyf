@@ -22,7 +22,7 @@ http.createServer(async (req, res) => {
   if (/^\/bg\/[\w-]+\.mp4$/.test(req.url)) { try { const f = (await import('node:fs')).readFileSync('public' + req.url); res.writeHead(200, { 'content-type': 'video/mp4' }); return res.end(f) } catch (_) {} } // Cloudflare serves public/ by itself
   const chunks = []; for await (const c of req) chunks.push(c);
   const r = new Request('http://localhost:8787' + req.url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
-  const out = await worker.fetch(r, { DB });
+  const out = await worker.fetch(r, { DB }, { waitUntil() {} });
   const h = {}; out.headers.forEach((v, k) => h[k] = v);
   res.writeHead(out.status, h); res.end(Buffer.from(await out.arrayBuffer()));
 }).listen(8787, () => console.log('listening 8787'));

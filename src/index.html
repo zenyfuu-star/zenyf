@@ -1585,6 +1585,13 @@
     for (const [k, v] of Object.entries({"zh": {"locBad": "认不出这个链接。打开 Google Maps，点那个地点，按「分享」，再按「复制链接」", "locSearch": "这是 Google 搜索的链接，不是地图。请打开 Google Maps App，点地点，按「分享」，再按「复制链接」", "locLong": "请长按上面的框，选「贴上」"}, "en": {"locBad": "Link not recognised. In Google Maps: tap the place, Share, Copy link", "locSearch": "This is a Google Search link, not a map. Open the Google Maps app: tap the place, Share, Copy link", "locLong": "Press and hold the box above, then choose Paste"}, "ms": {"locBad": "Pautan tidak dikenali. Dalam Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locSearch": "Ini pautan Carian Google, bukan peta. Buka Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locLong": "Tekan lama kotak di atas, kemudian pilih Tampal"}, "bn": {"locBad": "লিংক চেনা যাচ্ছে না। Google Maps এ জায়গায় চাপুন, শেয়ার, তারপর লিংক কপি", "locSearch": "এটি Google সার্চের লিংক, ম্যাপ নয়। Google Maps এ জায়গায় চাপুন, শেয়ার, লিংক কপি", "locLong": "উপরের ঘরটি চেপে ধরে পেস্ট বাছুন"}, "ur": {"locBad": "لنک پہچانا نہیں گیا۔ Google Maps میں جگہ دبائیں، شیئر، پھر لنک کاپی کریں", "locSearch": "یہ Google سرچ کا لنک ہے، نقشہ نہیں۔ Google Maps میں جگہ دبائیں، شیئر، لنک کاپی", "locLong": "اوپر والے خانے کو دبا کر رکھیں، پھر پیسٹ چنیں"}})) Object.assign(I18N[k], v);
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
+    for (const [k, v] of Object.entries({
+      zh: { errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
+      en: { errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
+      ms: { errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
+      bn: { errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
+      ur: { errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
+    })) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({ zh: '已删除', en: 'Removed', ms: 'Dibuang', bn: 'সরানো হয়েছে', ur: 'ہٹا دیا گیا' })) I18N[k].ntGone = v;
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
     for (const [k, v] of Object.entries({"zh": {"auForgot": "忘记密码？", "auForgotM": "请老板在「团队」里点你的头像，帮你设一个新密码。", "auNo": "还没有账号？", "auYes": "已经有账号？"}, "en": {"auForgot": "Forgot PIN?", "auForgotM": "Ask your boss to open Crew, tap your photo and set a new PIN for you.", "auNo": "Don't have an account?", "auYes": "Already have an account?"}, "ms": {"auForgot": "Lupa PIN?", "auForgotM": "Minta bos buka Pasukan, ketik foto anda dan tetapkan PIN baharu.", "auNo": "Belum ada akaun?", "auYes": "Sudah ada akaun?"}, "bn": {"auForgot": "পিন ভুলে গেছেন?", "auForgotM": "বসকে বলুন: দলের পাতায় আপনার ছবিতে চাপ দিয়ে নতুন পিন দিতে।", "auNo": "অ্যাকাউন্ট নেই?", "auYes": "অ্যাকাউন্ট আছে?"}, "ur": {"auForgot": "پن بھول گئے؟", "auForgotM": "باس سے کہیں کہ ٹیم میں آپ کی تصویر دبا کر نیا پن لگا دیں۔", "auNo": "اکاؤنٹ نہیں ہے؟", "auYes": "پہلے سے اکاؤنٹ ہے؟"}})) Object.assign(I18N[k], v);
@@ -1737,6 +1744,7 @@
         else if (n.kind === 'extra') { out.title[lg] = L.nExtraT(d); out.msg[lg] = L.nExtraM(d) }
         else if (n.kind === 'lead') { out.title[lg] = L.nLeadT(d); out.msg[lg] = L.nLeadM(d) }
         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
+        else if (n.kind === 'off') { out.title[lg] = L.nOffT(d); out.msg[lg] = L.nOffM(d) }
         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
         else { out.title[lg] = n.kind; out.msg[lg] = '' }
       }
@@ -1756,7 +1764,7 @@
       state.people = r.users.map(u => {
         const a = asg.get(u.id) || {};
         return {
-          id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))),
+          id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))), trade: esc(u.skill),
           phone: esc(u.phone), isNew: u.isNew,
           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
@@ -1771,7 +1779,7 @@
       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
-        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
+        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
       });
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
@@ -1794,18 +1802,21 @@
 
     function errText(e) {
       const L = t();
-      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
+      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
     }
 
+    let epoch = 0, stale = false; // epoch: goes up at every sign-out; stale: new data came in while a finger was dragging
     async function loadState() {
-      const want = curDate();
+      const want = curDate(), who = epoch;
       const r = await api('/api/state?date=' + want);
+      if (who !== epoch) return false; // signed out (or somebody else signed in) while this was on its way
       if (state.today && want !== curDate()) return false; // the date was changed meanwhile
       state.isLoggedIn = true;
       const sig = JSON.stringify(r);
       if (sig === state.sig && state.raw) return false;
       state.sig = sig;
       buildModel(r);
+      if (r.date !== curDate()) { state.sig = ''; return loadState() } // midnight has passed: "tomorrow" is another day now
       warmPhotos();
       return true;
     }
@@ -1816,29 +1827,39 @@
         if (e.status === 401) { state.isLoggedIn = false; state.user = null; renderAll(); return }
         throw e;
       }
-      if (dragState) return;
+      if (dragState) { stale = stale || changed; return }
       if (!state.isLoggedIn) return renderAll();
-      if (!changed) return;
+      if (!changed && !stale) return;
+      stale = false;
       if (menu.open) drawMenu();
       renderTopBar();
       renderBottomDock();
       renderMain();
     }
 
-    async function act(type, data = {}, okMsg, okType = 'green') {
-      if (state.busy) return null;
-      state.busy = true;
-      try {
-        const r = await api('/api/act', { type, date: curDate(), ...data });
-        if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, okType);
-        await refresh();
-        if (state.currentTab === 'payroll') loadMonth();
-        return r;
-      } catch (e) {
-        if (e.status === 401) { state.isLoggedIn = false; renderAll(); }
-        else showToast(errText(e), 'orange');
-        return null;
-      } finally { state.busy = false }
+    // Changes are sent one after the other, so two quick moves both count; the same change twice (a shaky thumb) is sent once.
+    const acting = new Set(); let line = Promise.resolve();
+    function act(type, data = {}, okMsg, okType = 'green') {
+      const body = { type, date: curDate(), ...data }, key = JSON.stringify(body), who = epoch;
+      if (acting.has(key)) return Promise.resolve(null);
+      acting.add(key);
+      const job = line.then(async () => {
+        if (who !== epoch) return null;
+        try {
+          const r = await api('/api/act', body);
+          if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, okType);
+          acting.delete(key);
+          if (!acting.size) { await refresh().catch(() => {}); if (state.currentTab === 'payroll') loadMonth() }
+          return r;
+        } catch (e) {
+          acting.delete(key);
+          if (e.status === 401) { state.isLoggedIn = false; renderAll() }
+          else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = ''; refresh().catch(() => {}) } } // somebody else was faster: show how it is now
+          return null;
+        }
+      });
+      line = job.catch(() => {});
+      return job;
     }
 
     // 后台每 20 秒同步一次（有弹窗或正在拖拽时不打扰）
@@ -2082,7 +2103,7 @@
       if (!val) { el.classList.add('hidden'); return; }
       inviteTimer = setTimeout(async () => {
         let team = null;
-        try { team = (await api('/api/invite?code=' + encodeURIComponent(val))).team } catch (_) {}
+        try { team = (await api('/api/invite?code=' + encodeURIComponent(val))).team } catch (e) { if (e.status !== 404) return } // no signal is not a wrong code
         if ((document.getElementById('su-invite')?.value || '').trim().toUpperCase() !== val) return;
         el.classList.remove('hidden');
         if (team) { el.className = 'mt-1.5 text-xs font-semibold text-emerald-400'; el.textContent = t().inviteMatched + team }
@@ -2177,7 +2198,7 @@
     async function enterWorkspace(after) {
       state.currentTab = 'dispatch';
       LS.set('zfKnown', '1');
-      try { await loadState(); await after } catch (err) { showToast(errText(err), 'orange'); return }
+      try { await loadState().catch(() => new Promise(r => setTimeout(r, 1200)).then(loadState)); await after } catch (err) { showToast(errText(err), 'orange'); document.querySelectorAll('.cs.is-ok').forEach(x => x.classList.remove('is-ok')); return }
       renderAll();
       showZeni(t().zeniWelcome(loc(state.user.name)));
       if (state.user.role === 'worker' && !state.hasPromptedBooking && state.raw.availTomorrow === null) {
@@ -2186,8 +2207,8 @@
       }
     }
     async function signOut() {
-      closeMenu();
-      try { await api('/api/logout', {}) } catch (_) {}
+      try { await api('/api/logout', {}) } catch (e) { if (!e.status) { showToast(errText(e), 'orange'); return } } // without a signal the phone would still be signed in: say so
+      closeMenu(); epoch++; stale = false; ntNew.clear(); ntSeen.clear(); state.hasPromptedBooking = false; state.notifications = []; state.wallQuery = ''; state.headQ = '';
       state.isLoggedIn = false;
       state.user = null;
       state.raw = null;
@@ -2761,7 +2782,7 @@
       go.innerHTML = t().zApply(n); go.disabled = !n; go.style.opacity = n ? '' : '.45';
     }
     async function applySmart(btn) {
-      if (!smart || smart.busy || state.busy) return;
+      if (!smart || smart.busy || acting.size) return;
       const pairs = smart.rows.filter(r => !smart.off.has(r.w.id)).map(r => ({ user: r.w.id, site: r.s.id })), date = smart.date;
       smart.busy = true; btn.style.opacity = '.6'; spark(btn); buzz(15);
       const r = await act('fill', { date, pairs }, x => t().zFilled(x.count)); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
@@ -2973,9 +2994,8 @@
     function renderSiteCard(site, isBoss) {
       const L = t();
       const assigned = site.assigned.map(getWorker).filter(Boolean);
-      const hasGaps = site.gaps.length > 0;
+      const shortage = siteWins(site).need, gaps = site.gaps.slice(0, shortage), hasGaps = gaps.length > 0; // people who called off do not count, as in the overview on top
       const hasAbsent = assigned.some(w => w.absent);
-      const shortage = Math.max(0, site.req - assigned.length);
       const barColor = (hasGaps || hasAbsent) ? 'border-l-orange-500' : shortage === 0 ? 'border-l-emerald-500' : 'border-l-gold-400';
 
       return `
@@ -2986,11 +3006,11 @@
               ${tower(site.code, siteWins(site).wins, { w: 88, k: 'c' + site.id + state.raw.date, cls: 'shrink-0' })}
               <div class="min-w-0 flex-1">
                 <div class="text-[13px] leading-5 font-bold ${hasGaps || hasAbsent ? 'text-orange-400' : shortage === 0 ? 'text-emerald-400' : 'text-gold-300'}">
-                  ${hasGaps ? `${L.shortBy} ${site.gaps.length} ${L.personUnit}` : shortage === 0 ? '✓ ' + L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
+                  ${shortage === 0 ? '✓ ' + L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="font-mono font-extrabold text-lg text-white truncate">${loc(site.code)}</span>
-                  <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.length}/${site.req}</span>
+                  <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.filter(w => !w.absent).length}/${site.req}</span>
                 </div>
                 <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
                 ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12.5px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
@@ -3021,7 +3041,7 @@
                 </div>
               `).join('')}
 
-              ${site.gaps.map(g => `
+              ${gaps.map(g => `
                 <button type="button" onclick="${isBoss ? `openFillGapModal('${site.id}')` : ''}"
                         class="tactile gap-slot w-full px-3 py-2 rounded-2xl border-2 border-dashed flex items-center justify-between gap-2 text-left">
                   <span class="text-xs font-bold text-orange-300">${L.gapSlot} · ${isBoss ? L.tapToFill : L.notifiedBoss}</span>
@@ -3029,7 +3049,7 @@
                 </button>
               `).join('')}
 
-              ${assigned.length === 0 && site.gaps.length === 0 ? `
+              ${assigned.length === 0 && !hasGaps ? `
                 <div class="w-full py-5 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-400">
                   ${L.needMorePrefix} ${site.req} ${L.needMoreSuffix}
                 </div>
@@ -3288,10 +3308,10 @@
                   </div>
                 ` : ''}
 
-                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                  <button type="button" onclick="workerConfirmShift()" class="tactile py-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 text-xs font-bold">${L.btnConfirmAttend}</button>
-                  <button type="button" onclick="workerReportAbsent('${mySite.id}')" class="tactile py-3 rounded-2xl bg-orange-500/15 border border-orange-500/45 text-orange-300 text-xs font-bold">${L.btnCannotAttend}</button>
-                </div>
+                ${curDate() < state.today ? '' : `<div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button type="button" onclick="workerConfirmShift()" aria-pressed="${me.confirmed}" class="tactile py-3 rounded-2xl border border-emerald-500/45 text-xs font-bold ${me.confirmed ? 'bg-emerald-500 text-obsidian' : 'bg-emerald-500/20 text-emerald-300'}">${me.confirmed ? '✓ ' : ''}${L.btnConfirmAttend}</button>
+                  <button type="button" onclick="workerReportAbsent()" aria-pressed="${me.absent}" class="tactile py-3 rounded-2xl border border-orange-500/45 text-xs font-bold ${me.absent ? 'bg-orange-500 text-white' : 'bg-orange-500/15 text-orange-300'}">${me.absent ? '✓ ' : ''}${L.btnCannotAttend}</button>
+                </div>`}
               </div>
             ` : `
               <div class="py-8 text-center rounded-2xl border border-dashed border-white/10 space-y-1.5">
@@ -3311,7 +3331,7 @@
     // Feed after Animated List from React Bits Pro (behaviour from its public page, code our own): a card grows out of its picture,
     // the others make room, the time runs, a swipe to either side throws it away.
     const NT_ICO = {
-      gap: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0z', absent: 'M18 6 6 18M6 6l12 12', extra: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', missed: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+      gap: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0z', absent: 'M18 6 6 18M6 6l12 12', off: 'M18 6 6 18M6 6l12 12', extra: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', missed: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
       moved: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zm0-8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', assigned: 'M5 13l4 4L19 7', joined: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', note: 'M8 6h11M8 12h11M8 18h7M4 6h.01M4 12h.01M4 18h.01', lead: 'M5 21V4m0 0h12l-2 4 2 4H5'
     };
     const ntNew = new Set(), ntSeen = new Set(); // ntNew = was unread when the page was opened, ntSeen = has made its entrance
@@ -4133,6 +4153,7 @@
       if (!dragState) return;
       const { workerId, sourceSiteId, activeSiteId, overPool, isDragging, ghost, el, cancelled } = dragState;
       dragState = null;
+      if (stale) setTimeout(() => { if (!dragState && state.isLoggedIn && stale) { stale = false; renderTopBar(); renderBottomDock(); renderMain() } }, 0);
 
       if (isDragging) {
         if (ghost) ghost.remove();
@@ -4205,6 +4226,7 @@
       const w = getWorker(workerId);
       const fromS = getSite(fromId);
       const toS = getSite(toId);
+      if (!w || !fromS || !toS) return;
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
           <div class="flex items-center gap-2 text-gold-200 text-xs font-bold mb-2">
@@ -4231,6 +4253,7 @@
       const L = t();
       const w = getWorker(workerId);
       const fromS = getSite(fromId);
+      if (!w || !fromS) return;
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
           <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2">
@@ -4291,6 +4314,7 @@
     function openFillGapModal(siteId) {
       const L = t();
       const s = getSite(siteId);
+      if (!s) return;
       const pool = getPool('ALL');
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
@@ -4334,7 +4358,7 @@
             ${w.isNew ? `<span class="absolute top-1 right-1 px-2.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-xs font-extrabold shadow">${L.newBadge}</span>` : ''}
           </div>
           <h3 class="text-xl font-extrabold text-white">${loc(w.name)}</h3>
-          <div class="text-xs text-slate-300 mt-1 font-mono">${w.acc}${w.phone ? ` · ${w.phone}` : ''}</div>
+          <div class="text-xs text-slate-300 mt-1 font-mono">${[w.acc, w.phone].filter(Boolean).join(' · ')}</div>
           <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-200">
             <span class="w-2 h-2 rounded-full ${tm ? tm.dot : 'bg-slate-400'}"></span>
             <span>${tm ? loc(tm.name) : L.noTeam}${w.skill ? ` · ${loc(w.skill)}` : ''}</span>
@@ -4364,7 +4388,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">${L.skillLabel}</label>
-                  <input id="fc-skill" type="text" value="${w.skill}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+                  <input id="fc-skill" type="text" value="${w.trade}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
                 </div>
               </div>
               <button type="button" onclick="saveBossStaffEdit('${w.id}')" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
@@ -4432,8 +4456,8 @@
       const id = state.avatarEditTargetId;
       if (!f || !id) return;
       const w = getWorker(id);
+      e.target.value = '';
       compressPhoto(f, (url) => {
-        e.target.value = '';
         closeModal();
         act('avatar', { id, data: url }, t().toastPhotoUpdated(w ? loc(w.name) : ''));
       });
@@ -4441,6 +4465,7 @@
     function openQuickAssignModal(workerId) {
       const L = t();
       const w = getWorker(workerId);
+      if (!w) return;
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
           <div class="flex items-center gap-3 mb-4">
@@ -4642,8 +4667,7 @@
     function confirmNewTeam() {
       const name = val('nt-name'), code = val('nt-code').toUpperCase();
       if (!name || !code) return;
-      closeModal();
-      act('newTeam', { name, code }, t().teamCreated);
+      act('newTeam', { name, code }, t().teamCreated).then(r => { if (r && document.getElementById('nt-code')) closeModal() }); // a code that is taken can be corrected at once
     }
     function copyTextFallback(text, okMsg) {
       const ta = document.createElement('textarea');
@@ -4676,7 +4700,7 @@
         }).filter(Boolean);
         lines.push(`*${loc(s.code)} · ${loc(s.name)}*${s.time ? ` (${loc(s.time)})` : ''}`);
         lines.push(`${L.waCrewLabel}${names.length > 0 ? names.join(' / ') : L.waPending}`);
-        if (s.gaps.length > 0) lines.push(`${L.waGapLabel}${s.gaps.length} ${L.personUnit}`);
+        const need = siteWins(s).need; if (need > 0) lines.push(`${L.waGapLabel}${need} ${L.personUnit}`);
         if (s.note) lines.push(`${L.waNoteLabel}${loc(s.note)}`);
         if (s.loc) lines.push(`📍 ${s.loc.place ? esc(s.loc.place) + ' ' : ''}${esc(mapHref(s.loc))}`);
         lines.push('');
@@ -4721,8 +4745,9 @@
     function workerConfirmShift() {
       act('confirm', {}, t().toastConfirmed);
     }
-    function workerReportAbsent(siteId) {
-      act('absent', {}, t().toastReportedAbsent, 'orange');
+    function workerReportAbsent(sure) {
+      const L = t(); if (sure === true) { closeModal(); act('absent', {}, L.toastReportedAbsent, 'orange'); return }
+      openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold leading-6 text-white mb-4">${L.abSure}</p><div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.abNo}</button><button type="button" onclick="workerReportAbsent(true)" class="tactile h-12 rounded-2xl bg-orange-500/15 border border-orange-500/45 text-orange-300 text-sm font-bold">${L.abYes}</button></div></div>`);
     }
     function updateLiveClock() {
       const el = document.getElementById('live-clock');
@@ -4731,6 +4756,14 @@
     }
     setInterval(updateLiveClock, 1000);
     wake();
+
+    { let armed = false; const arm = () => { if (!armed) { armed = true; try { history.pushState({ zf: 1 }, '') } catch (_) {} } };
+      document.addEventListener('pointerup', arm, { passive: true });
+      addEventListener('popstate', () => { armed = false;
+        if (modalOpen()) closeModal(); else if (menu.open) closeMenu();
+        else if (state.isLoggedIn && state.currentTab !== homeTab(state.user.role)) switchTab(homeTab(state.user.role));
+        else if (!state.isLoggedIn && state.authTab === 'signup' && !state.setupNeeded) { state.authTab = 'login'; renderAuthGate() } else return; // nothing open: the next press leaves
+        arm() }) }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 

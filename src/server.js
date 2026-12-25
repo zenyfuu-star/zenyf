@@ -12,7 +12,7 @@ const SETUP_HASH = 'c2731c260a352c4c8002db1908a11cb925444b9f884902c1f2e5ee08acf5
 
 const manifest = inv => JSON.stringify({
   name: 'Zenyf', short_name: 'Zenyf', id: '/', start_url: inv ? '/?invite=' + inv : '/', scope: '/', display: 'standalone', orientation: 'portrait',
-  background_color: '#040711', theme_color: '#040711', description: 'Face roll-call and crew dispatch',
+  background_color: '#050509', theme_color: '#050509', description: 'Face roll-call and crew dispatch',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -24,7 +24,7 @@ self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
- if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put('/',cp));return res}).catch(()=>caches.match('/').then(x=>x||new Response('Offline',{status:503}))))}
+ if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{if(res.ok&&u.pathname==='/'){const cp=res.clone();caches.open(C).then(c=>c.put('/',cp))}return res}).catch(()=>caches.match('/').then(x=>x||new Response('Offline',{status:503}))))}
 });`;
 
 const TZ = 8; // Malaysia
@@ -40,7 +40,8 @@ const seesPay = u => u.role === 'boss' || u.role === 'hr'; // HR works out the w
 const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
 const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
 const PIN_RE = /^\d{6}$/;
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+// a real day of the calendar (2026-02-31 is not one)
+const isDay = d => typeof d === 'string' && /^2\d{3}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
 const REASONS = ['reassign', 'sick', 'emergency', 'traffic'];
 
 const SCHEMA = [
@@ -69,24 +70,23 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS z3_review (user_id TEXT PRIMARY KEY, day TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS z3_shift_user ON z3_shift (user_id, date)`,
   `CREATE INDEX IF NOT EXISTS z3_shift_date ON z3_shift (date)`,
-  // Carry the first 3.0 data over (runs once, see init)
-  `INSERT OR IGNORE INTO z3_shift (id, user_id, date, t_in, t_out) SELECT 'p_' || date || '_' || user_id, user_id, date, t_in, t_out FROM z3_punch WHERE t_in IS NOT NULL`,
-  `INSERT OR IGNORE INTO z3_pay (id, scope, target, start, rate, created) SELECT 'm_' || id, 'user', id, '2000-01-01', rate, 0 FROM z3_users WHERE rate > 0`,
-  `INSERT OR IGNORE INTO z3_pay (id, scope, target, start, ot, hours, half, created) SELECT 'm_all', 'all', '*', '2000-01-01', (SELECT CAST(v AS REAL) FROM z3_config WHERE k = 'otRate'), (SELECT CAST(v AS REAL) FROM z3_config WHERE k = 'hours'), (SELECT CAST(v AS REAL) FROM z3_config WHERE k = 'halfUnder'), 0 WHERE EXISTS (SELECT 1 FROM z3_config WHERE k IN ('otRate', 'hours', 'halfUnder'))`,
   `CREATE INDEX IF NOT EXISTS z3_assign_site ON z3_assign (date, site_id)`,
   `CREATE INDEX IF NOT EXISTS z3_gaps_date ON z3_gaps (date)`,
   `CREATE INDEX IF NOT EXISTS z3_notifs_created ON z3_notifs (created)`,
+  `CREATE INDEX IF NOT EXISTS z3_notifs_user ON z3_notifs (user_id, created)`,
+  `CREATE INDEX IF NOT EXISTS z3_notifs_role ON z3_notifs (role, created)`,
   `CREATE TABLE IF NOT EXISTS z3_hide (user_id TEXT NOT NULL, notif_id TEXT NOT NULL, PRIMARY KEY (user_id, notif_id))`, // swiped away, for this person only
+  `CREATE INDEX IF NOT EXISTS z3_sessions_user ON z3_sessions (user_id)`,
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-const SCHEMA_V = '8';
-// columns added later; "duplicate column" on a second run is expected
-const ALTERS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT', 'lead TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`);
+const SCHEMA_V = '9';
+const SITE_COLS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT', 'lead TEXT']; // columns added later
 async function init(db) { // the version check keeps cold starts at one query
-  try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch {}
+  try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e }
   await db.batch(SCHEMA.map(s => db.prepare(s)));
-  for (const a of ALTERS) { try { await db.prepare(a).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
+  const have = new Set((await db.prepare(`SELECT name FROM pragma_table_info('z3_sites')`).all()).results.map(r => r.name));
+  for (const c of SITE_COLS) if (!have.has(c.split(' ')[0])) { try { await db.prepare(`ALTER TABLE z3_sites ADD COLUMN ${c}`).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
   await db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V).run();
 }
 
@@ -109,23 +109,38 @@ async function pbkdf2(secret, salt) {
 }
 function same(a, b) { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0 }
 async function pinFields(pin) { const salt = rand(16); return { pin_hash: await pbkdf2(pin, salt), pin_salt: salt } }
-async function locked(db, k) { const f = await db.prepare(`SELECT n, ts FROM z3_fails WHERE k = ?`).bind(k).first(); return !!(f && f.n >= 8 && Date.now() - f.ts < 10 * 60e3) }
+async function locked(db, k, max = 8) { const f = await db.prepare(`SELECT n, ts FROM z3_fails WHERE k = ?`).bind(k).first(); return !!(f && f.n >= max && Date.now() - f.ts < 10 * 60e3) }
+// counts a try BEFORE the PIN is looked at, so many guesses sent at the same moment cannot slip through; false = too many
+async function mayTry(db, k, max = 8) {
+  const t = Date.now(), r = await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET ts = CASE WHEN ? - ts > 600000 OR n < ? THEN ? ELSE ts END, n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END RETURNING n`).bind(k, t, t, max, t, t).first();
+  return r.n <= max;
+}
+const forgive = (db, k) => db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind(k).run();
 async function fail(db, k) { const t = Date.now(); await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END, ts = ?`).bind(k, t, t, t).run() }
 const UCOLS = `id, acc, name, phone, role, team_id, skill, rate, avatar IS NOT NULL AS has_av, avatar_v, is_new, active, created`; // never load everyone's photo
-function cookie(req, name) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|; )' + name + '=([^;]+)')); return m ? m[1] : null }
+function cookie(req, name) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)')); return m ? m[1] : null }
 const sessionCookie = (tok, days) => `zf3=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(days * 86400)}`;
 async function startSession(db, userId) {
   const tok = rand(32);
-  await db.prepare(`INSERT INTO z3_sessions (token, user_id, expires) VALUES (?, ?, ?)`).bind(tok, userId, Date.now() + SESSION_DAYS * 86400e3).run();
+  await db.prepare(`INSERT INTO z3_sessions (token, user_id, expires) VALUES (?, ?, ?)`).bind('h:' + await sha256(tok), userId, Date.now() + SESSION_DAYS * 86400e3).run();
   return tok;
 }
-async function whoami(req, db) {
-  const tok = cookie(req, 'zf3'); if (!tok) return null;
-  const u = await db.prepare(`SELECT u.* FROM z3_sessions s JOIN z3_users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?`).bind(tok, Date.now()).first();
+async function whoami(req, db) { // the database only knows the hash of the cookie, so a copy of the database opens no account
+  const tok = cookie(req, 'zf3'); if (!tok || !/^[0-9a-f]{64}$/.test(tok)) return null;
+  const key = 'h:' + await sha256(tok);
+  const u = await db.prepare(`SELECT ${UCOLS}, pin_hash, pin_salt, expires, token FROM z3_sessions s JOIN z3_users u ON u.id = s.user_id WHERE s.token IN (?, ?) AND s.expires > ?`).bind(key, tok, Date.now()).first();
   if (!u || !u.active) return null;
-  u.tok = tok; return u;
+  if (u.token !== key) await db.prepare(`UPDATE OR REPLACE z3_sessions SET token = ? WHERE token = ?`).bind(key, tok).run(); // signed in before 2026-12-25
+  u.tok = key; u.cookie = tok; return u;
 }
-async function body(req) { try { return await req.json() } catch { return {} } }
+async function body(req) { // always an object, never more than 400 KB
+  if (Number(req.headers.get('content-length') || 0) > 400000) return {};
+  try { const x = await req.text(), b = x.length > 400000 ? null : JSON.parse(x); return b && typeof b === 'object' && !Array.isArray(b) ? b : {} } catch { return {} }
+}
+async function tidy(db) { // old things nobody can see any more; runs after a sign-in
+  const now = Date.now();
+  await db.batch([db.prepare(`DELETE FROM z3_sessions WHERE expires < ?`).bind(now), db.prepare(`DELETE FROM z3_notifs WHERE created < ?`).bind(now - 90 * 86400e3), db.prepare(`DELETE FROM z3_hide WHERE notif_id NOT IN (SELECT id FROM z3_notifs)`), db.prepare(`DELETE FROM z3_fails WHERE ts < ?`).bind(now - 86400e3)]);
+}
 async function notify(db, n) {
   await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(uid('n'), n.role || null, n.user || null, n.kind, JSON.stringify(n.data || {}), n.site || null, n.worker || null, Date.now()).run();
@@ -137,13 +152,13 @@ async function notifyMany(db, list) { // one statement, so big crews stay inside
     await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) SELECT json_extract(value,'$.id'), NULL, json_extract(value,'$.u'), json_extract(value,'$.k'), json_extract(value,'$.d'), json_extract(value,'$.s'), NULL, ? FROM json_each(?)`).bind(Date.now(), JSON.stringify(rows.slice(i, i + 200))).run();
 }
 const pubUser = (u, me) => {
-  const o = { id: u.id, acc: u.acc, name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active, joined: u.created ? klDate(u.created) : null };
+  const o = { id: u.id, acc: u.id === me.id || me.role !== 'worker' ? u.acc : '', name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active, joined: u.created ? klDate(u.created) : null };
   return o;
 };
 /* ---------- attendance and pay for one month ---------- */
-async function rulebook(db) { // every rule and team move, ready to ask "what applies to this person on that day?"
-  const rules = (await db.prepare(`SELECT * FROM z3_pay ORDER BY start`).all()).results;
-  const moves = (await db.prepare(`SELECT * FROM z3_member ORDER BY start`).all()).results;
+async function rulebook(db, one) { // every rule and team move, ready to ask "what applies to this person on that day?"
+  const rules = (await (one ? db.prepare(`SELECT * FROM z3_pay WHERE scope = 'all' OR scope = 'team' OR (scope = 'user' AND target = ?) ORDER BY start`).bind(one) : db.prepare(`SELECT * FROM z3_pay ORDER BY start`)).all()).results;
+  const moves = (await (one ? db.prepare(`SELECT * FROM z3_member WHERE user_id = ? ORDER BY start`).bind(one) : db.prepare(`SELECT * FROM z3_member ORDER BY start`)).all()).results;
   const by = new Map(), mv = new Map();
   for (const r of rules) { const k = r.scope + ':' + r.target; (by.get(k) || by.set(k, []).get(k)).push(r) }
   for (const r of moves) (mv.get(r.user_id) || mv.set(r.user_id, []).get(r.user_id)).push(r);
@@ -183,7 +198,7 @@ function dayOf(shifts, r, now) { // what a day's clock-ins are worth before any 
 }
 const cents = n => Math.round(n * 100) / 100;
 async function month(db, me, m) {
-  const rb = await rulebook(db), a = m + '-01', z = m + '-31', now = Date.now(), today = klDate();
+  const rb = await rulebook(db, seesPay(me) ? null : me.id), a = m + '-01', z = m + '-31', now = Date.now(), today = klDate();
   const own = seesPay(me) ? '' : ' AND user_id = ?', args = seesPay(me) ? [a, z] : [a, z, me.id];
   const q = async sql => (await db.prepare(sql).bind(...args).all()).results;
   const shifts = await q(`SELECT h.*, COALESCE(s.code, h.place, '') AS code FROM z3_shift h LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.date BETWEEN ? AND ?${own.replace('user_id', 'h.user_id')} ORDER BY h.t_in`);
@@ -334,7 +349,7 @@ async function myShifts(db, uid) { // recent clock-ins, the one still running, a
 }
 
 async function myDay(db, me, h) { // own wage terms and what today is worth so far (the same sum as the payroll page)
-  const rb = await rulebook(db), r = rb.on(me, null, h.day);
+  const rb = await rulebook(db, me.id), r = rb.on(me, null, h.day);
   const a = await db.prepare(`SELECT d, ot FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(h.day, me.id).first();
   const n = await db.prepare(`SELECT COUNT(DISTINCT date) AS n FROM z3_shift WHERE user_id = ? AND date BETWEEN ? AND ?`).bind(me.id, h.day.slice(0, 7) + '-01', h.day).first();
   const x = a || dayOf(h.rows, r, h.now);
@@ -371,7 +386,7 @@ async function state(db, me, date) {
   const sh = me.role === 'worker' ? await myShifts(db, me.id) : null;
   const siteToday = me.role === 'worker' ? await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ? AND absent = 0`).bind(today, me.id).first() : null;
   const read = await db.prepare(`SELECT ts FROM z3_reads WHERE user_id = ?`).bind(me.id).first();
-  const notifs = (await db.prepare(`SELECT * FROM z3_notifs WHERE (user_id = ? OR (user_id IS NULL AND role = ?)) AND id NOT IN (SELECT notif_id FROM z3_hide WHERE user_id = ?) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role, me.id).all()).results
+  const notifs = (await db.prepare(`SELECT * FROM (SELECT * FROM z3_notifs WHERE user_id = ?1 AND id NOT IN (SELECT notif_id FROM z3_hide WHERE user_id = ?1) ORDER BY created DESC LIMIT 60) UNION ALL SELECT * FROM (SELECT * FROM z3_notifs WHERE role = ?2 AND user_id IS NULL AND id NOT IN (SELECT notif_id FROM z3_hide WHERE user_id = ?1) ORDER BY created DESC LIMIT 60) ORDER BY created DESC LIMIT 60`).bind(me.id, me.role).all()).results
     .map(n => ({ id: n.id, kind: n.kind, data: JSON.parse(n.data || '{}'), siteId: n.site_id, workerId: n.worker_id, created: n.created, time: klTime(n.created), read: !!(read && n.created <= read.ts) }));
   return {
     ver: BUILD, today, date,
@@ -403,7 +418,8 @@ async function act(db, me, b) {
   const staff = me.role === 'boss' || me.role === 'manager';
   const boss = me.role === 'boss';
   const today = klDate();
-  const date = DATE_RE.test(b.date || '') ? b.date : today;
+  if (b.date != null && !isDay(b.date)) return bad('value'); // never guess the day
+  const date = b.date || today, tell = date >= today; // nobody is told about a correction of a past day
   const user = async id => id ? db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
   const site = async id => id ? db.prepare(`SELECT * FROM z3_sites WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
   const siteInfo = s => ({ code: s.code, name: s.name, time: s.time, date });
@@ -421,15 +437,19 @@ async function act(db, me, b) {
       if (!staff) return bad('forbidden', 403);
       const w = await user(b.user), s = await site(b.to || b.site);
       if (!w || !s || w.role !== 'worker') return bad('notfound', 404);
+      const was = await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id).first();
+      if (was && was.site_id === s.id && !was.absent) return json({ ok: true, same: true }); // already there: the confirmation stays
+      // somebody else moved this person in the meantime
+      if (b.type === 'move' ? b.from && (!was || was.site_id !== String(b.from)) : was && was.site_id !== s.id && !was.absent) return bad('stale', 409);
       await db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) VALUES (?, ?, ?, 0, 0) ON CONFLICT (date, user_id) DO UPDATE SET site_id = excluded.site_id, confirmed = 0, absent = 0`).bind(date, w.id, s.id).run();
       const filled = await fillGap(s.id);
-      await notify(db, { user: w.id, kind: 'assigned', data: siteInfo(s), site: s.id });
+      if (tell) await notify(db, { user: w.id, kind: 'assigned', data: siteInfo(s), site: s.id });
       return json({ ok: true, filled });
     }
     case 'fill': { // the smart plan, after the boss or manager looked it over: only people who are still free are placed
       if (!staff) return bad('forbidden', 403);
       if (date < today) return bad('value');
-      const want = (Array.isArray(b.pairs) ? b.pairs.slice(0, 300) : []).map(x => ({ u: String(x.user || ''), s: String(x.site || '') }));
+      const want = (Array.isArray(b.pairs) ? b.pairs.slice(0, 300) : []).filter(Boolean).map(x => ({ u: String(x.user || ''), s: String(x.site || '') }));
       const sites = new Map((await db.prepare(`SELECT * FROM z3_sites WHERE active = 1`).all()).results.map(x => [x.id, x]));
       const free = new Set((await db.prepare(`SELECT id FROM z3_users WHERE active = 1 AND role = 'worker' AND id NOT IN (SELECT user_id FROM z3_assign WHERE date = ?) AND id NOT IN (SELECT user_id FROM z3_avail WHERE date = ? AND yes = 0)`).bind(date, date).all()).results.map(r => r.id));
       const rows = []; for (const x of want) if (sites.has(x.s) && free.delete(x.u)) rows.push(x);
@@ -446,10 +466,20 @@ async function act(db, me, b) {
       const w = await user(b.user), s = await site(b.site);
       if (!w || !s) return bad('notfound', 404);
       const reason = REASONS.includes(b.reason) ? b.reason : 'reassign';
-      await db.prepare(`DELETE FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id).run();
-      await db.prepare(`INSERT INTO z3_gaps (id, date, site_id, prev_name, reason, time, created) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(uid('g'), date, s.id, w.name, reason, klTime(), Date.now()).run();
-      await db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET yes = excluded.yes`).bind(date, w.id, reason === 'reassign' ? 1 : 0).run();
-      await notify(db, { role: 'boss', kind: 'gap', data: { code: s.code, prev: w.name, reason, date }, site: s.id });
+      const was = await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id).first();
+      if (!was || was.site_id !== s.id) return bad('stale', 409); // taken off or moved already, e.g. by a second tap
+      const left = (await db.prepare(`SELECT COUNT(*) AS n FROM z3_assign WHERE date = ? AND site_id = ? AND absent = 0 AND user_id != ?`).bind(date, s.id, w.id).first()).n, short = left < s.req; // one too many was taken off: nobody is missing
+      await db.batch([
+        db.prepare(`DELETE FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id),
+        ...(short ? [db.prepare(`INSERT INTO z3_gaps (id, date, site_id, prev_name, reason, time, created) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(uid('g'), date, s.id, w.name, reason, klTime(), Date.now())] : []),
+        reason === 'reassign' // back to the pool; what the person said about this day stays
+          ? db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, 1) ON CONFLICT (date, user_id) DO NOTHING`).bind(date, w.id)
+          : db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, 0) ON CONFLICT (date, user_id) DO UPDATE SET yes = 0`).bind(date, w.id),
+      ]);
+      if (tell) {
+        if (short) await notify(db, { role: 'boss', kind: 'gap', data: { code: s.code, prev: w.name, reason, date }, site: s.id });
+        if (!was.absent) await notify(db, { user: w.id, kind: 'off', data: { code: s.code, date }, site: s.id }); // or he would still go there
+      }
       return json({ ok: true });
     }
     case 'addSite': {
@@ -485,7 +515,9 @@ async function act(db, me, b) {
     case 'removeSite': {
       if (!boss) return bad('forbidden', 403);
       const s = await site(b.site); if (!s) return bad('notfound', 404);
+      const ws = (await db.prepare(`SELECT user_id, MIN(date) AS date FROM z3_assign WHERE site_id = ? AND date >= ? AND absent = 0 GROUP BY user_id`).bind(s.id, today).all()).results;
       await db.batch([db.prepare(`UPDATE z3_sites SET active = 0 WHERE id = ?`).bind(s.id), db.prepare(`DELETE FROM z3_assign WHERE site_id = ? AND date >= ?`).bind(s.id, today), db.prepare(`DELETE FROM z3_gaps WHERE site_id = ? AND date >= ?`).bind(s.id, today)]);
+      await notifyMany(db, ws.map(r => ({ user: r.user_id, kind: 'off', data: { code: s.code, date: r.date }, site: s.id })));
       return json({ ok: true });
     }
     case 'roster': { // a pasted WhatsApp roster: many people to many sites at once
@@ -493,34 +525,41 @@ async function act(db, me, b) {
       const groups = Array.isArray(b.groups) ? b.groups.slice(0, 40) : [];
       const all = (await db.prepare(`SELECT id FROM z3_users WHERE active = 1 AND role = 'worker'`).all()).results.map(r => r.id);
       const sites = new Map((await db.prepare(`SELECT * FROM z3_sites WHERE active = 1`).all()).results.map(x => [x.id, x]));
-      const known = new Set(all), touched = new Set(), rows = [], notes = [], seen = new Set();
+      const now = new Map((await db.prepare(`SELECT user_id, site_id, absent FROM z3_assign WHERE date = ?`).bind(date).all()).results.map(r => [r.user_id, r]));
+      const codes = groups.filter(g => g && !sites.has(String(g.site || ''))).map(g => str(g.code, 40).toLowerCase()).filter(Boolean), locs = new Map();
+      if (codes.length) for (const r of (await db.prepare(`SELECT code, lat, lng, place, link FROM z3_sites WHERE LOWER(code) IN (SELECT value FROM json_each(?)) AND (lat IS NOT NULL OR link IS NOT NULL OR place IS NOT NULL) ORDER BY active, created`).bind(JSON.stringify(codes)).all()).results) locs.set(r.code.toLowerCase(), r);
+      // everything is prepared first and then written in one go: all of it or nothing, with few queries even for a long roster
+      const known = new Set(all), touched = new Set(), rows = [], notes = [], seen = new Set(), fresh = [], edits = [], made = new Map(); let count = 0;
       for (const g of groups) {
-        let s = sites.get(String(g.site || ''));
+        if (!g) continue;
+        const code = str(g.code, 40), k = code.toLowerCase(); let s = sites.get(String(g.site || '')) || made.get(k);
         const users = (Array.isArray(g.users) ? g.users : []).map(String).filter(u => known.has(u) && !seen.has(u));
-        users.forEach(u => seen.add(u));
         if (!s) {
-          const code = str(g.code, 40); if (!code) continue;
-          s = { id: uid('s'), code, name: str(g.name, 80) || code, time: str(g.time, 40), note: str(g.note, 300) };
-          await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`).bind(s.id, s.code, s.name, s.time, Math.max(1, users.length + (parseInt(g.missing, 10) || 0)), s.note, Date.now() + rows.length).run();
-          if (me.role === 'manager') await setLead(s, me.id);
-          const l = await oldLoc(db, s.code); if (l) await db.prepare(`UPDATE z3_sites SET lat = ?, lng = ?, place = ?, link = ? WHERE id = ?`).bind(l.lat, l.lng, l.place, l.link, s.id).run();
+          if (!code) continue;
+          const l = locs.get(k) || {};
+          s = { id: uid('s'), code, name: str(g.name, 80) || code, time: str(g.time, 40), note: str(g.note, 300), req: Math.max(1, Math.min(200, users.length + (parseInt(g.missing, 10) || 0))), created: Date.now() + fresh.length, lat: l.lat ?? null, lng: l.lng ?? null, place: l.place || null, link: l.link || null, lead: me.role === 'manager' ? me.id : null };
+          fresh.push(s); made.set(k, s);
         } else if ((str(g.time, 40) && str(g.time, 40) !== s.time) || (str(g.note, 300) && str(g.note, 300) !== s.note)) {
           s = { ...s, time: str(g.time, 40) || s.time, note: str(g.note, 300) || s.note };
-          await db.prepare(`UPDATE z3_sites SET time = ?, note = ? WHERE id = ?`).bind(s.time, s.note, s.id).run();
+          if (sites.has(s.id)) { edits.push({ id: s.id, time: s.time, note: s.note }); sites.set(s.id, s) } else { Object.assign(fresh.find(x => x.id === s.id), s); made.set(k, s) }
         }
-        touched.add(s.id);
-        for (const u of users) { rows.push({ u, s: s.id }); notes.push({ user: u, kind: 'assigned', data: siteInfo(s), site: s.id }) }
+        users.forEach(u => seen.add(u)); touched.add(s.id); count += users.length;
+        for (const u of users) { const w = now.get(u); if (w && w.site_id === s.id && !w.absent) continue; rows.push({ u, s: s.id }); notes.push({ user: u, kind: 'assigned', data: siteInfo(s), site: s.id }) } // already there: the confirmation stays
       }
-      if (rows.length) await db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) SELECT ?, json_extract(value,'$.u'), json_extract(value,'$.s'), 0, 0 FROM json_each(?) WHERE true ON CONFLICT (date, user_id) DO UPDATE SET site_id = excluded.site_id, confirmed = 0, absent = 0`).bind(date, JSON.stringify(rows)).run();
-      if (touched.size) await db.prepare(`DELETE FROM z3_gaps WHERE date = ? AND site_id IN (SELECT value FROM json_each(?))`).bind(date, JSON.stringify([...touched])).run();
-      await notifyMany(db, notes);
-      return json({ ok: true, count: rows.length });
+      const J = f => `json_extract(value,'$.${f}')`, todo = [];
+      if (fresh.length) todo.push(db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created, lat, lng, place, link, lead) SELECT ${J('id')}, ${J('code')}, ${J('name')}, ${J('time')}, ${J('req')}, ${J('note')}, 1, ${J('created')}, ${J('lat')}, ${J('lng')}, ${J('place')}, ${J('link')}, ${J('lead')} FROM json_each(?)`).bind(JSON.stringify(fresh)));
+      if (edits.length) todo.push(db.prepare(`UPDATE z3_sites SET time = (SELECT ${J('time')} FROM json_each(?1) WHERE ${J('id')} = z3_sites.id), note = (SELECT ${J('note')} FROM json_each(?1) WHERE ${J('id')} = z3_sites.id) WHERE id IN (SELECT ${J('id')} FROM json_each(?1))`).bind(JSON.stringify([...new Map(edits.map(x => [x.id, x])).values()])));
+      if (rows.length) todo.push(db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) SELECT ?, ${J('u')}, ${J('s')}, 0, 0 FROM json_each(?) WHERE true ON CONFLICT (date, user_id) DO UPDATE SET site_id = excluded.site_id, confirmed = 0, absent = 0`).bind(date, JSON.stringify(rows)));
+      if (touched.size) todo.push(db.prepare(`DELETE FROM z3_gaps WHERE date = ? AND site_id IN (SELECT value FROM json_each(?))`).bind(date, JSON.stringify([...touched])));
+      if (todo.length) await db.batch(todo);
+      if (tell) await notifyMany(db, notes);
+      return json({ ok: true, count });
     }
     case 'adjust': { // boss or HR corrects one day: man-days (0, 0.5, 1 ...) and overtime hours
       if (!seesPay(me)) return bad('forbidden', 403);
       if (!boss && String(b.user) === me.id) return bad('ownpay', 403);
       const w = await db.prepare(`SELECT id FROM z3_users WHERE id = ?`).bind(String(b.user)).first();
-      if (!w || !DATE_RE.test(b.day || '') || b.day > today) return bad('notfound', 404);
+      if (!w || !isDay(b.day) || b.day > today) return bad('notfound', 404);
       if (b.clear) { await db.prepare(`DELETE FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(b.day, w.id).run(); return json({ ok: true }) }
       const d = Number(b.d), ot = Number(b.ot || 0);
       if (![0, 0.5, 1, 1.5, 2].includes(d) || !(ot >= 0 && ot <= 24)) return bad('value');
@@ -535,7 +574,7 @@ async function act(db, me, b) {
       if (scope === 'team' && !(await db.prepare(`SELECT 1 FROM z3_teams WHERE id = ?`).bind(target).first())) return bad('notfound', 404);
       const max = { rate: 100000, ot: 10000, hours: 24, half: 24 }, steps = [];
       for (const x of [b, b.then].filter(Boolean)) {
-        if (!DATE_RE.test(x.start || '') || isNaN(Date.parse(x.start))) return bad('value');
+        if (!isDay(x.start)) return bad('value');
         const v = {};
         for (const f of FIELDS) {
           if (x[f] == null || x[f] === '') { v[f] = null; continue }
@@ -572,7 +611,7 @@ async function act(db, me, b) {
       if (!boss && String(b.user) === me.id) return bad('ownpay', 403);
       const m = String(b.month || ''); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return bad('value');
       if (b.undo) {
-        if (b.back != null && Number(b.back) >= 0) await db.prepare(`UPDATE z3_paid SET amount = ? WHERE user_id = ? AND month = ?`).bind(Number(b.back), String(b.user), m).run();
+        if (b.back != null && Number(b.back) >= 0 && Number(b.back) < 1e7) await db.prepare(`UPDATE z3_paid SET amount = ? WHERE user_id = ? AND month = ?`).bind(Number(b.back), String(b.user), m).run();
         else await db.prepare(`DELETE FROM z3_paid WHERE user_id = ? AND month = ?`).bind(String(b.user), m).run();
         return json({ ok: true });
       }
@@ -606,6 +645,7 @@ async function act(db, me, b) {
       const role = ROLES.includes(b.role) ? b.role : w.role;
       if (w.id === me.id && role !== 'boss') return bad('self');
       const team = b.team === '' ? null : (b.team != null ? String(b.team) : w.team_id);
+      if (team && team !== w.team_id && !(await db.prepare(`SELECT 1 FROM z3_teams WHERE id = ?`).bind(team).first())) return bad('value');
       if ((team || null) !== (w.team_id || null)) await db.batch([
         db.prepare(`INSERT INTO z3_member (user_id, start, team_id) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_member WHERE user_id = ?)`).bind(w.id, EPOCH, w.team_id, w.id),
         db.prepare(`INSERT INTO z3_member (user_id, start, team_id) VALUES (?, ?, ?) ON CONFLICT (user_id, start) DO UPDATE SET team_id = excluded.team_id`).bind(w.id, today, team),
@@ -613,12 +653,13 @@ async function act(db, me, b) {
       await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
         .bind(role, team, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
       if (w.role === 'worker' && role !== 'worker') await db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date > ?`).bind(w.id, today).run(); // no longer sent to sites
+      if (role !== 'boss' && role !== 'manager' && role !== w.role) await db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id).run();
       return json({ ok: true });
     }
     case 'deactivate': {
       if (!boss) return bad('forbidden', 403);
       const w = await user(b.id); if (!w || w.id === me.id) return bad('notfound', 404);
-      await db.batch([db.prepare(`UPDATE z3_users SET active = 0 WHERE id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date >= ?`).bind(w.id, today)]);
+      await db.batch([db.prepare(`UPDATE z3_users SET active = 0 WHERE id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date >= ?`).bind(w.id, today), db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id)]);
       return json({ ok: true });
     }
     case 'resetPin': {
@@ -626,19 +667,21 @@ async function act(db, me, b) {
       const w = await user(b.id); if (!w) return bad('notfound', 404);
       if (!PIN_RE.test(b.pin || '')) return bad('pin');
       const f = await pinFields(b.pin);
-      await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(w.id, me.tok)]);
+      await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(w.id, me.tok), db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind('acc:' + w.acc.toLowerCase())]); // a new PIN also ends the 10-minute lock
       return json({ ok: true });
     }
     case 'changePin': {
       if (!PIN_RE.test(b.pin || '')) return bad('pin');
+      if (!(await mayTry(db, 'pin:' + me.id))) return bad('locked', 429); // nobody may guess the old PIN on a phone left open
       if (!same(await pbkdf2(String(b.old || ''), me.pin_salt), me.pin_hash)) return bad('oldpin', 403);
+      await forgive(db, 'pin:' + me.id);
       const f = await pinFields(b.pin);
       await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, me.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(me.id, me.tok)]);
       return json({ ok: true });
     }
     case 'avatar': {
       const w = await user(b.id); if (!w) return bad('notfound', 404);
-      if (!(staff || w.id === me.id)) return bad('forbidden', 403);
+      if (!(boss || w.id === me.id || (me.role === 'manager' && w.role === 'worker'))) return bad('forbidden', 403);
       const data = String(b.data || '');
       if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 200000) return bad('image');
       await db.prepare(`UPDATE z3_users SET avatar = ?, avatar_v = avatar_v + 1 WHERE id = ?`).bind(data, w.id).run();
@@ -646,15 +689,16 @@ async function act(db, me, b) {
     }
     case 'avail': {
       if (me.role !== 'worker') return bad('forbidden', 403);
-      const d = DATE_RE.test(b.date || '') && b.date >= today ? b.date : addDays(today, 1);
+      const d = b.date && b.date >= today ? b.date : addDays(today, 1);
       await db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET yes = excluded.yes`).bind(d, me.id, b.yes ? 1 : 0).run();
       return json({ ok: true });
     }
     case 'confirm': case 'absent': {
       if (me.role !== 'worker') return bad('forbidden', 403);
-      const a = await db.prepare(`SELECT * FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
-      if (!a) return bad('notassigned', 404);
+      const a = date < today ? null : await db.prepare(`SELECT * FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
+      if (!a) return bad('stale', 409);
       const abs = b.type === 'absent';
+      if (abs && a.absent) return json({ ok: true }); // told once is enough
       await db.prepare(`UPDATE z3_assign SET confirmed = ?, absent = ? WHERE date = ? AND user_id = ?`).bind(abs ? 0 : 1, abs ? 1 : 0, date, me.id).run();
       if (abs) {
         const s = await site(a.site_id);
@@ -736,9 +780,10 @@ async function pkLogin(db, url, b) {
 }
 
 /* ---------- routes ---------- */
-async function api(req, env, url) {
-  const db = env.DB, p = url.pathname, post = req.method === 'POST';
-  if (post && req.headers.get('origin') && new URL(req.headers.get('origin')).host !== url.host) return bad('origin', 403);
+async function api(req, env, url, later) {
+  const db = env.DB, p = url.pathname, post = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '';
+  if (!post && req.method !== 'GET') return bad('method', 405);
+  if (post && req.headers.get('origin') && req.headers.get('origin') !== url.origin) return bad('origin', 403);
 
   if (p === '/api/setup' && !post) return json({ needed: !(await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) });
   if (p === '/api/setup' && post) {
@@ -763,22 +808,24 @@ async function api(req, env, url) {
   }
   if (p === '/api/login' && post) {
     const b = await body(req), acc = str(b.acc, 24), key = 'acc:' + acc.toLowerCase();
-    if (await locked(db, key)) return bad('locked', 429);
-    const u = await db.prepare(`SELECT * FROM z3_users WHERE acc = ?`).bind(acc).first();
-    if (!u || !u.active || !same(await pbkdf2(String(b.pin || ''), u.pin_salt), u.pin_hash)) { await fail(db, key); return bad('wrong', 401) }
-    await db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind(key).run();
+    if (await locked(db, 'ip:' + ip, 60) || !(await mayTry(db, key))) return bad('locked', 429);
+    const u = await db.prepare(`SELECT id, active, pin_hash, pin_salt FROM z3_users WHERE acc = ?`).bind(acc).first();
+    if (!u || !u.active || !same(await pbkdf2(String(b.pin || ''), u.pin_salt), u.pin_hash)) { await fail(db, 'ip:' + ip); return bad('wrong', 401) }
+    await forgive(db, key); later(tidy(db));
     const tok = await startSession(db, u.id);
     return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
   }
   if (p === '/api/invite' && !post) {
-    const code = str(url.searchParams.get('code'), 16);
+    const code = str(url.searchParams.get('code'), 16), key = 'inv:' + ip;
+    if (await locked(db, key, 40)) return bad('locked', 429); // nobody may try out codes until one fits
     const t = code ? await db.prepare(`SELECT name FROM z3_teams WHERE code = ?`).bind(code).first() : null;
+    if (code && !t) await fail(db, key);
     return t ? json({ team: t.name }) : bad('invite', 404);
   }
   if (p === '/api/signup' && post) {
     const b = await body(req);
-    const ipKey = 'signup:' + (req.headers.get('cf-connecting-ip') || '');
-    if (await locked(db, ipKey)) return bad('locked', 429);
+    const ipKey = 'signup:' + ip;
+    if (await locked(db, ipKey, 20)) return bad('locked', 429);
     const t = await db.prepare(`SELECT * FROM z3_teams WHERE code = ?`).bind(str(b.invite, 16)).first();
     if (!t) { await fail(db, ipKey); return bad('invite') }
     const acc = str(b.acc, 24), name = str(b.name, 60), avatar = String(b.avatar || '');
@@ -813,7 +860,8 @@ async function api(req, env, url) {
       await importKey(Number(b.alg), ub64u(b.pk));
     } catch { return bad('passkey') }
     if (await db.prepare(`SELECT 1 FROM z3_creds WHERE id = ?`).bind(String(b.id)).first()) return bad('passkey', 409);
-    await db.prepare(`INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)`).bind(String(b.id).slice(0, 1400), me.id, String(b.pk), Number(b.alg), str(b.label, 40), Date.now()).run();
+    if (!b.id || String(b.id).length > 1400 || String(b.pk).length > 2000) return bad('passkey');
+    await db.prepare(`INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)`).bind(String(b.id), me.id, String(b.pk), Number(b.alg), str(b.label, 40), Date.now()).run();
     return json({ ok: true });
   }
   if (p === '/api/pk/list' && !post) return json({ list: (await db.prepare(`SELECT id, label, created FROM z3_creds WHERE user_id = ? ORDER BY created`).bind(me.id).all()).results });
@@ -831,7 +879,7 @@ async function api(req, env, url) {
   if (p === '/api/habits' && !post) {
     if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
     const d = url.searchParams.get('date');
-    return json(await habits(db, DATE_RE.test(d || '') ? d : addDays(klDate(), 1)));
+    return json(await habits(db, isDay(d) ? d : addDays(klDate(), 1)));
   }
   if (p === '/api/place' && post) {
     if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
@@ -841,7 +889,10 @@ async function api(req, env, url) {
   if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
   if (p === '/api/state' && !post) {
     const d = url.searchParams.get('date');
-    return json(await state(db, me, DATE_RE.test(d || '') ? d : addDays(klDate(), 1)));
+    const out = await state(db, me, isDay(d) ? d : addDays(klDate(), 1)), now = Date.now();
+    if (me.expires - now > (SESSION_DAYS - 7) * 86400e3) return json(out);
+    await db.prepare(`UPDATE z3_sessions SET expires = ? WHERE token = ?`).bind(now + SESSION_DAYS * 86400e3, me.tok).run(); // whoever uses the app stays signed in
+    return json(out, 200, { 'set-cookie': sessionCookie(me.cookie, SESSION_DAYS) });
   }
   const av = p.match(/^\/api\/avatar\/([A-Za-z0-9_]+)$/);
   if (av && !post) {
@@ -857,25 +908,30 @@ async function api(req, env, url) {
 
 const inviteOf = url => { const c = (url.searchParams.get('invite') || '').toUpperCase(); return /^[A-Z0-9]{3,16}$/.test(c) ? c : '' };
 
-export default {
-  async fetch(req, env) {
-    if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
-    const url = new URL(req.url);
-    try {
-      if (url.pathname.startsWith('/api/')) {
-        ready = ready || init(env.DB).catch(e => { ready = null; throw e });
-        await ready;
-        return await api(req, env, url);
-      }
-      if (ICONS[url.pathname]) return new Response(Uint8Array.from(atob(ICONS[url.pathname]), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
-      if (url.pathname === '/manifest.webmanifest') return new Response(manifest(inviteOf(url)), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
-      if (url.pathname === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
-      if (url.pathname === '/logo.png') return new Response(Uint8Array.from(atob(LOGO_B64), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
-      const inv = inviteOf(url);
-      return new Response(inv ? HTML.replace('/manifest.webmanifest', '/manifest.webmanifest?invite=' + inv) : HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' } });
-    } catch (e) {
-      console.error(e);
-      return bad('server', 500);
+// Only our own files may be loaded or contacted; nobody may put the app into a frame.
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const SAFE = { 'x-content-type-options': 'nosniff', 'strict-transport-security': 'max-age=31536000', 'referrer-policy': 'same-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=(self)' };
+const safe = r => { for (const k in SAFE) r.headers.set(k, SAFE[k]); return r };
+const file = (b64, type, age) => new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'public, max-age=' + age } });
+
+async function serve(req, env, ctx) {
+  if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
+  const url = new URL(req.url), p = url.pathname;
+  try {
+    if (p.startsWith('/api/')) {
+      ready = ready || init(env.DB).catch(e => { ready = null; throw e });
+      await ready;
+      return await api(req, env, url, job => { const j = job.catch(e => console.error(e)); if (ctx && ctx.waitUntil) ctx.waitUntil(j) });
     }
-  },
-};
+    if (ICONS[p]) return file(ICONS[p], 'image/png', 604800);
+    if (p === '/logo.png') return file(LOGO_B64, 'image/png', 86400);
+    if (p === '/manifest.webmanifest') return new Response(manifest(inviteOf(url)), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+    if (p === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
+    const inv = inviteOf(url);
+    return new Response(inv ? HTML.replace('/manifest.webmanifest', '/manifest.webmanifest?invite=' + inv) : HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'content-security-policy': CSP } });
+  } catch (e) {
+    console.error(e);
+    return bad('server', 500);
+  }
+}
+export default { fetch: async (req, env, ctx) => safe(await serve(req, env, ctx)) };
