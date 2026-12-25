@@ -645,6 +645,25 @@
     @keyframes stRise { to { transform: translateY(-1000px); } }
     body.st-rest #sky canvas, body.modal-open #sky canvas, body.menu-open #sky canvas { animation-play-state: paused; }
 
+    /* ==================== 修改密码 ====================
+       From Uiverse.io by bociKond - https://uiverse.io/bociKond/dull-mole-77
+       MIT License, Copyright (c) https://dribbble.com/shots/21363706-Haze-Website-Log-in-Page, bociKond (Kaloyan Todorov)
+       Changed for Zenyf: class names start with pn-, a day version, slightly stronger text contrast, and the green of the
+       mouse-over also shows once everything is filled in (.is-ready), because phones have no mouse. */
+    .pn { --bg-light: #f4f4f4; --bg-dark: #646464; --edge: #707070; --clr: #58bc82; --clr-alpha: #9c9c9c60; --dim: #a3adbd; display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; max-width: 300px; margin: 0 auto; }
+    html.day .pn { --clr: #1c7a48; --clr-alpha: #9c9c9c2e; --edge: #8b93a0; --dim: #4b5d7a; }
+    .pn-span { width: 100%; display: flex; flex-direction: column; gap: .5rem; }
+    .pn-label { align-self: flex-start; color: var(--clr); font-weight: 600; font-size: 15px; }
+    .pn .pn-span input { border-radius: .5rem; padding: 1rem .75rem; width: 100%; border: none; background-color: var(--clr-alpha) !important; outline: 2px solid var(--edge); color: #f8fafc; font: 700 20px/24px 'JetBrains Mono', monospace; letter-spacing: .35em; }
+    html.day .pn .pn-span input { color: #0b1630; }
+    .pn .pn-span input:focus { outline: 2px solid var(--clr); }
+    .pn .pn-span input.is-bad { outline-color: #fb7185; } html.day .pn .pn-span input.is-bad { outline-color: #be123c; }
+    .pn-msg { width: 100%; min-height: 20px; margin: -.25rem 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #fda4af; } html.day .pn-msg { color: #be123c; }
+    .pn-submit { padding: 1rem 1.25rem; width: 100%; display: flex; align-items: center; gap: .5rem; border-radius: 3rem; background-color: var(--bg-dark); color: var(--bg-light); border: none; cursor: pointer; transition: background-color 300ms, color 300ms; font-weight: 700; font-size: 1rem; }
+    .pn-submit.is-ready, .pn-submit:active { background-color: #58bc82; color: #0c2417; } .pn-submit[disabled] { opacity: .6; }
+    @media (hover: hover) and (pointer: fine) { .pn-submit:hover { background-color: #58bc82; color: #0c2417; } }
+    .pn-line { color: var(--dim); font-size: 14px; line-height: 21px; text-align: center; } .pn-line button { color: var(--clr); font-weight: 600; padding: 6px; }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -2202,10 +2221,7 @@
           <div class="tile px-4 h-[68px] flex items-center justify-between gap-2"><span class="text-base font-bold text-white">${L.dnMode}</span>${modeHTML(14)}</div>
           ${canInstall() ? `<button type="button" onclick="openInstall()" class="tactile tile w-full p-3.5 flex items-center gap-3 text-start"><img src="/apple-touch-icon.png" alt="" class="w-10 h-10 rounded-xl" /><span class="min-w-0 flex-1"><span class="block text-sm font-bold text-gold-200">${L.insT}</span><span class="block text-[13px] leading-5 text-slate-300">${L.insSub}</span></span></button>` : ''}
           ${pkOK ? `<div class="tile p-3.5 space-y-2.5"><div class="text-sm font-bold text-white">${L.pkTitle}</div><div id="pk-list" class="space-y-2"></div><button type="button" onclick="pkAdd()" class="tactile w-full h-11 rounded-2xl bg-gold-500/15 border border-gold-400/40 text-sm font-bold text-gold-200">${L.pkAdd}</button></div>` : ''}
-          <form onsubmit="changeMyPin(event)" class="tile p-3.5 space-y-2.5"><div class="text-sm font-bold text-white">${L.changePin}</div>
-            <input id="cp-old" type="password" inputmode="numeric" maxlength="6" required autocomplete="current-password" placeholder="${L.oldPin}" class="${inputCls('font-mono')}" />
-            <input id="cp-new" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password" placeholder="${L.newPin}" class="${inputCls('font-mono')}" />
-            <button type="submit" class="tactile btn-gold w-full h-11 rounded-2xl text-sm font-bold">${L.btnSave}</button></form></div>`;
+          <button type="button" onclick="openChangePin()" class="tactile tile w-full px-4 h-[60px] flex items-center justify-between gap-2 text-start"><span class="text-base font-bold text-white">${L.changePin}</span>${ICO.go}</button></div>`;
       return `${me ? passHTML(me, roleOf(role)) : ''}<div class="h-3 shrink-0"></div>
         ${row("menuTo('lang')", 'tb-two', `<span class="tb-ic">${LANGS.find(x => x[0] === state.lang)[2]}</span>`, L.langSetting)}
         ${row("closeMenu(); switchTab('alerts')", 'tb-one', ICO.bell, L.tabAlerts, n ? `<span class="ltr-n min-w-[24px] h-6 px-2 rounded-full bg-rose-500 text-white text-[13px] font-extrabold flex items-center justify-center">${n}</span>` : ICO.go)}
@@ -3826,11 +3842,34 @@
     }
     async function pkDel(id) { try { await api('/api/pk/delete', { id }); showToast(t().pkGone, 'gold') } catch (e) { showToast(errText(e), 'orange') } pkList() }
 
+    function openChangePin() { // stays open until the new PIN is really saved (or × is pressed)
+      const L = t(), f = (id, label, auto) => `<span class="pn-span"><label for="${id}" class="pn-label">${label}</label><input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${auto}" /></span>`;
+      openModal(`<div class="w-full max-w-sm glass-card rounded-[28px] p-5 animate-pop"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-extrabold text-white">${L.changePin}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <form class="pn" novalidate onsubmit="changeMyPin(event)" oninput="pinTyped(event)">
+          ${f('cp-old', L.oldPin, 'current-password')}${f('cp-new', L.newPin, 'new-password')}${f('cp-new2', L.pinConfirmLabel, 'new-password')}
+          <div id="cp-msg" class="pn-msg" role="alert"></div>
+          <button id="cp-go" class="pn-submit" type="submit">${L.btnSave}</button>
+          <span class="pn-line"><button type="button" onclick="this.parentNode.textContent = t().auForgotM">${L.auForgot}</button></span>
+        </form></div>`, { keep: true });
+      document.getElementById('cp-old').focus();
+    }
+    const PIN6 = /^\d{6}$/;
+    function pinTyped(e) {
+      const x = e.target, clean = x.value.replace(/\D/g, ''); if (clean !== x.value) x.value = clean;
+      x.classList.remove('is-bad'); document.getElementById('cp-msg').textContent = '';
+      document.getElementById('cp-go').classList.toggle('is-ready', ['cp-old', 'cp-new', 'cp-new2'].every(k => PIN6.test(val(k))) && val('cp-new') === val('cp-new2'));
+      if (clean.length === 6 && x.id !== 'cp-new2') document.getElementById(x.id === 'cp-old' ? 'cp-new' : 'cp-new2').focus(); // six digits: on to the next line
+    }
     async function changeMyPin(e) {
       e.preventDefault();
-      const pin = val('cp-new');
-      if (!/^\d{6}$/.test(pin)) { showToast(t().errPin, 'orange'); return }
-      if (await act('changePin', { old: val('cp-old'), pin }, t().pinChanged)) ['cp-old', 'cp-new'].forEach(k => { const el = document.getElementById(k); if (el) el.value = '' });
+      const L = t(), go = document.getElementById('cp-go'); if (go.disabled) return;
+      const no = (id, text) => { const x = document.getElementById(id); document.getElementById('cp-msg').textContent = text; if (x) { x.classList.add('is-bad'); x.focus(); x.select() } buzz(30) };
+      if (!PIN6.test(val('cp-old'))) return no('cp-old', L.errPin);
+      if (!PIN6.test(val('cp-new'))) return no('cp-new', L.errPin);
+      if (val('cp-new') !== val('cp-new2')) return no('cp-new2', L.toastPinMismatch);
+      go.disabled = true;
+      try { await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); closeModal(); showToast(L.pinChanged, 'green') }
+      catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else document.getElementById('cp-msg').textContent = errText(err) }
     }
     /**
      * ============================================================================
