@@ -1588,11 +1588,11 @@
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
     for (const [k, v] of Object.entries({
-      zh: { otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的 PIN', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
-      en: { otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
-      ms: { otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
-      bn: { otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
-      ur: { otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
+      zh: { errWeak: '这个密码太容易猜到，请换一个（不要用 123456、111111 或电话号码）', weakAsk: '你的密码太容易猜到，请换一个新的', otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的密码', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
+      en: { errWeak: 'This PIN is too easy to guess. Please choose another one (not 123456, 111111 or your phone number).', weakAsk: 'Your PIN is too easy to guess. Please choose a new one.', otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
+      ms: { errWeak: 'PIN ini terlalu mudah diteka. Sila pilih yang lain (bukan 123456, 111111 atau nombor telefon).', weakAsk: 'PIN anda terlalu mudah diteka. Sila pilih yang baharu.', otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
+      bn: { errWeak: 'এই পিন সহজেই অনুমান করা যায়। অন্য একটি দিন (123456, 111111 বা ফোন নম্বর নয়)।', weakAsk: 'আপনার পিন সহজেই অনুমান করা যায়। নতুন একটি দিন।', otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
+      ur: { errWeak: 'یہ پن آسانی سے بوجھا جا سکتا ہے۔ کوئی اور چنیں (123456، 111111 یا فون نمبر نہیں)۔', weakAsk: 'آپ کا پن آسانی سے بوجھا جا سکتا ہے۔ نیا پن چنیں۔', otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
     })) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({ zh: '已删除', en: 'Removed', ms: 'Dibuang', bn: 'সরানো হয়েছে', ur: 'ہٹا دیا گیا' })) I18N[k].ntGone = v;
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
@@ -1804,7 +1804,7 @@
 
     function errText(e) {
       const L = t();
-      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
+      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
     }
 
     let epoch = 0, stale = false; // epoch: goes up at every sign-out; stale: new data came in while a finger was dragging
@@ -2138,7 +2138,12 @@
       full.forEach((el, k) => setTimeout(() => { if (!x.value) el.classList.remove('is-in') }, 180 + k * 20));
       x._bad = setTimeout(() => { box.classList.remove('is-bad'); pinDraw(x) }, 620);
     }
+    function pinSay(text) { const m = document.getElementById('cp-msg'); if (m) m.textContent = text; else showToast(text, 'orange') }
+    function pinEmpty(id) { const x = document.getElementById(id); if (x) { x.value = ''; pinDraw(x) } }
     function pinOk(id) { const box = pinBox(id); if (box) { box.classList.remove('is-bad'); box.classList.add('is-ok') } }
+    // same rule as in server.js
+    const EASY = ' 112233 332211 123321 321123 159753 147258 258369 741852 789456 456123 789123 121314 131211 102030 010203 998877 ';
+    const weakPin = (pin, phone) => new Set(pin).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
     const PIN_NEXT = { 'su-pin': 'su-pin2', 'st-pin': 'st-pin2', 'cp-old': 'cp-new', 'cp-new': 'cp-new2' };
     document.addEventListener('input', (e) => {
       const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return;
@@ -2146,9 +2151,10 @@
       if (clean !== x.value) x.value = clean;
       const box = x.closest('.cs'), byHand = /^insert(Text|CompositionText|FromPaste)$/.test(e.inputType || ''); clearTimeout(x._bad); box.classList.remove('is-bad'); pinDraw(x, byHand);
       if (x.value.length < PINS || n >= PINS || !byHand) return; // the sixth digit has just been typed
+      if (/^(su-pin|st-pin|cp-new|fc-pin)$/.test(x.id) && weakPin(x.value, x.id === 'su-pin' ? val('su-phone') : '')) { setTimeout(() => { pinSay(t().errWeak); pinBad(x.id) }, 0); return } // said at once, not after the whole form
       const next = document.getElementById(PIN_NEXT[x.id]); if (next && next.value.length < PINS) { next.focus(); return }
       const first = { 'su-pin2': 'su-pin', 'st-pin2': 'st-pin', 'cp-new2': 'cp-new' }[x.id];
-      if (first && val(first).length === PINS && val(first) !== x.value) setTimeout(() => { const m = document.getElementById('cp-msg'); if (m) m.textContent = t().toastPinMismatch; else showToast(t().toastPinMismatch, 'orange'); pinBad(x.id) }, 0);
+      if (first && val(first).length === PINS && val(first) !== x.value) setTimeout(() => { pinSay(t().toastPinMismatch); pinBad(x.id) }, 0);
       if (x.id === 'li-pin' && val('li-acc')) setTimeout(() => { if (x.isConnected && x.value.length === PINS) x.form.requestSubmit() }, 160); // no need to press "Sign in"
     }, true);
     document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('cs-in')) pinDraw(e.target) }, true); // password managers
@@ -2172,7 +2178,7 @@
         clearDraft();
         showToast(L.toastSignedUp(esc(r.team)), 'green');
         await enterWorkspace();
-      } catch (err) { showToast(errText(err), 'orange') }
+      } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'weakpin') { pinEmpty('su-pin2'); pinBad('su-pin') } }
     }
 
     async function handleSetup(e) {
@@ -2185,15 +2191,19 @@
         await api('/api/setup', { code: val('st-code'), name: val('st-name'), acc: val('st-acc'), pin });
         state.setupNeeded = false;
         await enterWorkspace();
-      } catch (err) { showToast(errText(err), 'orange') }
+      } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'weakpin') { pinEmpty('st-pin2'); pinBad('st-pin') } }
     }
     async function handleLogin(e) {
       e.preventDefault();
       if (!once(e.target)) return;
       try {
-        await api('/api/login', { acc: val('li-acc'), pin: val('li-pin') });
+        const r = await api('/api/login', { acc: val('li-acc'), pin: val('li-pin') });
         clearDraft(); pinOk('li-pin');
         await enterWorkspace(new Promise(r => setTimeout(r, 480))); // the tick shows while the data is loading
+        if (r.weak) setTimeout(() => { // an old, easy PIN: asked to change it, after any other pop-up
+          const ask = () => { if (!state.isLoggedIn) return; openChangePin(); pinSay(t().weakAsk) }, first = afterModal;
+          if (!modalOpen()) ask(); else afterModal = first ? () => { first(); afterModal = ask } : ask;
+        }, 800);
       } catch (err) { delete e.target.dataset.busy; showToast(errText(err), 'orange'); if (err.message === 'wrong') pinBad('li-pin') }
     }
 
@@ -4066,7 +4076,7 @@
       if (val('cp-new') !== val('cp-new2')) return no('cp-new2', L.toastPinMismatch);
       go.disabled = true;
       try { const r = await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); ['cp-old', 'cp-new', 'cp-new2'].forEach(pinOk); await new Promise(r => setTimeout(r, 650)); if (document.getElementById('cp-go')) closeModal(); if (r.quick && pkOK) { openQuick(); showToast(L.pinQuick, 'green') } else showToast(L.pinChanged, 'green') }
-      catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else document.getElementById('cp-msg').textContent = errText(err) }
+      catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else if (err.message === 'weakpin') { pinEmpty('cp-new2'); no('cp-new', errText(err)) } else document.getElementById('cp-msg').textContent = errText(err) }
     }
     /**
      * ============================================================================
@@ -4445,6 +4455,7 @@
     function bossResetPin(workerId) {
       const pin = val('fc-pin'), w = getWorker(workerId);
       if (!/^\d{6}$/.test(pin)) { showToast(t().errPin, 'orange'); return }
+      if (weakPin(pin, w && w.phone)) { showToast(t().errWeak, 'orange'); pinBad('fc-pin'); return }
       closeModal();
       act('resetPin', { id: workerId, pin }, t().pinResetDone(w ? loc(w.name) : ''));
     }

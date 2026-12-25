@@ -8,7 +8,7 @@ const act = (ck, type, d = {}) => call('/api/act', { type, ...d }, ck), IMG = 'd
 const K = (n) => new Date(Date.now() + 8 * 36e5 + n * 864e5).toISOString().slice(0, 10), T = K(0), M = K(1), Y = K(-1);
 const boss = (await call('/api/setup', { code: CODE, acc: 'kuan', name: 'Kuan', pin: '246810' })).ck;
 await act(boss, 'newTeam', { name: 'A', code: 'A888' });
-const join = async (acc, name = acc) => { const r = await call('/api/signup', { invite: 'A888', acc, name, pin: '123456', phone: '012', avatar: IMG }); const me = (await call('/api/state', null, r.ck)).j.me; return { ck: r.ck, id: me.id } };
+const join = async (acc, name = acc) => { const r = await call('/api/signup', { invite: 'A888', acc, name, pin: '135246', phone: '012', avatar: IMG }); const me = (await call('/api/state', null, r.ck)).j.me; return { ck: r.ck, id: me.id } };
 const w1 = await join('w1'), w2 = await join('w2'), w3 = await join('w3'), pm = await join('pm'), hr = await join('hr'), pm2 = await join('pm2');
 await act(boss, 'editUser', { id: pm.id, role: 'manager' }); await act(boss, 'editUser', { id: pm2.id, role: 'manager' }); await act(boss, 'editUser', { id: hr.id, role: 'hr' });
 const bossId = (await call('/api/state', null, boss)).j.me.id, st = async (ck, d = M) => (await call('/api/state?date=' + d, null, ck)).j;
@@ -17,7 +17,7 @@ const s1 = (await act(boss, 'addSite', { code: 'S1', req: 2 })).j.id, s2 = (awai
 // ---- who may do what: every action, every role
 const may = { assign: 'bm', move: 'bm', fill: 'bm', unassign: 'bm', addSite: 'bm', editSite: 'bm', removeSite: 'b', roster: 'bm', adjust: 'bh', setPay: 'b', delPay: 'b', followTeam: 'b', review: 'b', pay: 'bh', newTeam: 'b', editTeam: 'b', editUser: 'b', deactivate: 'b', resetPin: 'b', avail: 'w', confirm: 'w', absent: 'w', punch: 'w' };
 const who = { b: boss, m: pm.ck, h: hr.ck, w: w3.ck }; let wrong = [];
-for (const [type, roles] of Object.entries(may)) for (const [r, ck] of Object.entries(who)) if (!roles.includes(r)) { const x = await act(ck, type, { date: M, user: w1.id, id: w1.id, site: s1, to: s1, pin: '999999', month: M.slice(0, 7), day: T, d: 1 }); if (x.s !== 403) wrong.push(type + '/' + r + '=' + x.s) }
+for (const [type, roles] of Object.entries(may)) for (const [r, ck] of Object.entries(who)) if (!roles.includes(r)) { const x = await act(ck, type, { date: M, user: w1.id, id: w1.id, site: s1, to: s1, pin: '926481', month: M.slice(0, 7), day: T, d: 1 }); if (x.s !== 403) wrong.push(type + '/' + r + '=' + x.s) }
 ok(!wrong.length, 'every action refuses the wrong role (' + (wrong.join(' ') || '23 actions x 4 roles') + ')');
 wrong = []; for (const p of ['/api/state', '/api/month', '/api/pay', '/api/habits', '/api/pk/list', '/api/avatar/' + w1.id]) if ((await call(p)).s !== 401) wrong.push(p);
 ok(!wrong.length, 'nothing can be read without signing in ' + wrong);
@@ -61,8 +61,8 @@ ok((await st(w3.ck)).notifs[0].kind === 'off', 'a removed site: the people sent 
 
 // ---- signing in
 { const r = await Promise.all(Array.from({ length: 30 }, (_, i) => call('/api/login', { acc: 'w2', pin: String(100000 + i) }))); ok(r.filter(x => x.s === 401).length <= 8 && r.filter(x => x.s === 429).length >= 22, '30 guesses at the same moment: at most 8 are looked at (' + r.filter(x => x.s === 401).length + ')') }
-ok((await call('/api/login', { acc: 'w2', pin: '123456' })).s === 429, 'then even the right PIN has to wait'); await act(boss, 'resetPin', { id: w2.id, pin: '777777' }); ok((await call('/api/login', { acc: 'w2', pin: '777777' })).s === 200, 'a new PIN from the boss opens the account at once');
-{ let last; for (let i = 0; i < 9; i++) last = await act(w1.ck, 'changePin', { old: '00000' + i, pin: '222222' }); ok(last.s === 429, 'the old PIN cannot be guessed on a phone left open') }
+ok((await call('/api/login', { acc: 'w2', pin: '135246' })).s === 429, 'then even the right PIN has to wait'); await act(boss, 'resetPin', { id: w2.id, pin: '739164' }); ok((await call('/api/login', { acc: 'w2', pin: '739164' })).s === 200, 'a new PIN from the boss opens the account at once');
+{ let last; for (let i = 0; i < 9; i++) last = await act(w1.ck, 'changePin', { old: '00000' + i, pin: '285317' }); ok(last.s === 429, 'the old PIN cannot be guessed on a phone left open') }
 { let last; for (let i = 0; i < 42; i++) last = await call('/api/invite?code=ZZ' + i); ok(last.s === 429, 'invite codes cannot be tried out') }
 { const db = new DatabaseSync(process.argv[3], { readOnly: true }), rows = db.prepare('SELECT token FROM z3_sessions').all(), raw = boss.split('=')[1]; ok(rows.every(r => r.token.startsWith('h:')) && !rows.some(r => r.token.includes(raw)) && (await call('/api/state', null, 'zf3=' + rows[0].token)).s === 401 && (await call('/api/state', null, 'zf3=' + rows[0].token.slice(2))).s === 401, 'the database holds no usable sign-in'); db.close() }
 { const db = new DatabaseSync(process.argv[3]), tok = 'ab'.repeat(32); db.prepare('INSERT INTO z3_sessions (token, user_id, expires) VALUES (?, ?, ?)').run(tok, w3.id, Date.now() + 5 * 864e5); const r = await call('/api/state', null, 'zf3=' + tok), n = db.prepare('SELECT COUNT(*) AS n FROM z3_sessions WHERE token = ?').get(tok).n; ok(r.s === 200 && n === 0 && r.ck === 'zf3=' + tok && (await call('/api/state', null, 'zf3=' + tok)).s === 200, 'people signed in before the change stay signed in, and for another 30 days'); db.close() }
@@ -92,11 +92,17 @@ const sql = (q, ...a) => { const db = new DatabaseSync(process.argv[3]); db.exec
   await act(boss, 'editUser', { id: g1.id, role: 'manager' }); ok((await call('/api/month?m=' + m, null, boss)).j.rows.some(q => q.id === g1.id && q.pay === 120), 'a worker who became PM keeps his row in the pay list');
   // fingerprint
   ok((await call('/api/pk/reg-options', {}, g2.ck)).s === 200, 'right after typing the PIN a fingerprint can be added'); sql('UPDATE z3_sessions SET pin_ts = ? WHERE user_id = ?', Date.now() - 11 * 60e3, g2.id);
-  const q = [await call('/api/pk/reg-options', {}, g2.ck), await call('/api/pk/reg-options', { pin: '000000' }, g2.ck), await call('/api/pk/reg-options', { pin: '123456' }, g2.ck)]; ok(q.map(x => x.j.error || x.s).join() === 'needpin,oldpin,200', 'later only with the PIN');
-  sql('INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)', 'evil', g2.id, 'x', -7, 'x', 1); const c = await act(g2.ck, 'changePin', { old: '123456', pin: '135790' }); ok(c.j.quick === 1 && !sql('SELECT id FROM z3_creds WHERE user_id = ?', g2.id).length, 'a new PIN removes every fingerprint');
+  const q = [await call('/api/pk/reg-options', {}, g2.ck), await call('/api/pk/reg-options', { pin: '000000' }, g2.ck), await call('/api/pk/reg-options', { pin: '135246' }, g2.ck)]; ok(q.map(x => x.j.error || x.s).join() === 'needpin,oldpin,200', 'later only with the PIN');
+  sql('INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)', 'evil', g2.id, 'x', -7, 'x', 1); const c = await act(g2.ck, 'changePin', { old: '135246', pin: '135790' }); ok(c.j.quick === 1 && !sql('SELECT id FROM z3_creds WHERE user_id = ?', g2.id).length, 'a new PIN removes every fingerprint');
   { let last; for (let i = 0; i < 245; i++) last = await call('/api/pk/login-options', {}); ok(last.s === 429, 'fingerprint calls are limited') }
   // half day longer than the normal day
   await act(boss, 'setPay', { scope: 'user', id: g3.id, start: m + '-01', hours: 8, half: 9 }); const d0 = K(T.endsWith('-01') ? 0 : -1); const tIn = Date.parse(d0 + 'T08:00:00+08:00'); sql('INSERT INTO z3_shift (id, user_id, date, t_in, t_out, site_id, place, extra) VALUES (?, ?, ?, ?, ?, NULL, ?, 0)', 'hx', g3.id, d0, tIn, tIn + 8.5 * 36e5, 'x');
   const cell = (await call('/api/month?m=' + m, null, boss)).j.rows.find(q => q.id === g3.id); ok(cell && cell.pay === 105, 'never half a day and overtime on the same day (' + (cell && cell.pay) + ')');
 }
+// ---- easy PINs (owner's rule, 2026-12-25)
+{ const src = await import('node:fs').then(f => ['src/server.js', 'src/index.html'].map(p => f.readFileSync(p, 'utf8').match(/const EASY = [^\n]+\n\s*const weakPin = [^\n]+/)[0].replace(/\n\s*/, '\n'))); ok(src[0] === src[1], 'page and server have the same rule for easy PINs');
+  const weak = new Function(src[0] + '; return weakPin')(), no = ['123456', '111111', '000000', '654321', '012345', '890123', '121212', '112112', '123123', '112233', '147258', '456789'], yes = ['246810', '135246', '190587', '837261', '104207'];
+  ok(no.every(p => weak(p)) && !yes.some(p => weak(p)) && weak('345678', '') && weak('773912', '+60 12-773 912') && !weak('773913', '+60 12-773 912'), 'which PINs count as easy'); let all = 0; for (let i = 0; i < 1e6; i++) if (weak(String(i).padStart(6, '0'))) all++; ok(all < 10000, 'more than 99% of all PINs stay possible (' + all + ' refused)');
+  const e = await call('/api/signup', { invite: 'A888', acc: 'easy', name: 'E', pin: '123456', phone: '012', avatar: IMG }), n = await join('easy2'); ok(e.j.error === 'weakpin' && (await call('/api/signup', { invite: 'A888', acc: 'easy', name: 'E', pin: '773912', phone: '012-773912', avatar: IMG })).j.error === 'weakpin', 'sign-up refuses them');
+  ok((await act(n.ck, 'changePin', { old: '135246', pin: '111111' })).j.error === 'weakpin' && (await act(boss, 'resetPin', { id: n.id, pin: '123123' })).j.error === 'weakpin', 'changing and resetting too'); ok((await call('/api/login', { acc: 'easy2', pin: '135246' })).j.weak === false, 'a good PIN signs in as before'); }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

@@ -6,7 +6,7 @@ const call = async (p, b, ck) => { const r = await fetch(B + p, b ? { method: 'P
 const boss = (await call('/api/setup', { code: process.argv[2], acc: 'kuan', name: 'Kuan', pin: '246810' })).ck, act = (x, ck = boss) => call('/api/act', x, ck);
 await act({ type: 'newTeam', name: 'T', code: 'T100' });
 const IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRg' + 'A'.repeat(400), W = [];
-for (let i = 0; i < 6; i++) { const r = await call('/api/signup', { invite: 'T100', name: 'W' + i, acc: 'w' + i, phone: '01', pin: '123456', avatar: IMG }); W.push(r.ck) }
+for (let i = 0; i < 6; i++) { const r = await call('/api/signup', { invite: 'T100', name: 'W' + i, acc: 'w' + i, phone: '01', pin: '135246', avatar: IMG }); W.push(r.ck) }
 for (const [c, req] of [['A1', 2], ['B1', 2]]) await act({ type: 'addSite', code: c, req });
 let s = (await call('/api/state', null, boss)).j; const id = n => s.users.find(u => u.acc === 'w' + n).id, [A, Z] = s.sites.map(x => x.id), T = s.today, M = s.date;
 ok(s.live === undefined, 'tomorrow has no clock-in list'); ok(/^\d{4}-\d\d-\d\d$/.test(s.users[0].joined), 'join date is sent');

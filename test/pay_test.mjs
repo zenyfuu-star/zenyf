@@ -8,7 +8,7 @@ const IMG = 'data:image/jpeg;base64,' + Buffer.from('x').toString('base64');
 const bk = (await call('/api/setup', { code: CODE, acc: 'boss', name: 'Boss', pin: '246810' })).ck;
 const act = b => call('/api/act', b, bk), month = async m => (await call('/api/month?m=' + m, null, bk)).j;
 await act({ type: 'newTeam', name: 'A', code: 'AAA' }); await act({ type: 'newTeam', name: 'New', code: 'NEW' });
-const ck = {}; for (const [n, inv] of [['alex', 'AAA'], ['newa', 'NEW'], ['newb', 'NEW'], ['mover', 'AAA']]) ck[n] = (await call('/api/signup', { invite: inv, name: n, acc: n, phone: '1', pin: '111111', avatar: IMG })).ck;
+const ck = {}; for (const [n, inv] of [['alex', 'AAA'], ['newa', 'NEW'], ['newb', 'NEW'], ['mover', 'AAA']]) ck[n] = (await call('/api/signup', { invite: inv, name: n, acc: n, phone: '1', pin: '174925', avatar: IMG })).ck;
 const s = (await call('/api/state', null, bk)).j, id = n => s.users.find(u => u.acc === n).id, team = n => s.teams.find(t => t.name === n).id;
 const db = new DatabaseSync(FILE), today = s.today;
 const add = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) };

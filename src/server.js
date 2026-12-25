@@ -40,6 +40,10 @@ const seesPay = u => u.role === 'boss' || u.role === 'hr'; // HR works out the w
 const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
 const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
 const PIN_RE = /^\d{6}$/;
+// PINs that anybody would try first: 111111, 121212, 123123, 123456, 654321 ... or the end of the own phone number, which crew mates can see.
+// The page has the same function. Only NEW PINs are refused; an old one still opens the account and the page asks to change it.
+const EASY = ' 112233 332211 123321 321123 159753 147258 258369 741852 789456 456123 789123 121314 131211 102030 010203 998877 ';
+const weakPin = (pin, phone) => new Set(pin).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
 // a real day of the calendar (2026-02-31 is not one)
 const isDay = d => typeof d === 'string' && /^2\d{3}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
 const REASONS = ['reassign', 'sick', 'emergency', 'traffic'];
@@ -691,13 +695,13 @@ async function act(db, me, b) {
     case 'resetPin': {
       if (!boss) return bad('forbidden', 403);
       const w = await user(b.id); if (!w) return bad('notfound', 404);
-      if (!PIN_RE.test(b.pin || '')) return bad('pin');
+      if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, w.phone)) return bad('weakpin');
       const f = await pinFields(b.pin);
       await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(w.id, me.tok), db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind('acc:' + w.acc.toLowerCase())]); // a new PIN also ends the 10-minute lock
       return json({ ok: true });
     }
     case 'changePin': {
-      if (!PIN_RE.test(b.pin || '')) return bad('pin');
+      if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, me.phone)) return bad('weakpin');
       if (!(await mayTry(db, 'pin:' + me.id))) return bad('locked', 429); // nobody may guess the old PIN on a phone left open
       if (!same(await pbkdf2(String(b.old || ''), me.pin_salt), me.pin_hash)) return bad('oldpin', 403);
       await forgive(db, 'pin:' + me.id);
@@ -825,7 +829,7 @@ async function api(req, env, url, later) {
     const acc = str(b.acc, 24), name = str(b.name, 60);
     if (!ACC_RE.test(acc)) return bad('acc');
     if (!name) return bad('name');
-    if (!PIN_RE.test(b.pin || '')) return bad('pin');
+    if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, b.phone)) return bad('weakpin');
     const id = uid('u');
     await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'boss', NULL, '', 0, 0, 1, ?, ?, ?)`)
       .bind(id, acc, name, str(b.phone, 30), ...Object.values(await pinFields(b.pin)), Date.now()).run();
@@ -840,11 +844,11 @@ async function api(req, env, url, later) {
   if (p === '/api/login' && post) {
     const b = await body(req), acc = str(b.acc, 24), key = 'acc:' + acc.toLowerCase();
     if (await locked(db, 'ip:' + ip, 60) || !(await mayTry(db, key))) return bad('locked', 429);
-    const u = await db.prepare(`SELECT id, active, pin_hash, pin_salt FROM z3_users WHERE acc = ?`).bind(acc).first();
+    const u = await db.prepare(`SELECT id, active, phone, pin_hash, pin_salt FROM z3_users WHERE acc = ?`).bind(acc).first();
     if (!u || !u.active || !same(await pbkdf2(String(b.pin || ''), u.pin_salt), u.pin_hash)) { await fail(db, 'ip:' + ip); return bad('wrong', 401) }
     await forgive(db, key); later(tidy(db));
     const tok = await startSession(db, u.id);
-    return json({ ok: true }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+    return json({ ok: true, weak: weakPin(b.pin, u.phone) }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
   }
   if (p === '/api/invite' && !post) {
     const code = str(url.searchParams.get('code'), 16), key = 'inv:' + ip;
@@ -862,7 +866,7 @@ async function api(req, env, url, later) {
     const acc = str(b.acc, 24), name = str(b.name, 60), avatar = String(b.avatar || '');
     if (!ACC_RE.test(acc)) return bad('acc');
     if (!name) return bad('name');
-    if (!PIN_RE.test(b.pin || '')) return bad('pin');
+    if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, b.phone)) return bad('weakpin');
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar) || avatar.length > 200000) return bad('image');
     if (await db.prepare(`SELECT 1 FROM z3_users WHERE acc = ?`).bind(acc).first()) return bad('acctaken', 409);
     const id = uid('u');

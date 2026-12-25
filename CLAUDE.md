@@ -60,6 +60,8 @@ Zenyf 4 (2026-12-25, look by Gemini, section 9b of index.html):
 Deep check with Gemini (2026-12-25), rules that must stay:
 - Two people at once: every change of `z3_assign` is written only if the row still is what was read (`RETURNING` tells whether it happened; do not use `meta.changes`), otherwise 409 `stale`; the page then says so and reloads. `act()` in the page sends changes one after the other and ignores the same double tap. Worker actions confirm / absent send the `site` he sees.
 - PINs: `mayTry()` counts a try BEFORE the PIN is looked at (8 per 10 minutes), `forgive()` after success. Sessions are stored as `h:`+sha256(cookie). `z3_sessions.pin_ts` = when the PIN was last typed; adding a passkey more than 10 minutes later needs the PIN again (`needpin`). A changed PIN deletes all passkeys (`quick` in the answer).
+- Easy PINs are refused (owner, 2026-12-25): `EASY` + `weakPin(pin, phone)`, the same text in server.js and in the page (sec_test compares them). Only new PINs (sign-up, setup, change, reset: `weakpin`); an old easy one still signs in, `/api/login` answers `weak` and the page opens the change-PIN pop-up. Tests use 135246, not 123456.
+- Crew on the same site may see each other's phone number (owner, 2026-12-25: fine).
 - Money never comes from the page: undoing "paid" restores `z3_paid.prev`.
 - Columns added later go into `LATER` in server.js (and raise SCHEMA_V). There are no other migrations.
 - A call-out before 05:00 belongs to the day before, except when today's own site starts within 90 minutes (`startOf()` exists in server.js and in the page: keep both the same).

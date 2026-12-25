@@ -3,7 +3,7 @@ const B = 'http://localhost:8787', CODE = process.argv[2]; let fails = 0;
 const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m + (c ? '' : ' got ' + JSON.stringify(x))) };
 async function call(p, b, ck) { const r = await fetch(B + p, b ? { method: 'POST', headers: { 'content-type': 'application/json', ...(ck ? { cookie: ck } : {}) }, body: JSON.stringify(b) } : { headers: ck ? { cookie: ck } : {} }); const sc = r.headers.get('set-cookie'); return { s: r.status, j: await r.json(), ck: sc ? sc.split(';')[0] : null } }
 const bk = (await call('/api/setup', { code: CODE, acc: 'boss', name: 'B', pin: '246810' })).ck, act = b => call('/api/act', b, bk), place = async t => (await call('/api/place', { text: t }, bk)).j;
-await act({ type: 'newTeam', name: 'A', code: 'AAA' }); const wk = (await call('/api/signup', { invite: 'AAA', name: 'w', acc: 'ww', phone: '1', pin: '111111', avatar: 'data:image/jpeg;base64,eA==' })).ck;
+await act({ type: 'newTeam', name: 'A', code: 'AAA' }); const wk = (await call('/api/signup', { invite: 'AAA', name: 'w', acc: 'ww', phone: '1', pin: '174925', avatar: 'data:image/jpeg;base64,eA==' })).ck;
 let r = await place('AEON Mall Kepong\nhttps://maps.app.goo.gl/KEPONG'); ok(r.lat === 3.210555 && r.lng === 101.633777 && r.place === 'AEON Mall Kepong' && !r.approx, 'short link: exact pin, not the middle of the map', r);
 r = await place('https://maps.app.goo.gl/CHERAS'); ok(r.lat === null && r.link === 'https://maps.app.goo.gl/CHERAS' && r.place.startsWith('Cheras LeisureMall, Jalan Manis 6'), 'link without coordinates keeps the link and the address', r);
 r = await place('https://goo.gl/maps/OLD'); ok(r.lat === 3.05 && r.approx, 'map view only: marked as not exact', r);

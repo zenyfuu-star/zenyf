@@ -14,10 +14,10 @@ const act = (ck, b) => call('/api/act', b, ck);
 const st = (ck, d) => call('/api/state' + (d ? '?date=' + d : ''), null, ck);
 
 ok((await call('/api/setup')).j.needed === true, 'fresh install asks for owner setup');
-ok((await call('/api/setup', { code: 'WRONG', acc: 'kuan', name: 'Kuan', pin: '111111' })).s === 403, 'wrong setup code refused');
+ok((await call('/api/setup', { code: 'WRONG', acc: 'kuan', name: 'Kuan', pin: '174925' })).s === 403, 'wrong setup code refused');
 const boss = await call('/api/setup', { code: CODE.toLowerCase(), acc: 'kuan', name: 'Kuan', pin: '246810' });
 ok(boss.s === 200 && boss.ck, 'owner created with setup code (any letter case)');
-ok((await call('/api/setup', { code: CODE, acc: 'x2', name: 'X', pin: '111111' })).s === 409, 'setup cannot run twice');
+ok((await call('/api/setup', { code: CODE, acc: 'x2', name: 'X', pin: '174925' })).s === 409, 'setup cannot run twice');
 ok((await call('/api/setup')).j.needed === false, 'setup no longer needed');
 ok((await call('/api/login', { acc: 'kuan', pin: '000000' })).s === 401, 'wrong PIN refused');
 const B1 = (await call('/api/login', { acc: 'KUAN', pin: '246810' }));
@@ -28,13 +28,13 @@ ok((await st(null)).s === 401, 'state needs login');
 ok((await act(bk, { type: 'newTeam', name: 'Team A', code: 'a888' })).s === 200, 'boss creates team');
 ok((await act(bk, { type: 'newTeam', name: 'Team X', code: 'A888' })).j.error === 'codetaken', 'duplicate invite code refused');
 ok((await call('/api/invite?code=A888')).j.team === 'Team A', 'invite code resolves to team');
-ok((await call('/api/signup', { invite: 'NOPE', name: 'Ali', acc: 'ali', phone: '01', pin: '123456', avatar: IMG })).j.error === 'invite', 'signup needs valid invite');
-ok((await call('/api/signup', { invite: 'A888', name: 'Ali', acc: 'ali', phone: '01', pin: '123456' })).j.error === 'image', 'signup needs face photo');
-const w1 = await call('/api/signup', { invite: 'a888', name: 'Ali <b>', acc: 'ali', phone: '012', pin: '123456', avatar: IMG });
+ok((await call('/api/signup', { invite: 'NOPE', name: 'Ali', acc: 'ali', phone: '01', pin: '135246', avatar: IMG })).j.error === 'invite', 'signup needs valid invite');
+ok((await call('/api/signup', { invite: 'A888', name: 'Ali', acc: 'ali', phone: '01', pin: '135246' })).j.error === 'image', 'signup needs face photo');
+const w1 = await call('/api/signup', { invite: 'a888', name: 'Ali <b>', acc: 'ali', phone: '012', pin: '135246', avatar: IMG });
 ok(w1.s === 200 && w1.ck, 'worker signs up with invite + photo');
-ok((await call('/api/signup', { invite: 'A888', name: 'Ali2', acc: 'ALI', phone: '01', pin: '123456', avatar: IMG })).j.error === 'acctaken', 'account ID unique');
-const w2 = await call('/api/signup', { invite: 'A888', name: 'Bala', acc: 'bala', phone: '013', pin: '654321', avatar: IMG });
-const w3 = await call('/api/signup', { invite: 'A888', name: 'Chen', acc: 'chen', phone: '014', pin: '111222', avatar: IMG });
+ok((await call('/api/signup', { invite: 'A888', name: 'Ali2', acc: 'ALI', phone: '01', pin: '135246', avatar: IMG })).j.error === 'acctaken', 'account ID unique');
+const w2 = await call('/api/signup', { invite: 'A888', name: 'Bala', acc: 'bala', phone: '013', pin: '642975', avatar: IMG });
+const w3 = await call('/api/signup', { invite: 'A888', name: 'Chen', acc: 'chen', phone: '014', pin: '417283', avatar: IMG });
 
 let s = (await st(bk)).j;
 const ali = s.users.find(u => u.acc === 'ali'), bala = s.users.find(u => u.acc === 'bala'), chen = s.users.find(u => u.acc === 'chen');
@@ -55,7 +55,7 @@ ok((await act(bk, { type: 'assign', user: chen.id, site: s2.id, date: d })).s ==
 
 // promote Chen to manager, check manager limits
 ok((await act(bk, { type: 'editUser', id: chen.id, role: 'manager' })).s === 200, 'boss promotes Chen to manager');
-const mk = (await call('/api/login', { acc: 'chen', pin: '111222' })).ck;
+const mk = (await call('/api/login', { acc: 'chen', pin: '417283' })).ck;
 let ms = (await st(mk, d)).j;
 ok(ms.me.role === 'manager' && (await call('/api/month', null, mk)).s === 403 && ms.users.every(u => u.rate === undefined || u.id === ms.me.id), 'manager sees no wages');
 ok(ms.teams.every(t => t.code === undefined), 'manager does not see invite codes');
@@ -125,17 +125,17 @@ ok((await act(w1.ck, { type: 'avatar', id: bala.id, data: IMG })).s === 403, 'wo
 ok((await act(mk, { type: 'avatar', id: ali.id, data: IMG })).s === 200, 'manager can update a photo');
 ok((await call('/api/avatar/' + ali.id, null, w1.ck)).s === 200, 'avatar served to signed-in users');
 ok((await call('/api/avatar/' + ali.id)).s === 401, 'avatar needs login');
-ok((await act(w1.ck, { type: 'changePin', old: '000000', pin: '999999' })).j.error === 'oldpin', 'change PIN needs current PIN');
-ok((await act(w1.ck, { type: 'changePin', old: '123456', pin: '999999' })).s === 200, 'worker changes own PIN');
-ok((await call('/api/login', { acc: 'ali', pin: '999999' })).s === 200, 'new PIN works');
-ok((await act(bk, { type: 'resetPin', id: ali.id, pin: '777777' })).s === 200 && (await call('/api/login', { acc: 'ali', pin: '777777' })).s === 200, 'boss resets PIN');
+ok((await act(w1.ck, { type: 'changePin', old: '000000', pin: '926481' })).j.error === 'oldpin', 'change PIN needs current PIN');
+ok((await act(w1.ck, { type: 'changePin', old: '135246', pin: '926481' })).s === 200, 'worker changes own PIN');
+ok((await call('/api/login', { acc: 'ali', pin: '926481' })).s === 200, 'new PIN works');
+ok((await act(bk, { type: 'resetPin', id: ali.id, pin: '739164' })).s === 200 && (await call('/api/login', { acc: 'ali', pin: '739164' })).s === 200, 'boss resets PIN');
 ok((await act(bk, { type: 'editUser', id: s.me.id, role: 'worker' })).j.error === 'self', 'boss cannot demote self');
 ok((await act(bk, { type: 'deactivate', id: bala.id })).s === 200, 'boss deactivates Bala');
-ok((await call('/api/login', { acc: 'bala', pin: '654321' })).s === 401 && (await st(w2.ck)).s === 401, 'deactivated account is signed out');
+ok((await call('/api/login', { acc: 'bala', pin: '642975' })).s === 401 && (await st(w2.ck)).s === 401, 'deactivated account is signed out');
 
 // lockout
 for (let i = 0; i < 8; i++) await call('/api/login', { acc: 'ali', pin: '000000' });
-ok((await call('/api/login', { acc: 'ali', pin: '777777' })).j.error === 'locked', 'too many wrong PINs locks the account for a while');
+ok((await call('/api/login', { acc: 'ali', pin: '739164' })).j.error === 'locked', 'too many wrong PINs locks the account for a while');
 ok((await call('/api/act', { type: 'readAll' }, bk)).s === 200, 'mark all read');
 { // swiping a notification away: only for this person, and it can come back
   const all = (await st(bk)).j.notifs, one = all[0];
