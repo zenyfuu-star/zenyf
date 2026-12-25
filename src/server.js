@@ -35,7 +35,8 @@ const BASE = { rate: 0, ot: 25, hours: 9, half: 0 };
 const FIELDS = ['rate', 'ot', 'hours', 'half'];
 const EPOCH = '2000-01-01'; // "from the beginning"
 const FORGOT = 16 * 3600e3; // still open after this long = forgot to clock out
-const ROLES = ['boss', 'manager', 'worker'];
+const ROLES = ['boss', 'manager', 'hr', 'worker'];
+const seesPay = u => u.role === 'boss' || u.role === 'hr'; // HR works out the wages; the wage rates themselves are set by the boss only
 const DOTS = ['bg-blue-400', 'bg-emerald-400', 'bg-violet-400', 'bg-cyan-400', 'bg-rose-400', 'bg-amber-400', 'bg-lime-400', 'bg-fuchsia-400'];
 const ACC_RE = /^[A-Za-z0-9_.\-]{2,24}$/;
 const PIN_RE = /^\d{6}$/;
@@ -78,9 +79,9 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS z3_punch_user ON z3_punch (user_id, date)`,
 ];
 let ready = null;
-const SCHEMA_V = '6';
+const SCHEMA_V = '7';
 // columns added later; "duplicate column" on a second run is expected
-const ALTERS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`);
+const ALTERS = ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT', 'lead TEXT'].map(c => `ALTER TABLE z3_sites ADD COLUMN ${c}`);
 async function init(db) { // the version check keeps cold starts at one query
   try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch {}
   await db.batch(SCHEMA.map(s => db.prepare(s)));
@@ -182,7 +183,7 @@ function dayOf(shifts, r, now) { // what a day's clock-ins are worth before any 
 const cents = n => Math.round(n * 100) / 100;
 async function month(db, me, m) {
   const rb = await rulebook(db), a = m + '-01', z = m + '-31', now = Date.now(), today = klDate();
-  const own = me.role === 'boss' ? '' : ' AND user_id = ?', args = me.role === 'boss' ? [a, z] : [a, z, me.id];
+  const own = seesPay(me) ? '' : ' AND user_id = ?', args = seesPay(me) ? [a, z] : [a, z, me.id];
   const q = async sql => (await db.prepare(sql).bind(...args).all()).results;
   const shifts = await q(`SELECT h.*, COALESCE(s.code, h.place, '') AS code FROM z3_shift h LEFT JOIN z3_sites s ON s.id = h.site_id WHERE h.date BETWEEN ? AND ?${own.replace('user_id', 'h.user_id')} ORDER BY h.t_in`);
   const adj = await q(`SELECT date, user_id, d, ot FROM z3_adjust WHERE date BETWEEN ? AND ?${own}`);
@@ -195,7 +196,7 @@ async function month(db, me, m) {
   for (const r of off) cell(r).off = 1;
   for (const r of shifts) { const c = cell(r); (c.s || (c.s = [])).push([r.t_in, r.t_out, r.code, r.extra ? 1 : 0]); const k = r.user_id + r.date; (raw[k] || (raw[k] = [])).push(r) }
   for (const r of adj) Object.assign(cell(r), { d: r.d, ot: r.ot, adj: 1 });
-  const users = me.role === 'boss'
+  const users = seesPay(me)
     ? (await db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE role = 'worker' OR id IN (SELECT user_id FROM z3_shift WHERE date BETWEEN ? AND ?) ORDER BY created`).bind(a, z).all()).results
         .filter(u => u.active || cells[u.id] && Object.values(cells[u.id]).some(c => c.s || c.d || c.ot) || paid.has(u.id))
     : [me];
@@ -217,7 +218,7 @@ async function month(db, me, m) {
       pay = cents(pay);
       return {
         id: u.id, name: u.name, acc: u.acc, skill: u.skill || '', teamId: u.team_id, active: !!u.active, avatarV: u.has_av || u.avatar ? u.avatar_v : 0,
-        rate: cur.rate, otRate: cur.ot, hours: cur.hours, own: FIELDS.some(f => cur.src[f] === 'user'), next: me.role === 'boss' ? nx : null,
+        rate: cur.rate, otRate: cur.ot, hours: cur.hours, own: FIELDS.some(f => cur.src[f] === 'user'), next: seesPay(me) ? nx : null,
         days, ot, pay, dayParts: [...parts], otParts: [...ots], paid: pd ? { amount: pd.amount, on: klDate(pd.ts) } : null, cells: c,
       };
     }),
@@ -375,7 +376,7 @@ async function state(db, me, date) {
     ver: BUILD, today, date,
     me: pubUser(me, me),
     teams: teams.results.map(t => ({ id: t.id, name: t.name, dot: t.dot, code: me.role === 'boss' ? t.code : undefined })),
-    sites: sites.results.map(s => ({ id: s.id, code: s.code, name: s.name, time: s.time, req: s.req, note: s.note, loc: locOf(s) })),
+    sites: sites.results.map(s => ({ id: s.id, code: s.code, name: s.name, time: s.time, req: s.req, note: s.note, loc: locOf(s), lead: staff ? s.lead || null : undefined })),
     users: users.map(u => pubUser(u, me)),
     assign: assignRows.map(a => ({ user: a.user_id, site: a.site_id, confirmed: !!a.confirmed, absent: !!a.absent })),
     gaps: gaps.map(g => ({ id: g.id, site: g.site_id, prevName: g.prev_name, reason: g.reason, time: g.time })),
@@ -406,6 +407,14 @@ async function act(db, me, b) {
   const site = async id => id ? db.prepare(`SELECT * FROM z3_sites WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
   const siteInfo = s => ({ code: s.code, name: s.name, time: s.time, date });
   const fillGap = async sid => { const g = await db.prepare(`SELECT id FROM z3_gaps WHERE date = ? AND site_id = ? ORDER BY created LIMIT 1`).bind(date, sid).first(); if (g) await db.prepare(`DELETE FROM z3_gaps WHERE id = ?`).bind(g.id).run(); return !!g };
+  // the PM (or boss) who leads a site; tells that person when somebody else decided it
+  const setLead = async (s, id) => {
+    const w = id ? await user(id) : null; if (id && !(w && (w.role === 'manager' || w.role === 'boss'))) return false;
+    if ((s.lead || null) === (w ? w.id : null)) return true;
+    await db.prepare(`UPDATE z3_sites SET lead = ? WHERE id = ?`).bind(w ? w.id : null, s.id).run();
+    if (w && w.id !== me.id) await notify(db, { user: w.id, kind: 'lead', data: { code: s.code, by: me.name }, site: s.id });
+    return true;
+  };
   switch (b.type) {
     case 'assign': case 'move': {
       if (!staff) return bad('forbidden', 403);
@@ -449,11 +458,13 @@ async function act(db, me, b) {
       let l = locFields(b.loc); if (!l || !locOf(l)) l = (await oldLoc(db, code)) || { lat: null, lng: null, place: null, link: null };
       await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created, lat, lng, place, link) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`)
         .bind(id, code, str(b.name, 80) || code, str(b.time, 40), Math.max(1, Math.min(200, parseInt(b.req, 10) || 1)), str(b.note, 300), Date.now(), l.lat, l.lng, l.place, l.link).run();
+      if (me.role === 'manager') await setLead({ id, code }, me.id); // a PM leads the sites he adds
       return json({ ok: true, id });
     }
     case 'editSite': {
       if (!staff) return bad('forbidden', 403);
       const s = await site(b.site); if (!s) return bad('notfound', 404);
+      if (b.lead !== undefined && !(await setLead(s, b.lead ? String(b.lead) : null))) return bad('value');
       const f = { code: b.code != null ? str(b.code, 40) || s.code : s.code, name: b.name != null ? str(b.name, 80) : s.name, time: b.time != null ? str(b.time, 40) : s.time, req: b.req != null ? Math.max(1, Math.min(200, parseInt(b.req, 10) || s.req)) : s.req, note: b.note != null ? str(b.note, 300) : s.note };
       await db.prepare(`UPDATE z3_sites SET code = ?, name = ?, time = ?, req = ?, note = ? WHERE id = ?`).bind(f.code, f.name, f.time, f.req, f.note, s.id).run();
       const l = locFields(b.loc), was = locOf(s), key = x => x ? [x.lat, x.lng, x.lat == null ? x.link || x.place : ''].join() : '';
@@ -490,6 +501,7 @@ async function act(db, me, b) {
           const code = str(g.code, 40); if (!code) continue;
           s = { id: uid('s'), code, name: str(g.name, 80) || code, time: str(g.time, 40), note: str(g.note, 300) };
           await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`).bind(s.id, s.code, s.name, s.time, Math.max(1, users.length + (parseInt(g.missing, 10) || 0)), s.note, Date.now() + rows.length).run();
+          if (me.role === 'manager') await setLead(s, me.id);
           const l = await oldLoc(db, s.code); if (l) await db.prepare(`UPDATE z3_sites SET lat = ?, lng = ?, place = ?, link = ? WHERE id = ?`).bind(l.lat, l.lng, l.place, l.link, s.id).run();
         } else if ((str(g.time, 40) && str(g.time, 40) !== s.time) || (str(g.note, 300) && str(g.note, 300) !== s.note)) {
           s = { ...s, time: str(g.time, 40) || s.time, note: str(g.note, 300) || s.note };
@@ -503,8 +515,9 @@ async function act(db, me, b) {
       await notifyMany(db, notes);
       return json({ ok: true, count: rows.length });
     }
-    case 'adjust': { // boss corrects one day: man-days (0, 0.5, 1 ...) and overtime hours
-      if (!boss) return bad('forbidden', 403);
+    case 'adjust': { // boss or HR corrects one day: man-days (0, 0.5, 1 ...) and overtime hours
+      if (!seesPay(me)) return bad('forbidden', 403);
+      if (!boss && String(b.user) === me.id) return bad('ownpay', 403);
       const w = await db.prepare(`SELECT id FROM z3_users WHERE id = ?`).bind(String(b.user)).first();
       if (!w || !DATE_RE.test(b.day || '') || b.day > today) return bad('notfound', 404);
       if (b.clear) { await db.prepare(`DELETE FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(b.day, w.id).run(); return json({ ok: true }) }
@@ -554,7 +567,8 @@ async function act(db, me, b) {
       return json({ ok: true });
     }
     case 'pay': { // mark a month as paid: the amount is fixed, later changes show up as a difference
-      if (!boss) return bad('forbidden', 403);
+      if (!seesPay(me)) return bad('forbidden', 403);
+      if (!boss && String(b.user) === me.id) return bad('ownpay', 403);
       const m = String(b.month || ''); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return bad('value');
       if (b.undo) {
         if (b.back != null && Number(b.back) >= 0) await db.prepare(`UPDATE z3_paid SET amount = ? WHERE user_id = ? AND month = ?`).bind(Number(b.back), String(b.user), m).run();
@@ -597,6 +611,7 @@ async function act(db, me, b) {
       ]);
       await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
         .bind(role, team, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
+      if (w.role === 'worker' && role !== 'worker') await db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date > ?`).bind(w.id, today).run(); // no longer sent to sites
       return json({ ok: true });
     }
     case 'deactivate': {
@@ -665,7 +680,7 @@ async function act(db, me, b) {
       await db.prepare(`INSERT INTO z3_shift (id, user_id, date, t_in, site_id, place, extra) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_shift WHERE user_id = ? AND t_out IS NULL AND t_in > ?)`)
         .bind(uid('h'), me.id, h.day, now, s ? s.id : null, place || null, extra ? 1 : 0, me.id, now - FORGOT).run();
       if (extra) for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'extra', data: { name: me.name, code: s ? s.code : place, time: klTime(now), date: h.day }, site: s ? s.id : null, worker: me.id });
-      if (h.missed.length && !h.rows.length) await notify(db, { role: 'boss', kind: 'missed', data: { name: me.name, date: h.missed[h.missed.length - 1].date }, worker: me.id });
+      if (h.missed.length && !h.rows.length) for (const role of ['boss', 'hr']) await notify(db, { role, kind: 'missed', data: { name: me.name, date: h.missed[h.missed.length - 1].date }, worker: me.id });
       return json({ ok: true, time: klTime(now), extra });
     }
     case 'readAll': {
@@ -806,12 +821,12 @@ async function api(req, env, url) {
     return r ? json(r) : bad('notfound', 404);
   }
   if (p === '/api/habits' && !post) {
-    if (me.role === 'worker') return bad('forbidden', 403);
+    if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
     const d = url.searchParams.get('date');
     return json(await habits(db, DATE_RE.test(d || '') ? d : addDays(klDate(), 1)));
   }
   if (p === '/api/place' && post) {
-    if (me.role === 'worker') return bad('forbidden', 403);
+    if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
     const l = await readPlace((await body(req)).text);
     return !l ? bad('maplink') : l.wrong ? bad('searchlink') : json(l);
   }

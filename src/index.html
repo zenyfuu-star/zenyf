@@ -410,6 +410,22 @@
     .bar.is-off > span { background: rgba(255, 255, 255, .1); }
     .bar.is-pick > span { background: #34d399; }
 
+    /* 站点人数（规格：Gemini，2026-12-25） */
+    .hbar { flex: 1 1 0; min-width: 0; height: 100%; position: relative; display: flex; align-items: flex-end; padding: 0 1px; }
+    .hbar > span { display: block; width: 100%; border-radius: 3px 3px 1px 1px; background: #35599b; transform-origin: 50% 100%; }
+    .hbar.is-off > span { background: #1b2c50; }
+    .hbar.is-pick > span { background: linear-gradient(180deg, #f5dc93, #d4a531); }
+    .hbar > b { position: absolute; left: 50%; transform: translate(-50%, -2px); font: 800 11px/12px 'JetBrains Mono', monospace; color: #f5dc93; }
+    .heads thead th.is-pick b { background: #d4a531; color: #040711; font-weight: 800; }
+    .heads td.is-pick { background: rgba(245, 220, 147, .09); }
+    .heads td.is-pick > button { box-shadow: inset 0 0 0 1.5px #f5dc93; }
+    .sheet.heads td > button, .sheet.heads td > span { height: 40px; background: #0d1a33; border: 1px solid transparent; }
+    .sheet.heads .h1 { background: #14325e; } .sheet.heads .h1 b { color: #cbd5e1; }
+    .sheet.heads .h2 { background: #1d5a6a; } .sheet.heads .h2 b { color: #f8fafc; }
+    .sheet.heads .h3 { background: #10603f; border-color: rgba(52, 211, 153, .55); } .sheet.heads .h3 b { color: #a7f3d0; }
+    .sheet.heads.by-who td > button, .sheet.heads.by-who td > span { width: 54px; }
+    .sheet.heads.by-who td b { font: 700 11px/14px 'JetBrains Mono', monospace; max-width: 52px; overflow: hidden; white-space: nowrap; letter-spacing: -.02em; }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -1316,6 +1332,16 @@
       ur: { goToday: "آج یہاں جائیں", goUrgent: "ہنگامی، یہاں جائیں", goNav: "راستہ", goMap: "نقشہ", noLocW: "جگہ ابھی نہیں لگی۔ باس یا مینیجر سے پوچھیں۔", noSiteT: "آج کی سائٹ ابھی نہیں دی گئی", locL: "جگہ", locPh: "Google Maps کا لنک لگائیں", locPaste: "پیسٹ", locHere: "جہاں میں ابھی ہوں", locFind: "Google Maps میں ڈھونڈیں", locTest: "کھول کر دیکھیں", locNone: "جگہ نہیں لگی", locOnce: "ایک بار لگائیں۔ جسے بھیجیں گے اسے مل جائے گی۔", locLoose: "صرف لکھائی ہے، غلط ہو سکتی ہے۔ لنک بہتر ہے۔", locApprox: "کھول کر دیکھیں کہ جگہ درست ہے", locBusy: "پڑھا جا رہا ہے…", locBad: "Google Maps کا لنک لگائیں", locGeo: "مقام نہیں ملا۔ اجازت دیں۔", locSet: "جگہ لگ گئی", locDel: "ہٹائیں", goOff: s => `آج کا کام ختم · ${s}`, locAcc: n => `تقریباً ${n} میٹر تک درست`, nMovedT: d => `${d.code} کی جگہ بدل گئی`, nMovedM: d => `نئی جگہ: ${d.place || 'نقشہ دیکھیں'}۔ جانے سے پہلے دوبارہ راستہ دبائیں۔` },
     })) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({"zh": {"locBad": "认不出这个链接。打开 Google Maps，点那个地点，按「分享」，再按「复制链接」", "locSearch": "这是 Google 搜索的链接，不是地图。请打开 Google Maps App，点地点，按「分享」，再按「复制链接」", "locLong": "请长按上面的框，选「贴上」"}, "en": {"locBad": "Link not recognised. In Google Maps: tap the place, Share, Copy link", "locSearch": "This is a Google Search link, not a map. Open the Google Maps app: tap the place, Share, Copy link", "locLong": "Press and hold the box above, then choose Paste"}, "ms": {"locBad": "Pautan tidak dikenali. Dalam Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locSearch": "Ini pautan Carian Google, bukan peta. Buka Google Maps: tekan tempat itu, Kongsi, Salin pautan", "locLong": "Tekan lama kotak di atas, kemudian pilih Tampal"}, "bn": {"locBad": "লিংক চেনা যাচ্ছে না। Google Maps এ জায়গায় চাপুন, শেয়ার, তারপর লিংক কপি", "locSearch": "এটি Google সার্চের লিংক, ম্যাপ নয়। Google Maps এ জায়গায় চাপুন, শেয়ার, লিংক কপি", "locLong": "উপরের ঘরটি চেপে ধরে পেস্ট বাছুন"}, "ur": {"locBad": "لنک پہچانا نہیں گیا۔ Google Maps میں جگہ دبائیں، شیئر، پھر لنک کاپی کریں", "locSearch": "یہ Google سرچ کا لنک ہے، نقشہ نہیں۔ Google Maps میں جگہ دبائیں، شیئر، لنک کاپی", "locLong": "اوپر والے خانے کو دبا کر رکھیں، پھر پیسٹ چنیں"}})) Object.assign(I18N[k], v);
+    // HR
+    for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
+    // 带队 PM
+    for (const [k, v] of Object.entries({
+      zh: { ldBy: "带队", ldNone: "选谁带队", ldMine: "我带队的站点", ldOther: "其他站点", ldMe: "我", ldClear: "先不选", ldPick: (c) => `谁带队 ${c}？`, nLeadT: (d) => `由你带队：${d.code}`, nLeadM: (d) => `${d.by} 安排你带 ${d.code}` },
+      en: { ldBy: "Led by", ldNone: "Choose who leads", ldMine: "Sites I lead", ldOther: "Other sites", ldMe: "Me", ldClear: "Nobody yet", ldPick: (c) => `Who leads ${c}?`, nLeadT: (d) => `You lead ${d.code}`, nLeadM: (d) => `${d.by} put you in charge of ${d.code}` },
+      ms: { ldBy: "Diketuai", ldNone: "Pilih ketua", ldMine: "Tapak saya", ldOther: "Tapak lain", ldMe: "Saya", ldClear: "Belum ada", ldPick: (c) => `Siapa ketua ${c}?`, nLeadT: (d) => `Anda ketua ${d.code}`, nLeadM: (d) => `${d.by} melantik anda untuk ${d.code}` },
+      bn: { ldBy: "দায়িত্বে", ldNone: "দায়িত্বে কে, বাছুন", ldMine: "আমার সাইট", ldOther: "অন্য সাইট", ldMe: "আমি", ldClear: "এখন কেউ না", ldPick: (c) => `${c} এর দায়িত্বে কে?`, nLeadT: (d) => `আপনি ${d.code} এর দায়িত্বে`, nLeadM: (d) => `${d.by} আপনাকে ${d.code} এর দায়িত্ব দিয়েছেন` },
+      ur: { ldBy: "ذمہ دار", ldNone: "ذمہ دار چنیں", ldMine: "میری سائٹس", ldOther: "دوسری سائٹس", ldMe: "میں", ldClear: "ابھی کوئی نہیں", ldPick: (c) => `${c} کا ذمہ دار کون؟`, nLeadT: (d) => `آپ ${d.code} کے ذمہ دار ہیں`, nLeadM: (d) => `${d.by} نے آپ کو ${d.code} کی ذمہ داری دی` },
+    })) Object.assign(I18N[k], v);
     // Zenyf 4
     for (const [k, v] of Object.entries({
       zh: { zLive: "现场", zIn: "已到", zPlan: "已排", zNotIn: "还没到", zNoShow: "没来", zLate: "迟到", zAllIn: "全部到齐", zNobody: "还没有排人", zNone: "还没有人打卡", zLeft: "收工", zGot: "到了", zFree: "可以排的人", zNeed: "缺人", zSmart: "智能排班", zSmartHow: "按大家上次去的站点和队友来排。不要的点一下就拿掉，确认后才会通知。", zLast: "上次也在这里", zOften: "常来这里", zSame: "同一队", zFreeOne: "有空", zList: "这一天的人", zOnSite: "在现场", zWalk: "没排这里，但打了卡", zCall: "打电话", zJoined: "加入日期", zEarn: "今天大约赚了", zEarned: "今天赚了", zBars: "每天开工人数", zSmartSub: (n, m) => `${n} 人可以排，缺 ${m} 人`, zApply: (n) => `确认，排上 ${n} 人`, zFilled: (n) => `已排上 ${n} 人`, zShut: (n) => `${n} 个站点都收工了`, zDays: (n) => `本月打卡 ${n} 天`, zAsk: (n, s, l) => l ? `${n}，你到 ${s} 了吗？` : `${n}，你排在 ${s}，可以来吗？` },
@@ -1327,6 +1353,9 @@
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
+    const roleOf = (r) => { const L = t(); return { boss: L.roleBoss, manager: L.roleManager, hr: L.roleHr }[r] || L.roleWorker };
+    const TABS = { boss: ['wall', 'alerts', 'dispatch', 'payroll', 'profile'], manager: ['wall', 'dispatch', 'profile'], hr: ['payroll', 'heads', 'profile'], worker: ['payroll', 'dispatch', 'profile'] }; // the middle one is the most used
+    const tabsOf = (r) => TABS[r] || TABS.worker, homeTab = (r) => r === 'hr' ? 'heads' : 'dispatch';
     const loc = (obj) => (typeof obj === 'string' ? obj : (obj[state.lang] || obj.en || obj.zh));
 
     /**
@@ -1450,6 +1479,7 @@
         else if (n.kind === 'joined') { out.title[lg] = L.nJoinedT(d); out.msg[lg] = L.nJoinedM(d) }
         else if (n.kind === 'note') { out.title[lg] = L.nNoteT(d); out.msg[lg] = L.nNoteM(d) }
         else if (n.kind === 'extra') { out.title[lg] = L.nExtraT(d); out.msg[lg] = L.nExtraM(d) }
+        else if (n.kind === 'lead') { out.title[lg] = L.nLeadT(d); out.msg[lg] = L.nLeadM(d) }
         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
         else { out.title[lg] = n.kind; out.msg[lg] = '' }
@@ -1458,16 +1488,19 @@
     }
 
     function buildModel(r) {
+      const wasRole = state.user && state.user.id === r.me.id && state.user.role;
       state.raw = r;
       state.today = r.today;
       state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId };
+      if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
+      if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
       state.teams = r.teams.map(tm => ({ id: tm.id, name: esc(tm.name), short: esc(tm.name), code: tm.code || '', dot: tm.dot || 'bg-slate-400' }));
       const av = new Map(r.avail.map(a => [a.user, a.yes]));
       const asg = new Map(r.assign.map(a => [a.user, a]));
       state.people = r.users.map(u => {
         const a = asg.get(u.id) || {};
         return {
-          id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : u.role === 'boss' ? t().roleBoss : t().roleManager)),
+          id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))),
           phone: esc(u.phone), isNew: u.isNew,
           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
@@ -1475,10 +1508,11 @@
       });
       state.workers = state.people.filter(w => w.role === 'worker');
       state.sites = r.sites.map(s => ({
-        id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null,
+        id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null, lead: (state.people.find(w => w.id === s.lead && (w.role === 'manager' || w.role === 'boss')) || {}).id || null,
         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: reasonLabel(g.reason), time: g.time }))
       }));
+      if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
         return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time };
@@ -1504,7 +1538,7 @@
 
     function errText(e) {
       const L = t();
-      return ({ wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
+      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue })[e && e.message] || L.errGeneric;
     }
 
     async function loadState() {
@@ -1558,8 +1592,10 @@
       const a = document.activeElement;
       if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return;
       refresh().catch(() => {});
+      if (state.currentTab === 'heads' && ++headTick % 3 === 0) loadMonth(); // people are clocking in: once a minute is enough
     }, 20000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && state.isLoggedIn && !dragState) refresh().catch(() => {}) });
+    let headTick = 0;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && state.isLoggedIn && !dragState) { refresh().catch(() => {}); if (state.currentTab === 'heads') loadMonth() } });
     /**
      * ============================================================================
      * 5. 全局触点水波纹 + 卡片聚光灯追踪引擎
@@ -1931,7 +1967,7 @@
 
     function renderTopBar() {
       const L = t();
-      const roleName = state.user.role === 'boss' ? L.roleBoss : state.user.role === 'manager' ? L.roleManager : L.roleWorker;
+      const roleName = roleOf(state.user.role);
       const unread = state.notifications.filter(n => n.role === state.user.role && !n.read).length;
 
       document.getElementById('top-bar').innerHTML = `
@@ -1948,6 +1984,7 @@
           </div>
         </div>
 
+        ${state.user.role === 'hr' ? `<div class="min-w-0 flex items-center gap-1.5 text-sm font-bold text-white sm:hidden"><span dir="auto" class="min-w-0 truncate">${loc(state.user.name)}</span><span class="shrink-0 px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[12px]">${roleName}</span></div>` : `
         <div class="flex items-center bg-black/45 rounded-full border border-white/10 px-1 py-0.5">
           <button type="button" onclick="shiftDate(-1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white">
             <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -1956,14 +1993,14 @@
           <button type="button" onclick="shiftDate(1)" class="tactile w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white">
             <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
-        </div>
+        </div>`}
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" onclick="openLangModal()" aria-label="${L.langSetting}" class="tactile min-w-9 px-2.5 h-9 rounded-full bg-white/[0.06] border border-white/10 text-[12px] font-bold text-gold-200">
             ${LANGS.find(x => x[0] === state.lang)[2]}
           </button>
 
-          ${state.user.role !== 'worker' ? `
+          ${state.user.role === 'boss' || state.user.role === 'manager' ? `
             <button type="button" onclick="openWhatsAppModal()" class="tactile w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center" title="${L.waTitle}">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.342 5.012L2 22l5.125-1.344A9.97 9.97 0 0012.031 22C17.558 22 22.06 17.515 22.06 12S17.558 2 12.031 2zm0 18.234a8.21 8.21 0 01-4.188-1.147l-.3-.178-3.042.798.812-2.964-.196-.312A8.194 8.194 0 013.805 12c0-4.53 3.69-8.216 8.226-8.216 4.535 0 8.225 3.686 8.225 8.216 0 4.53-3.69 8.234-8.225 8.234zm4.513-6.16c-.247-.124-1.464-.722-1.69-.805-.227-.082-.392-.124-.557.124-.165.247-.64.805-.784.97-.145.165-.29.186-.537.062-.247-.124-1.044-.385-1.99-1.228-.735-.655-1.232-1.465-1.376-1.712-.145-.247-.015-.381.108-.504.111-.111.247-.29.371-.434.124-.144.165-.247.247-.412.083-.165.041-.31-.02-.434-.062-.124-.557-1.342-.764-1.838-.201-.482-.406-.417-.557-.425-.144-.007-.31-.009-.474-.009-.165 0-.433.062-.66.31-.227.247-.866.846-.866 2.064s.887 2.395 1.01 2.56c.124.165 1.746 2.665 4.23 3.738.59.255 1.052.408 1.411.522.593.188 1.132.162 1.559.098.475-.071 1.464-.598 1.67-1.176.207-.578.207-1.073.145-1.176-.062-.103-.227-.165-.474-.289z"/>
@@ -1993,16 +2030,17 @@
         wall: { id: 'wall', label: L.tabCrewWall, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
         alerts: { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
         payroll: { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', badge: (state.raw.reviews || []).length },
+        heads: { id: 'heads', label: L.tabHeads, icon: 'M3 21h18M5 21V6a1 1 0 011-1h7a1 1 0 011 1v15M14 10h4a1 1 0 011 1v10M8 9h3M8 13h3M8 17h3' },
         profile: { id: 'profile', label: L.tabProfile, icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }
       };
-      const items = (role === 'boss' ? ['wall', 'alerts', 'dispatch', 'payroll', 'profile'] : role === 'manager' ? ['wall', 'dispatch', 'profile'] : ['payroll', 'dispatch', 'profile']).map(x => T[x]);
+      const items = tabsOf(role).map(x => T[x]);
 
       const box = document.getElementById('bottom-dock'), key = role + '|' + state.lang + '|' + items.length;
       dock.items = items.map(x => x.id);
       if (dock.key !== key || !box.firstChild) {
         dock.key = key;
         box.innerHTML = items.map(item => `
-          <button type="button" class="dock-btn ${item.id === 'dispatch' ? 'is-main' : ''}" data-tab="${item.id}" onclick="dockTap('${item.id}')">
+          <button type="button" class="dock-btn ${item.id === homeTab(role) ? 'is-main' : ''}" data-tab="${item.id}" onclick="dockTap('${item.id}')">
             <span class="relative">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>
               <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[11px] leading-[17px] text-center font-bold"></span>
@@ -2076,7 +2114,7 @@
         state.currentTab = id; dock.drag.moved = true;
         window.scrollTo(0, 0);
         renderMain();
-        if (id === 'payroll' && !state.monthData) loadMonth();
+        if ((id === 'payroll' || id === 'heads') && !state.monthData) loadMonth();
       }, 45);
     }
     function dockGo(i, dragged) {
@@ -2130,10 +2168,10 @@
     })();
 
     function switchTab(tab) {
-      if (state.user.role === 'manager' && tab === 'payroll') tab = 'dispatch';
+      if (tab !== 'alerts' && !tabsOf(state.user.role).includes(tab)) tab = homeTab(state.user.role);
       state.currentTab = tab;
       window.scrollTo(0, 0);
-      if (tab === 'payroll') loadMonth(); // the last figures stay on screen meanwhile
+      if (tab === 'payroll' || tab === 'heads') loadMonth(); // the last figures stay on screen meanwhile
       if (tab === 'alerts') {
         const had = state.notifications.some(n => !n.read);
         state.notifications.forEach(n => n.read = true);
@@ -2174,7 +2212,7 @@
       const main = document.getElementById('app-main');
       let page = [...main.children].find(x => x.dataset.page === tab);
       if (!page) { page = document.createElement('div'); page.dataset.page = tab; page.className = 'still'; page.hidden = true; main.appendChild(page) }
-      const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'profile' ? renderProfileView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
+      const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'heads' ? renderHeadsView() : tab === 'profile' ? renderProfileView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
       const key = plain(html);
       if (page.key === key) return page;
       const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft;
@@ -2314,7 +2352,7 @@
         <div class="flex items-center justify-between gap-2"><div class="grid grid-cols-2 gap-1 bg-black/45 p-1 rounded-2xl border border-white/10">${day(0, L.today)}${day(1, L.tomorrow)}</div>
           <span class="text-sm font-extrabold text-end whitespace-nowrap ${b.isToday ? 'text-emerald-300' : 'text-gold-200'}">${b.isToday ? `<span class="inline-flex items-center gap-2"><span class="live-dot"></span>${L.zLive}</span>` : b.past ? '' : b.need ? `${L.shortBy} ${b.need} ${L.personUnit}` : b.req ? '✓ ' + L.fullCrew : ''}</span></div>
         <div class="flex items-stretch gap-3">${b.past ? ringHTML('r0' + b.date, b.came, b.all, L.zIn, '#34d399') : ringHTML('r1' + b.date, b.plan, Math.max(b.req, b.plan), L.zPlan, '#f5dc93')}<div class="min-w-0 flex-1 flex flex-col gap-2">${right}</div></div>
-        ${state.sites.length ? `<div class="no-scrollbar flex items-end gap-1 overflow-x-auto -mx-4 px-4 pt-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="mt-1 max-w-full truncate font-mono text-[12px] font-bold text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span></button>` }).join('')}</div>
+        ${state.sites.length ? `<div class="no-scrollbar flex items-start gap-1 overflow-x-auto -mx-4 px-4 pt-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="mt-1 max-w-full truncate font-mono text-[12px] font-bold text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div>
         <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300">${b.past ? dot('background:#34d399', L.zIn) + (b.done.length ? dot('background:#d99a4e', L.zLeft) : '') : ''}${dot('background:#f5dc93', b.past ? L.zNotIn : L.zPlan)}${dot('background:#050b1a;box-shadow:inset 0 0 0 1.5px #fbbf24', L.zNeed)}</div>` : ''}
         ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-start"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
       </section>`;
@@ -2448,8 +2486,7 @@
         const o = old == null ? [] : old.split(',');
         w.forEach((r, i) => { if (o[i] === r.getAttribute('fill')) return; r.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, delay: Math.min(i, 12) * 45, easing: 'cubic-bezier(.34,1.45,.5,1)', fill: 'backwards' }) });
       });
-      const bars = page.querySelector('#bars');
-      if (bars && was.get('bars') !== bars.dataset.k) { was.set('bars', bars.dataset.k); if (!quiet && bars.animate) bars.querySelectorAll('.bar > span').forEach((s, i) => s.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 480, delay: i * 14, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })) }
+      for (const bars of page.querySelectorAll('#bars, #hbars')) if (was.get(bars.id) !== bars.dataset.k) { was.set(bars.id, bars.dataset.k); if (!quiet && bars.animate) bars.querySelectorAll('.bar > span, .hbar > span').forEach((s, i) => s.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 480, delay: i * 14, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })) }
     }
 
     /**
@@ -2556,12 +2593,26 @@
               <p class="text-xs text-slate-300 mt-0.5">${L.dragTip}</p></div>
               <button type="button" onclick="openAddSiteModal()" class="tactile shrink-0 h-9 px-3 rounded-xl bg-white/[0.07] border border-white/15 text-slate-200 text-xs font-semibold">+ ${L.addSite}</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              ${state.sites.map(s => renderSiteCard(s, isBoss)).join('')}
-            </div>
+            ${(() => {
+              const mine = state.user.role === 'manager' ? state.sites.filter(s => s.lead === state.user.id) : [], rest = state.sites.filter(s => !mine.includes(s));
+              const part = (l, title) => l.length ? `${title ? `<h4 class="text-[13px] font-bold text-gold-200 px-1 mt-4 mb-2.5">${title} (${l.length})</h4>` : ''}<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${l.map(s => renderSiteCard(s, isBoss)).join('')}</div>` : '';
+              return mine.length ? part(mine, L.ldMine) + part(rest, L.ldOther) : part(rest);
+            })()}
           </section>
         </div>
       `;
+    }
+
+    // ---------- 哪个 PM 带队 ----------
+    const leadsList = () => state.people.filter(w => w.role === 'manager' || w.role === 'boss').sort((a, b) => (b.id === state.user.id) - (a.id === state.user.id) || (b.role === 'manager') - (a.role === 'manager'));
+    function leadHTML(site) {
+      const L = t(), w = site.lead && getWorker(site.lead);
+      return `<button type="button" onclick="openLead('${site.id}')" class="tactile w-full h-11 mb-2.5 px-2.5 rounded-xl flex items-center gap-2.5 text-start border ${w ? 'bg-gold-500/15 border-gold-500/45' : 'border-dashed border-white/25'}">${w ? `<img src="${w.avatar}" alt="" draggable="false" class="w-8 h-8 rounded-full object-cover ring-2 ring-gold-300 shrink-0" /><span class="min-w-0 flex-1 text-[13px] text-slate-300 truncate">${L.ldBy} <b dir="auto" class="text-white">${w.name}</b></span>` : `<span class="flex-1 text-[13px] font-semibold text-slate-300">+ ${L.ldNone}</span>`}</button>`;
+    }
+    function openLead(siteId) {
+      const L = t(), s = getSite(siteId); if (!s) return;
+      const row = (id, inner) => `<button type="button" onclick="closeModal(); ${id === s.lead ? '' : `act('editSite', { site: '${s.id}', lead: ${id ? `'${id}'` : 'null'} }, t().siteSaved)`}" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start">${inner}${id === s.lead ? '<span class="w-7 h-7 shrink-0 rounded-full bg-gold-300 text-obsidian flex items-center justify-center text-sm font-extrabold">✓</span>' : ''}</button>`;
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(L.ldPick(s.code), s.name === s.code ? '' : s.name)}<div class="mt-3">${leadsList().map(w => row(w.id, `<img src="${w.avatar}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${w.name}${w.id === state.user.id ? ` (${L.ldMe})` : ''}</span><span class="block text-[12px] text-slate-300">${roleOf(w.role)}</span></span>`)).join('')}${s.lead ? row(null, `<span class="flex-1 py-2 text-sm text-slate-300">${L.ldClear}</span>`) : ''}</div></div>`);
     }
 
     function renderSiteCard(site, isBoss) {
@@ -2592,6 +2643,7 @@
               </div>
             </div>
 
+            ${leadHTML(site)}
             <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
               <span class="truncate">${loc(site.note)}</span>
               <span class="text-[11px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
@@ -2934,7 +2986,8 @@
       const n = state.notifications.find(x => x.id === id);
       if (!n) return;
       n.read = true;
-      if (n.workerId) openFaceCard(n.workerId);
+      if (n.workerId && state.user.role === 'hr') { switchTab('heads'); openWho(n.workerId) }
+      else if (n.workerId) openFaceCard(n.workerId);
       else if (n.siteId && state.user.role === 'boss') {
         switchTab('dispatch');
         const s = getSite(n.siteId);
@@ -2956,7 +3009,7 @@
         if (state.month !== m) return;
         state.monthData = d;
       } catch (e) { showToast(errText(e), 'orange'); return }
-      if (state.currentTab === 'payroll') renderMain();
+      if (state.currentTab === 'payroll' || state.currentTab === 'heads') renderMain();
     }
     function shiftMonth(n) {
       const [y, m] = state.month.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
@@ -2977,26 +3030,27 @@
       const d = state.monthData;
       if (!d || d.month !== state.month) return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div><div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.loadingL}</div></div>`;
       if (state.user.role === 'worker') return renderMyMonth(d);
-      const sheet = state.payTab === 'sheet';
+      const hr = state.user.role === 'hr', sheet = state.payTab === 'sheet', heads = !hr && state.payTab === 'heads';
       const seg = (k, label, on) => `<button type="button" onclick="state.payTab='${k}'; renderMain()" class="tactile px-3.5 sm:px-5 py-2 rounded-xl text-xs font-bold ${on ? 'btn-gold' : 'text-slate-300 hover:text-white'}">${label}</button>`;
       const days = d.rows.reduce((s, r) => s + r.days, 0), pay = d.rows.reduce((s, r) => s + r.pay, 0);
       return `
         <div class="space-y-4 animate-pop">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet)}${seg('sheet', L.segSheet, sheet)}</div>
+            <div class="flex gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet && !heads)}${seg('sheet', L.segSheet, sheet)}${hr ? '' : seg('heads', L.tabHeads, heads)}</div>
             ${monthBar()}
           </div>
-          ${sheet ? '' : reviewHTML() + paySummaryHTML(d) + barsHTML(d)}
+          ${heads ? headsHTML(d) : ''}
+          ${sheet || heads ? '' : reviewHTML() + paySummaryHTML(d) + barsHTML(d)}
           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
             <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalPayroll}</div><div class="text-base sm:text-2xl leading-7 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter"><span class="text-[11px] sm:text-sm font-sans font-semibold">${L.currency}</span> ${money(pay)}</div></div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
+          <div class="${heads ? 'hidden' : 'flex'} flex-wrap gap-2">
+            <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
             <button type="button" onclick="exportMonth()" class="tactile px-4 py-2 rounded-full bg-gold-500/15 border border-gold-400/40 text-xs font-semibold text-gold-200">${L.exportCsv}</button>
           </div>
-          ${d.rows.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noRows}</div>` : sheet ? sheetHTML(d) : payListHTML(d)}
+          ${heads ? '' : d.rows.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noRows}</div>` : sheet ? sheetHTML(d) : payListHTML(d)}
         </div>
       `;
     }
@@ -3026,6 +3080,7 @@
       if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
       else if (r.paid && o < 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] text-amber-400 whitespace-nowrap">${L.over(rm(-o))}</span></span>`;
       else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(money(o))}</button>`;
+      else if (!r.rate && state.user.role === 'hr') side = r.days ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : '';
       else if (!r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
       else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
       return `<div id="pay-${r.id}" class="rounded-[20px] border flex items-center gap-2 p-2.5 ${r.paid && o <= 0 ? 'bg-[#071120] border-emerald-500/30' : 'bg-[#0c162b] border-white/15'} ${r.active ? '' : 'opacity-70'}">
@@ -3039,6 +3094,103 @@
           </span>
         </button>${side}</div>`;
     }
+    // ---------- 站点人数：每个站点每天几个人、谁在哪一天在哪里（HR 和老板） ----------
+    // Counted from the same month data as the wages, so the two pages can never disagree.
+    function headData(d) {
+      const n = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : daysIn(d.month), sites = new Map(), who = [], days = Array.from({ length: n + 1 }, () => new Set());
+      const at = (code) => sites.get(code) || sites.set(code, { code, name: (state.raw.sites.find(s => s.code === code) || {}).name || '', by: {}, sum: 0 }).get(code);
+      state.raw.sites.forEach(s => at(s.code));
+      for (const r of d.rows) {
+        const w = { r, by: {}, n: 0, at: new Map() };
+        for (let i = 1; i <= n; i++) {
+          const x = r.cells[pad2(i)]; if (!x || !(x.d || x.ot)) continue; // the boss or HR may have set a day to 0
+          const l = x.s && x.s.length ? [...new Set(x.s.map(a => a[2] || x.site || ''))] : [x.site || ''];
+          days[i].add(r.id); w.n++; w.by[i] = l;
+          for (const c of l) { const s = at(c); (s.by[i] = s.by[i] || []).push({ r, x, s: (x.s || []).filter(a => (a[2] || x.site || '') === c) }); s.sum++; w.at.set(c, (w.at.get(c) || 0) + 1) }
+        }
+        who.push(w);
+      }
+      return { n, sites: [...sites.values()], who, days, max: Math.max(1, ...days.map(x => x.size)), sum: days.reduce((a, x) => a + x.size, 0) };
+    }
+    const siteLabel = (c) => c ? esc(c) : t().hNoSite;
+    const dayName = (iso) => new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
+    function headDay(d, h) { // the chosen day; today, or the last working day of an older month
+      if (state.headDay && state.headDay.slice(0, 7) === d.month && +state.headDay.slice(8) <= h.n) return +state.headDay.slice(8);
+      if (d.month === d.today.slice(0, 7)) return h.n;
+      for (let i = h.n; i > 0; i--) if (h.days[i].size) return i;
+      return h.n;
+    }
+    function pickHead(i) { buzz(6); state.headDay = state.month + '-' + pad2(i); renderMain() }
+    function headToday() { state.headDay = null; const m = state.today.slice(0, 7); if (state.month !== m) { state.monthData = null; loadMonth(m) } renderMain() }
+    const clockSpan = (a) => `<span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>`;
+    function renderHeadsView() {
+      if (!state.month) state.month = state.today.slice(0, 7);
+      const d = state.monthData, ok = d && d.month === state.month;
+      return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div>${ok ? headsHTML(d) : `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${t().loadingL}</div>`}</div>`;
+    }
+    function headsHTML(d) {
+      const L = t(), h = headData(d), day = headDay(d, h), iso = d.month + '-' + pad2(day), here = h.sites.filter(s => s.by[day]).sort((a, b) => b.by[day].length - a.by[day].length), total = daysIn(d.month);
+      let bars = ''; for (let i = 1; i <= total; i++) { const c = i <= h.n ? h.days[i].size : 0; bars += `<button type="button" ${i > h.n ? 'disabled' : `onclick="pickHead(${i})"`} aria-label="${i}: ${c}" class="hbar ${c ? '' : 'is-off'} ${i === day ? 'is-pick' : ''}">${i === day ? `<b style="bottom:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%">${c}</b>` : ''}<span style="height:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%"></span></button>` }
+      const nowOn = (o) => o.s.some(a => !a[1]) && !o.x.miss && iso === d.today;
+      const row = (s) => { const l = s.by[day]; return `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${day})" class="tactile w-full rounded-[20px] bg-[#0f1f3e] border border-white/15 px-3 py-2 flex items-center gap-3 text-start">
+          ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + s.code + iso, cls: 'shrink-0' })}
+          <span class="min-w-0 flex-1"><span class="block font-mono font-extrabold text-base text-white truncate">${siteLabel(s.code)}</span>${s.name && s.name !== s.code ? `<span dir="auto" class="nm block text-[13px] text-slate-300 truncate">${esc(s.name)}</span>` : ''}
+            <span class="flex items-center mt-1">${l.slice(0, 4).map((o, i) => `<img src="${rowAvatar(o.r)}" alt="" draggable="false" class="w-6 h-6 rounded-full object-cover ring-2 ring-[#0f1f3e] ${i ? '-ms-2' : ''}" />`).join('')}${l.length > 4 ? `<span class="ms-1.5 text-[12px] font-bold text-slate-300 ltr-n">+${l.length - 4}</span>` : ''}</span></span>
+          <span class="shrink-0 text-end"><span class="big-n block text-[26px] leading-7 text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
+      const by = state.headBy === 'who', seg = (k, l) => `<button type="button" onclick="state.headBy='${k}'; renderMain()" class="tactile px-4 h-9 rounded-xl text-[13px] font-bold ${by === (k === 'who') ? 'btn-gold' : 'text-slate-300'}">${l}</button>`;
+      return `<section class="glass-card rounded-[24px] p-4"><div class="flex items-end justify-between gap-3"><div><div class="text-[13px] font-semibold text-slate-200"><span class="ltr-n font-mono">${pad2(day)}/${d.month.slice(5)}</span> ${dayName(iso)}${iso === d.today ? ` · ${L.today}` : ''}</div><div class="big-n text-[38px] leading-[42px] text-gold-200">${nTxt('ht', h.days[day] ? h.days[day].size : 0)}<span class="text-sm font-sans text-slate-300 ms-1.5" style="letter-spacing:0">${L.personUnit}</span></div></div>
+          <div class="text-end text-[13px] text-slate-300">${L.hMonth}<span class="ltr-n block font-mono font-bold text-slate-100 text-base">${h.sum}</span></div></div>
+        <div id="hbars" class="bars flex h-[104px] mt-3" data-k="${d.month}" style="direction:ltr">${bars}</div>
+        <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(total / 2)}</span><span>${total}</span></div></section>
+        <div class="space-y-2.5">${here.map(row).join('') || `<div class="glass-card rounded-[24px] py-6 px-4 flex flex-col items-center text-center gap-2">${tower('MY352', [], { w: 64 })}<div class="text-sm font-bold text-slate-200">${L.hNone}</div><div class="text-[13px] text-slate-400">${L.hNoneSub}</div>${iso === d.today ? '' : `<button type="button" onclick="headToday()" class="tactile mt-1 h-10 px-5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-[13px] font-bold text-gold-200">${L.hBack}</button>`}</div>`}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1"><div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('site', L.hBySite)}${seg('who', L.hByWho)}</div>
+          <button type="button" onclick="exportHeads()" class="tactile h-10 px-4 rounded-full bg-gold-500/15 border border-gold-400/40 text-[13px] font-semibold text-gold-200">${L.exportCsv}</button></div>
+        ${by ? `<input type="search" value="${esc(state.headQ || '')}" oninput="state.headQ=this.value; findWho(this); this.closest('[data-page]').key=''" placeholder="${L.hFind}" class="w-full px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white" />` : ''}
+        ${headTable(d, h, day, by)}`;
+    }
+    const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const whoHit = (r) => { const q = (state.headQ || '').trim().toLowerCase(); return !q || r.name.toLowerCase().includes(q) || r.acc.toLowerCase().includes(q) };
+    function findWho(el) { el.closest('[data-page]').querySelectorAll('tr[data-who]').forEach(tr => { tr.hidden = !whoHit(state.monthData.rows.find(r => r.id === tr.dataset.who)) }) }
+    function headTable(d, h, day, by) {
+      const L = t(), wk = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'narrow', timeZone: 'UTC' }), td = (i) => i === day ? ' class="is-pick"' : ''; let head = '';
+      for (let i = 1; i <= h.n; i++) { const x = new Date(d.month + '-' + pad2(i) + 'T00:00:00Z'); head += `<th class="${i === day ? 'is-pick' : ''} ${d.month + '-' + pad2(i) === d.today ? 'is-today' : ''} ${x.getUTCDay() === 0 ? 'is-sun' : ''}"><span>${wk.format(x)}</span><b>${i}</b></th>` }
+      const line = (first, cell, sum, attr = '') => { let c = ''; for (let i = 1; i <= h.n; i++) c += `<td${td(i)}>${cell(i)}</td>`; return `<tr${attr}><th scope="row">${first}</th>${c}<td class="tot">${sum}</td></tr>` };
+      const body = by
+        ? h.who.filter(w => w.r.active || w.n).map(w => line(`<button type="button" onclick="openWho('${w.r.id}')" class="tactile w-full flex items-center gap-2 text-start"><img src="${rowAvatar(w.r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span dir="auto" class="nm min-w-0 truncate">${esc(w.r.name)}</span></button>`,
+            i => w.by[i] ? `<button type="button" onclick="openWho('${w.r.id}', ${i})" class="h2"><b dir="auto">${siteLabel(w.by[i][0])}</b>${w.by[i].length > 1 ? `<i>+${w.by[i].length - 1}</i>` : ''}</button>` : '<span><u>·</u></span>', w.n, ` data-who="${w.r.id}"${whoHit(w.r) ? '' : ' hidden'}`)).join('')
+        : h.sites.map(s => line(`<span dir="auto" class="nm block font-mono font-bold truncate">${siteLabel(s.code)}</span>`,
+            i => { const c = s.by[i] ? s.by[i].length : 0; return c ? `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${i})" class="${c > 5 ? 'h3' : c > 2 ? 'h2' : 'h1'}"><b>${c}</b></button>` : '<span><u>·</u></span>' }, s.sum)).join('')
+          + line(`<span class="block font-bold text-gold-200">${L.hAll}</span>`, i => `<button type="button" onclick="pickHead(${i})"><b style="color:#f5dc93">${h.days[i].size || '·'}</b></button>`, h.sum);
+      return `<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet heads ${by ? 'by-who' : ''}"><thead><tr><th scope="col">${by ? L.roleWorker : L.hSite}</th>${head}<th class="tot">${by ? L.dayUnit : L.hTimes}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+    }
+    const sheetTop = (title, sub, pic = '') => `<div class="flex items-center gap-3">${pic}<div class="min-w-0 flex-1"><h3 dir="auto" class="nm text-lg font-extrabold text-white truncate">${title}</h3><div class="text-[13px] text-slate-300">${sub}</div></div><button type="button" onclick="closeModal()" aria-label="${t().btnCancel}" class="tactile w-10 h-10 shrink-0 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>`;
+    function openSiteDay(code, day) { // who was on this site on that day
+      const L = t(), d = state.monthData, s = headData(d).sites.find(x => x.code === code), l = s && s.by[day]; if (!l) return;
+      const iso = d.month + '-' + pad2(day);
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(siteLabel(code), `<span class="ltr-n font-mono text-gold-200">${dm(iso)}</span> ${dayName(iso)} · <b class="text-white">${L.ppl(l.length)}</b>`)}
+        <div class="mt-3">${l.map(o => `<button type="button" onclick="openWho('${o.r.id}', ${day})" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start"><img src="${rowAvatar(o.r)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${esc(o.r.name)}</span><span class="block text-[13px] text-slate-300">${o.s.map(clockSpan).join(' · ') || L.hManual}</span></span>${o.x.ot ? `<span class="shrink-0 text-[12px] font-bold text-emerald-300">OT ${num(o.x.ot)}</span>` : ''}</button>`).join('')}</div></div>`);
+    }
+    function openWho(id, day) { // one person's month: which site on which day
+      const L = t(), d = state.monthData, w = d && headData(d).who.find(x => x.r.id === id); if (!w) return;
+      const list = Object.keys(w.by).map(Number).sort((a, b) => b - a);
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(esc(w.r.name), `${monthName(d.month)} · <b class="text-white">${w.n} ${L.dayUnit}</b>`, `<img src="${rowAvatar(w.r)}" alt="" class="w-12 h-12 rounded-full object-cover ring-2 ring-gold-400 shrink-0" />`)}
+        <div class="flex flex-wrap gap-1.5 mt-3.5">${[...w.at].sort((a, b) => b[1] - a[1]).map(([c, n]) => `<span class="px-2.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/45 text-[13px] text-gold-200"><b class="font-mono">${siteLabel(c)}</b> ${n} ${L.dayUnit}</span>`).join('')}</div>
+        <div class="mt-3">${list.map(i => { const x = w.r.cells[pad2(i)], iso = d.month + '-' + pad2(i); return `<div ${i === day ? 'id="who-day"' : ''} class="flex items-start gap-3 py-2.5 border-t border-white/10 ${i === day ? 'bg-gold-500/15 -mx-2 px-2 rounded-xl' : ''}"><span class="shrink-0 w-[74px] text-[13px] text-slate-300"><span class="ltr-n font-mono font-bold text-white">${dm(iso)}</span> ${dayName(iso)}</span>
+          <span class="min-w-0 flex-1 space-y-0.5">${x.s && x.s.length ? x.s.map(a => `<span class="flex flex-wrap gap-x-2 text-[13px]"><b class="font-mono text-gold-200">${siteLabel(a[2] || x.site || '')}</b><span class="text-slate-200">${clockSpan(a)}</span></span>`).join('') : `<span class="block text-[13px]"><b class="font-mono text-gold-200">${siteLabel(x.site || '')}</b> <span class="text-slate-300">${L.hManual}</span></span>`}</span></div>` }).join('') || `<div class="py-8 text-center text-sm text-slate-300">${L.noRows}</div>`}</div></div>`);
+      const el = document.getElementById('who-day'); if (el) el.scrollIntoView({ block: 'center' });
+    }
+    function exportHeads() { // both tables in one file: people per site and day, then who was where
+      const L = t(), d = state.monthData, h = headData(d), days = Array.from({ length: h.n }, (_, i) => i + 1), name = (c) => c || L.hNoSite;
+      saveCsv(`Zenyf ${d.month} sites.csv`, [
+        [L.hSite, L.nameLabel, ...days, L.hTimes], ...h.sites.map(s => [name(s.code), s.name, ...days.map(i => s.by[i] ? s.by[i].length : ''), s.sum]), [L.hAll, '', ...days.map(i => h.days[i].size || ''), h.sum], [],
+        [L.accountId, L.nameLabel, ...days, L.daysWorked], ...h.who.filter(w => w.r.active || w.n).map(w => [w.r.acc, w.r.name, ...days.map(i => (w.by[i] || []).map(name).join(' + ')), w.n])]);
+    }
+    function saveCsv(file, rows) {
+      const q = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); showToast(t().exported, 'green');
+    }
+
     // Not sure when to look at someone's pay? Zenyf reminds: 3 weeks, 3 months, 6 months, then every 6 months.
     function reviewHTML() {
       const L = t(), list = (state.raw.reviews || []).filter(r => getWorker(r.user)); if (!list.length) return '';
@@ -3091,8 +3243,8 @@
           ${r.paid ? `<div class="flex justify-between gap-3 text-emerald-300"><span>✓ ${L.paidL} ${dm(r.paid.on)}</span><span class="font-mono">${amt(r.paid.amount)}</span></div>` : ''}</div>
         <div class="mt-3 text-xs text-slate-300 px-1">${L.curRule}: ${ruleText({ rate: r.rate, ot: r.otRate, hours: r.hours })}</div>
         ${r.next ? `<div class="mt-1 text-xs text-emerald-300 px-1">${L.nextL}: ${nextText(r.next)}</div>` : ''}
-        <div class="grid grid-cols-2 gap-2.5 mt-4">
-          <button type="button" onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
+        <div class="grid ${state.user.role === 'hr' ? '' : 'grid-cols-2'} gap-2.5 mt-4">
+          <button type="button" ${state.user.role === 'hr' ? 'hidden' : ''} onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
           <button type="button" onclick="closeModal(); state.payTab='sheet'; renderMain()" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-slate-200 text-sm font-semibold">${L.seeDays}</button></div>
         ${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}')" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
       </div>`);
@@ -3436,7 +3588,7 @@
 
     function renderProfileView() {
       const L = t();
-      const roleName = state.user.role === 'boss' ? L.roleBoss : state.user.role === 'manager' ? L.roleManager : L.roleWorker;
+      const roleName = roleOf(state.user.role);
       const wSelf = getWorker(state.user.id);
       return `
         <div class="max-w-md mx-auto space-y-4 animate-pop">
@@ -3772,7 +3924,7 @@
       const isBoss = state.user.role === 'boss';
       const canManage = isBoss || state.user.role === 'manager';
       const isSelf = w.id === state.user.id;
-      const roleOpts = [['worker', L.roleWorker], ['manager', L.roleManager], ['boss', L.roleBoss]];
+      const roleOpts = [['worker', L.roleWorker], ['manager', L.roleManager], ['hr', L.roleHr], ['boss', L.roleBoss]];
 
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-[32px] p-6 border border-gold-400/45 text-center animate-pop">

@@ -10,7 +10,7 @@ Pushing to `main` deploys automatically (Cloudflare Workers Builds runs `npx wra
 
 ## Zenyf 3 (since 2026-12-24)
 - `src/server.js`: API + D1 (tables prefixed `z3_`, created on first API call). `src/index.html`: the page (Gemini 3.1 design + real data).
-- Roles: boss (everything: teams, invite codes, wages, roles, reset PIN, deactivate), manager (dispatch, crew wall, alerts; no wages, no teams), worker (clock in/out, book tomorrow, confirm/absent, own pay).
+- Roles: boss (everything: teams, invite codes, wages, roles, reset PIN, deactivate), manager = PM (dispatch, crew wall, alerts, sees who leads every site; no wages, no teams), hr (all wages and attendance, corrects days, marks as paid, headcount per site; no dispatch, no wage rates, never his/her own pay: error `ownpay`), worker (clock in/out, book tomorrow, confirm/absent, own pay).
 - Login: account ID + 6-digit PIN (PBKDF2 hashed). Sign-up: team invite code + face photo (200x200 JPEG in D1). Lockout 8 fails / 10 min.
 - First boss is created once on an empty database with a one-time setup code (only its sha256 is in server.js; the owner has the code). To issue a new code, change SETUP_HASH.
 - Tailwind is compiled into the page by `tools/css.mjs` (called by build.py; needs /opt/npm-tools with tailwindcss v4 + esbuild). No CDN at run time: phones were slow because of it. New colour names must be added to the palette in tools/css.mjs. `slate-500` is not allowed for text.
@@ -32,7 +32,10 @@ Features added 2026-12-24:
 - Pages stay in `#app-main` as one `div[data-page]` per tab and are redrawn only when their HTML changed. Draw with `paint(root, html)`: it moves existing <img> nodes into the new HTML so photos never blink. Write photos as `<img src="...` (src first). After editing a page by hand set its `key` to ''.
 - Pay reminders (`reviews()` in server.js, table z3_review): 3 weeks, 3 months, 6 months after joining, then every 6 months; gone after a personal pay change or "not now".
 - Site locations: columns lat, lng, place, link on z3_sites. `POST /api/place` reads a pasted Google Maps / Waze link, coordinates or an address. It opens SHORT links only (maps.app.goo.gl, goo.gl/maps): for a full google.com address Google sends servers to a /sorry/ robot page, so those are read from the address itself. The location box has three fixed rows; only `#ns-slot` is redrawn, never the input. test/dev.mjs imitates the robot page. Navigation uses plain Google Maps / Waze links: no API key, no cost. Worker page: `goCardHTML()` shows the only big Navigate button (today, or the running call-out); tomorrow only gets a small map button. A new site with a known code takes over the old location. Test: `MOCK_MAPS=1 node --no-warnings test/dev.mjs /tmp/l.db` then `node test/place_test.mjs <SETUPCODE>`.
-- Dock order (owner's rule): the most used button sits in the exact centre (`.is-main`): dispatch for boss/manager, clock-in for workers. So the number of tabs must stay odd: boss 5, manager 3, worker 3 (alerts open from the bell at the top).
+- Who may see a tab: `TABS` / `homeTab()` in the page; on the server `seesPay()` = boss + hr, `staff` = boss + manager. Write checks as a list of who MAY do it, never "not a worker".
+- Headcount (`headData()`, `headsHTML()`; HR tab `heads`, third segment on the boss's payroll page) is counted from the same `/api/month` data as the wages, so both always agree.
+- `z3_sites.lead` = the PM or boss who leads the site (action editSite with `lead`; only a manager or boss can be chosen; the person is told).
+- Dock order (owner's rule): the most used button sits in the exact centre (`.is-main`): dispatch for boss/manager, clock-in for workers. So the number of tabs must stay odd: boss 5, manager 3, hr 3 (headcount in the centre), worker 3 (alerts open from the bell at the top).
 - Bottom dock: the gold pill is dragged with the finger (`dock*` functions, spring in JS). Pop-ups: put them in `openModal`; it keeps them inside the visible screen. Use class `sheet-up` for bottom sheets.
 - Roster import from WhatsApp text (`parseRoster` / `matchRoster` in the page, `roster` action). It must keep reading Zenyf's own export.
 - Passkeys (`/api/pk/*`, tables z3_creds, z3_chal). Resetting a PIN or deactivating also deletes them.
@@ -46,5 +49,6 @@ Zenyf 4 (2026-12-25, look by Gemini, section 9b of index.html):
 - `mine` in /api/state = the worker's own wage terms and `earned`, same sum as the payroll page. While clocked in the page shows an estimate (hours / normal hours); afterwards the server's figure.
 - `liven(page)` after drawing: counts numbers up (`data-n`), rings (`data-ring`), lights new windows (`data-lit`), grows bars. The HTML always holds the final value, so nothing depends on the animation. Motion = transform/opacity only; no endless SVG animation on touch screens.
 - Test: `node --no-warnings test/plan_test.mjs <SETUPCODE> <db file>` on a fresh database.
+- Test for HR and site leads: `node --no-warnings test/hr_test.mjs <SETUPCODE> <db file>` on a fresh database.
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.
