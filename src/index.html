@@ -13,10 +13,14 @@
   <meta name="apple-mobile-web-app-title" content="Zenyf" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Barlow+Condensed:wght@700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@500;600;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('zfMode') === 'day') { document.documentElement.classList.replace('dark', 'day'); document.querySelector('meta[name=theme-color]').content = '#dfe2fc' } } catch (e) {} // before the first paint, so nothing flashes</script>
   <script>var installEvt = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (window.onInstallReady) onInstallReady(); });</script>
   <style>
+    /* three type systems by Gemini (2026-12-26), html[data-look] */
+    :root { --f-text: 'Plus Jakarta Sans'; --f-title: 'Plus Jakarta Sans'; --f-num: 'Barlow Condensed'; --ls-title: -.01em; --s-date: 21px; --s-sum: 36px; --s-hero: 48px; }
+    html[data-look="2"] { --f-text: 'IBM Plex Sans'; --f-title: 'Barlow Condensed'; --ls-title: .03em; }
+    html[data-look="3"] { --f-text: 'DM Sans'; --f-title: 'Chakra Petch'; --f-num: 'Chakra Petch'; --ls-title: .01em; --s-date: 18px; --s-sum: 31px; --s-hero: 42px; }
     :root {
       --bg-obsidian: #040711;
       --gold-hi: #f5dc93;
@@ -330,7 +334,7 @@
     .sheet-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(212,165,49,.4) transparent; }
     .sheet { border-collapse: separate; border-spacing: 0; font-size: 12px; width: max-content; min-width: 100%; }
     .sheet th { font-weight: 600; color: #cbd5e1; }
-    .sheet thead th { padding: 8px 1.5px 6px; text-align: center; font-family: 'JetBrains Mono', monospace; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .sheet thead th { padding: 8px 1.5px 6px; text-align: center; font-family: var(--f-num), sans-serif; border-bottom: 1px solid rgba(255,255,255,.12); }
     .sheet thead th span { display: block; font-size: 11px; line-height: 1.4; opacity: .85; font-family: inherit; }
     .sheet thead th b { display: block; font-size: 12px; line-height: 20px; border-radius: 7px; }
     .sheet thead th.is-sun { color: #fb923c; }
@@ -340,11 +344,11 @@
     .sheet tr > th:first-child { position: sticky; inset-inline-start: 0; z-index: 2; background: #0a1224; text-align: start; padding-inline: 10px 5px; min-width: 126px; max-width: 126px; color: #f8fafc; font-size: 13px; font-family: inherit; border-inline-end: 1px solid rgba(212,165,49,.3); box-shadow: 8px 0 14px -8px rgba(0,0,0,.85); }
     [dir=rtl] .sheet tr > th:first-child { box-shadow: -8px 0 14px -8px rgba(0,0,0,.85); }
     .sheet td { padding: 2px 1.5px; text-align: center; }
-    .sheet td > button, .sheet td > span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 38px; height: 44px; border-radius: 9px; background: rgba(255,255,255,.045); color: #cbd5e1; line-height: 1.05; font-family: 'JetBrains Mono', monospace; border: 1px solid transparent; }
+    .sheet td > button, .sheet td > span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 38px; height: 44px; border-radius: 9px; background: rgba(255,255,255,.045); color: #cbd5e1; line-height: 1.05; font-family: var(--f-num), sans-serif; border: 1px solid transparent; }
     .sheet td > span { opacity: .45; }
     .sheet td b { font-size: 13px; font-weight: 700; } .sheet td u { text-decoration: none; color: #94a3b8; font-size: 15px; }
     .sheet td i { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; color: #6ee7b7; background: rgba(2,44,34,.88); border: 1px solid rgba(52,211,153,.35); border-radius: 4px; padding: 1px 2px; letter-spacing: -.04em; }
-    .sheet td em { font-style: normal; font-size: 11px; font-weight: 700; color: #fcd34d; font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans Bengali', 'Noto Naskh Arabic', sans-serif; }
+    .sheet td em { font-style: normal; font-size: 11px; font-weight: 700; color: #fcd34d; font-family: var(--f-text), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans Bengali', 'Noto Naskh Arabic', sans-serif; }
     .sheet td i, .sheet td b, .ltr-n { direction: ltr; unicode-bidi: isolate; }
     .sheet .v-full { background: rgba(212,165,49,.27); border-color: rgba(212,165,49,.35); color: #f5dc93; }
     .sheet .v-half { background: linear-gradient(135deg, rgba(212,165,49,.42) 50%, rgba(255,255,255,.04) 50%); border-color: rgba(212,165,49,.28); color: #f8fafc; }
@@ -352,15 +356,15 @@
     .sheet .v-adj { box-shadow: inset 0 0 0 1.5px #f5dc93; }
     .sheet .v-adj::after { content: ''; position: absolute; top: 3px; inset-inline-end: 3px; width: 5px; height: 5px; border-radius: 50%; background: #f5dc93; }
     .sheet td > button:hover { border-color: rgba(245,220,147,.6); }
-    .sheet .tot { padding: 0 10px; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f5dc93; } .sheet .tot.ot { color: #6ee7b7; }
+    .sheet .tot { padding: 0 10px; font-family: var(--f-num), sans-serif; font-weight: 700; color: #f5dc93; } .sheet .tot.ot { color: #6ee7b7; }
     .lg { display: inline-flex; align-items: center; gap: 5px; }
     .lg::before { content: ''; width: 11px; height: 11px; border-radius: 3px; background: var(--c); box-shadow: var(--s, none); }
 
     /* 品牌字标与各语言字体（Gemini 审查 2026-12-24） */
     [dir=rtl] .nm { text-align: right; }
-    .wordmark { font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 800; letter-spacing: .14em; }
-    html[lang=bn] body { font-family: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif; }
-    html[lang=ur] body { font-family: 'Noto Naskh Arabic', 'Inter', system-ui, sans-serif; }
+    .wordmark { font-family: 'Orbitron', var(--f-text), sans-serif; font-weight: 800; letter-spacing: .14em; }
+    html[lang=bn] body { font-family: 'Noto Sans Bengali', var(--f-text), system-ui, sans-serif; }
+    html[lang=ur] body { font-family: 'Noto Naskh Arabic', var(--f-text), system-ui, sans-serif; }
     html[lang=bn] body :not(.wordmark), html[lang=ur] body :not(.wordmark) { letter-spacing: 0 !important; }
     html[lang=bn] .text-xs, html[lang=bn] .text-sm, html[lang=bn] .text-base { line-height: 1.6; }
     html[lang=ur] .text-xs, html[lang=ur] .text-sm, html[lang=ur] .text-base { line-height: 1.7; }
@@ -378,7 +382,18 @@
     .cur { font-size: 18px; letter-spacing: 0; margin-inline-end: 6px; }
     .live-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: #34d399; } .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #34d399; animation: liveDot 1.8s ease-out infinite; }
     @keyframes liveDot { from { transform: scale(1); opacity: .7; } to { transform: scale(2.8); opacity: 0; } }
-    .big-n { font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .big-n, .cd { font-family: var(--f-num), var(--f-text), sans-serif; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+    .cd { letter-spacing: .04em; } .sum-n { font-size: var(--s-sum); line-height: 1.2; } .hero-n { font-size: var(--s-hero); line-height: 1.12; }
+    .font-mono, .ltr-n { font-variant-numeric: tabular-nums; }
+    /* titles; Chinese, Bengali and Urdu never get letter spacing */
+    h2, h3, h4, .ttl { font-family: var(--f-title), var(--f-text), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans Bengali', 'Noto Naskh Arabic', sans-serif; letter-spacing: var(--ls-title); }
+    html[lang^=zh] :is(h2, h3, h4, .ttl), html[lang=bn] :is(h2, h3, h4, .ttl), html[lang=ur] :is(h2, h3, h4, .ttl) { letter-spacing: 0; }
+    html[data-look="2"] :is(h2, h3, h4, .ttl) { font-size: 21px; line-height: 26px; font-weight: 700; }
+    /* pop-ups: the title stands in the middle, × in the corner */
+    #modal-root h3 { text-align: center; } #modal-root .is-start h3 { text-align: start; }
+    .mh { position: relative; min-height: 40px; justify-content: center !important; } .mh > h3 { flex: 1; min-width: 0; padding-inline: 46px; } .mh > button { position: absolute; inset-inline-end: 0; top: 0; }
+    /* a row that stands in the middle and still scrolls from its beginning when it is too long */
+    .mid-row { overflow-x: auto; scrollbar-width: none; } .mid-row::-webkit-scrollbar { display: none; } .mid-row > div { display: flex; width: max-content; margin-inline: auto; }
     .tile { background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .1); border-radius: 18px; }
 
     /* 一圈流动的金边：只给当下最重要的一个按键 */
@@ -408,7 +423,7 @@
     .hbar > span { display: block; width: 100%; border-radius: 3px 3px 1px 1px; background: #35599b; transform-origin: 50% 100%; }
     .hbar.is-off > span { background: #1b2c50; }
     .hbar.is-pick > span { background: linear-gradient(180deg, #f5dc93, #d4a531); }
-    .hbar > b { position: absolute; left: 50%; transform: translate(-50%, -2px); font: 800 11px/12px 'JetBrains Mono', monospace; color: #f5dc93; }
+    .hbar > b { position: absolute; left: 50%; transform: translate(-50%, -2px); font: 800 11px/12px var(--f-num), sans-serif; color: #f5dc93; }
     .heads thead th.is-pick b { background: #d4a531; color: #040711; font-weight: 800; }
     .heads td.is-pick { background: rgba(245, 220, 147, .09); }
     .heads td.is-pick > button { box-shadow: inset 0 0 0 1.5px #f5dc93; }
@@ -417,7 +432,7 @@
     .sheet.heads .h2 { background: #1d5a6a; } .sheet.heads .h2 b { color: #f8fafc; }
     .sheet.heads .h3 { background: #10603f; border-color: rgba(52, 211, 153, .55); } .sheet.heads .h3 b { color: #a7f3d0; }
     .sheet.heads.by-who td > button, .sheet.heads.by-who td > span { width: 54px; }
-    .sheet.heads.by-who td b { font: 700 11px/14px 'JetBrains Mono', monospace; max-width: 52px; overflow: hidden; white-space: nowrap; letter-spacing: -.02em; }
+    .sheet.heads.by-who td b { font: 700 11px/14px var(--f-num), sans-serif; max-width: 52px; overflow: hidden; white-space: nowrap; letter-spacing: -.02em; }
 
     /* ==================== 日 / 夜开关 ====================
        From Uiverse.io by Galahhad - https://uiverse.io/Galahhad/strong-squid-82
@@ -602,7 +617,7 @@
     html.day .logo-dot { box-shadow: 0 0 0 2px #fbf8f1; }
     #days { flex: 1 1 0; min-width: 0; height: 48px; margin-inline-end: 48px; display: flex; align-items: center; justify-content: center; border-radius: 15px; overflow: hidden; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
     .day-now { display: flex; align-items: baseline; justify-content: center; gap: 7px; max-width: 100%; white-space: nowrap; font-size: 18px; line-height: 28px; font-weight: 800; color: #fff; pointer-events: none; will-change: transform; }
-    .day-now b { font-family: 'Barlow Condensed', 'Arial Narrow', 'Inter', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: .03em; font-variant-numeric: tabular-nums; color: transparent; background: linear-gradient(180deg, #fff3c4, #d4a531); -webkit-background-clip: text; background-clip: text; }
+    .day-now b { font-family: var(--f-num), 'Arial Narrow', sans-serif; font-weight: 700; font-size: var(--s-date); letter-spacing: .03em; font-variant-numeric: tabular-nums; color: transparent; background: linear-gradient(180deg, #fff3c4, #d4a531); -webkit-background-clip: text; background-clip: text; }
     .day-now span { font-size: 14px; font-weight: 700; letter-spacing: .04em; color: #e2e8f0; } html[lang=bn] .day-now span, html[lang=ur] .day-now span { letter-spacing: 0; }
     .day-now svg { align-self: center; flex: none; width: 14px; height: 14px; color: #94a3b8; }
     @media (max-width: 350px) { #days { margin-inline-end: 10px; } }
@@ -610,7 +625,7 @@
     @keyframes calGrow { from { transform: translateY(-34%) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
     #modal-root > .cal { align-self: flex-start; margin-top: 6px; transform-origin: 50% 0; animation: calGrow .3s cubic-bezier(.3, 1.3, .5, 1) both; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-day { aspect-ratio: 1; min-height: 42px; border-radius: 14px; border: 1.5px solid transparent; font: 700 18px/1 'JetBrains Mono', monospace; color: #f1f5f9; } html.day .cal-day { color: #0b1630; }
+    .cal-day { aspect-ratio: 1; min-height: 42px; border-radius: 14px; border: 1.5px solid transparent; font: 700 18px/1 var(--f-num), sans-serif; color: #f1f5f9; } html.day .cal-day { color: #0b1630; }
     .cal-day:active { transform: scale(.92); } .cal-day[disabled] { opacity: .28; }
     .cal-day.is-today { border-color: #d4a531; } .cal-day.is-on, html.day .cal-day.is-on { background: linear-gradient(135deg, #f5dc93, #d4a531); color: #040711; }
     #menu { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s .28s; }
@@ -2255,7 +2270,7 @@
       if (days.drag) return; // never redraw the strip under a finger
       const L = t(), bar = document.getElementById('top-bar'), n = unreadN(), tab = state.currentTab, dated = state.user.role !== 'hr' && (tab === 'dispatch' || tab === 'wall');
       const html = `<button type="button" class="logo-key ${LS.get('zfMenu') ? '' : 'is-new'}" onclick="openMenu()" aria-label="${L.mnMenu}">${shieldLogoSVG('w-9 h-9')}${n ? `<span class="logo-dot ltr-n">${n > 99 ? '99+' : n}</span>` : ''}</button>
-        ${dated ? daysHTML() : `<div class="min-w-0 flex-1 px-3 text-center text-lg font-extrabold text-white truncate">${(L.dock || {})[tab === 'dispatch' ? 'today' : tab] || ''}</div><span class="w-12 shrink-0"></span>`}`;
+        ${dated ? daysHTML() : `<div class="min-w-0 flex-1 px-3 text-center text-lg font-extrabold text-white truncate ttl">${(L.dock || {})[tab === 'dispatch' ? 'today' : tab] || ''}</div><span class="w-12 shrink-0"></span>`}`;
       const key = plain(html); if (bar.key === key) return; bar.key = key; bar.innerHTML = html;
     }
     // ---------- 日期：只看到一天。昨天在左、明天在右：手指往左拉 = 明天，往右拉 = 昨天；点一下才放大成月历 ----------
@@ -2705,7 +2720,7 @@
     function ringHTML(k, a, z, label, tone) {
       const C = 251.3, off = z ? C * (1 - Math.min(1, a / z)) : C;
       return `<div class="relative w-[108px] h-[108px] shrink-0"><svg viewBox="0 0 96 96" class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" fill="none" stroke="#1b3058" stroke-width="8"/><circle data-ring="${off.toFixed(1)}" data-k="${k}" cx="48" cy="48" r="40" fill="none" stroke="${tone}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off.toFixed(1)}"${a ? '' : ' opacity="0"'}/></svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center leading-none"><span class="ltr-n big-n text-white"><span class="text-[30px]">${nTxt(k + 'n', a)}</span><span class="text-sm text-slate-300">/${z}</span></span><span class="text-[12px] font-bold text-slate-200 mt-1">${label}</span></div></div>`;
+        <div class="absolute inset-0 flex flex-col items-center justify-center leading-none"><span class="ltr-n big-n text-white"><span class="sum-n">${nTxt(k + 'n', a)}</span><span class="text-sm text-slate-300">/${z}</span></span><span class="text-[12px] font-bold text-slate-200 mt-1">${label}</span></div></div>`;
     }
     const faces = (l) => `<span class="flex shrink-0">${l.slice(0, 3).map((w, i) => `<img src="${w.avatar}" alt="" draggable="false" class="w-7 h-7 rounded-full object-cover ring-2 ring-[#13213f] ${i ? '-ms-2.5' : ''}" />`).join('')}</span>`;
     const goDay = (o) => setDay(o);
@@ -2713,24 +2728,24 @@
     function boardHTML() {
       const L = t(), b = dayBoard(), dOff = Math.round((Date.parse(b.date) - Date.parse(state.today)) / 864e5), pool = getPool();
       const last = [...liveOf()].sort((x, y) => (y.out || y.in) - (x.out || x.in))[0], lw = last && getWorker(last.user), late = b.wait.filter(r => r.late).length;
-      const tile = (fn, cls, inner) => `<button type="button" onclick="${fn}" class="tactile tile min-w-0 flex-1 px-3 flex items-center gap-2 text-start ${cls}">${inner}</button>`;
+      const tile = (fn, cls, inner) => `<button type="button" onclick="${fn}" class="tactile tile min-w-0 flex-1 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-x-2.5 text-center ${cls}">${inner}</button>`;
       const allShut = b.past && state.sites.length && b.shut === state.sites.length;
-      const right = b.past ? tile('openLive()', late ? 'border-rose-400/60 bg-rose-500/15' : '', b.wait.length ? `<span class="min-w-0 flex-1"><span class="block text-[12px] font-bold ${late ? 'text-rose-300' : 'text-slate-300'}">${b.isToday ? L.zNotIn : L.zNoShow}</span><span class="big-n text-lg leading-6 text-white">${nTxt('w', b.wait.length)}</span></span>${faces(b.wait.map(r => r.w))}`
+      const right = b.past ? tile('openLive()', late ? 'border-rose-400/60 bg-rose-500/15' : '', b.wait.length ? `<span class="min-w-0"><span class="block text-[12px] font-bold ${late ? 'text-rose-300' : 'text-slate-300'}">${b.isToday ? L.zNotIn : L.zNoShow}</span><span class="big-n text-xl leading-6 text-white">${nTxt('w', b.wait.length)}</span></span>${faces(b.wait.map(r => r.w))}`
             : `<span class="text-sm font-bold ${b.all ? 'text-emerald-300' : 'text-slate-300'}">${b.all ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
-          + tile('openLive()', '', last && lw ? `${faces([lw])}<span class="min-w-0 flex-1 text-[12px] leading-4"><span dir="auto" class="block font-bold text-white truncate">${lw.name}</span><span class="block text-slate-300 truncate"><span class="ltr-n font-mono text-gold-200">${fmtTime(last.out || last.in)}</span> ${last.out ? L.zLeft : L.zGot}</span></span>` : `<span class="text-[13px] text-slate-300">${L.zNone}</span>`)
-        : tile("document.getElementById('pool-drop-zone').scrollIntoView({block:'center',behavior:'smooth'})", '', `<span class="min-w-0 flex-1"><span class="block text-[12px] font-bold text-slate-300">${L.zFree}</span><span class="big-n text-lg leading-6 text-white">${nTxt('p', pool.length)}</span></span>${faces(pool)}`)
-          + tile('openLive()', '', `<span class="min-w-0 flex-1"><span class="block text-[12px] font-bold text-slate-300">${L.confirmedBadge}</span><span class="ltr-n big-n text-lg leading-6 text-white">${nTxt('o', b.ok)}<span class="text-sm text-slate-300">/${b.plan}</span></span></span>`);
+          + tile('openLive()', '', last && lw ? `${faces([lw])}<span class="min-w-0 text-[12px] leading-4"><span dir="auto" class="block font-bold text-white truncate">${lw.name}</span><span class="block text-slate-300 truncate"><span class="ltr-n font-mono text-gold-200">${fmtTime(last.out || last.in)}</span> ${last.out ? L.zLeft : L.zGot}</span></span>` : `<span class="text-[13px] text-slate-300">${L.zNone}</span>`)
+        : tile("document.getElementById('pool-drop-zone').scrollIntoView({block:'center',behavior:'smooth'})", '', `<span class="min-w-0"><span class="block text-[12px] font-bold text-slate-300">${L.zFree}</span><span class="big-n text-xl leading-6 text-white">${nTxt('p', pool.length)}</span></span>${faces(pool)}`)
+          + tile('openLive()', '', `<span class="min-w-0"><span class="block text-[12px] font-bold text-slate-300">${L.confirmedBadge}</span><span class="ltr-n big-n text-xl leading-6 text-white">${nTxt('o', b.ok)}<span class="text-sm text-slate-300">/${b.plan}</span></span></span>`);
       const dot = (c, x) => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[3px]" style="${c}"></span>${x}</span>`;
       if (!state.sites.length && !b.walk.length) return `<section id="board" class="glass-card rounded-[28px] p-5 text-center">
         <div class="flex items-end justify-center gap-1">${tower('MY352', Array(6).fill(''), { w: 70 })}${tower('KUL21', Array(6).fill('need'), { w: 104 })}${tower('SEL40', Array(6).fill(''), { w: 70 })}</div>
         <p class="text-sm text-slate-200 mt-4">${L.noSitesHint}</p><button type="button" onclick="openAddSiteModal()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-base font-extrabold">+ ${L.addSite}</button></section>`;
       const canFill = dOff >= 0 && b.need > 0 && pool.length > 0;
       return `<section id="board" class="glass-card rounded-[28px] p-4 space-y-3.5">
-        ${b.isToday ? `<div class="flex items-center gap-2.5 text-lg font-extrabold text-emerald-300"><span class="live-dot"></span>${L.zLive}</div>` : b.past ? '' : b.need ? `<div class="text-lg font-extrabold text-gold-200">${L.shortBy} ${b.need} ${L.personUnit}</div>` : b.req ? `<div class="text-lg font-extrabold text-emerald-300">✓ ${L.fullCrew}</div>` : ''}
+        ${b.isToday ? `<div class="ttl flex items-center justify-center gap-2.5 text-lg font-extrabold text-emerald-300"><span class="live-dot"></span>${L.zLive}</div>` : b.past ? '' : b.need ? `<div class="ttl text-center text-lg font-extrabold text-gold-200">${L.shortBy} ${b.need} ${L.personUnit}</div>` : b.req ? `<div class="ttl text-center text-lg font-extrabold text-emerald-300">✓ ${L.fullCrew}</div>` : ''}
         <div class="flex items-stretch gap-3">${b.past ? ringHTML('r0' + b.date, b.came, b.all, L.zIn, '#34d399') : ringHTML('r1' + b.date, b.plan, Math.max(b.req, b.plan), L.zPlan, '#f5dc93')}<div class="min-w-0 flex-1 flex flex-col gap-2">${right}</div></div>
-        ${state.sites.length ? `<div class="no-scrollbar flex items-start gap-1 overflow-x-auto -mx-4 px-4 pt-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="mt-1 max-w-full truncate font-mono text-[12px] font-bold text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div>
-        <div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300">${b.past ? dot('background:#34d399', L.zIn) + (b.done.length ? dot('background:#d99a4e', L.zLeft) : '') : ''}${dot('background:#f5dc93', b.past ? L.zNotIn : L.zPlan)}${dot('background:#050b1a;box-shadow:inset 0 0 0 1.5px #fbbf24', L.zNeed)}</div>` : ''}
-        ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-start"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
+        ${state.sites.length ? `<div class="mid-row -mx-4 px-4 pt-1"><div class="items-start gap-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="cd mt-1 max-w-full truncate text-sm text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div></div>
+        <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1 text-[12px] text-slate-300">${b.past ? dot('background:#34d399', L.zIn) + (b.done.length ? dot('background:#d99a4e', L.zLeft) : '') : ''}${dot('background:#f5dc93', b.past ? L.zNotIn : L.zPlan)}${dot('background:#050b1a;box-shadow:inset 0 0 0 1.5px #fbbf24', L.zNeed)}</div>` : ''}
+        ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-center"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
       </section>`;
     }
     const waNum = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length < 8 ? '' : d.startsWith('0') ? '6' + d : d };
@@ -2745,7 +2760,7 @@
       };
       const part = (title, list, kind, tone) => list.length ? `<div class="mt-4"><div class="flex items-center gap-2 text-sm font-extrabold ${tone}">${title} <span class="ltr-n font-mono">${list.length}</span></div>${list.map(r => row(r, kind)).join('')}</div>` : '';
       const none = !b.in.length && !b.done.length && !b.wait.length && !b.walk.length && !b.away.length;
-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="ltr-n font-mono text-sm text-gold-200">${dm(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="ltr-n font-mono text-sm text-gold-200">${dm(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         ${none ? `<div class="py-10 text-center text-sm text-slate-300">${L.zNobody}</div>` : ''}
         ${part(b.past ? (b.isToday ? L.zNotIn : L.zNoShow) : L.zPlan, [...b.wait].sort((x, y) => (y.late || 0) - (x.late || 0)), 'wait', b.past ? 'text-rose-300' : 'text-gold-200')}
         ${part(L.absentPendingBadge, b.away, 'away', 'text-orange-300')}${part(L.zOnSite, b.in, 'in', 'text-emerald-300')}${part(L.zLeft, b.done, 'done', 'text-gold-200')}${part(L.zWalk, b.walk, 'walk', 'text-cyan-400')}</div>`);
@@ -2775,12 +2790,12 @@
     const checkHTML = (on, run, label = '') => `<span class="nc nc-quiet"><input type="checkbox" ${on ? 'checked' : ''} aria-label="${label}" onchange="this.parentNode.classList.remove('nc-quiet'); buzz(8); ${run}"><span class="nc-frame"><span class="nc-box"><span class="nc-hold"><svg viewBox="0 0 24 24" class="nc-check"><path d="M3,12.5l7,7L21,5"/></svg></span><span class="nc-glow"></span><span class="nc-lines">${'<i></i>'.repeat(4)}</span></span><span class="nc-dots">${'<i></i>'.repeat(12)}</span><span class="nc-rings">${'<i></i>'.repeat(3)}</span><span class="nc-sparks">${'<i></i>'.repeat(4)}</span></span></span>`;
     function smartSite(s) { // the head of one site: its building and what is still missing with the present ticks
       const L = t(), o = siteWins(s), add = smart.rows.filter(r => r.s.id === s.id && !smart.off.has(r.w.id)).length, left = o.need - add;
-      return `${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="font-mono font-extrabold text-base text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div>`;
+      return `${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="cd text-lg text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div>`;
     }
     function drawSmart() {
       const L = t(), n = smart.rows.length;
-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
-        <p class="text-[13px] leading-5 text-slate-300 mt-0.5">${L.zSmartHow}</p>
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <p class="text-center text-[13px] leading-5 text-slate-300 mt-0.5">${L.zSmartHow}</p>
         ${state.sites.map(s => { const list = smart.rows.filter(r => r.s.id === s.id); if (!siteWins(s).need) return '';
           return `<div class="tile p-3 mt-3"><div id="sm-${s.id}" class="flex items-end gap-3">${smartSite(s)}</div>
             ${list.map(r => `<label class="nc-row w-full flex items-center gap-3 pt-2.5 text-start"><img src="${r.w.avatar}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${r.w.name}</span><span class="block text-[12px] ${r.w.available === true ? 'text-slate-300' : 'text-amber-400'}">${r.w.available === true ? (r.why ? L[r.why] : L.zFreeOne) : L.notBooked + (r.why ? ' · ' + L[r.why] : '')}</span></span>${checkHTML(true, `tickSmart(this, '${r.w.id}', '${s.id}')`, r.w.name)}</label>`).join('')}</div>` }).join('')}
@@ -2806,9 +2821,9 @@
       let line = ''; ['ZEN', 'KUL', 'CYB', 'JHB', 'PNG'].forEach(c => line += tower(c + w.id, Array(10).fill('on'), { w: 68, cls: 'shrink-0' }));
       return `<div class="holo-wrap kd"><div class="holo p-4"><div class="line flex items-end justify-center overflow-hidden">${line}</div><div class="sheen"></div>
         <div class="relative flex items-center justify-between"><span class="wordmark text-base text-gold-200">${L.brand}</span><span class="px-2.5 py-1 rounded-full bg-gold-300 text-obsidian text-[12px] font-extrabold">${role}</span></div>
-        <div class="relative flex items-center gap-3.5 mt-3"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
-          <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="font-mono text-sm text-gold-200">${w.acc}</div></div></div>
-        <div class="relative grid grid-cols-2 gap-3 mt-3.5 pt-3 border-t border-white/15">${cell(L.teamLabel, tm ? tm.name : w.role === 'boss' ? L.allTeams : L.noTeam)}${cell(L.zJoined, u && u.joined ? `<span class="ltr-n font-mono">${dmy(u.joined)}</span>` : '—')}</div></div></div>`;
+        <div class="relative flex flex-col items-center text-center gap-2 mt-1"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
+          <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="text-sm text-gold-200">${w.acc}</div></div></div>
+        <div class="relative grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-white/15 text-center">${cell(L.teamLabel, tm ? tm.name : w.role === 'boss' ? L.allTeams : L.noTeam)}${cell(L.zJoined, u && u.joined ? `<span class="ltr-n font-mono">${dmy(u.joined)}</span>` : '—')}</div></div></div>`;
     }
     const tilt = (c, x, y) => { c.style.setProperty('--ry', (x * 20).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg'); c.style.setProperty('--sx', (x * 60).toFixed(1) + '%') };
     let tiltAt = 0;
@@ -2844,7 +2859,7 @@
       if (!v.some(x => x[0])) return '';
       const cur = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : n, pick = Math.min(cur, n), tip = (i) => barTip(d, i, v[i - 1]);
       barVals = v;
-      return `<div class="glass-card rounded-3xl p-4"><div class="flex items-baseline justify-between gap-2"><span class="text-xs font-bold text-slate-200 shrink-0">${L.zBars}</span><span id="bar-tip" class="text-xs text-end text-gold-200 font-semibold">${tip(pick)}</span></div>
+      return `<div class="glass-card rounded-3xl p-4"><div class="text-center"><h3 class="text-lg font-extrabold text-slate-100">${L.zBars}</h3><div id="bar-tip" class="text-xs text-gold-200 font-semibold mt-0.5">${tip(pick)}</div></div>
         <div id="bars" data-k="${d.month}" class="flex h-[84px] mt-3" style="direction:ltr">${v.map((x, i) => `<button type="button" onclick="pickBar(${i + 1})" aria-label="${i + 1}" class="bar ${i + 1 === cur && d.month === d.today.slice(0, 7) ? 'is-now' : ''} ${x[0] ? '' : 'is-off'}"><span style="height:${x[0] ? Math.max(8, Math.round(x[0] / max * 100)) : 3}%"></span></button>`).join('')}</div>
         <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(n / 2)}</span><span>${n}</span></div></div>`;
     }
@@ -2892,7 +2907,7 @@
         <div class="space-y-5 animate-pop">
           ${boardHTML()}
           <!-- 团队筛选胶囊 -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div class="mid-row pb-1"><div class="items-center gap-2">
             <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams}
             </button>
@@ -2902,7 +2917,7 @@
                 <span>${loc(tm.name)}</span>
               </button>
             `).join('')}
-          </div>
+          </div></div>
 
           <!-- 老板专属：紧急缺口预警横幅 -->
           ${isBoss && allGaps.length > 0 ? `
@@ -2933,16 +2948,16 @@
 
           <!-- 待命队员泡泡池（支持作为拖回投放区） -->
           <section id="pool-drop-zone" class="glass-card rounded-3xl p-4 sm:p-5 transition-all">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div class="flex flex-col items-center text-center gap-3 mb-4">
               <div>
-                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <h2 class="text-lg font-extrabold text-white flex flex-wrap items-center justify-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                   <span>${L.standbyPool}</span>
                   <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-200 text-xs font-mono">${pool.length} ${L.standbyCount}</span>
                 </h2>
                 <p class="text-xs text-slate-300 mt-0.5">${L.poolHint}</p>
               </div>
-              <div class="flex flex-wrap gap-2"><button type="button" onclick="openImportModal()" class="tactile h-9 px-3.5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-200 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/></svg>${L.impBtn}</button><button type="button" onclick="openWhatsAppModal()" class="tactile h-9 px-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/45 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.342 5.012L2 22l5.125-1.344A9.97 9.97 0 0012.031 22C17.558 22 22.06 17.515 22.06 12S17.558 2 12.031 2zm0 18.234a8.21 8.21 0 01-4.188-1.147l-.3-.178-3.042.798.812-2.964-.196-.312A8.194 8.194 0 013.805 12c0-4.53 3.69-8.216 8.226-8.216 4.535 0 8.225 3.686 8.225 8.216 0 4.53-3.69 8.234-8.225 8.234zm4.513-6.16c-.247-.124-1.464-.722-1.69-.805-.227-.082-.392-.124-.557.124-.165.247-.64.805-.784.97-.145.165-.29.186-.537.062-.247-.124-1.044-.385-1.99-1.228-.735-.655-1.232-1.465-1.376-1.712-.145-.247-.015-.381.108-.504.111-.111.247-.29.371-.434.124-.144.165-.247.247-.412.083-.165.041-.31-.02-.434-.062-.124-.557-1.342-.764-1.838-.201-.482-.406-.417-.557-.425-.144-.007-.31-.009-.474-.009-.165 0-.433.062-.66.31-.227.247-.866.846-.866 2.064s.887 2.395 1.01 2.56c.124.165 1.746 2.665 4.23 3.738.59.255 1.052.408 1.411.522.593.188 1.132.162 1.559.098.475-.071 1.464-.598 1.67-1.176.207-.578.207-1.073.145-1.176-.062-.103-.227-.165-.474-.289z"/></svg>${L.expBtn}</button></div>
+              <div class="flex flex-wrap justify-center gap-2"><button type="button" onclick="openImportModal()" class="tactile h-9 px-3.5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-200 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/></svg>${L.impBtn}</button><button type="button" onclick="openWhatsAppModal()" class="tactile h-9 px-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/45 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.342 5.012L2 22l5.125-1.344A9.97 9.97 0 0012.031 22C17.558 22 22.06 17.515 22.06 12S17.558 2 12.031 2zm0 18.234a8.21 8.21 0 01-4.188-1.147l-.3-.178-3.042.798.812-2.964-.196-.312A8.194 8.194 0 013.805 12c0-4.53 3.69-8.216 8.226-8.216 4.535 0 8.225 3.686 8.225 8.216 0 4.53-3.69 8.234-8.225 8.234zm4.513-6.16c-.247-.124-1.464-.722-1.69-.805-.227-.082-.392-.124-.557.124-.165.247-.64.805-.784.97-.145.165-.29.186-.537.062-.247-.124-1.044-.385-1.99-1.228-.735-.655-1.232-1.465-1.376-1.712-.145-.247-.015-.381.108-.504.111-.111.247-.29.371-.434.124-.144.165-.247.247-.412.083-.165.041-.31-.02-.434-.062-.124-.557-1.342-.764-1.838-.201-.482-.406-.417-.557-.425-.144-.007-.31-.009-.474-.009-.165 0-.433.062-.66.31-.227.247-.866.846-.866 2.064s.887 2.395 1.01 2.56c.124.165 1.746 2.665 4.23 3.738.59.255 1.052.408 1.411.522.593.188 1.132.162 1.559.098.475-.071 1.464-.598 1.67-1.176.207-.578.207-1.073.145-1.176-.062-.103-.227-.165-.474-.289z"/></svg>${L.expBtn}</button></div>
             </div>
 
             <div id="pool-drop-hint" class="hidden mb-3 py-2 rounded-2xl bg-gold-500/15 border border-dashed border-gold-300 text-center text-xs font-bold text-gold-200">
@@ -2952,7 +2967,7 @@
             ${pool.length === 0 ? `
               <div class="py-7 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-300">${L.poolEmpty}</div>
             ` : `
-              <div class="flex flex-wrap gap-3 sm:gap-4 pt-1">
+              <div class="flex flex-wrap justify-center gap-3 sm:gap-4 pt-1">
                 ${pool.map(w => {
                   const tm = getTeam(w.teamId);
                   return `
@@ -2976,14 +2991,14 @@
 
           <!-- 站点排班卡片列表 -->
           <section>
-            <div class="flex items-center justify-between gap-2 mb-3 px-1">
-              <div class="min-w-0"><h3 class="text-sm font-bold text-slate-100">${L.siteSchedule} (${state.sites.length})</h3>
+            <div class="flex flex-col items-center text-center gap-2.5 mb-3.5 px-1">
+              <div class="min-w-0"><h3 class="text-lg font-extrabold text-slate-100">${L.siteSchedule} (${state.sites.length})</h3>
               <p class="text-xs text-slate-300 mt-0.5">${L.dragTip}</p></div>
               <button type="button" onclick="openAddSiteModal()" class="tactile shrink-0 h-9 px-3 rounded-xl bg-white/[0.07] border border-white/15 text-slate-200 text-xs font-semibold">+ ${L.addSite}</button>
             </div>
             ${(() => {
               const mine = state.user.role === 'manager' ? state.sites.filter(s => s.lead === state.user.id) : [], rest = state.sites.filter(s => !mine.includes(s));
-              const part = (l, title) => l.length ? `${title ? `<h4 class="text-[13px] font-bold text-gold-200 px-1 mt-4 mb-2.5">${title} (${l.length})</h4>` : ''}<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${l.map(s => renderSiteCard(s, isBoss)).join('')}</div>` : '';
+              const part = (l, title) => l.length ? `${title ? `<h4 class="text-[13px] font-bold text-gold-200 px-1 mt-4 mb-2.5 text-center">${title} (${l.length})</h4>` : ''}<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${l.map(s => renderSiteCard(s, isBoss)).join('')}</div>` : '';
               return mine.length ? part(mine, L.ldMine) + part(rest, L.ldOther) : part(rest);
             })()}
           </section>
@@ -2995,7 +3010,7 @@
     const leadsList = () => state.people.filter(w => w.role === 'manager' || w.role === 'boss').sort((a, b) => (b.id === state.user.id) - (a.id === state.user.id) || (b.role === 'manager') - (a.role === 'manager'));
     function leadHTML(site) {
       const L = t(), w = site.lead && getWorker(site.lead);
-      return `<button type="button" onclick="openLead('${site.id}')" class="tactile w-full h-11 mb-2.5 px-2.5 rounded-xl flex items-center gap-2.5 text-start border ${w ? 'bg-gold-500/15 border-gold-500/45' : 'border-dashed border-white/25'}">${w ? `<img src="${w.avatar}" alt="" draggable="false" class="w-8 h-8 rounded-full object-cover ring-2 ring-gold-300 shrink-0" /><span class="min-w-0 flex-1 text-[13px] text-slate-300 truncate">${L.ldBy} <b dir="auto" class="text-white">${w.name}</b></span>` : `<span class="flex-1 text-[13px] font-semibold text-slate-300">+ ${L.ldNone}</span>`}</button>`;
+      return `<button type="button" onclick="openLead('${site.id}')" class="tactile w-full h-11 mb-2.5 px-2.5 rounded-xl flex items-center gap-2.5 text-start border ${w ? 'bg-gold-500/15 border-gold-500/45' : 'border-dashed border-white/25'}">${w ? `<img src="${w.avatar}" alt="" draggable="false" class="w-8 h-8 rounded-full object-cover ring-2 ring-gold-300 shrink-0" /><span class="min-w-0 flex-1 text-[13px] text-slate-300 truncate">${L.ldBy} <b dir="auto" class="text-white">${w.name}</b></span>` : `<span class="flex-1 text-center text-[13px] font-semibold text-slate-300">+ ${L.ldNone}</span>`}</button>`;
     }
     function openLead(siteId) {
       const L = t(), s = getSite(siteId); if (!s) return;
@@ -3021,11 +3036,11 @@
                   ${shortage === 0 ? '✓ ' + L.fullCrew : `${L.shortBy} ${shortage} ${L.personUnit}`}
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="font-mono font-extrabold text-lg text-white truncate">${loc(site.code)}</span>
+                  <span class="cd text-xl text-white truncate">${loc(site.code)}</span>
                   <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.filter(w => !w.absent).length}/${site.req}</span>
                 </div>
                 <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
-                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12.5px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
+                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
                   : `<button type="button" onclick="openEditNoteModal('${site.id}')" class="-my-1.5 h-10 inline-flex items-center"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-400/50 bg-amber-400/10 text-[12px] font-bold text-amber-400">${pinSVG('w-3.5 h-3.5')}${L.locNone}</span></button>`}
               </div>
             </div>
@@ -3036,7 +3051,7 @@
               <span class="text-[11px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
             </button>
 
-            <div class="flex flex-wrap gap-2 items-center">
+            <div class="flex flex-wrap justify-center gap-2 items-center">
               ${assigned.map(w => `
                 <div class="worker-bubble animate-pop relative flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
                      data-worker-id="${w.id}" data-source-site="${site.id}" data-draggable="true">
@@ -3123,32 +3138,22 @@
         <div class="space-y-5 animate-pop">
           ${isBoss ? `
             <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-col items-center text-center gap-3">
                 <div>
-                  <h2 class="text-sm sm:text-base font-bold text-white">${L.teamInviteTitle}</h2>
+                  <h2 class="text-lg font-extrabold text-white">${L.teamInviteTitle}</h2>
                   <p class="text-xs text-slate-300 mt-0.5">${L.teamInviteSub}</p>
                 </div>
                 <button type="button" onclick="openNewTeamModal()" class="tactile btn-gold px-4 py-2 rounded-full text-xs font-bold">+ ${L.newTeam}</button>
               </div>
               ${state.teams.length === 0 ? `<div class="py-4 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-300">${L.noTeamsHint}</div>` : ''}
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 ${state.teams.map(tm => {
                   const cnt = state.workers.filter(w => w.teamId === tm.id).length;
                   return `
-                    <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex flex-col justify-between gap-3">
-                      <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                          <span class="w-2.5 h-2.5 rounded-full ${tm.dot}"></span>
-                          <span class="text-xs font-bold text-white">${loc(tm.name)}</span>
-                        </div>
-                        <span class="text-[12px] font-mono text-slate-300">${cnt} ${L.personUnit}</span>
-                      </div>
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-sm font-extrabold text-gold-200 tracking-wider">${tm.code}</span>
-                        <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile px-3 h-10 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[12px] font-semibold">
-                          ${L.copyLink}
-                        </button>
-                      </div>
+                    <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex flex-col items-center text-center gap-1.5">
+                      <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${tm.dot}"></span><span class="text-xs font-bold text-white">${loc(tm.name)}</span><span class="text-[12px] text-slate-300">· ${cnt} ${L.personUnit}</span></div>
+                      <div class="cd text-xl text-gold-200" style="letter-spacing:.12em">${tm.code}</div>
+                      <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile mt-1 px-5 h-10 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[12px] font-semibold">${L.copyLink}</button>
                     </div>
                   `;
                 }).join('')}
@@ -3166,7 +3171,7 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div class="mid-row pb-1"><div class="items-center gap-2">
             <button type="button" onclick="state.selectedWallTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedWallTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams} (${state.people.length})
             </button>
@@ -3176,7 +3181,7 @@
                 <span>${loc(tm.name)}</span>
               </button>
             `).join('')}
-          </div>
+          </div></div>
 
           <!-- 人脸照片墙网格 -->
           <div id="wall-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
@@ -3199,8 +3204,8 @@
       const tot = done.reduce((s, x) => s + x.out - x.in, 0), site = getSite(state.raw.siteToday);
       const face = run ? (run.extra ? 'bg-gradient-to-br from-[#fde68a] via-[#f59e0b] to-[#b45309] text-obsidian' : 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-obsidian') : again ? 'bg-[#0a1326] text-gold-200' : 'btn-gold';
       return `<section class="glass-card rounded-[32px] p-6 text-center">
-        ${pays && run ? `<div class="text-xs text-slate-300">${L.zEarn} · <span id="live-clock" class="ltr-n font-mono">00:00:00</span></div><div class="ltr-n big-n text-gold-200 text-[42px] leading-[50px] mt-0.5"><span class="cur font-sans">${L.currency}</span><span id="live-money">${money(earnNow().sum)}</span></div>`
-          : `<div class="text-xs text-slate-300">${L.clockTitle}</div><div id="live-clock" class="ltr-n big-n text-[42px] leading-[50px] text-white mt-0.5">00:00:00</div>`}
+        ${pays && run ? `<div class="text-xs text-slate-300">${L.zEarn} · <span id="live-clock" class="ltr-n font-mono">00:00:00</span></div><div class="ltr-n big-n hero-n text-gold-200 mt-0.5"><span class="cur font-sans">${L.currency}</span><span id="live-money">${money(earnNow().sum)}</span></div>`
+          : `<div class="text-xs text-slate-300">${L.clockTitle}</div><div id="live-clock" class="ltr-n big-n hero-n text-white mt-0.5">00:00:00</div>`}
         ${pays && !run && done.length ? `<div class="text-sm font-bold text-gold-200 mt-1">${L.zEarned} ${amt(m.earned)}</div>` : ''}
         <div class="text-xs mt-1.5 min-h-[18px] ${done.length ? 'text-emerald-300' : 'text-slate-300'}">${run && (run.code) ? `<span class="text-gold-200 font-bold font-mono">${esc(run.code)}</span>` : done.length ? L.ckDone(done.length, hrs(tot)) : site ? `${L.ckSite} · <span class="text-gold-200 font-bold font-mono">${loc(site.code)}</span>${site.time ? ' · ' + loc(site.time) : ''}` : ''}</div>
         <div class="orb-wrap mt-5 mb-4" style="width:196px;height:196px;margin-inline:auto">
@@ -3213,7 +3218,7 @@
     }
     function shiftListHTML() {
       const L = t(), { all } = shiftNow(); if (!all.length) return '';
-      return `<section class="glass-card rounded-3xl p-4"><h3 class="text-sm font-bold text-white mb-3">${L.ckToday}</h3>
+      return `<section class="glass-card rounded-3xl p-4"><h3 class="text-center text-lg font-extrabold text-white mb-3">${L.ckToday}</h3>
         ${all.map((s, i) => { const p = all[i - 1], gap = p && p.out ? s.in - p.out : 0;
           return `${gap >= 6e5 ? `<div class="ms-[4px] ps-4 py-1.5 border-s border-dashed border-white/25 text-[12px] text-slate-400">${L.ckGap(hrs(gap))}</div>` : i ? '<div class="h-1.5"></div>' : ''}
           <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
@@ -3239,7 +3244,7 @@
       shiftPick = null;
       const cls = 'tactile shift-opt min-h-[54px] rounded-2xl border border-white/20 bg-white/[0.05] px-3 py-2 text-start';
       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-amber-400/45 flex flex-col">
-        <div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.ckWhere}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.ckWhere}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <p class="text-xs text-emerald-300 mt-1 mb-3.5">${L.ckNo}</p>
         <div class="grid grid-cols-2 gap-2.5">${sites.map(s => `<button type="button" data-site="${s.id}" onclick="pickShift(this)" class="${cls}"><span class="block font-mono font-extrabold text-[16px] text-gold-200 truncate">${loc(s.code)}</span>${s.name !== s.code ? `<span class="block text-[12px] text-slate-300 truncate">${loc(s.name)}</span>` : ''}</button>`).join('')}
           <button type="button" data-site="" onclick="pickShift(this)" class="${cls} border-dashed"><span class="text-sm font-bold text-slate-200">+ ${L.ckOther}</span></button></div>
@@ -3289,27 +3294,23 @@
 
 
           <section class="glass-card rounded-3xl p-4">
-            <div class="flex items-center justify-between mb-3.5">
-              <h3 class="text-sm font-bold text-white flex flex-wrap gap-x-2"><span>${L.myTask}</span><span class="whitespace-nowrap"><span class="ltr-n font-mono text-gold-200">${dmy(curDate())}</span> ${dayWord(curDate())}</span></h3>
+            <div class="flex flex-col items-center text-center gap-1 mb-3.5">
+              <h3 class="text-lg font-extrabold text-white">${L.myTask}</h3><div class="text-xs font-semibold text-white"><span class="whitespace-nowrap"><span class="ltr-n font-mono text-gold-200">${dmy(curDate())}</span> ${dayWord(curDate())}</span></div>
               ${mySite ? `<span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
             </div>
 
             ${mySite ? `
               <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-3.5">
-                <div class="flex items-start justify-between">
-                  <div class="flex items-end gap-3 min-w-0">${tower(mySite.code, [me.absent ? 'bad' : 'me', ...teammates.map(x => x.absent ? 'bad' : 'on'), ...Array(Math.max(0, mySite.req - 1 - teammates.length)).fill('')], { w: 62, k: 'm' + mySite.id + state.raw.date, cls: 'shrink-0' })}<div class="min-w-0 pb-1">
-                    <div class="font-mono font-extrabold text-lg text-gold-200">${loc(mySite.code)}</div>
-                    <div class="text-sm font-semibold text-white">${loc(mySite.name)}</div>
-                  </div></div>
-                  ${mySite.time ? `<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/[0.06] text-slate-200">${loc(mySite.time)}</span>` : ''}
-                </div>
+                <div class="flex flex-col items-center text-center">${tower(mySite.code, [me.absent ? 'bad' : 'me', ...teammates.map(x => x.absent ? 'bad' : 'on'), ...Array(Math.max(0, mySite.req - 1 - teammates.length)).fill('')], { w: 62, k: 'm' + mySite.id + state.raw.date, cls: 'shrink-0' })}<div class="cd text-xl text-gold-200 mt-1">${loc(mySite.code)}</div>
+                  ${mySite.name && mySite.name !== mySite.code ? `<div class="text-sm font-semibold text-white">${loc(mySite.name)}</div>` : ''}
+                  ${mySite.time ? `<div class="text-xs text-slate-200 mt-0.5">${loc(mySite.time)}</div>` : ''}</div>
                 ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-9 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
-                ${mySite.note ? `<div class="text-xs text-slate-300 bg-white/[0.04] rounded-xl px-3 py-2.5">${L.siteNotePrefix}${loc(mySite.note)}</div>` : ''}
+                ${mySite.note ? `<div class="text-center text-xs text-slate-300 bg-white/[0.04] rounded-xl px-3 py-2.5">${L.siteNotePrefix}${loc(mySite.note)}</div>` : ''}
 
                 ${teammates.length > 0 ? `
                   <div>
-                    <div class="text-[12px] text-slate-300 mb-2">${L.teammatesLabel}</div>
-                    <div class="flex items-center gap-2 flex-wrap">
+                    <div class="text-center text-[12px] text-slate-300 mb-2">${L.teammatesLabel}</div>
+                    <div class="flex items-center justify-center gap-2 flex-wrap">
                       ${teammates.map(tm => `
                         <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
                           <img src="${tm.avatar}" class="w-6 h-6 rounded-full object-cover" />
@@ -3351,9 +3352,8 @@
       const L = t(), items = state.notifications.filter(n => n.role === state.user.role);
       return `
         <div class="max-w-2xl mx-auto animate-pop">
-          <div class="flex items-center justify-between px-1 mb-3">
-            <h2 class="text-base font-bold text-white">${L.tabAlerts}</h2>
-            <button type="button" onclick="markAllRead()" class="tactile px-3 h-10 rounded-full bg-white/[0.05] border border-white/10 text-xs text-slate-300">${L.markAllRead}</button>
+          <div class="flex justify-center mb-3">
+            <button type="button" onclick="markAllRead()" class="tactile px-3 h-10 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200 min-w-[160px]">${L.markAllRead}</button>
           </div>
           ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noAlerts}</div>` : `<div id="nt-list">${items.map(n => {
             const w = n.workerId && getWorker(n.workerId);
@@ -3475,18 +3475,18 @@
       const days = d.rows.reduce((s, r) => s + r.days, 0), pay = d.rows.reduce((s, r) => s + r.pay, 0);
       return `
         <div class="space-y-4 animate-pop">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
             <div class="flex gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet && !heads)}${seg('sheet', L.segSheet, sheet)}${hr ? '' : seg('heads', L.tabHeads, heads)}</div>
             ${monthBar()}
           </div>
           ${heads ? headsHTML(d) : ''}
           ${sheet || heads ? '' : reviewHTML() + paySummaryHTML(d) + barsHTML(d)}
           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
-            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="text-xl sm:text-2xl font-mono font-bold text-white mt-1">${d.rows.length}</div></div>
-            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="text-xl sm:text-2xl font-mono font-bold text-emerald-400 mt-1">${num(days)}</div></div>
-            <div class="glass-card rounded-2xl p-3 sm:p-4"><div class="text-[12px] sm:text-xs text-slate-300 truncate">${L.totalPayroll}</div><div class="text-[15px] sm:text-2xl leading-7 sm:leading-8 font-mono font-bold text-gold-200 mt-1 whitespace-nowrap tracking-tighter">${money(pay)}</div></div>
+            <div class="glass-card rounded-2xl px-1.5 py-3 sm:p-4 text-center"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="big-n text-xl sm:text-2xl text-white mt-1">${d.rows.length}</div></div>
+            <div class="glass-card rounded-2xl px-1.5 py-3 sm:p-4 text-center"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="big-n text-xl sm:text-2xl text-emerald-400 mt-1">${num(days)}</div></div>
+            <div class="glass-card rounded-2xl px-1.5 py-3 sm:p-4 text-center"><div class="text-[12px] sm:text-xs text-slate-300 truncate">${L.totalPayroll}</div><div class="big-n text-xl sm:text-2xl text-gold-200 mt-1 whitespace-nowrap">${money(pay)}</div></div>
           </div>
-          <div class="${heads ? 'hidden' : 'flex'} flex-wrap gap-2">
+          <div class="${heads ? 'hidden' : 'flex'} flex-wrap justify-center gap-2">
             <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
             <button type="button" onclick="exportMonth()" class="tactile px-4 py-2 rounded-full bg-gold-500/15 border border-gold-400/40 text-xs font-semibold text-gold-200">${L.exportCsv}</button>
           </div>
@@ -3511,7 +3511,7 @@
       const need = d.rows.filter(isDue), done = d.rows.filter(isPaid);
       const list = f === 'due' ? d.rows.filter(r => isDue(r) || keep.has(r.id)) : f === 'paid' ? done : d.rows;
       const pill = (k, l, n) => `<button type="button" onclick="state.payFilter='${k}'; state.payKeep=new Set(); renderMain()" class="tactile px-4 h-9 rounded-full text-xs font-bold border whitespace-nowrap ${f === k ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-300'}">${l} ${n}</button>`;
-      return `<div class="flex gap-2 overflow-x-auto no-scrollbar">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div>
+      return `<div class="mid-row"><div class="gap-2">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div></div>
         <div class="space-y-2">${list.map(payRowHTML).join('') || `<div class="glass-card rounded-3xl py-10 text-center text-sm text-slate-400">${L.nobody}</div>`}</div>`;
     }
     function payRowHTML(r) {
@@ -3528,7 +3528,7 @@
           <img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-1.5"><span dir="auto" class="nm truncate text-sm font-bold text-slate-100">${esc(r.name)}</span>${r.own ? `<span class="shrink-0 px-1.5 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-200 text-[11px] leading-[17px]">${L.ownTag}</span>` : ''}</span>
-            <span class="block font-mono font-extrabold text-[16px] leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
+            <span class="big-n block text-lg leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
             <span class="block text-[12px] text-slate-300 truncate">${num(r.days)} ${L.dayUnit}${r.ot ? ` · ${L.otW} ${num(r.ot)} ${L.hourUnit}` : ''}</span>
             ${r.next ? `<span class="block text-[11px] text-emerald-300 truncate">${L.fromD(dm(r.next.start))} · ${ruleText(r.next)}</span>` : ''}
           </span>
@@ -3584,16 +3584,16 @@
       const nowOn = (o) => o.s.some(a => !a[1]) && !o.x.miss && iso === d.today;
       const row = (s) => { const l = s.by[day]; return `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${day})" class="tactile w-full rounded-[20px] bg-[#0f1f3e] border border-white/15 px-3 py-2 flex items-center gap-3 text-start">
           ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + s.code + iso, cls: 'shrink-0' })}
-          <span class="min-w-0 flex-1"><span class="block font-mono font-extrabold text-base text-white truncate">${siteLabel(s.code)}</span>${s.name && s.name !== s.code ? `<span dir="auto" class="nm block text-[13px] text-slate-300 truncate">${esc(s.name)}</span>` : ''}
+          <span class="min-w-0 flex-1"><span class="block cd text-lg text-white truncate">${siteLabel(s.code)}</span>${s.name && s.name !== s.code ? `<span dir="auto" class="nm block text-[13px] text-slate-300 truncate">${esc(s.name)}</span>` : ''}
             <span class="flex items-center mt-1">${l.slice(0, 4).map((o, i) => `<img src="${rowAvatar(o.r)}" alt="" draggable="false" class="w-6 h-6 rounded-full object-cover ring-2 ring-[#0f1f3e] ${i ? '-ms-2' : ''}" />`).join('')}${l.length > 4 ? `<span class="ms-1.5 text-[12px] font-bold text-slate-300 ltr-n">+${l.length - 4}</span>` : ''}</span></span>
-          <span class="shrink-0 text-end"><span class="big-n block text-[26px] leading-7 text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
+          <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
       const by = state.headBy === 'who', seg = (k, l) => `<button type="button" onclick="state.headBy='${k}'; renderMain()" class="tactile px-4 h-9 rounded-xl text-[13px] font-bold ${by === (k === 'who') ? 'btn-gold' : 'text-slate-300'}">${l}</button>`;
-      return `<section class="glass-card rounded-[24px] p-4"><div class="flex items-end justify-between gap-3"><div><div class="text-[13px] font-semibold text-slate-200"><span class="ltr-n font-mono">${pad2(day)}/${d.month.slice(5)}</span> ${dayName(iso)}${iso === d.today ? ` · ${L.today}` : ''}</div><div class="big-n text-[38px] leading-[42px] text-gold-200">${nTxt('ht', h.days[day] ? h.days[day].size : 0)}<span class="text-sm font-sans text-slate-300 ms-1.5" style="letter-spacing:0">${L.personUnit}</span></div></div>
-          <div class="text-end text-[13px] text-slate-300">${L.hMonth}<span class="ltr-n block font-mono font-bold text-slate-100 text-base">${h.sum}</span></div></div>
+      return `<section class="glass-card rounded-[24px] p-4"><div class="text-center"><div><div class="text-[13px] font-semibold text-slate-200"><span class="ltr-n font-mono">${pad2(day)}/${d.month.slice(5)}</span> ${dayName(iso)}${iso === d.today ? ` · ${L.today}` : ''}</div><div class="big-n sum-n text-gold-200">${nTxt('ht', h.days[day] ? h.days[day].size : 0)}<span class="text-sm font-sans text-slate-300 ms-1.5" style="letter-spacing:0">${L.personUnit}</span></div></div>
+          <div class="text-[13px] text-slate-300">${L.hMonth} <span class="ltr-n font-bold text-slate-100">${h.sum}</span></div></div>
         <div id="hbars" class="bars flex h-[104px] mt-3" data-k="${d.month}" style="direction:ltr">${bars}</div>
         <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(total / 2)}</span><span>${total}</span></div></section>
         <div class="space-y-2.5">${here.map(row).join('') || `<div class="glass-card rounded-[24px] py-6 px-4 flex flex-col items-center text-center gap-2">${tower('MY352', [], { w: 64 })}<div class="text-sm font-bold text-slate-200">${L.hNone}</div><div class="text-[13px] text-slate-400">${L.hNoneSub}</div>${iso === d.today ? '' : `<button type="button" onclick="headToday()" class="tactile mt-1 h-10 px-5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-[13px] font-bold text-gold-200">${L.hBack}</button>`}</div>`}</div>
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1"><div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('site', L.hBySite)}${seg('who', L.hByWho)}</div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1"><div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('site', L.hBySite)}${seg('who', L.hByWho)}</div>
           <button type="button" onclick="exportHeads()" class="tactile h-10 px-4 rounded-full bg-gold-500/15 border border-gold-400/40 text-[13px] font-semibold text-gold-200">${L.exportCsv}</button></div>
         ${by ? `<input type="search" value="${esc(state.headQ || '')}" oninput="state.headQ=this.value; findWho(this); this.closest('[data-page]').key=''" placeholder="${L.hFind}" class="w-full px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white" />` : ''}
         ${headTable(d, h, day, by)}`;
@@ -3613,7 +3613,7 @@
           + line(`<span class="block font-bold text-gold-200">${L.hAll}</span>`, i => `<button type="button" onclick="pickHead(${i})"><b class="hsum" style="color:#f5dc93">${h.days[i].size || '·'}</b></button>`, h.sum);
       return `<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet heads ${by ? 'by-who' : ''}"><thead><tr><th scope="col">${by ? L.roleWorker : L.hSite}</th>${head}<th class="tot">${by ? L.dayUnit : L.hTimes}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
     }
-    const sheetTop = (title, sub, pic = '') => `<div class="flex items-center gap-3">${pic}<div class="min-w-0 flex-1"><h3 dir="auto" class="nm text-lg font-extrabold text-white truncate">${title}</h3><div class="text-[13px] text-slate-300">${sub}</div></div><button type="button" onclick="closeModal()" aria-label="${t().btnCancel}" class="tactile w-10 h-10 shrink-0 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>`;
+    const sheetTop = (title, sub, pic = '') => `<div class="flex items-center gap-3 ${pic ? 'is-start' : 'text-center'}">${pic || '<span class="w-10 shrink-0"></span>'}<div class="min-w-0 flex-1"><h3 dir="auto" class="nm text-lg font-extrabold text-white truncate">${title}</h3><div class="text-[13px] text-slate-300">${sub}</div></div><button type="button" onclick="closeModal()" aria-label="${t().btnCancel}" class="tactile w-10 h-10 shrink-0 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>`;
     function openSiteDay(code, day) { // who was on this site on that day
       const L = t(), d = state.monthData, s = headData(d).sites.find(x => x.code === code), l = s && s.by[day]; if (!l) return;
       const iso = d.month + '-' + pad2(day);
@@ -3660,9 +3660,9 @@
     function paySummaryHTML(d) {
       const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || (!r.rate && r.days > 0)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
       const pc = paid + due > 0 ? Math.round(paid / (paid + due) * 100) : 0;
-      return `<div class="glass-card rounded-3xl p-4 sm:p-5 border-gold-400/40">
+      return `<div class="glass-card rounded-3xl p-4 sm:p-5 border-gold-400/40 text-center">
         <div class="text-xs text-slate-300">${monthName(d.month)} · ${L.due}</div>
-        <div class="font-mono font-extrabold text-[32px] leading-10 mt-0.5 ${due > 0 || !paid || nDue ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid || nDue ? `<span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('due', Math.round(due * 100) / 100, 'm')}</span>` : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
+        <div class="big-n sum-n mt-0.5 ${due > 0 || !paid || nDue ? 'text-gold-200' : 'text-emerald-300'}">${due > 0 || !paid || nDue ? `<span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('due', Math.round(due * 100) / 100, 'm')}</span>` : `<span class="font-sans text-xl">✓ ${L.settled}</span>`}</div>
         <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mt-2.5"><div class="h-full rounded-full" style="width:${pc}%;background:linear-gradient(90deg,#d4a531,#10b981);transition:width .42s cubic-bezier(.22,1,.36,1)"></div></div>
         <div class="flex justify-between gap-2 mt-2 text-xs"><span class="text-emerald-300">${L.paidL} ${amt(paid)} (${nPaid})</span><span class="text-slate-300">${L.unpaidL} ${L.ppl(nDue)}</span></div></div>`;
     }
@@ -3722,7 +3722,7 @@
         return `<tr><th scope="row"><span class="flex items-center gap-1.5"><img src="${rowAvatar(r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm line-clamp-2 break-words text-[12px] leading-[14px]">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
       }).join('');
       const lg = (c, l, sh) => `<span class="lg" style="--c:${c}${sh ? ';--s:' + sh : ''}">${l}</span>`;
-      const legend = `<div class="flex flex-wrap gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}</div>`;
+      const legend = `<div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1 text-[12px] text-slate-300 px-1 mb-2">${lg('rgba(212,165,49,.55)', L.lgFull)}${lg('linear-gradient(135deg,rgba(212,165,49,.75) 50%,rgba(255,255,255,.16) 50%)', L.lgHalf)}${lg('#34d399', L.lgOt)}${lg('rgba(245,158,11,.4)', L.lgOff)}${lg('transparent', L.lgAdj, 'inset 0 0 0 1.5px #f5dc93')}</div>`;
       return `${legend}<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet"><thead><tr><th scope="col">${L.roleWorker}</th>${head}<th class="tot">${L.dayUnit}</th><th class="tot ot">${L.otW}</th></tr></thead><tbody>${body}</tbody></table></div></div>
         <p class="text-[12px] text-slate-300 px-1">${L.editedHint}</p>`;
     }
@@ -3767,11 +3767,11 @@
       const row = (scope, id, icon, name, x) => `<button type="button" onclick="openPaySheet('${scope}','${id}')" class="tactile w-full rounded-2xl bg-[#0c162b] border border-white/15 p-3 flex items-center gap-3 text-start">${icon}
         <span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-slate-100 truncate">${name}</span>
         <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}OT ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
-        ${x.next ? `<span class="block text-[11.5px] text-emerald-300">${nextText(x.next)}</span>` : ''}</span><span class="text-gold-200 text-xs font-bold shrink-0">${L.edit}</span></button>`;
+        ${x.next ? `<span class="block text-[12px] text-emerald-300">${nextText(x.next)}</span>` : ''}</span><span class="text-gold-200 text-xs font-bold shrink-0">${L.edit}</span></button>`;
       const dot = (c) => `<span class="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0"><span class="w-3 h-3 rounded-full ${c}"></span></span>`;
       const head = (x) => `<div class="text-xs font-bold text-slate-300 px-1 pt-2">${x}</div>`;
       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
-        <div class="flex items-center justify-between mb-2"><h3 class="text-base font-bold text-white">${L.whose}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+        <div class="mh flex items-center mb-2"><h3 class="text-base font-bold text-white">${L.whose}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <div class="space-y-2">
           ${d.teams.length ? head(L.teamsL) + d.teams.map(x => { const tm = getTeam(x.id); return row('team', x.id, dot(tm ? tm.dot : 'bg-slate-400'), tm ? tm.name : '', x) }).join('') : ''}
           ${d.users.length ? head(L.ownL) + d.users.map(x => { const w = getWorker(x.id); return w ? row('user', x.id, `<img src="${w.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0" />`, w.name, x) : '' }).join('') : ''}
@@ -3898,16 +3898,16 @@
         <div class="max-w-md mx-auto space-y-4 animate-pop">
           <div class="flex justify-center">${monthBar()}</div>
           <div class="glass-card rounded-3xl p-4">
-            <div class="text-xs text-slate-300">${L.payrollEst}</div>
-            <div class="flex items-center justify-between gap-2 mt-1"><span class="text-3xl font-mono font-extrabold text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-end">✓ ${L.paidL}<span class="block font-mono text-[11px]">${dm(r.paid.on)}</span></span>` : ''}</div>
+            <div class="text-center text-xs text-slate-300">${L.payrollEst}</div>
+            <div class="flex flex-col items-center gap-0.5 mt-0.5"><span class="big-n hero-n text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-center">✓ ${L.paidL} <span class="ltr-n">${dm(r.paid.on)}</span></span>` : ''}</div>
             ${r.dayParts.length || r.otParts.length ? `<div class="mt-3 text-xs space-y-1">${calcLines(r)}</div>` : ''}
             <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10 text-center">
-              <div><div class="text-[12px] text-slate-300">${L.daysWorked}</div><div class="text-base font-mono font-bold text-white mt-0.5">${num(r.days)} ${L.dayUnit}</div></div>
-              <div><div class="text-[12px] text-slate-300">${L.otHours}</div><div class="text-base font-mono font-bold text-emerald-400 mt-0.5">${num(r.ot)} ${L.hourUnit}</div></div>
-              <div><div class="text-[12px] text-slate-300">${L.dailyRate}</div><div class="text-base font-mono font-bold text-slate-200 mt-0.5">${L.currency} ${money(r.rate)}</div></div>
+              <div><div class="text-[12px] text-slate-300">${L.daysWorked}</div><div class="big-n text-lg text-white mt-0.5">${num(r.days)} ${L.dayUnit}</div></div>
+              <div><div class="text-[12px] text-slate-300">${L.otHours}</div><div class="big-n text-lg text-emerald-400 mt-0.5">${num(r.ot)} ${L.hourUnit}</div></div>
+              <div><div class="text-[12px] text-slate-300">${L.dailyRate}</div><div class="big-n text-lg text-slate-200 mt-0.5">${L.currency} ${money(r.rate)}</div></div>
             </div>
           </div>
-          <div class="glass-card rounded-3xl p-4"><div class="text-xs font-bold text-slate-200 mb-3">${L.segSheet}</div><div class="grid grid-cols-7 gap-1">${cal}</div></div>
+          <div class="glass-card rounded-3xl p-4"><h3 class="text-center text-lg font-extrabold text-white mb-3">${L.segSheet}</h3><div class="grid grid-cols-7 gap-1">${cal}</div></div>
         </div>`;
     }
 
@@ -4045,7 +4045,7 @@
 
     function openQuick() { // asks first; the phone itself then shows its fingerprint or face check
       const L = t();
-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-white">${L.qkT}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.qkT}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <div class="flex justify-center py-4 text-gold-200"><svg class="w-16 h-16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M5.2 7.4A8.6 8.6 0 0118.8 7.4M3.6 11.9a8.4 8.4 0 0116.8 0c0 2-.1 3.6-.5 5.2M6.7 18.2c.6-1.7.8-3.7.8-6.2a4.5 4.5 0 019 0c0 3.2-.3 5.9-1.2 8.4M12 11.9c0 3.5-.4 6.4-1.6 9"/></svg></div>
         <p class="text-sm leading-6 text-slate-200 text-center">${L.qkM}</p><div id="pk-list" class="space-y-2 my-4 text-center"></div><div id="pk-ask" class="mb-4"></div>
         <button type="button" onclick="pkAdd()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.pkAdd}</button></div>`);
@@ -4053,7 +4053,7 @@
     }
     function openChangePin() { // stays open until the new PIN is really saved (or × is pressed)
       const L = t(), f = (id, label, auto) => `<span class="pn-span"><label for="${id}" class="pn-label">${label}</label>${pinHTML(id, auto)}</span>`;
-      openModal(`<div class="w-full max-w-sm glass-card rounded-[28px] p-5 animate-pop"><div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-extrabold text-white">${L.changePin}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+      openModal(`<div class="w-full max-w-sm glass-card rounded-[28px] p-5 animate-pop"><div class="mh flex items-center mb-4"><h3 class="text-lg font-extrabold text-white">${L.changePin}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <form class="pn" novalidate onsubmit="changeMyPin(event)" oninput="pinTyped(event)">
           ${f('cp-old', L.oldPin, 'current-password')}${f('cp-new', L.newPin, 'new-password')}${f('cp-new2', L.pinConfirmLabel, 'new-password')}
           <div id="cp-msg" class="pn-msg" role="alert"></div>
@@ -4393,7 +4393,7 @@
             <span>${tm ? loc(tm.name) : L.noTeam}${w.skill ? ` · ${loc(w.skill)}` : ''}</span>
           </div>
 
-          <div class="mt-4 rounded-2xl bg-black/45 border border-white/10 p-3 flex items-center justify-between text-xs">
+          <div class="mt-4 rounded-2xl bg-black/45 border border-white/10 p-3 flex flex-col items-center gap-0.5 text-xs">
             <span class="text-slate-300">${L.currentSite}</span>
             <span class="font-bold ${site ? 'text-emerald-400' : 'text-gold-200'}">${site ? `${loc(site.code)} · ${loc(site.name)}` : L.unassigned}</span>
           </div>
@@ -4422,7 +4422,7 @@
               </div>
               <button type="button" onclick="saveBossStaffEdit('${w.id}')" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
               ${isSelf ? '' : `
-                <label for="fc-pin" class="block text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label>${pinHTML('fc-pin', 'off')}
+                <label for="fc-pin" class="block text-center text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label>${pinHTML('fc-pin', 'off')}
                 <button type="button" onclick="bossResetPin('${w.id}')" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
                 <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.deactivate}</button>
               `}
@@ -4530,14 +4530,14 @@
     function goCardHTML() { // the one place to go to now; tomorrow never gets a big button
       const L = t(), { run, done } = shiftNow(), today = getSite(state.raw.siteToday);
       const site = run ? getSite(run.site) : today, urgent = !!(run && run.extra), dl = dm(state.raw.today);
-      if (!run && done.length) return `<div class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-300">✓ ${L.goOff(esc(done[done.length - 1].code || (today ? today.code : '')))}</div>`;
-      if (!site) return run ? '' : `<div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-slate-300">${L.today} <span class="ltr-n font-mono">${dl}</span> · ${L.noSiteT}</div>`;
+      if (!run && done.length) return `<div class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-center text-sm font-bold text-emerald-300">✓ ${L.goOff(esc(done[done.length - 1].code || (today ? today.code : '')))}</div>`;
+      if (!site) return run ? '' : `<div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-center text-sm text-slate-300">${L.today} <span class="ltr-n font-mono">${dl}</span> · ${L.noSiteT}</div>`;
       const l = site.loc, w = l && wazeHref(l);
-      return `<section id="go-card" class="rounded-3xl p-4 border-2 bg-[#0c162b] ${urgent ? 'border-amber-400' : 'border-gold-400'}">
-        <div class="flex items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold text-obsidian ${urgent ? 'bg-amber-400' : 'bg-gold-300'}">${urgent ? L.goUrgent : L.goToday}</span><span class="text-xs font-bold text-slate-200">${L.today} <span class="ltr-n font-mono">${dl}</span></span></div>
-        <div class="flex items-baseline justify-between gap-2 mt-2.5"><span class="font-mono font-extrabold text-2xl text-white truncate">${site.code}</span>${site.time && !urgent ? `<span class="ltr-n font-mono text-sm font-bold text-gold-200 shrink-0">${site.time}</span>` : ''}</div>
+      return `<section id="go-card" class="rounded-3xl p-4 text-center border-2 bg-[#0c162b] ${urgent ? 'border-amber-400' : 'border-gold-400'}">
+        <div class="flex items-center justify-center gap-2.5"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold text-obsidian ${urgent ? 'bg-amber-400' : 'bg-gold-300'}">${urgent ? L.goUrgent : L.goToday}</span><span class="text-xs font-bold text-slate-200">${L.today} <span class="ltr-n font-mono">${dl}</span></span></div>
+        <div class="cd sum-n text-white truncate mt-1.5">${site.code}</div>${site.time && !urgent ? `<div class="ltr-n text-sm font-bold text-gold-200">${site.time}</div>` : ''}
         ${site.name && site.name !== site.code ? `<div class="text-sm text-slate-200 mt-0.5">${site.name}</div>` : ''}
-        <div class="flex items-start gap-1.5 mt-1.5 text-sm ${l ? 'text-gold-200' : 'text-amber-400'}">${pinSVG('w-4 h-4 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${l ? esc(locName(l)) : L.noLocW}</span></div>
+        <div class="flex items-start justify-center gap-1.5 mt-1.5 text-sm ${l ? 'text-gold-200' : 'text-amber-400'}">${pinSVG('w-4 h-4 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${l ? esc(locName(l)) : L.noLocW}</span></div>
         ${l ? `<div class="flex gap-2.5 mt-3.5"><a href="${goHref(l)}" target="_blank" rel="noopener" class="tactile flex-1 h-[52px] rounded-2xl flex items-center justify-center gap-2 text-base font-extrabold ${urgent ? 'bg-amber-400 text-obsidian' : 'btn-gold'}">${navSVG}${L.goNav}</a>${w ? `<a href="${esc(w)}" target="_blank" rel="noopener" class="tactile w-[78px] h-[52px] rounded-2xl flex items-center justify-center text-sm font-bold text-cyan-400 border border-cyan-400/60 bg-cyan-400/10">Waze</a>` : ''}</div>` : ''}</section>`;
     }
     // --- location part of the site window (Gemini: three fixed rows, only the last one changes) ---
@@ -4550,7 +4550,7 @@
         <div id="ns-slot" aria-live="polite">${locSlotHTML()}</div>`;
     }
     function locSlotHTML() {
-      const L = t(), l = sl.loc, box = 'loc-slot rounded-xl border px-3 flex items-center gap-2 text-[12.5px] ';
+      const L = t(), l = sl.loc, box = 'loc-slot rounded-xl border px-3 flex items-center gap-2 text-[12px] ';
       const x = `<button type="button" onclick="clearLoc()" aria-label="${L.locDel}" class="tactile w-9 h-10 rounded-xl bg-white/[0.08] text-slate-200 text-lg shrink-0">×</button>`;
       if (sl.busy) return `<div class="${box}border-white/15 text-gold-200"><span class="loc-spin shrink-0"></span>${L.locBusy}</div>`;
       if (sl.err) return `<div class="${box}border-rose-500/60 bg-[#200c14] text-rose-300"><span class="flex-1">${sl.err}</span>${x}</div>`;
@@ -4754,11 +4754,11 @@
       const me = getWorker(state.user.id) || state.workers[0];
       openModal(`
         <div class="w-full max-w-md glass-card rounded-[32px] p-6 border border-gold-400/50 animate-pop">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex justify-center mb-3">
             <span class="px-3 py-1 rounded-full bg-gold-500/15 text-gold-200 text-xs font-bold">${L.availDeadline}</span>
           </div>
           <h3 class="text-xl font-extrabold text-white mb-2">${L.modalBookTitle}</h3>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">${L.modalBookDesc(loc(me.name))}</p>
+          <p class="text-center text-sm text-slate-300 leading-relaxed mb-6">${L.modalBookDesc(loc(me.name))}</p>
           <div class="space-y-2.5">
             <button type="button" onclick="submitAvailability(true)" class="tactile btn-gold w-full py-3.5 rounded-2xl text-sm font-bold">${L.btnCanWork}</button>
             <button type="button" onclick="submitAvailability(false)" class="tactile w-full py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-300">${L.btnRestTomorrow}</button>

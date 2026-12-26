@@ -15,8 +15,8 @@ const input = `@import "tailwindcss" theme(static);
  --color-slate-100:#f1f5f9;--color-slate-200:#e2e8f0;--color-slate-300:#cbd5e1;--color-slate-400:#94a3b8;--color-slate-500:#64748b;--color-slate-600:#475569;
  --color-orange-200:#fed7aa;--color-orange-300:#fdba74;--color-orange-400:#fb923c;--color-orange-500:#f97316;--color-amber-400:#fbbf24;--color-lime-400:#a3e635;
  --color-emerald-300:#6ee7b7;--color-emerald-400:#34d399;--color-emerald-500:#10b981;--color-teal-700:#0f766e;--color-cyan-400:#22d3ee;--color-blue-400:#60a5fa;--color-violet-400:#a78bfa;--color-fuchsia-400:#e879f9;--color-rose-300:#fda4af;--color-rose-400:#fb7185;--color-rose-500:#f43f5e;--color-black:#000000;--color-white:#ffffff;
- --text-xs:13px; --text-xs--line-height:18px; --text-sm:15px; --text-sm--line-height:21px;
- --font-sans: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace; }
+ --text-xs:13px; --text-xs--line-height:18px; --text-sm:15px; --text-sm--line-height:21px; --text-base:15px; --text-base--line-height:22px; --text-lg:18px; --text-lg--line-height:25px; --text-xl:21px; --text-xl--line-height:28px; --text-2xl:21px; --text-2xl--line-height:28px;
+ --font-sans: var(--f-text), -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; --font-mono: var(--f-text), "PingFang SC", "Microsoft YaHei", sans-serif; }
 @layer base { button, [role=button] { cursor: pointer } }`.replace(' theme(static)', '');
 const c = await compile(input, { base: '/', loadStylesheet: async (id, base) => ({ path: id, base, content: fs.readFileSync(T + 'tailwindcss/' + (id === 'tailwindcss' ? 'index.css' : id.replace('tailwindcss/', '')), 'utf8') }) });
 let css = c.build(cands);
