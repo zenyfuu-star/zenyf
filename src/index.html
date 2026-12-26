@@ -2258,11 +2258,11 @@
         ${dated ? daysHTML() : `<div class="min-w-0 flex-1 px-3 text-center text-lg font-extrabold text-white truncate">${(L.dock || {})[tab === 'dispatch' ? 'today' : tab] || ''}</div><span class="w-12 shrink-0"></span>`}`;
       const key = plain(html); if (bar.key === key) return; bar.key = key; bar.innerHTML = html;
     }
-    // ---------- 日期：只看到一天。往左滑 = 昨天，往右滑 = 明天；点一下才放大成月历 ----------
+    // ---------- 日期：只看到一天。昨天在左、明天在右：手指往左拉 = 明天，往右拉 = 昨天；点一下才放大成月历 ----------
     const days = { drag: null, month: '', swiped: -1e4 };
     function setDay(o, side = 0) { // side: which way the finger went
       o = Math.max(DAY_MIN, Math.min(DAY_MAX, o));
-      const moved = o !== state.dateOffset; side = side || Math.sign(o - state.dateOffset); state.dateOffset = o; document.getElementById('top-bar').key = ''; renderTopBar();
+      const moved = o !== state.dateOffset; side = side || Math.sign(state.dateOffset - o); state.dateOffset = o; document.getElementById('top-bar').key = ''; renderTopBar();
       const now = document.querySelector('.day-now'); if (now && now.animate && !still()) now.animate([{ transform: `translateX(${moved ? -side * 70 : side * 14}px)`, opacity: moved ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'cubic-bezier(.22,1,.36,1)' });
       if (!moved) return; clearTimeout(shiftTimer); shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 60);
     }
@@ -2281,7 +2281,7 @@
       const end = (e) => {
         const d = days.drag; if (!d || e.pointerId !== d.id) return; days.drag = null;
         if (!d.on) return; days.swiped = performance.now();
-        const quick = Math.abs(d.dx) > 16 && performance.now() - d.t0 < 260, side = Math.sign(d.dx); setDay(state.dateOffset + (Math.abs(d.dx) > 34 || quick ? side : 0), side);
+        const quick = Math.abs(d.dx) > 16 && performance.now() - d.t0 < 260, side = Math.sign(d.dx); setDay(state.dateOffset - (Math.abs(d.dx) > 34 || quick ? side : 0), side); // pulled to the left: the day waiting on the right comes in
       };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => bar.addEventListener(n, end));
       bar.addEventListener('click', (e) => { if (e.target.closest('#days') && !(performance.now() - days.swiped < 400)) { buzz(8); openDays() } }); // on click, not on finger-up: the same tap would close the calendar again
@@ -2575,7 +2575,7 @@
       const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft;
       const day = state.raw.date, turned = !page.hidden && page.day && page.day !== day && (tab === 'dispatch' || tab === 'wall');
       let ghost = null; if (turned && !still() && !slowPhone) { turnEnd(); turnAt = scrollY; ghost = page.cloneNode(true); ghost.dataset.page = ''; ghost.setAttribute('aria-hidden', 'true'); page.parentNode.appendChild(ghost) }
-      const back = page.day < day; // like the finger: to the left for the day before, to the right for the next one
+      const back = page.day > day; // like a book: the next day turns to the left, the day before comes back from the left
       paint(page, html);
       page.key = key; page.day = day;
       if (ghost) turnPage(ghost, page, back, true);
