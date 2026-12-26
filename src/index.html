@@ -627,8 +627,8 @@
     html.day .day-now { color: #0b1630; } html.day .day-now b { background-image: linear-gradient(180deg, #8c5d03, #634000); } html.day .day-now span { color: #1e293b; } html.day .day-now svg { color: #4b5d7a; }
     @keyframes calGrow { from { transform: translateY(-34%) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
     #modal-root > .cal { align-self: flex-start; margin-top: 6px; transform-origin: 50% 0; animation: calGrow .3s cubic-bezier(.3, 1.3, .5, 1) both; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-day { aspect-ratio: 1; min-height: 42px; border-radius: 14px; border: 1.5px solid transparent; font: 700 18px/1 var(--f-num), sans-serif; color: #f1f5f9; } html.day .cal-day { color: #0b1630; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-day { width: 100%; min-width: 0; aspect-ratio: 1; min-height: 42px; border-radius: 14px; border: 1.5px solid transparent; font: 700 18px/1 var(--f-num), sans-serif; color: #f1f5f9; } html.day .cal-day { color: #0b1630; }
     .cal-day:active { transform: scale(.92); } .cal-day[disabled] { opacity: .28; }
     .cal-day.is-today { border-color: #d4a531; } .cal-day.is-on, html.day .cal-day.is-on { background: linear-gradient(135deg, #f5dc93, #d4a531); color: #040711; }
     #menu { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s .28s; }
