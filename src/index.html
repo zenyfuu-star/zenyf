@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Zenyf" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Barlow+Condensed:wght@700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <script>try { if (localStorage.getItem('zfMode') === 'day') { document.documentElement.classList.replace('dark', 'day'); document.querySelector('meta[name=theme-color]').content = '#dfe2fc' } } catch (e) {} // before the first paint, so nothing flashes</script>
   <script>var installEvt = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (window.onInstallReady) onInstallReady(); });</script>
   <style>
@@ -602,9 +602,11 @@
     html.day .logo-dot { box-shadow: 0 0 0 2px #fbf8f1; }
     #days { flex: 1 1 0; min-width: 0; height: 48px; margin-inline-end: 48px; display: flex; align-items: center; justify-content: center; border-radius: 15px; overflow: hidden; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
     .day-now { display: flex; align-items: baseline; justify-content: center; gap: 7px; max-width: 100%; white-space: nowrap; font-size: 18px; line-height: 28px; font-weight: 800; color: #fff; pointer-events: none; will-change: transform; }
-    .day-now b { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f5dc93; } .day-now svg { align-self: center; flex: none; width: 14px; height: 14px; color: #94a3b8; }
-    @media (max-width: 350px) { #days { margin-inline-end: 10px; } .day-now { font-size: 17px; } }
-    html.day .day-now { color: #0b1630; } html.day .day-now b { color: #855a06; } html.day .day-now svg { color: #4b5d7a; }
+    .day-now b { font-family: 'Barlow Condensed', 'Arial Narrow', 'Inter', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: .03em; font-variant-numeric: tabular-nums; color: transparent; background: linear-gradient(180deg, #fff3c4, #d4a531); -webkit-background-clip: text; background-clip: text; }
+    .day-now span { font-size: 14px; font-weight: 700; letter-spacing: .04em; color: #e2e8f0; } html[lang=bn] .day-now span, html[lang=ur] .day-now span { letter-spacing: 0; }
+    .day-now svg { align-self: center; flex: none; width: 14px; height: 14px; color: #94a3b8; }
+    @media (max-width: 350px) { #days { margin-inline-end: 10px; } }
+    html.day .day-now { color: #0b1630; } html.day .day-now b { background-image: linear-gradient(180deg, #8c5d03, #634000); } html.day .day-now span { color: #1e293b; } html.day .day-now svg { color: #4b5d7a; }
     @keyframes calGrow { from { transform: translateY(-34%) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
     #modal-root > .cal { align-self: flex-start; margin-top: 6px; transform-origin: 50% 0; animation: calGrow .3s cubic-bezier(.3, 1.3, .5, 1) both; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
