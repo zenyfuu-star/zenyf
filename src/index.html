@@ -13,14 +13,12 @@
   <meta name="apple-mobile-web-app-title" content="Zenyf" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@500;600;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Chakra+Petch:wght@600;700&family=Orbitron:wght@800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('zfMode') === 'day') { document.documentElement.classList.replace('dark', 'day'); document.querySelector('meta[name=theme-color]').content = '#dfe2fc' } } catch (e) {} // before the first paint, so nothing flashes</script>
   <script>var installEvt = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (window.onInstallReady) onInstallReady(); });</script>
   <style>
-    /* three type systems by Gemini (2026-12-26), html[data-look] */
-    :root { --f-text: 'Plus Jakarta Sans'; --f-title: 'Plus Jakarta Sans'; --f-num: 'Barlow Condensed'; --ls-title: -.01em; --s-date: 21px; --s-sum: 36px; --s-hero: 48px; }
-    html[data-look="2"] { --f-text: 'IBM Plex Sans'; --f-title: 'Barlow Condensed'; --ls-title: .03em; }
-    html[data-look="3"] { --f-text: 'DM Sans'; --f-title: 'Chakra Petch'; --f-num: 'Chakra Petch'; --ls-title: .01em; --s-date: 18px; --s-sum: 31px; --s-hero: 42px; }
+    /* type system "黑金盾甲" by Gemini, chosen by the owner 2026-12-26: Chakra Petch for titles, numbers and codes, DM Sans for everything else */
+    :root { --f-text: 'DM Sans'; --f-title: 'Chakra Petch'; --f-num: 'Chakra Petch'; --ls-title: .01em; --s-date: 18px; --s-sum: 31px; --s-hero: 42px; }
     :root {
       --bg-obsidian: #040711;
       --gold-hi: #f5dc93;
@@ -388,7 +386,6 @@
     /* titles; Chinese, Bengali and Urdu never get letter spacing */
     h2, h3, h4, .ttl { font-family: var(--f-title), var(--f-text), 'PingFang SC', 'Microsoft YaHei', 'Noto Sans Bengali', 'Noto Naskh Arabic', sans-serif; letter-spacing: var(--ls-title); }
     html[lang^=zh] :is(h2, h3, h4, .ttl), html[lang=bn] :is(h2, h3, h4, .ttl), html[lang=ur] :is(h2, h3, h4, .ttl) { letter-spacing: 0; }
-    html[data-look="2"] :is(h2, h3, h4, .ttl) { font-size: 21px; line-height: 26px; font-weight: 700; }
     /* pop-ups: the title stands in the middle, × in the corner */
     #modal-root h3 { text-align: center; } #modal-root .is-start h3 { text-align: start; }
     .mh { position: relative; min-height: 40px; justify-content: center !important; } .mh > h3 { flex: 1; min-width: 0; padding-inline: 46px; } .mh > button { position: absolute; inset-inline-end: 0; top: 0; }
@@ -610,10 +607,11 @@
 
     /* ==================== 顶栏、日期条、菜单抽屉（规格：Gemini，2026-12-25） ==================== */
     #top-bar { height: 60px; padding: 0 6px; border-radius: 20px; }
-    .logo-key { position: relative; flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #1a3060, #0b1730); border: 1px solid rgba(212, 165, 49, .75); box-shadow: 0 0 14px rgba(212, 165, 49, .35), inset 0 1px 0 rgba(255, 255, 255, .2); transition: transform .2s var(--spring); }
+    .logo-key { position: relative; flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; transition: transform .2s var(--spring); } /* no frame, no box: owner, 2026-12-26 */
     .logo-key:active { transform: scale(.92); }
-    .logo-key.is-new::after { content: ''; position: absolute; inset: -1px; border-radius: 15px; border: 2px solid #f5dc93; animation: insRing 1.6s 6 var(--ease); }
-    .logo-dot { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #0b1428; }
+    .logo-key.is-new > svg { animation: keyPulse 1.6s 6 var(--ease); } @keyframes keyPulse { 0%, 60%, 100% { transform: none; } 30% { transform: scale(1.14); } }
+    .logo-dot { position: absolute; top: -5px; inset-inline-end: -9px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #0b1428; }
+    html.day .logo-key > svg { filter: brightness(.78) saturate(1.2); }
     html.day .logo-dot { box-shadow: 0 0 0 2px #fbf8f1; }
     #days { flex: 1 1 0; min-width: 0; height: 48px; margin-inline-end: 48px; display: flex; align-items: center; justify-content: center; border-radius: 15px; overflow: hidden; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
     .day-now { display: flex; align-items: baseline; justify-content: center; gap: 7px; max-width: 100%; white-space: nowrap; font-size: 18px; line-height: 28px; font-weight: 800; color: #fff; pointer-events: none; will-change: transform; }
@@ -2269,7 +2267,7 @@
     function renderTopBar() {
       if (days.drag) return; // never redraw the strip under a finger
       const L = t(), bar = document.getElementById('top-bar'), n = unreadN(), tab = state.currentTab, dated = state.user.role !== 'hr' && (tab === 'dispatch' || tab === 'wall');
-      const html = `<button type="button" class="logo-key ${LS.get('zfMenu') ? '' : 'is-new'}" onclick="openMenu()" aria-label="${L.mnMenu}">${shieldLogoSVG('w-9 h-9')}${n ? `<span class="logo-dot ltr-n">${n > 99 ? '99+' : n}</span>` : ''}</button>
+      const html = `<button type="button" class="logo-key ${LS.get('zfMenu') ? '' : 'is-new'}" onclick="openMenu()" aria-label="${L.mnMenu}">${shieldLogoSVG('w-[42px] h-[42px]')}${n ? `<span class="logo-dot ltr-n">${n > 99 ? '99+' : n}</span>` : ''}</button>
         ${dated ? daysHTML() : `<div class="min-w-0 flex-1 px-3 text-center text-lg font-extrabold text-white truncate ttl">${(L.dock || {})[tab === 'dispatch' ? 'today' : tab] || ''}</div><span class="w-12 shrink-0"></span>`}`;
       const key = plain(html); if (bar.key === key) return; bar.key = key; bar.innerHTML = html;
     }
@@ -2821,9 +2819,9 @@
       let line = ''; ['ZEN', 'KUL', 'CYB', 'JHB', 'PNG'].forEach(c => line += tower(c + w.id, Array(10).fill('on'), { w: 68, cls: 'shrink-0' }));
       return `<div class="holo-wrap kd"><div class="holo p-4"><div class="line flex items-end justify-center overflow-hidden">${line}</div><div class="sheen"></div>
         <div class="relative flex items-center justify-between"><span class="wordmark text-base text-gold-200">${L.brand}</span><span class="px-2.5 py-1 rounded-full bg-gold-300 text-obsidian text-[12px] font-extrabold">${role}</span></div>
-        <div class="relative flex flex-col items-center text-center gap-2 mt-1"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
-          <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="text-sm text-gold-200">${w.acc}</div></div></div>
-        <div class="relative grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-white/15 text-center">${cell(L.teamLabel, tm ? tm.name : w.role === 'boss' ? L.allTeams : L.noTeam)}${cell(L.zJoined, u && u.joined ? `<span class="ltr-n font-mono">${dmy(u.joined)}</span>` : '—')}</div></div></div>`;
+        <div class="relative flex items-center gap-3.5 mt-3"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
+          <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="font-mono text-sm text-gold-200">${w.acc}</div></div></div>
+        <div class="relative grid grid-cols-2 gap-3 mt-3.5 pt-3 border-t border-white/15">${cell(L.teamLabel, tm ? tm.name : w.role === 'boss' ? L.allTeams : L.noTeam)}${cell(L.zJoined, u && u.joined ? `<span class="ltr-n font-mono">${dmy(u.joined)}</span>` : '—')}</div></div></div>`;
     }
     const tilt = (c, x, y) => { c.style.setProperty('--ry', (x * 20).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg'); c.style.setProperty('--sx', (x * 60).toFixed(1) + '%') };
     let tiltAt = 0;
