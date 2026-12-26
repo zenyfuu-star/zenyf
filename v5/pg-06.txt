@@ -1,0 +1,166 @@
+2498:         dock.target = p; if (!dock.x0 && dock.x0 !== 0) dockLens(); if (dock.pos == null) { dock.pos = p; dock.vel = 0 }
+2499:         if (i !== dock.on) { dockLight(i); buzz(8); dockPeek(i) }
+2500:         dockRun();
+2501:       };
+2502:       box.addEventListener('pointerdown', (e) => {
+2503:         if (e.button || !dock.items.length) return;
+2504:         if (dock.drag) finish(true); // a gesture the phone never ended
+2505:         dock.drag = { id: e.pointerId, x0: local(e), x: local(e), y0: high(e), y: high(e), on: false, timer: setTimeout(lift, 120) };
+2506:         try { box.setPointerCapture(e.pointerId) } catch (_) {}
+2507:       });
+2508:       box.addEventListener('pointermove', (e) => {
+2509:         const d = dock.drag; if (!d || e.pointerId !== d.id) return;
+2510:         d.x = local(e); d.y = high(e);
+2511:         if (!d.on && Math.abs(d.x - d.x0) > 6) lift();
+2512:         if (d.on) follow(d.x);
+2513:       });
+2514:       const finish = (ok, x) => {
+2515:         const d = dock.drag; if (!d) return;
+2516:         clearTimeout(d.timer); dock.drag = null; box.classList.remove('is-drag'); dockDone = Date.now();
+2517:         if (d.on) { buzz(10); dockGo(dock.on, true) } // go where the pill is, even if the phone cut the gesture short
+2518:         else if (ok) { buzz(10); dockGo(dockAt(x == null ? d.x : x)) }
+2519:         else dockTo(dock.items.indexOf(state.currentTab));
+2520:       };
+2521:       const mine = (e) => dock.drag && e.pointerId === dock.drag.id;
+2522:       box.addEventListener('pointerup', (e) => { if (mine(e)) finish(true, local(e)) });
+2523:       box.addEventListener('pointercancel', (e) => { if (mine(e)) finish(false) });
+2524:       box.addEventListener('lostpointercapture', (e) => { if (mine(e)) finish(false) });
+2525:       box.addEventListener('contextmenu', (e) => e.preventDefault());
+2526:       window.addEventListener('resize', () => { if (!dock.drag && state.isLoggedIn) dockTo(dock.items.indexOf(state.currentTab), true) });
+2527:     })();
+2528: 
+2529:     function switchTab(tab) {
+2530:       if (tab !== 'alerts' && !tabsOf(state.user.role).includes(tab)) tab = homeTab(state.user.role);
+2531:       if (state.currentTab !== tab) turnAt = scrollY;
+2532:       state.currentTab = tab;
+2533:       window.scrollTo(0, 0);
+2534:       if (tab === 'payroll' || tab === 'heads') loadMonth(); // the last figures stay on screen meanwhile
+2535:       if (tab === 'alerts') {
+2536:         const had = state.notifications.some(n => !n.read); ntNew.clear(); state.notifications.forEach(n => { if (!n.read) ntNew.add(n.id) });
+2537:         state.notifications.forEach(n => n.read = true);
+2538:         if (had) api('/api/act', { type: 'readAll' }).catch(() => {});
+2539:       }
+2540:       renderTopBar();
+2541:       renderBottomDock();
+2542:       renderMain();
+2543:     }
+2544:     // Photos are kept as living <img> nodes and moved into every new drawing, so a face never blinks.
+2545:     const imgPool = new Map();
+2546:     const poolAdd = (img, src) => { (imgPool.get(src) || imgPool.set(src, new Set()).get(src)).add(img) };
+2547:     function paint(root, html) {
+2548:       const box = document.createRange().createContextualFragment(html.replace(/<img src="/g, '<img data-s="'));
+2549:       box.querySelectorAll('img[data-s]').forEach(img => {
+2550:         const src = img.getAttribute('data-s'), set = imgPool.get(src);
+2551:         let old = null;
+2552:         if (set) for (const n of set) if (!n.isConnected || root.contains(n)) { old = n; set.delete(n); break }
+2553:         img.removeAttribute('data-s');
+2554:         if (!old) { img.decoding = 'sync'; img.src = src; box.imgs = box.imgs || []; box.imgs.push([img, src]); return }
+2555:         for (const a of [...old.attributes]) if (a.name !== 'src') old.removeAttribute(a.name);
+2556:         for (const a of [...img.attributes]) old.setAttribute(a.name, a.value);
+2557:         old.decoding = 'sync';
+2558:         img.replaceWith(old);
+2559:         (box.imgs = box.imgs || []).push([old, src]);
+2560:       });
+2561:       const imgs = box.imgs || [];
+2562:       root.replaceChildren(box);
+2563:       imgs.forEach(([n, src]) => poolAdd(n, src));
+2564:     }
+2565:     function warmPhotos() { // fetch and decode faces before their page is opened
+2566:       const todo = state.people.filter(w => !imgPool.has(w.avatar)).slice(0, 150);
+2567:       const next = () => { const w = todo.shift(); if (!w) return; const i = new Image(); i.decoding = 'sync'; i.onload = i.onerror = next; poolAdd(i, w.avatar); i.src = w.avatar };
+2568:       for (let k = 0; k < 4; k++) next();
+2569:     }
+2570:     const plain = (h) => h.replace(/shieldGold\d+/g, 'g');
+2571:     // ---------- 翻书：旧的一页绕着左边翻过去，往回则翻回来。只动 transform，照片不重画 ----------
+2572:     let turn = null, turnAt = 0; // the turn in progress; how far down the old page stood
+2573:     function turnEnd() { if (!turn) return; const x = turn; turn = null; clearTimeout(x.timer); x.a.forEach(a => a.cancel()); x.done() }
+2574:     function turnPage(old, page, back, ghost) {
+2575:       turnEnd();
+2576:       const main = document.getElementById('app-main'); if (!old || !old.animate || still() || document.hidden || slowPhone) { if (ghost) old.remove(); return }
+2577:       const cs = getComputedStyle(main), pad = parseFloat(cs.paddingTop), from = turnAt, up = ghost ? 0 : from, mid = Math.round(innerHeight / 2 - main.getBoundingClientRect().top), top = back ? page : old;
+2578:       old.hidden = false; old.classList.add('flip-old'); old.style.cssText = `top:${pad - up}px;left:${cs.paddingLeft};right:${cs.paddingRight};height:${from + innerHeight}px`;
+2579:       top.classList.add('flip-top'); main.style.overflow = 'clip'; main.style.perspective = '1500px'; main.style.perspectiveOrigin = `50% ${mid}px`; top.style.transformOrigin = `0 ${mid - pad + (top === old ? up : 0)}px`;
+2580:       const flat = { transform: 'rotateY(0deg)' }, over = { transform: 'rotateY(-90deg)' }, opt = { duration: 360, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' };
+2581:       const a = [top.animate(back ? [over, flat] : [flat, over], opt), (back ? old : page).animate(back ? [{ opacity: 1 }, { opacity: .35 }] : [{ opacity: .35 }, { opacity: 1 }], opt)];
+2582:       const me = turn = { a, done: () => { top.classList.remove('flip-top'); top.style.transformOrigin = ''; main.style.perspective = main.style.perspectiveOrigin = main.style.overflow = ''; if (ghost) old.remove(); else { old.classList.remove('flip-old'); old.style.cssText = ''; old.hidden = old.dataset.page !== state.currentTab } } };
+2583:       me.timer = setTimeout(() => { if (turn === me) turnEnd() }, 380);
+2584:     }
+2585:     function drawPage(tab) { // brings one tab's page up to date, visible or not
+2586:       const main = document.getElementById('app-main');
+2587:       let page = [...main.children].find(x => x.dataset.page === tab);
+2588:       if (!page) { page = document.createElement('div'); page.dataset.page = tab; page.className = 'still'; page.hidden = true; main.appendChild(page) }
+2589:       const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'heads' ? renderHeadsView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
+2590:       const key = plain(html);
+2591:       if (page.key === key) return page;
+2592:       const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft;
+2593:       const day = state.raw.date, turned = !page.hidden && page.day && page.day !== day && (tab === 'dispatch' || tab === 'wall');
+2594:       let ghost = null; if (turned && !still() && !slowPhone) { turnEnd(); turnAt = scrollY; ghost = page.cloneNode(true); ghost.dataset.page = ''; ghost.setAttribute('aria-hidden', 'true'); page.parentNode.appendChild(ghost) }
+2595:       const back = page.day > day; // like a book: the next day turns to the left, the day before comes back from the left
+2596:       paint(page, html);
+2597:       page.key = key; page.day = day;
+2598:       if (ghost) turnPage(ghost, page, back, true);
+2599:       if (rx && page.querySelector('#rv-row')) page.querySelector('#rv-row').scrollLeft = rx;
+2600:       page.toX = sh && !page.hidden && page.month === state.month && page.lang === state.lang ? sx : 'today'; // where the attendance sheet should stand
+2601:       page.month = state.month; page.lang = state.lang;
+2602:       if (tab === 'dispatch' && state.user.role !== 'worker') bindDragEvents(page);
+2603:       return page;
+2604:     }
+2605:     function renderMain() {
+2606:       const tab = state.currentTab, page = drawPage(tab), old = [...page.parentNode.children].find(x => x !== page && !x.hidden && x.dataset.page && !x.classList.contains('flip-old'));
+2607:       for (const x of page.parentNode.children) if (x !== page && !x.hidden && !x.classList.contains('flip-old')) x.hidden = true;
+2608:       page.hidden = false;
+2609:       liven(page); if (tab === 'alerts') ntEnter(page);
+2610:       if (tab === 'dispatch' && state.user.role === 'worker') updateLiveClock();
+2611:       const s2 = page.toX != null && page.querySelector('#sheet-scroll');
+2612:       if (s2) {
+2613:         if (page.toX !== 'today') s2.scrollLeft = page.toX;
+2614:         else { const td = s2.querySelector('th.is-today'); if (td) { const a = td.getBoundingClientRect(), b = s2.getBoundingClientRect(); s2.scrollLeft += document.documentElement.dir === 'rtl' ? Math.min(0, a.left - b.left - 4) : Math.max(0, a.right - b.right + 4) } }
+2615:         page.toX = null;
+2616:       }
+2617:       if (old) { const o = dock.items, i = o.indexOf(old.dataset.page), k = o.indexOf(tab); turnPage(old, page, i >= 0 && k >= 0 && (k < i) !== (document.documentElement.dir === 'rtl')) }
+2618:     }
+2619:     const idle = (f) => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 120);
+2620:     function warmPages() { // draw the other tabs while nothing else is going on, so the first slide is as smooth as the next
+2621:       const todo = [...new Set([...dock.items, 'alerts'])].filter(x => x !== state.currentTab), who = state.user;
+2622:       if (todo.includes('payroll') && !state.monthData) loadMonth();
+2623:       const next = () => { if (state.user !== who && !(state.user && who && state.user.id === who.id)) return; if (dock.drag) { setTimeout(next, 400); return } const x = todo.shift(); if (!x) return; if (x !== state.currentTab) drawPage(x); idle(next) };
+2624:       setTimeout(() => idle(next), 700);
+2625:     }
+2626:     const dropPages = () => { turnEnd(); document.getElementById('app-main').replaceChildren() };
+2627: 
+2628:     /**
+2629:      * ============================================================================
+2630:      * 9b. Zenyf 4：活的天空、会亮灯的大楼、现场、智能排班、全息员工证
+2631:      *     Every picture here is drawn from real data; motion uses transform and opacity only.
+2632:      * ============================================================================
+2633:      */
+2634:     const still = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+2635:     // ---------- 会动的背景 ----------
+2636:     let slowPhone = false, restAt = 0; const wake = () => { clearTimeout(restAt); if (slowPhone) return; document.body.classList.remove('st-rest'); restAt = setTimeout(() => document.body.classList.add('st-rest'), 25000) }; // saves battery on phones left open
+2637:     setTimeout(() => { // a phone that cannot keep up gets a still picture
+2638:       if (document.hidden || !matchMedia('(pointer: coarse)').matches) return; const f = []; let l = performance.now();
+2639:       const t = (n) => { f.push(n - l); l = n; if (f.length < 70) requestAnimationFrame(t); else { f.sort((a, b) => a - b); if (f[35] > 30 && !document.hidden) { slowPhone = true; document.body.classList.add('st-rest') } } }; requestAnimationFrame(t);
+2640:     }, 6000);
+2641:     ['pointerdown', 'scroll', 'visibilitychange'].forEach(n => document.addEventListener(n, wake, { passive: true }));
+2642:     // The films lie in public/bg and are fetched whole, then played from memory: iPhones refuse to play a file from a server without
+2643:     // range requests, and this way they load once. The one for the other mode is fetched a little later, so switching is instant.
+2644:     const bg = (() => {
+2645:       const V = '-1.mp4', got = {}, el = (m) => document.querySelector('#sky .v-' + m), mode = () => isDay() ? 'day' : 'night';
+2646:       const frugal = () => still() || slowPhone || (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')));
+2647:       const rest = () => document.hidden || ['st-rest', 'modal-open', 'menu-open'].some(c => document.body.classList.contains(c));
+2648:       let ready = false;
+2649:       function load(m) {
+2650:         if (got[m] || frugal()) return got[m];
+2651:         return got[m] = fetch(`/bg/${m}-${innerWidth / innerHeight < .62 ? 'p' : 'l'}${V}`).then(r => { if (!r.ok) throw 0; return r.blob() }).then(b => {
+2652:           const v = el(m); v.muted = true; v.addEventListener('playing', () => v.classList.add('is-on')); v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.preload = 'auto'; v.load(); v.has = true; sync();
+2653:         }).catch(() => { setTimeout(() => { delete got[m] }, 60000) }); // no signal: the still picture stays, another try later
+2654:       }
+2655:       function sync() {
+2656:         const now = mode();
+2657:         ['day', 'night'].forEach(m => { const v = el(m); if (!v.has) return; if (m !== now || rest() || slowPhone) { if (!v.paused) v.pause() } else if (v.paused) { const p = v.play(); if (p) p.catch(() => {}) } }); // refused in low power mode: tried again at the next touch
+2658:         if (ready && !el(now).has) load(now);
+2659:       }
+2660:       new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+2661:       document.addEventListener('visibilitychange', sync); document.addEventListener('pointerup', sync, { passive: true });
+2662:       setTimeout(() => { ready = true; sync() }, 500); setTimeout(() => load(isDay() ? 'night' : 'day'), 6000); // the page itself comes first
+2663:       return { sync, info: () => ['night', 'day'].map(m => { const v = el(m); return { m, has: !!v.has, on: v.classList.contains('is-on'), paused: v.paused, t: +v.currentTime.toFixed(2), w: v.videoWidth, h: v.videoHeight } }) };

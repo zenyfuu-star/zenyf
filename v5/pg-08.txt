@@ -1,0 +1,95 @@
+2759:         return `<div class="flex items-center gap-3 py-2.5 border-t border-white/10"><img src="${r.w.avatar}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" />
+2760:           <div class="min-w-0 flex-1"><div dir="auto" class="nm text-sm font-bold text-white truncate">${r.w.name}</div><div class="text-[12px] text-slate-300 truncate"><span class="font-mono font-bold text-gold-200">${site || '—'}</span>${r.late ? ` · <span class="font-bold text-rose-300">${b.isToday ? L.zLate : L.zNoShow}</span>` : kind === 'away' ? ` · <span class="text-orange-300">${L.absentPendingBadge}</span>` : a ? ` · <span class="ltr-n font-mono">${fmtTime(a.in)}${run ? '' : z.out ? ' – ' + fmtTime(z.out) : ''}</span>` : !b.past && r.w.confirmed ? ` · <span class="text-emerald-300">✓ ${L.confirmedBadge}</span>` : ''}</div></div>
+2761:           ${kind === 'wait' && num1 ? `<a href="tel:+${num1}" aria-label="${L.zCall}" class="tactile w-11 h-11 shrink-0 rounded-2xl bg-white/[0.07] border border-white/15 text-gold-200 flex items-center justify-center"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02z"/></svg></a><a href="https://wa.me/${num1}?text=${encodeURIComponent(L.zAsk(unesc(r.w.name), unesc(r.s.code), b.past))}" target="_blank" rel="noopener" aria-label="WhatsApp" class="tactile w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center justify-center"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-lineca
+2762:       };
+2763:       const part = (title, list, kind, tone) => list.length ? `<div class="mt-4"><div class="flex items-center gap-2 text-sm font-extrabold ${tone}">${title} <span class="ltr-n font-mono">${list.length}</span></div>${list.map(r => row(r, kind)).join('')}</div>` : '';
+2764:       const none = !b.in.length && !b.done.length && !b.wait.length && !b.walk.length && !b.away.length;
+2765:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="inline-block text-sm text-gold-200">${dateFull(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+2766:         ${none ? `<div class="py-10 text-center text-sm text-slate-300">${L.zNobody}</div>` : ''}
+2767:         ${part(b.past ? (b.isToday ? L.zNotIn : L.zNoShow) : L.zPlan, [...b.wait].sort((x, y) => (y.late || 0) - (x.late || 0)), 'wait', b.past ? 'text-rose-300' : 'text-gold-200')}
+2768:         ${part(L.absentPendingBadge, b.away, 'away', 'text-orange-300')}${part(L.zOnSite, b.in, 'in', 'text-emerald-300')}${part(L.zLeft, b.done, 'done', 'text-gold-200')}${part(L.zWalk, b.walk, 'walk', 'text-cyan-400')}</div>`);
+2769:     }
+2770:     const unesc = (s) => { const d = document.createElement('textarea'); d.innerHTML = s; return d.value };
+2771: 
+2772:     // ---------- 智能排班：先看，再一键确认 ----------
+2773:     let smart = null;
+2774:     async function openSmart() {
+2775:       const L = t(); if (smart && smart.busy) return;
+2776:       smart = { busy: true }; buzz(10);
+2777:       let h; try { h = await api('/api/habits?date=' + state.raw.date) } catch (e) { smart = null; showToast(errText(e), 'orange'); return }
+2778:       const last = {}, cnt = {};
+2779:       h.rows.forEach(([u, s, n, d]) => { cnt[u + s] = n; if (!last[u] || d > last[u][1]) last[u] = [s, d] });
+2780:       const need = new Map(state.sites.map(s => [s.id, siteWins(s).need])), cand = [], pool = getPool();
+2781:       const teamOnSite = new Map(state.sites.map(s => { const m = {}; s.assigned.map(getWorker).filter(Boolean).forEach(w => { if (w.teamId) m[w.teamId] = (m[w.teamId] || 0) + 1 }); return [s.id, m] }));
+2782:       pool.forEach(w => state.sites.forEach((s, i) => { if (!need.get(s.id)) return; const l = last[w.id] && last[w.id][0] === s.id, c = cnt[w.id + s.id] || 0, tm = w.teamId ? teamOnSite.get(s.id)[w.teamId] || 0 : 0;
+2783:         cand.push({ w, s, v: (w.available === true ? 200 : 0) + (l ? 100 : 0) + Math.min(c, 10) * 5 + Math.min(tm, 5) * 6 - i * .01, why: l ? 'zLast' : c > 1 ? 'zOften' : tm ? 'zSame' : '' }) }));
+2784:       cand.sort((a, b) => b.v - a.v);
+2785:       const used = new Set(), rows = [];
+2786:       for (const c of cand) if (!used.has(c.w.id) && need.get(c.s.id) > 0) { used.add(c.w.id); need.set(c.s.id, need.get(c.s.id) - 1); rows.push(c) }
+2787:       smart = { date: state.raw.date, rows, off: new Set() };
+2788:       if (!rows.length) { smart = null; showToast(L.zNobody, 'orange'); return }
+2789:       drawSmart();
+2790:     }
+2791:     // 勾选框（外观：Uiverse.io, 00Kubi）。用在一行里：<label class="nc-row">…${checkHTML(checked, 'code run on change')}</label>
+2792:     const checkHTML = (on, run, label = '') => `<span class="nc nc-quiet"><input type="checkbox" ${on ? 'checked' : ''} aria-label="${label}" onchange="this.parentNode.classList.remove('nc-quiet'); buzz(8); ${run}"><span class="nc-frame"><span class="nc-box"><span class="nc-hold"><svg viewBox="0 0 24 24" class="nc-check"><path d="M3,12.5l7,7L21,5"/></svg></span><span class="nc-glow"></span><span class="nc-lines">${'<i></i>'.repeat(4)}</span></span><span class="nc-dots">${'<i></i>'.repeat(12)}</span><span class="nc-rings">${'<i></i>'.repeat(3)}</span><span class="nc-sparks">${'<i></i>'.repeat(4)}</span></span></span>`;
+2793:     function smartSite(s) { // the head of one site: its building and what is still missing with the present ticks
+2794:       const L = t(), o = siteWins(s), add = smart.rows.filter(r => r.s.id === s.id && !smart.off.has(r.w.id)).length, left = o.need - add;
+2795:       return `${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="cd text-lg text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div>`;
+2796:     }
+2797:     function drawSmart() {
+2798:       const L = t(), n = smart.rows.length;
+2799:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="inline-block text-sm text-slate-200">${dateFull(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+2800:         <p class="text-center text-[13px] leading-5 text-slate-300 mt-0.5">${L.zSmartHow}</p>
+2801:         ${state.sites.map(s => { const list = smart.rows.filter(r => r.s.id === s.id); if (!siteWins(s).need) return '';
+2802:           return `<div class="tile p-3 mt-3"><div id="sm-${s.id}" class="flex items-end gap-3">${smartSite(s)}</div>
+2803:             ${list.map(r => `<label class="nc-row w-full flex items-center gap-3 pt-2.5 text-start"><img src="${r.w.avatar}" alt="" class="w-10 h-10 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${r.w.name}</span><span class="block text-[12px] ${r.w.available === true ? 'text-slate-300' : 'text-amber-400'}">${r.w.available === true ? (r.why ? L[r.why] : L.zFreeOne) : L.notBooked + (r.why ? ' · ' + L[r.why] : '')}</span></span>${checkHTML(true, `tickSmart(this, '${r.w.id}', '${s.id}')`, r.w.name)}</label>`).join('')}</div>` }).join('')}
+2804:         <div class="sticky-foot"><button id="sm-go" type="button" onclick="applySmart(this)" class="tactile btn-gold w-full h-[52px] shrink-0 rounded-2xl text-base font-extrabold">${L.zApply(n)}</button></div></div>`);
+2805:     }
+2806:     function tickSmart(box, uid, sid) { // only this line, its site and the button change; the other boxes stay as they are
+2807:       if (box.checked) smart.off.delete(uid); else smart.off.add(uid);
+2808:       const row = box.closest('label'), n = smart.rows.length - smart.off.size, go = document.getElementById('sm-go');
+2809:       row.style.opacity = box.checked ? '' : '.55'; row.querySelector('.nm').style.textDecoration = box.checked ? '' : 'line-through';
+2810:       document.getElementById('sm-' + sid).innerHTML = smartSite(getSite(sid));
+2811:       go.innerHTML = t().zApply(n); go.disabled = !n; go.style.opacity = n ? '' : '.45';
+2812:     }
+2813:     async function applySmart(btn) {
+2814:       if (!smart || smart.busy || acting.size) return;
+2815:       const pairs = smart.rows.filter(r => !smart.off.has(r.w.id)).map(r => ({ user: r.w.id, site: r.s.id })), date = smart.date;
+2816:       smart.busy = true; btn.style.opacity = '.6'; spark(btn); buzz(15);
+2817:       const r = await act('fill', { date, pairs }, x => t().zFilled(x.count)); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
+2818:     }
+2819: 
+2820:     // ---------- 全息员工证 ----------
+2821:     function passHTML(w, role) {
+2822:       const L = t(), tm = getTeam(w.teamId), u = state.raw.users.find(x => x.id === w.id) || state.raw.me, cell = (a, b) => `<span class="min-w-0"><span class="block text-[11px] text-slate-300">${a}</span><span dir="auto" class="nm block text-[13px] font-bold text-white truncate">${b}</span></span>`;
+2823:       let line = ''; ['ZEN', 'KUL', 'CYB', 'JHB', 'PNG'].forEach(c => line += tower(c + w.id, Array(10).fill('on'), { w: 68, cls: 'shrink-0' }));
+2824:       return `<div class="holo-wrap kd"><div class="holo p-4"><div class="line flex items-end justify-center overflow-hidden">${line}</div><div class="sheen"></div>
+2825:         <div class="relative flex items-center justify-between"><span class="wordmark text-base text-gold-200">${L.brand}</span><span class="px-2.5 py-1 rounded-full bg-gold-300 text-obsidian text-[12px] font-extrabold">${role}</span></div>
+2826:         <div class="relative flex items-center gap-3.5 mt-3"><button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile shrink-0 rounded-[20px]"><img src="${w.avatar}" alt="" draggable="false" class="w-[78px] h-[78px] rounded-[20px] object-cover ring-2 ring-gold-300" /></button>
+2827:           <div class="min-w-0"><div dir="auto" class="nm text-xl font-extrabold text-white leading-7 loc-2">${w.name}</div><div class="font-mono text-sm text-gold-200">${w.acc}</div></div></div>
+2828:         <div class="relative grid grid-cols-2 gap-3 mt-3.5 pt-3 border-t border-white/15">${cell(L.teamLabel, tm ? tm.name : w.role === 'boss' ? L.allTeams : L.noTeam)}${cell(L.zJoined, u && u.joined ? `<span class="ltr-n font-mono">${dmy(u.joined)}</span>` : '—')}</div></div></div>`;
+2829:     }
+2830:     const tilt = (c, x, y) => { c.style.setProperty('--ry', (x * 20).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg'); c.style.setProperty('--sx', (x * 60).toFixed(1) + '%') };
+2831:     let tiltAt = 0;
+2832:     document.addEventListener('pointermove', (e) => { const c = e.target.closest && e.target.closest('.holo'); if (!c || still()) return; const now = performance.now(); if (now - tiltAt < 14) return; tiltAt = now; const r = c.getBoundingClientRect(); c.classList.add('is-live'); tilt(c, Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5)), Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5))) }, { passive: true });
+2833:     const untilt = () => document.querySelectorAll('.holo.is-live').forEach(c => { c.classList.remove('is-live'); tilt(c, 0, 0); c.style.removeProperty('--sx') });
+2834:     ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => document.addEventListener(n, untilt, { passive: true }));
+2835:     document.addEventListener('mouseover', (e) => { if (!e.target.closest('.holo')) untilt() }, { passive: true });
+2836:     if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) { let g0 = null, at = 0; addEventListener('deviceorientation', (e) => { if (!menu.open || e.gamma == null || still()) return; const now = performance.now(); if (now - at < 33) return; at = now; const c = document.querySelector('#menu .holo'); if (!c || c.classList.contains('is-live')) return; if (g0 == null) g0 = e.beta; g0 += (e.beta - g0) * .02; tilt(c, Math.max(-.5, Math.min(.5, e.gamma / 50)), Math.max(-.5, Math.min(.5, (e.beta - g0) / 50))) }, { passive: true }) }
+2837: 
+2838:     // ---------- 今天赚了多少 ----------
+2839:     function earnNow() {
+2840:       const m = state.raw && state.raw.mine, { all, run } = shiftNow(); if (!m) return null;
+2841:       const h = all.reduce((s, x) => s + (x.miss ? 0 : Math.max(0, (x.out || Date.now()) - x.in)), 0) / 3600e3, full = m.hours > 0 ? m.hours : 8;
+2842:       return { h, full, run: !!run, sum: !run || m.fixed ? m.earned : Math.floor((m.rate * Math.min(1, h / full) + m.ot * Math.max(0, h - full)) * 100) / 100 };
+2843:     }
+2844:     function tickWork() {
+2845:       const el = document.getElementById('live-money'), ring = document.getElementById('work-ring'); if (!el && !ring) return;
+2846:       const e = earnNow(); if (!e) return;
+2847:       if (el) { const s = e.sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (el.textContent !== s) el.textContent = s }
+2848:       if (ring) { ring.style.strokeDashoffset = (553 * (1 - Math.min(1, e.h / e.full))).toFixed(1); ring.style.opacity = e.h > 0 ? 1 : 0; ring.style.stroke = e.h > e.full ? '#fbbf24' : '#34d399' }
+2849:     }
+2850:     function spark(el) {
+2851:       if (!el || still()) return; const r = el.getBoundingClientRect(), s = document.createElement('div'); s.className = 'spark'; s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 2 + 'px';
+2852:       const R = Math.min(r.width, r.height) / 2 * .8;
+2853:       for (let i = 0; i < 12; i++) { const b = document.createElement('i'), a = i * 30; s.appendChild(b); if (b.animate) b.animate([{ transform: `rotate(${a}deg) translateX(${R}px) scaleX(1)`, opacity: 1 }, { transform: `rotate(${a}deg) translateX(${R + 62 + (i % 3) * 14}px) scaleX(0)`, opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }) }

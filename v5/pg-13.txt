@@ -1,0 +1,113 @@
+3494:             <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
+3495:             <button type="button" onclick="exportMonth()" class="tactile px-4 py-2 rounded-full bg-gold-500/15 border border-gold-400/40 text-xs font-semibold text-gold-200">${L.exportCsv}</button>
+3496:           </div>
+3497:           ${heads ? '' : d.rows.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noRows}</div>` : sheet ? sheetHTML(d) : payListHTML(d)}
+3498:         </div>
+3499:       `;
+3500:     }
+3501: 
+3502:     const rowAvatar = (r) => avatarOf(r);
+3503:     // ---------- 付薪：每人一行，一点就付 ----------
+3504:     const rm = (n) => `${t().currency} ${money(n)}`;
+3505:     const amt = (n) => `<span class="ltr-n whitespace-nowrap">${rm(n)}</span>`;
+3506:     const dm = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+3507:     const dmy = (d) => d.split('-').reverse().join('/');
+3508:     const owed = (r) => Math.round((r.pay - (r.paid ? r.paid.amount : 0)) * 100) / 100;
+3509:     const ruleText = (c) => { const L = t(), o = []; if (c.rate != null) o.push(`${L.rateF} ${rm(c.rate)}`); if (c.ot != null) o.push(`${L.otF} ${rm(c.ot)}`); if (c.hours != null) o.push(`${L.hoursF} ${num(c.hours)}`); if (c.half != null) o.push(`${L.halfF} ${num(c.half)}`); return o.join(' · ') };
+3510:     const nextText = (n) => n ? `${t().fromD(dmy(n.start))} · ${ruleText(n)}` : '';
+3511: 
+3512:     function payListHTML(d) {
+3513:       const L = t(), f = state.payFilter || 'all', keep = state.payKeep || new Set();
+3514:       const isPaid = (r) => !!r.paid && owed(r) <= 0, isDue = (r) => owed(r) > 0 || (!r.rate && r.days > 0);
+3515:       const need = d.rows.filter(isDue), done = d.rows.filter(isPaid);
+3516:       const list = f === 'due' ? d.rows.filter(r => isDue(r) || keep.has(r.id)) : f === 'paid' ? done : d.rows;
+3517:       const pill = (k, l, n) => `<button type="button" onclick="state.payFilter='${k}'; state.payKeep=new Set(); renderMain()" class="tactile px-4 h-9 rounded-full text-xs font-bold border whitespace-nowrap ${f === k ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-300'}">${l} ${n}</button>`;
+3518:       return `<div class="mid-row"><div class="gap-2">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div></div>
+3519:         <div class="space-y-2">${list.map(payRowHTML).join('') || `<div class="glass-card rounded-3xl py-10 text-center text-sm text-slate-400">${L.nobody}</div>`}</div>`;
+3520:     }
+3521:     function payRowHTML(r) {
+3522:       const L = t(), o = owed(r);
+3523:       let side;
+3524:       if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
+3525:       else if (r.paid && o < 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] text-amber-400 whitespace-nowrap">${L.over(rm(-o))}</span></span>`;
+3526:       else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(money(o))}</button>`;
+3527:       else if (!r.rate && state.user.role === 'hr') side = r.days ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : '';
+3528:       else if (!r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
+3529:       else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
+3530:       return `<div id="pay-${r.id}" class="rounded-[20px] border flex items-center gap-2 p-2.5 ${r.paid && o <= 0 ? 'bg-[#071120] border-emerald-500/30' : 'bg-[#0c162b] border-white/15'} ${r.active ? '' : 'opacity-70'}">
+3531:         <button type="button" onclick="openPayCard('${r.id}')" class="tactile min-w-0 flex-1 flex items-center gap-2.5 text-start rounded-xl">
+3532:           <img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
+3533:           <span class="min-w-0 flex-1">
+3534:             <span class="flex items-center gap-1.5"><span dir="auto" class="nm truncate text-sm font-bold text-slate-100">${esc(r.name)}</span>${r.own ? `<span class="shrink-0 px-1.5 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-200 text-[11px] leading-[17px]">${L.ownTag}</span>` : ''}</span>
+3535:             <span class="big-n block text-lg leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
+3536:             <span class="block text-[12px] text-slate-300 truncate">${num(r.days)} ${L.dayUnit}${r.ot ? ` · ${L.otW} ${num(r.ot)} ${L.hourUnit}` : ''}</span>
+3537:             ${r.next ? `<span class="block text-[11px] text-emerald-300 truncate">${L.fromD(dm(r.next.start))} · ${ruleText(r.next)}</span>` : ''}
+3538:           </span>
+3539:         </button>${side}</div>`;
+3540:     }
+3541:     // ---------- 站点人数：每个站点每天几个人、谁在哪一天在哪里（HR 和老板） ----------
+3542:     // Counted from the same month data as the wages, so the two pages can never disagree.
+3543:     function headData(d) {
+3544:       const n = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : daysIn(d.month), sites = new Map(), who = [], days = Array.from({ length: n + 1 }, () => new Set());
+3545:       const at = (code) => sites.get(code) || sites.set(code, { code, name: (state.raw.sites.find(s => s.code === code) || {}).name || '', by: {}, sum: 0 }).get(code);
+3546:       state.raw.sites.forEach(s => at(s.code));
+3547:       for (const r of d.rows) {
+3548:         const w = { r, by: {}, n: 0, at: new Map() };
+3549:         for (let i = 1; i <= n; i++) {
+3550:           const x = r.cells[pad2(i)]; if (!x || !(x.d || x.ot)) continue; // the boss or HR may have set a day to 0
+3551:           const l = x.s && x.s.length ? [...new Set(x.s.map(a => a[2] || x.site || ''))] : [x.site || ''];
+3552:           days[i].add(r.id); w.n++; w.by[i] = l;
+3553:           for (const c of l) { const s = at(c); (s.by[i] = s.by[i] || []).push({ r, x, s: (x.s || []).filter(a => (a[2] || x.site || '') === c) }); s.sum++; w.at.set(c, (w.at.get(c) || 0) + 1) }
+3554:         }
+3555:         who.push(w);
+3556:       }
+3557:       return { n, sites: [...sites.values()], who, days, max: Math.max(1, ...days.map(x => x.size)), sum: days.reduce((a, x) => a + x.size, 0) };
+3558:     }
+3559:     const siteLabel = (c) => c ? esc(c) : t().hNoSite;
+3560:     const dayName = (iso) => new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
+3561:     function headDay(d, h) { // the chosen day; today, or the last working day of an older month
+3562:       if (state.headDay && state.headDay.slice(0, 7) === d.month && +state.headDay.slice(8) <= h.n) return +state.headDay.slice(8);
+3563:       if (d.month === d.today.slice(0, 7)) return h.n;
+3564:       for (let i = h.n; i > 0; i--) if (h.days[i].size) return i;
+3565:       return h.n;
+3566:     }
+3567:     // the bars are thin: the finger may slide over them, the day under it counts when it is lifted
+3568:     document.addEventListener('pointerdown', e => {
+3569:       const box = e.target.closest && e.target.closest('#bars, #hbars'); if (!box || !e.isPrimary) return;
+3570:       const list = [...box.children], at = ev => { const r = box.getBoundingClientRect(); let i = Math.max(0, Math.min(list.length - 1, Math.floor((ev.clientX - r.left) / r.width * list.length))); while (i > 0 && list[i].disabled) i--; return i };
+3571:       let cur = -1; const show = ev => { const i = at(ev); if (i === cur) return; cur = i; if (box.id === 'bars') pickBar(i + 1); else { buzz(4); list.forEach((b, k) => b.classList.toggle('is-pick', k === i)) } };
+3572:       const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { state.sig = ''; renderMain() } } };
+3573:       try { box.setPointerCapture(e.pointerId) } catch (_) {}
+3574:       for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.addEventListener(n, f);
+3575:       show(e);
+3576:     });
+3577:     function pickHead(i) { buzz(6); state.headDay = state.month + '-' + pad2(i); renderMain() }
+3578:     function headToday() { state.headDay = null; const m = state.today.slice(0, 7); if (state.month !== m) { state.monthData = null; loadMonth(m) } renderMain() }
+3579:     const clockSpan = (a) => `<span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>`;
+3580:     function renderHeadsView() {
+3581:       if (!state.month) state.month = state.today.slice(0, 7);
+3582:       const d = state.monthData, ok = d && d.month === state.month;
+3583:       return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div>${ok ? headsHTML(d) : `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${t().loadingL}</div>`}</div>`;
+3584:     }
+3585:     function headsHTML(d) {
+3586:       const L = t(), h = headData(d), day = headDay(d, h), iso = d.month + '-' + pad2(day), here = h.sites.filter(s => s.by[day]).sort((a, b) => b.by[day].length - a.by[day].length), total = daysIn(d.month);
+3587:       let bars = ''; for (let i = 1; i <= total; i++) { const c = i <= h.n ? h.days[i].size : 0; bars += `<button type="button" ${i > h.n ? 'disabled' : `onclick="pickHead(${i})"`} aria-label="${i}: ${c}" class="hbar ${c ? '' : 'is-off'} ${i === day ? 'is-pick' : ''}">${i === day ? `<b style="bottom:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%">${c}</b>` : ''}<span style="height:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%"></span></button>` }
+3588:       const nowOn = (o) => o.s.some(a => !a[1]) && !o.x.miss && iso === d.today;
+3589:       const row = (s) => { const l = s.by[day]; return `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${day})" class="tactile w-full rounded-[20px] bg-[#0f1f3e] border border-white/15 px-3 py-2 flex items-center gap-3 text-start">
+3590:           ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + s.code + iso, cls: 'shrink-0' })}
+3591:           <span class="min-w-0 flex-1"><span class="block cd text-lg text-white truncate">${siteLabel(s.code)}</span>${s.name && s.name !== s.code ? `<span dir="auto" class="nm block text-[13px] text-slate-300 truncate">${esc(s.name)}</span>` : ''}
+3592:             <span class="flex items-center mt-1">${l.slice(0, 4).map((o, i) => `<img src="${rowAvatar(o.r)}" alt="" draggable="false" class="w-6 h-6 rounded-full object-cover ring-2 ring-[#0f1f3e] ${i ? '-ms-2' : ''}" />`).join('')}${l.length > 4 ? `<span class="ms-1.5 text-[12px] font-bold text-slate-300 ltr-n">+${l.length - 4}</span>` : ''}</span></span>
+3593:           <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
+3594:       const by = state.headBy === 'who', seg = (k, l) => `<button type="button" onclick="state.headBy='${k}'; renderMain()" class="tactile px-4 h-9 rounded-xl text-[13px] font-bold ${by === (k === 'who') ? 'btn-gold' : 'text-slate-300'}">${l}</button>`;
+3595:       return `<section class="glass-card rounded-[24px] p-4"><div class="text-center"><div><div class="text-[13px] font-semibold text-slate-200"><span class="ltr-n font-mono">${pad2(day)}/${d.month.slice(5)}</span> ${dayName(iso)}${iso === d.today ? ` · ${L.today}` : ''}</div><div class="big-n sum-n text-gold-200">${nTxt('ht', h.days[day] ? h.days[day].size : 0)}<span class="text-sm font-sans text-slate-300 ms-1.5" style="letter-spacing:0">${L.personUnit}</span></div></div>
+3596:           <div class="text-[13px] text-slate-300">${L.hMonth} <span class="ltr-n font-bold text-slate-100">${h.sum}</span></div></div>
+3597:         <div id="hbars" class="bars flex h-[104px] mt-3" data-k="${d.month}" style="direction:ltr">${bars}</div>
+3598:         <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(total / 2)}</span><span>${total}</span></div></section>
+3599:         <div class="space-y-2.5">${here.map(row).join('') || `<div class="glass-card rounded-[24px] py-6 px-4 flex flex-col items-center text-center gap-2">${tower('MY352', [], { w: 64 })}<div class="text-sm font-bold text-slate-200">${L.hNone}</div><div class="text-[13px] text-slate-400">${L.hNoneSub}</div>${iso === d.today ? '' : `<button type="button" onclick="headToday()" class="tactile mt-1 h-10 px-5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-[13px] font-bold text-gold-200">${L.hBack}</button>`}</div>`}</div>
+3600:         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1"><div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('site', L.hBySite)}${seg('who', L.hByWho)}</div>
+3601:           <button type="button" onclick="exportHeads()" class="tactile h-10 px-4 rounded-full bg-gold-500/15 border border-gold-400/40 text-[13px] font-semibold text-gold-200">${L.exportCsv}</button></div>
+3602:         ${by ? `<input type="search" value="${esc(state.headQ || '')}" oninput="state.headQ=this.value; findWho(this); this.closest('[data-page]').key=''" placeholder="${L.hFind}" class="w-full px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white" />` : ''}
+3603:         ${headTable(d, h, day, by)}`;
+3604:     }
+3605:     const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+3606:     const whoHit = (r) => { const q = (state.headQ || '').trim().toLowerCase(); return !q || r.name.toLowerCase().includes(q) || r.acc.toLowerCase().includes(q) };

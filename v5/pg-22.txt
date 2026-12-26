@@ -1,0 +1,14 @@
+4870:       try {
+4871:         await loadState();
+4872:         LS.set('zfKnown', '1');
+4873:         renderAll();
+4874:         maybeInstall();
+4875:         return;
+4876:       } catch (_) {}
+4877:       try { state.setupNeeded = !!(await api('/api/setup')).needed } catch (_) {}
+4878:       renderAll();
+4879:       maybeInstall();
+4880:     });
+4881:   </script>
+4882: </body>
+4883: </html>

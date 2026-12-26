@@ -115,7 +115,7 @@
 1757:     function notifText(n) {
 1758:       const out = { title: {}, msg: {} };
 1759:       for (const lg of Object.keys(I18N)) {
-1760:         const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, esc(v)]));
+1760:         const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, k === 'date' && /^\d{4}-\d\d-\d\d$/.test(v) ? dateFull(v, lg) : esc(v)]));
 1761:         const rl = ({ reassign: L.reasonReassign, sick: L.reasonSick, emergency: L.reasonEmergency, traffic: L.reasonTraffic })[d.reason] || d.reason || '';
 1762:         if (n.kind === 'assigned') { out.title[lg] = L.nAssignedT(d); out.msg[lg] = L.nAssignedM(d) }
 1763:         else if (n.kind === 'gap') { out.title[lg] = L.nGapT(d); out.msg[lg] = L.nGapM(d, rl) }
@@ -126,65 +126,65 @@
 1768:         else if (n.kind === 'lead') { out.title[lg] = L.nLeadT(d); out.msg[lg] = L.nLeadM(d) }
 1769:         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
 1770:         else if (n.kind === 'off') { out.title[lg] = L.nOffT(d); out.msg[lg] = L.nOffM(d) }
-1771:         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
-1772:         else { out.title[lg] = n.kind; out.msg[lg] = '' }
-1773:       }
-1774:       return out;
-1775:     }
-1776: 
-1777:     function buildModel(r) {
-1778:       const wasRole = state.user && state.user.id === r.me.id && state.user.role;
-1779:       state.raw = r;
-1780:       state.today = r.today;
-1781:       state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId, phone: r.me.phone || '' };
-1782:       if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
-1783:       if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
-1784:       state.teams = r.teams.map(tm => ({ id: tm.id, name: esc(tm.name), short: esc(tm.name), code: tm.code || '', dot: tm.dot || 'bg-slate-400' }));
-1785:       const av = new Map(r.avail.map(a => [a.user, a.yes]));
-1786:       const asg = new Map(r.assign.map(a => [a.user, a]));
-1787:       state.people = r.users.map(u => {
-1788:         const a = asg.get(u.id) || {};
-1789:         return {
-1790:           id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))), trade: esc(u.skill),
-1791:           phone: esc(u.phone), isNew: u.isNew,
-1792:           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
-1793:           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
-1794:         };
-1795:       });
-1796:       state.workers = state.people.filter(w => w.role === 'worker');
-1797:       state.sites = r.sites.map(s => ({
-1798:         id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null, lead: (state.people.find(w => w.id === s.lead && (w.role === 'manager' || w.role === 'boss')) || {}).id || null,
-1799:         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
-1800:         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: reasonLabel(g.reason), time: g.time }))
-1801:       }));
-1802:       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
-1803:       state.notifications = r.notifs.map(n => {
-1804:         const tx = notifText(n);
-1805:         return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
-1806:       });
-1807:       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
-1808:         const m = document.getElementById('modal-root');
-1809:         // at most once in 2 minutes: while a deploy rolls out, old and new servers can answer in turn
-1810:         const last = +(sessionStorage.getItem('zfReload') || 0);
-1811:         if (!dragState && m.classList.contains('hidden') && Date.now() - last > 12e4) { sessionStorage.setItem('zfReload', String(Date.now())); location.reload() }
-1812:       }
-1813:     }
-1814: 
-1815:     async function api(path, body) {
-1816:       let res; const stop = new AbortController(), wait = setTimeout(() => stop.abort(), path === '/api/signup' ? 60000 : 30000); // a dead line must not hold up everything behind it
-1817:       try {
-1818:         res = await fetch(path, body ? { signal: stop.signal, method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { signal: stop.signal, credentials: 'same-origin' });
-1819:       } catch (_) { clearTimeout(wait); const e = new Error('net'); e.status = 0; throw e }
-1820:       let j = {}, cut = false;
-1821:       try { j = await res.json() } catch (_) { cut = res.ok }
-1822:       clearTimeout(wait);
-1823:       if (cut) { const e = new Error('net'); e.status = 0; throw e } // the answer broke off half way
-1824:       if (!res.ok) { const e = new Error(j.error || 'generic'); e.status = res.status; throw e }
-1825:       return j;
-1826:     }
-1827: 
-1828:     function errText(e) {
-1829:       const L = t();
-1830:       return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
-1831:     }
-1832: 
+1771:         else if (n.kind === 'time') { out.title[lg] = L.nTimeT(d); out.msg[lg] = L.nTimeM(d) }
+1772:         else if (n.kind === 'back') { out.title[lg] = L.nBackT(d); out.msg[lg] = L.nBackM(d) }
+1773:         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
+1774:         else { out.title[lg] = n.kind; out.msg[lg] = '' }
+1775:       }
+1776:       return out;
+1777:     }
+1778: 
+1779:     function buildModel(r) {
+1780:       const wasRole = state.user && state.user.id === r.me.id && state.user.role;
+1781:       state.raw = r;
+1782:       state.today = r.today;
+1783:       state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId, phone: r.me.phone || '' };
+1784:       if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
+1785:       if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
+1786:       state.teams = r.teams.map(tm => ({ id: tm.id, name: esc(tm.name), short: esc(tm.name), code: tm.code || '', dot: tm.dot || 'bg-slate-400' }));
+1787:       const av = new Map(r.avail.map(a => [a.user, a.yes]));
+1788:       const asg = new Map(r.assign.map(a => [a.user, a]));
+1789:       state.people = r.users.map(u => {
+1790:         const a = asg.get(u.id) || {};
+1791:         return {
+1792:           id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))), trade: esc(u.skill),
+1793:           phone: esc(u.phone), isNew: u.isNew,
+1794:           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
+1795:           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
+1796:         };
+1797:       });
+1798:       state.workers = state.people.filter(w => w.role === 'worker');
+1799:       state.sites = r.sites.map(s => ({
+1800:         id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null, lead: (state.people.find(w => w.id === s.lead && (w.role === 'manager' || w.role === 'boss')) || {}).id || null,
+1801:         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
+1802:         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: reasonLabel(g.reason), time: g.time }))
+1803:       }));
+1804:       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
+1805:       state.notifications = r.notifs.map(n => {
+1806:         const tx = notifText(n);
+1807:         return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off', 'time'].includes(n.kind) ? 'urgent' : ['assigned', 'joined', 'back'].includes(n.kind) ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
+1808:       });
+1809:       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
+1810:         const m = document.getElementById('modal-root');
+1811:         // at most once in 2 minutes: while a deploy rolls out, old and new servers can answer in turn
+1812:         const last = +(sessionStorage.getItem('zfReload') || 0);
+1813:         if (!dragState && m.classList.contains('hidden') && Date.now() - last > 12e4) { sessionStorage.setItem('zfReload', String(Date.now())); location.reload() }
+1814:       }
+1815:     }
+1816: 
+1817:     async function api(path, body) {
+1818:       let res; const stop = new AbortController(), wait = setTimeout(() => stop.abort(), path === '/api/signup' ? 60000 : 30000); // a dead line must not hold up everything behind it
+1819:       try {
+1820:         res = await fetch(path, body ? { signal: stop.signal, method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { signal: stop.signal, credentials: 'same-origin' });
+1821:       } catch (_) { clearTimeout(wait); const e = new Error('net'); e.status = 0; throw e }
+1822:       let j = {}, cut = false;
+1823:       try { j = await res.json() } catch (_) { cut = res.ok }
+1824:       clearTimeout(wait);
+1825:       if (cut) { const e = new Error('net'); e.status = 0; throw e } // the answer broke off half way
+1826:       if (!res.ok) { const e = new Error(j.error || 'generic'); e.status = res.status; throw e }
+1827:       return j;
+1828:     }
+1829: 
+1830:     function errText(e) {
+1831:       const L = t();
+1832:       return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
