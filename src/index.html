@@ -2682,7 +2682,7 @@
         const w = i < n ? wins[i] : '', wx = (x + 3 + g + (i % cols) * p).toFixed(1), wy = (G - 3 - p - Math.floor(i / cols) * p).toFixed(1);
         s += WIN[w] ? `<rect class="w lit" x="${wx}" y="${wy}" ${sz} fill="${WIN[w]}"/>` : w ? `<rect class="w" x="${wx}" y="${wy}" ${sz} fill="#050b1a" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="2.6 1.7"/>` : `<rect class="w" x="${wx}" y="${wy}" ${sz} fill="#1c3463" opacity=".55"/>`;
       }
-      return `<svg class="tw ${o.cls || ''}" ${o.k ? `data-lit="${o.k}"` : ''} viewBox="0 0 88 96" width="${o.w || 72}" height="${Math.round((o.w || 72) * 96 / 88)}" aria-hidden="true">${s}<rect x="${x - 3}" y="${G}" width="${bw + 6}" height="2.6" rx="1.3" fill="url(#twBase)"/></svg>`;
+      return `<svg class="tw ${o.cls || ''}" ${o.k ? `data-lit="${esc(o.k)}"` : ''} viewBox="0 0 88 96" width="${o.w || 72}" height="${Math.round((o.w || 72) * 96 / 88)}" aria-hidden="true">${s}<rect x="${x - 3}" y="${G}" width="${bw + 6}" height="2.6" rx="1.3" fill="url(#twBase)"/></svg>`;
     }
     // ---------- 现场：这一天谁到了、谁还没到 ----------
     const liveOf = () => state.raw.live || [];
@@ -2716,7 +2716,7 @@
       b.came += b.all - b.came - b.wait.length - b.away.length;
       return b;
     }
-    const nTxt = (k, v, f) => `<span data-n="${v}" data-k="${k}"${f ? ` data-f="${f}"` : ''}>${f ? money(v) : v}</span>`;
+    const nTxt = (k, v, f) => `<span data-n="${v}" data-k="${esc(k)}"${f ? ` data-f="${f}"` : ''}>${f ? money(v) : v}</span>`;
     function ringHTML(k, a, z, label, tone) {
       const C = 251.3, off = z ? C * (1 - Math.min(1, a / z)) : C;
       return `<div class="relative w-[108px] h-[108px] shrink-0"><svg viewBox="0 0 96 96" class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" fill="none" stroke="#1b3058" stroke-width="8"/><circle data-ring="${off.toFixed(1)}" data-k="${k}" cx="48" cy="48" r="40" fill="none" stroke="${tone}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off.toFixed(1)}"${a ? '' : ' opacity="0"'}/></svg>
@@ -3584,10 +3584,10 @@
       let bars = ''; for (let i = 1; i <= total; i++) { const c = i <= h.n ? h.days[i].size : 0; bars += `<button type="button" ${i > h.n ? 'disabled' : `onclick="pickHead(${i})"`} aria-label="${i}: ${c}" class="hbar ${c ? '' : 'is-off'} ${i === day ? 'is-pick' : ''}">${i === day ? `<b style="bottom:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%">${c}</b>` : ''}<span style="height:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%"></span></button>` }
       const nowOn = (o) => o.s.some(a => !a[1]) && !o.x.miss && iso === d.today;
       const row = (s) => { const l = s.by[day]; return `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${day})" class="tactile w-full rounded-[20px] bg-[#0f1f3e] border border-white/15 px-3 py-2 flex items-center gap-3 text-start">
-          ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + s.code + iso, cls: 'shrink-0' })}
+          ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + hashOf(s.code) + iso, cls: 'shrink-0' })}
           <span class="min-w-0 flex-1"><span class="block cd text-lg text-white truncate">${siteLabel(s.code)}</span>${s.name && s.name !== s.code ? `<span dir="auto" class="nm block text-[13px] text-slate-300 truncate">${esc(s.name)}</span>` : ''}
             <span class="flex items-center mt-1">${l.slice(0, 4).map((o, i) => `<img src="${rowAvatar(o.r)}" alt="" draggable="false" class="w-6 h-6 rounded-full object-cover ring-2 ring-[#0f1f3e] ${i ? '-ms-2' : ''}" />`).join('')}${l.length > 4 ? `<span class="ms-1.5 text-[12px] font-bold text-slate-300 ltr-n">+${l.length - 4}</span>` : ''}</span></span>
-          <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
+          <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + hashOf(s.code), l.length)}</span></span></button>` };
       const by = state.headBy === 'who', seg = (k, l) => `<button type="button" onclick="state.headBy='${k}'; renderMain()" class="tactile px-4 h-9 rounded-xl text-[13px] font-bold ${by === (k === 'who') ? 'btn-gold' : 'text-slate-300'}">${l}</button>`;
       return `<section class="glass-card rounded-[24px] p-4"><div class="text-center"><div><div class="text-[13px] font-semibold text-slate-200"><span class="ltr-n font-mono">${pad2(day)}/${d.month.slice(5)}</span> ${dayName(iso)}${iso === d.today ? ` · ${L.today}` : ''}</div><div class="big-n sum-n text-gold-200">${nTxt('ht', h.days[day] ? h.days[day].size : 0)}<span class="text-sm font-sans text-slate-300 ms-1.5" style="letter-spacing:0">${L.personUnit}</span></div></div>
           <div class="text-[13px] text-slate-300">${L.hMonth} <span class="ltr-n font-bold text-slate-100">${h.sum}</span></div></div>
@@ -3599,7 +3599,7 @@
         ${by ? `<input type="search" value="${esc(state.headQ || '')}" oninput="state.headQ=this.value; findWho(this); this.closest('[data-page]').key=''" placeholder="${L.hFind}" class="w-full px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white" />` : ''}
         ${headTable(d, h, day, by)}`;
     }
-    const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n\u2028\u2029]/g, ' ');
     const whoHit = (r) => { const q = (state.headQ || '').trim().toLowerCase(); return !q || r.name.toLowerCase().includes(q) || r.acc.toLowerCase().includes(q) };
     function findWho(el) { el.closest('[data-page]').querySelectorAll('tr[data-who]').forEach(tr => { tr.hidden = !whoHit(state.monthData.rows.find(r => r.id === tr.dataset.who)) }) }
     function headTable(d, h, day, by) {

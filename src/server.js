@@ -756,7 +756,7 @@ async function act(db, me, b) {
       if (b.op !== 'in') return bad('value');
       if (h.running) return json({ ok: true, time: klTime(h.running.t_in), already: true });
       const last = h.rows.filter(r => r.t_out).pop();
-      let s = await site(b.site), place = s ? '' : str(b.place, 60);
+      let s = await site(b.site), place = s ? '' : str(str(b.place, 200).replace(/[<>"`\u0000-\u001f]/g, ' ').replace(/\s+/g, ' '), 60); // typed by the crew, read by the boss: plain words only
       if (!s && !place && last) { s = await site(last.site_id); place = s ? '' : last.place || '' }
       if (!s && !place) { const a = await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ?`).bind(h.day, me.id).first(); if (a) s = await site(a.site_id) } // the plan of the day this clock-in belongs to
       // back on the same site within 2 hours = carried on after a break; anything else = extra call-out
