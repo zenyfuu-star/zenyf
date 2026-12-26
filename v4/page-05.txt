@@ -1,0 +1,160 @@
+2336:         ${row("menuTo('lang')", 'tb-two', `<span class="tb-ic">${LANGS.find(x => x[0] === state.lang)[2]}</span>`, L.langSetting)}
+2337:         ${row('openChangePin()', 'tb-gear', ICO.lock, L.changePin)}
+2338:         ${pkOK ? row('openQuick()', 'tb-four', ICO.finger, L.qkT) : ''}
+2339:         <button type="button" onclick="signOut()" class="tactile mt-auto shrink-0 w-full h-12 rounded-2xl border border-white/15 text-base font-bold text-rose-300">${L.signOut}</button>`;
+2340:     }
+2341:     function drawMenu() {
+2342:       const box = document.querySelector('#menu .mn-page'), html = menuHTML(), key = plain(html); if (box.key === key) return;
+2343:       box.key = key; paint(box, html);
+2344:     }
+2345:     function openMenu() { if (menu.open) return; menu.open = true; menu.page = 'main'; buzz(10); LS.set('zfMenu', '1'); drawMenu(); const m = document.getElementById('menu'); m.querySelector('.mn-page').scrollTop = 0; m.classList.add('is-open'); m.setAttribute('aria-hidden', 'false'); document.body.classList.add('menu-open'); document.querySelector('.logo-key').classList.remove('is-new') }
+2346:     function closeMenu() { if (!menu.open) return; menu.open = false; const m = document.getElementById('menu'), p = m.querySelector('.mn-panel'); p.style.transform = ''; p.style.transition = ''; m.classList.remove('is-open'); m.setAttribute('aria-hidden', 'true'); document.body.classList.remove('menu-open'); if (m.contains(document.activeElement)) document.activeElement.blur() }
+2347:     function menuTo(page) {
+2348:       const box = document.querySelector('#menu .mn-page'), dir = (page === 'main' ? -1 : 1) * (document.documentElement.dir === 'rtl' ? -1 : 1);
+2349:       setTimeout(() => { if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur(); menu.page = page; drawMenu(); box.scrollTop = 0; if (box.animate && !still()) box.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' }) }, page === 'main' ? 0 : 130); // let the icon drop in first
+2350:     }
+2351:     (function bindMenu() { // a finger can push the drawer away again
+2352:       const m = document.getElementById('menu'), p = m.querySelector('.mn-panel'); let g = null;
+2353:       m.querySelector('.mn-dim').addEventListener('click', closeMenu);
+2354:       p.addEventListener('pointerdown', (e) => { if (!e.target.closest('.holo, input')) g = { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0 } });
+2355:       p.addEventListener('pointermove', (e) => { if (!g || e.pointerId !== g.id) return; const s = document.documentElement.dir === 'rtl' ? 1 : -1, d = (e.clientX - g.x) * s; if (!g.on && (d < 10 || Math.abs(e.clientY - g.y) > d)) return; g.on = true; g.d = Math.max(0, d); p.style.transition = 'none'; p.style.transform = `translateX(${g.d * s}px)` });
+2356:       const end = () => { if (!g) return; const d = g.d; g = null; p.style.transition = ''; p.style.transform = ''; if (d > 70) closeMenu() };
+2357:       ['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, end));
+2358:       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open && !modalOpen()) closeMenu() });
+2359:     })();
+2360: 
+2361:     function renderBottomDock() {
+2362:       const L = t();
+2363:       const role = state.user.role;
+2364:       const unread = state.notifications.filter(n => n.role === role && !n.read).length;
+2365: 
+2366:       // 每天最常用的放正中间：老板 / 经理 = 排班，工人 = 打卡。经理和工人的通知在右上角铃铛
+2367:       const T = {
+2368:         dispatch: role === 'worker'
+2369:           ? { id: 'dispatch', label: L.tabToday, icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' }
+2370:           : { id: 'dispatch', label: L.tabDispatch, icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+2371:         wall: { id: 'wall', label: L.tabCrewWall, icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+2372:         alerts: { id: 'alerts', label: L.tabAlerts, icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9', badge: unread },
+2373:         payroll: { id: 'payroll', label: L.tabPayroll, icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', badge: (state.raw.reviews || []).length },
+2374:         heads: { id: 'heads', label: L.tabHeads, icon: 'M3 21h18M5 21V6a1 1 0 011-1h7a1 1 0 011 1v15M14 10h4a1 1 0 011 1v10M8 9h3M8 13h3M8 17h3' },
+2375:       };
+2376:       const items = tabsOf(role).map(x => T[x]);
+2377: 
+2378:       const box = document.getElementById('bottom-dock'), key = role + '|' + state.lang + '|' + items.length;
+2379:       dock.items = items.map(x => x.id);
+2380:       if (dock.key !== key || !box.firstChild) {
+2381:         dock.key = key;
+2382:         const face = (item) => `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>`, name = (item) => (L.dock || {})[item.id === 'dispatch' && role === 'worker' ? 'today' : item.id] || item.label;
+2383:         box.innerHTML = items.map(item => `
+2384:           <button type="button" class="dock-btn" data-tab="${item.id}" onclick="dockTap('${item.id}')">
+2385:             <span class="relative">
+2386:               ${face(item)}
+2387:               <span class="dock-badge hidden absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[11px] leading-[17px] text-center font-bold"></span>
+2388:             </span>
+2389:             <span class="dock-label">${name(item)}</span>
+2390:           </button>`).join('') + `<div id="dock-pill" aria-hidden="true"><i class="dk-gold"></i><i class="dk-glow"></i><div class="dk-zoom"><div class="dk-lens">${items.map(item => `<span class="dock-btn"><span>${face(item)}</span><span class="dock-label">${name(item)}</span></span>`).join('')}</div></div><i class="dk-rim"></i></div>`;
+2391:         dock.pos = null;
+2392:       }
+2393:       items.forEach((item, k) => {
+2394:         const b = box.children[k].querySelector('.dock-badge'), on = item.badge > 0 && state.currentTab !== item.id;
+2395:         b.classList.toggle('hidden', !on); b.textContent = item.badge > 99 ? '99+' : item.badge || '';
+2396:       });
+2397:       if (!dock.drag) dockTo(dock.items.indexOf(state.currentTab));
+2398:     }
+2399: 
+2400:     // ---- the sliding gold pill: follows the finger, ticks on every icon, springs into place ----
+2401:     const dock = { items: [], key: '', pos: null, vel: 0, target: 0, w: 0, drag: null, raf: 0, on: -1 };
+2402:     const buzz = (ms) => { if (navigator.vibrate) { try { navigator.vibrate(ms) } catch (_) {} } };
+2403:     const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+2404:     const dockBtns = () => [...document.querySelectorAll('#bottom-dock > .dock-btn')];
+2405:     function dockLight(i) {
+2406:       if (dock.on === i && dockBtns()[i] && dockBtns()[i].classList.contains('is-on')) return;
+2407:       dock.on = i;
+2408:       dockBtns().forEach((b, k) => { b.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current') });
+2409:     }
+2410:     function dockTo(i, jump) {
+2411:       const b = dockBtns()[i], pill = document.getElementById('dock-pill');
+2412:       if (!pill) return;
+2413:       pill.style.opacity = b ? '' : '0';
+2414:       if (!b) { dockLight(-1); dock.pos = null; return } // a page that is not in the dock (alerts, opened from the bell)
+2415:       dock.w = b.offsetWidth; dock.target = b.offsetLeft; pill.style.width = dock.w + 'px'; dockLens();
+2416:       dockLight(i);
+2417:       if (dock.pos == null || jump || calm) { if (jump || calm) for (const n in jelly) if (n !== 'v') jelly[n] = [0, 0]; dock.pos = dock.target; dock.vel = 0; dockPaint() } else dockRun();
+2418:     }
+2419:     function dockLens() { // the enlarged copy lies exactly over the real buttons
+2420:       const bs = dockBtns(), l = document.querySelector('#dock-pill .dk-lens'), a = bs.map(b => b.offsetLeft); dock.x0 = Math.min(...a);
+2421:       l.style.width = Math.max(...bs.map((b, i) => a[i] + b.offsetWidth)) - dock.x0 + 'px'; l.style.height = bs[0].offsetHeight + 'px';
+2422:     }
+2423:     // the jelly: pressed it swells, pulled it gets longer that way and thinner the other way, let go it wobbles (numbers: GlassSurface)
+2424:     const jelly = { sx: [0, 0], sy: [0, 0], sk: [0, 0], px: [0, 0], py: [0, 0], press: [0, 0], v: 0 };
+2425:     function dockJelly(dt) {
+2426:       const J = jelly, d = dock.drag, on = !!d, rx = dock.w / 2, ry = 32, soft = 10.6;
+2427:       J.v += (dock.vel - J.v) * (1 - Math.exp(-dt * 26));
+2428:       const ax = d && d.on ? d.x - (dock.pos + rx) : 0, ay = d && d.on ? d.y - d.y0 : 0, far = ax * ax + ay * ay, give = 1 / (1 + Math.sqrt(far) / 70);
+2429:       const mx = J.v * .008 + ax * give * .2, my = ay * give * .2, push = Math.hypot(mx, my), most = 4 + soft, amount = push ? most * (1 - Math.exp(-push / most)) / push : 0, across = Math.abs(mx) * amount, down = Math.abs(my) * amount;
+2430:       const to = { sx: across / rx - down / rx * .55, sy: down / 45 - across / 51 * .55, sk: push ? mx * my / push * amount * .7 / (rx + ry) : 0, px: ax * give * .14, py: ay * give * .14, press: on ? 1 / (1 + far / 5000) : 0 };
+2431:       const k = on ? 480 : 262, c = on ? 27 : 11.8; let busy = Math.abs(J.v) > 4;
+2432:       for (const n in to) { const q = J[n]; for (let left = dt; left > 0; left -= .004) { const h = Math.min(.004, left); q[1] += (k * (to[n] - q[0]) - c * q[1]) * h; q[0] += q[1] * h } if (Math.abs(q[1]) > .004 || Math.abs(to[n] - q[0]) > .0006) busy = true; else { q[0] = to[n]; q[1] = 0 } }
+2433:       return busy;
+2434:     }
+2435:     function dockPaint() {
+2436:       const pill = document.getElementById('dock-pill'); if (!pill || dock.pos == null) return;
+2437:       const J = jelly, swell = J.press[0] * 14 / Math.max(dock.w, 40), cl = (v) => Math.min(1.8, Math.max(.6, v)), d = dock.drag, f = (v) => v.toFixed(4);
+2438:       pill.style.transform = `translate3d(${(dock.pos + J.px[0]).toFixed(2)}px,${J.py[0].toFixed(2)}px,0) matrix(${f(cl(1 + J.sx[0] + swell))},${f(J.sk[0])},${f(J.sk[0])},${f(cl(1 + J.sy[0] + swell))},0,0)`;
+2439:       pill.querySelector('.dk-lens').style.transform = `translate3d(${(dock.x0 - dock.pos).toFixed(2)}px,0,0)`;
+2440:       if (d) pill.querySelector('.dk-glow').style.transform = `translate3d(${(d.x - dock.pos).toFixed(1)}px,${(d.y + 4).toFixed(1)}px,0)`;
+2441:     }
+2442:     function dockRun() {
+2443:       if (dock.raf) return;
+2444:       let last = performance.now();
+2445:       const step = (now) => {
+2446:         if (dock.pos == null) { dock.raf = 0; return }
+2447:         const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000)), free = !(dock.drag && dock.drag.on); last = now;
+2448:         for (let left = dt; left > 0; left -= 0.004) { // small steps keep the spring stable on slow phones
+2449:           const h = Math.min(0.004, left), k = free ? 494 : 1500, c = free ? 33 : 74;
+2450:           dock.vel += (k * (dock.target - dock.pos) - c * dock.vel) * h; dock.pos += dock.vel * h;
+2451:         }
+2452:         const wobble = dockJelly(dt);
+2453:         if (Math.abs(dock.target - dock.pos) < 0.3 && Math.abs(dock.vel) < 6 && !wobble) { dock.pos = dock.target; dock.vel = 0; dockPaint(); dock.raf = 0; return }
+2454:         dockPaint();
+2455:         dock.raf = requestAnimationFrame(step);
+2456:       };
+2457:       dock.raf = requestAnimationFrame(step);
+2458:     }
+2459:     const dockAt = (x) => { let best = 0, d = 1e9; dockBtns().forEach((b, i) => { const m = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x); if (m < d) { d = m; best = i } }); return best };
+2460:     let dockDone = 0;
+2461:     function dockTap(id) { // keyboard and screen readers; fingers are handled by the pointer code below
+2462:       if (Date.now() - dockDone < 500) return;
+2463:       dockGo(dock.items.indexOf(id));
+2464:     }
+2465:     let dockLive = 0;
+2466:     function dockPeek(i) { // finger still down: show the page under the pill, without marking things read or loading twice
+2467:       const id = dock.items[i]; clearTimeout(dockLive);
+2468:       if (!id || id === state.currentTab) return;
+2469:       dockLive = setTimeout(() => {
+2470:         if (!dock.drag || dock.on !== i) return;
+2471:         turnAt = scrollY; state.currentTab = id; dock.drag.moved = true;
+2472:         window.scrollTo(0, 0);
+2473:         renderMain();
+2474:         if ((id === 'payroll' || id === 'heads') && !state.monthData) loadMonth();
+2475:       }, 45);
+2476:     }
+2477:     function dockGo(i, dragged) {
+2478:       const id = dock.items[i]; if (!id) return;
+2479:       clearTimeout(dockLive);
+2480:       if (id === state.currentTab && !dragged) { dockTo(i); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); return }
+2481:       turnAt = scrollY; state.currentTab = id; dock.want = id;
+2482:       dockTo(i);
+2483:       if (dragged) { switchTab(id); return }
+2484:       let done = false; const go = () => { if (done || dock.want !== id) return; done = true; switchTab(id) };
+2485:       requestAnimationFrame(go); setTimeout(go, 60); // let the pill start first, but never depend on it
+2486:     }
+2487:     (function bindDock() {
+2488:       const box = document.getElementById('bottom-dock');
+2489:       const local = (e) => e.clientX - box.getBoundingClientRect().left - box.clientLeft, high = (e) => e.clientY - box.getBoundingClientRect().top - box.clientTop;
+2490:       const lift = () => { const d = dock.drag; if (!d || d.on) return; d.on = true; box.classList.add('is-drag'); buzz(6); follow(d.x) };
+2491:       const follow = (x) => {
+2492:         const bs = dockBtns(), a = bs.map(b => b.offsetLeft), min = Math.min(...a), max = Math.max(...a);
+2493:         const i = dockAt(x), pill = document.getElementById('dock-pill');
+2494:         dock.w = bs[i].offsetWidth; pill.style.width = dock.w + 'px'; pill.style.opacity = '';
+2495:         let p = x - dock.w / 2; if (p < min) p = min + (p - min) * 0.25; if (p > max) p = max + (p - max) * 0.25;

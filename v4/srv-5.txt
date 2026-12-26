@@ -1,0 +1,160 @@
+585:       if (tell) await notifyMany(db, notes);
+586:       return json({ ok: true, count, away });
+587:     }
+588:     case 'adjust': { // boss or HR corrects one day: man-days (0, 0.5, 1 ...) and overtime hours
+589:       if (!seesPay(me)) return bad('forbidden', 403);
+590:       if (!boss && String(b.user) === me.id) return bad('ownpay', 403);
+591:       const w = await db.prepare(`SELECT id FROM z3_users WHERE id = ?`).bind(String(b.user)).first();
+592:       if (!w || !isDay(b.day) || b.day > today) return bad('notfound', 404);
+593:       if (b.clear) { await db.prepare(`DELETE FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(b.day, w.id).run(); return json({ ok: true }) }
+594:       const d = Number(b.d), ot = Number(b.ot || 0);
+595:       if (![0, 0.5, 1, 1.5, 2].includes(d) || !(ot >= 0 && ot <= 24)) return bad('value');
+596:       await db.prepare(`INSERT INTO z3_adjust (date, user_id, d, ot, by_id, ts) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET d = excluded.d, ot = excluded.ot, by_id = excluded.by_id, ts = excluded.ts`).bind(b.day, w.id, d, ot, me.id, Date.now()).run();
+597:       return json({ ok: true });
+598:     }
+599:     case 'setPay': { // new pay from a chosen day; `then` = what it changes to by itself later
+600:       if (!boss) return bad('forbidden', 403);
+601:       const scope = ['all', 'team', 'user'].includes(b.scope) ? b.scope : null, target = scope === 'all' ? '*' : String(b.id || '');
+602:       if (!scope) return bad('value');
+603:       if (scope === 'user' && !(await db.prepare(`SELECT 1 FROM z3_users WHERE id = ?`).bind(target).first())) return bad('notfound', 404);
+604:       if (scope === 'team' && !(await db.prepare(`SELECT 1 FROM z3_teams WHERE id = ?`).bind(target).first())) return bad('notfound', 404);
+605:       const max = { rate: 100000, ot: 10000, hours: 24, half: 24 }, steps = [];
+606:       for (const x of [b, b.then].filter(Boolean)) {
+607:         if (!isDay(x.start)) return bad('value');
+608:         const v = {};
+609:         for (const f of FIELDS) {
+610:           if (x[f] == null || x[f] === '') { v[f] = null; continue }
+611:           const n = Number(x[f]); if (!(n >= (f === 'hours' ? 1 : 0) && n <= max[f])) return bad('value');
+612:           v[f] = Math.round(n * 100) / 100;
+613:         }
+614:         if (FIELDS.some(f => v[f] != null)) steps.push({ start: x.start, ...v });
+615:       }
+616:       if (!steps.length || (b.then && steps.length === 2 && steps[1].start <= steps[0].start)) return bad('value');
+617:       await db.batch(steps.map(x => db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, ot, hours, half, by_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (scope, target, start) DO UPDATE SET rate = COALESCE(excluded.rate, rate), ot = COALESCE(excluded.ot, ot), hours = COALESCE(excluded.hours, hours), half = COALESCE(excluded.half, half), by_id = excluded.by_id, created = excluded.created`)
+618:         .bind(uid('r'), scope, target, x.start, x.rate, x.ot, x.hours, x.half, me.id, Date.now())));
+619:       return json({ ok: true });
+620:     }
+621:     case 'delPay': {
+622:       if (!boss) return bad('forbidden', 403);
+623:       await db.prepare(`DELETE FROM z3_pay WHERE id = ?`).bind(String(b.id || '')).run();
+624:       return json({ ok: true });
+625:     }
+626:     case 'followTeam': { // from today this person is paid by the team's rules again; earlier days stay as they were
+627:       if (!boss) return bad('forbidden', 403);
+628:       const w = await user(b.id); if (!w) return bad('notfound', 404);
+629:       await db.batch([db.prepare(`DELETE FROM z3_pay WHERE scope = 'user' AND target = ? AND start >= ?`).bind(w.id, today),
+630:         db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, ot, hours, half, by_id, created) VALUES (?, 'user', ?, ?, -1, -1, -1, -1, ?, ?)`).bind(uid('r'), w.id, today, me.id, Date.now())]);
+631:       return json({ ok: true });
+632:     }
+633:     case 'review': { // "not now": quiet until the next milestone
+634:       if (!boss) return bad('forbidden', 403);
+635:       const w = await user(b.user); if (!w) return bad('notfound', 404);
+636:       await db.prepare(`INSERT INTO z3_review (user_id, day) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET day = excluded.day`).bind(w.id, today).run();
+637:       return json({ ok: true });
+638:     }
+639:     case 'pay': { // mark a month as paid: the amount is fixed, later changes show up as a difference
+640:       if (!seesPay(me)) return bad('forbidden', 403);
+641:       if (!boss && String(b.user) === me.id) return bad('ownpay', 403);
+642:       const m = String(b.month || ''); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) return bad('value');
+643:       if (b.undo) {
+644:         // back = return to what was paid before; the amount comes from here, never from the page
+645:         const seen = b.seen == null ? null : Number(b.seen), same = `(?3 IS NULL OR ABS(amount - ?3) < 0.01)`; // only what this person saw: a payment marked by somebody else a moment ago stays
+646:         if (b.back != null) { if (!(await db.prepare(`UPDATE z3_paid SET amount = prev, prev = NULL, by_id = ?4, ts = ?5 WHERE user_id = ?1 AND month = ?2 AND ${same} AND prev IS NOT NULL RETURNING amount`).bind(String(b.user), m, seen, me.id, Date.now()).first())) return bad('stale', 409) }
+647:         else if (!(await db.prepare(`DELETE FROM z3_paid WHERE user_id = ?1 AND month = ?2 AND ${same} RETURNING amount`).bind(String(b.user), m, seen).first()) && await db.prepare(`SELECT 1 FROM z3_paid WHERE user_id = ? AND month = ?`).bind(String(b.user), m).first()) return bad('stale', 409);
+648:         return json({ ok: true });
+649:       }
+650:       const row = (await month(db, me, m)).rows.find(r => r.id === b.user);
+651:       if (!row || !(row.pay > 0)) return bad('notfound', 404);
+652:       if (b.amount != null && !(Math.abs(Number(b.amount) - row.pay) <= 0.009)) return bad('changed', 409); // the screen was out of date
+653:       await db.prepare(`INSERT INTO z3_paid (user_id, month, amount, by_id, ts) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, month) DO UPDATE SET prev = CASE WHEN amount = excluded.amount THEN prev ELSE amount END, amount = excluded.amount, by_id = excluded.by_id, ts = excluded.ts`).bind(row.id, m, row.pay, me.id, Date.now()).run();
+654:       return json({ ok: true, amount: row.pay });
+655:     }
+656:     case 'newTeam': {
+657:       if (!boss) return bad('forbidden', 403);
+658:       const name = str(b.name, 60), code = str(b.code, 16).toUpperCase();
+659:       if (!name || !/^[A-Z0-9]{3,16}$/.test(code)) return bad('team');
+660:       if (await db.prepare(`SELECT 1 FROM z3_teams WHERE code = ?`).bind(code).first()) return bad('codetaken');
+661:       const n = (await db.prepare(`SELECT COUNT(*) AS n FROM z3_teams`).first()).n;
+662:       const put = await db.prepare(`INSERT INTO z3_teams (id, name, code, dot, created) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id`).bind(uid('t'), name, code, DOTS[n % DOTS.length], Date.now()).first();
+663:       return put ? json({ ok: true }) : bad('codetaken');
+664:     }
+665:     case 'editTeam': {
+666:       if (!boss) return bad('forbidden', 403);
+667:       const t = await db.prepare(`SELECT * FROM z3_teams WHERE id = ?`).bind(String(b.team)).first(); if (!t) return bad('notfound', 404);
+668:       const name = str(b.name, 60) || t.name, code = (str(b.code, 16) || t.code).toUpperCase();
+669:       if (!/^[A-Z0-9]{3,16}$/.test(code)) return bad('team');
+670:       if (code !== t.code && await db.prepare(`SELECT 1 FROM z3_teams WHERE code = ?`).bind(code).first()) return bad('codetaken');
+671:       return (await db.prepare(`UPDATE OR IGNORE z3_teams SET name = ?, code = ? WHERE id = ? RETURNING id`).bind(name, code, t.id).first()) ? json({ ok: true }) : bad('codetaken');
+672:     }
+673:     case 'editUser': {
+674:       if (!boss) return bad('forbidden', 403);
+675:       const w = await user(b.id); if (!w) return bad('notfound', 404);
+676:       const role = ROLES.includes(b.role) ? b.role : w.role;
+677:       if (w.id === me.id && role !== 'boss') return bad('self');
+678:       const team = b.team === '' ? null : (b.team != null ? String(b.team) : w.team_id);
+679:       if (team && team !== w.team_id && !(await db.prepare(`SELECT 1 FROM z3_teams WHERE id = ?`).bind(team).first())) return bad('value');
+680:       if ((team || null) !== (w.team_id || null)) await db.batch([
+681:         db.prepare(`INSERT INTO z3_member (user_id, start, team_id) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_member WHERE user_id = ?)`).bind(w.id, EPOCH, w.team_id, w.id),
+682:         db.prepare(`INSERT INTO z3_member (user_id, start, team_id) VALUES (?, ?, ?) ON CONFLICT (user_id, start) DO UPDATE SET team_id = excluded.team_id`).bind(w.id, today, team),
+683:       ]);
+684:       await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
+685:         .bind(role, team, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
+686:       if (w.role === 'worker' && role !== 'worker') await db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date > ?`).bind(w.id, today).run(); // no longer sent to sites
+687:       if (role !== 'boss' && role !== 'manager' && role !== w.role) await db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id).run();
+688:       return json({ ok: true });
+689:     }
+690:     case 'deactivate': {
+691:       if (!boss) return bad('forbidden', 403);
+692:       const w = await user(b.id); if (!w || w.id === me.id) return bad('notfound', 404);
+693:       await db.batch([db.prepare(`UPDATE z3_users SET active = 0 WHERE id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date >= ?`).bind(w.id, today), db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id)]);
+694:       return json({ ok: true });
+695:     }
+696:     case 'resetPin': {
+697:       if (!boss) return bad('forbidden', 403);
+698:       const w = await user(b.id); if (!w) return bad('notfound', 404);
+699:       if (w.id === me.id) return bad('self', 403); // the own PIN only with the old one (changePin)
+700:       if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, w.phone)) return bad('weakpin');
+701:       const f = await pinFields(b.pin);
+702:       await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(w.id, me.tok), db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind('acc:' + w.acc.toLowerCase())]); // a new PIN also ends the 10-minute lock
+703:       return json({ ok: true });
+704:     }
+705:     case 'changePin': {
+706:       if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, me.phone)) return bad('weakpin');
+707:       if (!(await mayTry(db, 'pin:' + me.id))) return bad('locked', 429); // nobody may guess the old PIN on a phone left open
+708:       if (!same(await pbkdf2(String(b.old || ''), me.pin_salt), me.pin_hash)) return bad('oldpin', 403);
+709:       await forgive(db, 'pin:' + me.id);
+710:       const f = await pinFields(b.pin);
+711:       await db.batch([db.prepare(`UPDATE z3_users SET pin_hash = ?, pin_salt = ? WHERE id = ?`).bind(f.pin_hash, f.pin_salt, me.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ? AND token != ?`).bind(me.id, me.tok),
+712:         db.prepare(`UPDATE z3_sessions SET pin_ts = ? WHERE token = ?`).bind(Date.now(), me.tok)]);
+713:       const gone = (await db.prepare(`DELETE FROM z3_creds WHERE user_id = ? RETURNING id`).bind(me.id).all()).results.length; // fingerprints too: a new PIN locks everybody else out
+714:       return json({ ok: true, quick: gone });
+715:     }
+716:     case 'avatar': {
+717:       const w = await user(b.id); if (!w) return bad('notfound', 404);
+718:       if (!(boss || w.id === me.id || (me.role === 'manager' && w.role === 'worker'))) return bad('forbidden', 403);
+719:       const data = String(b.data || '');
+720:       if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 200000) return bad('image');
+721:       await db.prepare(`UPDATE z3_users SET avatar = ?, avatar_v = avatar_v + 1 WHERE id = ?`).bind(data, w.id).run();
+722:       return json({ ok: true });
+723:     }
+724:     case 'avail': {
+725:       if (me.role !== 'worker') return bad('forbidden', 403);
+726:       const d = b.date && b.date >= today ? b.date : addDays(today, 1);
+727:       await db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET yes = excluded.yes`).bind(d, me.id, b.yes ? 1 : 0).run();
+728:       return json({ ok: true });
+729:     }
+730:     case 'confirm': case 'absent': {
+731:       if (me.role !== 'worker') return bad('forbidden', 403);
+732:       const a = date < today ? null : await db.prepare(`SELECT * FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
+733:       if (!a) return bad('stale', 409);
+734:       const abs = b.type === 'absent';
+735:       if (abs && a.absent) return json({ ok: true }); // told once is enough
+736:       // he answers for the site he sees; if he was moved a second ago he must look again
+737:       if (b.site && String(b.site) !== a.site_id) return bad('stale', 409);
+738:       if (!(await db.prepare(`UPDATE z3_assign SET confirmed = ?, absent = ? WHERE date = ? AND user_id = ? AND site_id = ?${abs ? ' AND absent = 0' : ''} RETURNING user_id`).bind(abs ? 0 : 1, abs ? 1 : 0, date, me.id, a.site_id).first())) {
+739:         const n = abs && await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
+740:         return n && n.absent && n.site_id === a.site_id ? json({ ok: true }) : bad('stale', 409); // sent twice at the same moment: told once is enough
+741:       }
+742:       if (abs) {
+743:         const s = await site(a.site_id);
+744:         for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'absent', data: { code: s ? s.code : '', name: me.name, date }, site: a.site_id, worker: me.id });

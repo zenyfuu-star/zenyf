@@ -1,0 +1,156 @@
+3937:         if (m && !/\(/.test(m[1])) { open(m[1], m[2], m[3]); continue }
+3938:         m = line.match(/^([^:：]{1,20})\s*[:：]\s*(.*)$/);
+3939:         if (m && cur) {
+3940:           const k = m[1].trim().toLowerCase();
+3941:           if (crewL.includes(k)) { if (!none.includes(m[2].trim().toLowerCase())) cur.names.push(...m[2].split(/\s*[\/、,，]\s*/).filter(Boolean)); continue }
+3942:           if (gapL.includes(k)) continue;
+3943:           if (noteL.includes(k)) { cur.note = m[2].trim(); continue }
+3944:         }
+3945:         let rest = line, time = '';
+3946:         const tm = rest.match(/\d{1,2}[:.]\d{2}\s*(?:am|pm)?(?:\s*[-–~]\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?)?|\b\d{1,2}\s*(?:am|pm)\b/i);
+3947:         if (tm) { time = tm[0].trim(); rest = rest.replace(tm[0], ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim() }
+3948:         const known = siteKeys.has(normName(rest)), looks = /^[A-Za-z]{2,}\s?\d+[A-Za-z]?(?=\s|$|\()/.test(rest);
+3949:         if (known || (looks && (!cur || cur.names.length || !cur.note))) {
+3950:           if (!cur || cur.names.length || known || looks) { open(rest, '', time); continue }
+3951:         }
+3952:         if (cur && !cur.names.length) cur.note = (cur.note ? cur.note + ' ' : '') + line;
+3953:       }
+3954:       return out;
+3955:     }
+3956:     function matchRoster(p) {
+3957:       const sites = new Map();
+3958:       state.raw.sites.forEach(s => { const a = normName(s.code), b = normName(s.name); if (!sites.has(a)) sites.set(a, s); if (b && !sites.has(b)) sites.set(b, s) });
+3959:       const ws = state.raw.users.filter(u => u.role === 'worker').map(u => ({ id: u.id, name: u.name, k: normName(u.name), a: normName(u.acc) }));
+3960:       const find = (n) => {
+3961:         const k = normName(n); if (!k) return null;
+3962:         const hit = (l) => l.length === 1 ? l[0] : null;
+3963:         return hit(ws.filter(w => w.k === k)) || hit(ws.filter(w => w.a === k)) || (k.length >= (/^[a-z0-9]+$/.test(k) ? 3 : 2) ? hit(ws.filter(w => w.k.startsWith(k) || String(w.name).toLowerCase().split(/\s+/).some(x => normName(x) === k))) : null);
+3964:       };
+3965:       const used = new Set();
+3966:       return p.groups.map(g => ({ ...g, site: sites.get(normName(g.code)) || null, people: g.names.map(n => { const w = find(n.replace(/\(.*?\)/g, '')); if (!w || used.has(w.id)) return { n, id: null }; used.add(w.id); return { n, id: w.id, name: w.name } }) }));
+3967:     }
+3968:     let roster = null;
+3969:     function openImportModal() {
+3970:       const L = t();
+3971:       roster = null;
+3972:       openModal(`
+3973:         <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
+3974:           <h3 class="text-base font-bold text-white mb-1">${L.impTitle}</h3>
+3975:           <p class="text-xs text-slate-300 mb-3">${L.impHint}</p>
+3976:           <textarea id="im-txt" rows="8" oninput="resetImport()" placeholder="16/12/2026&#10;&#10;KUL21 8:30am&#10;1. Ahmad&#10;2. Rahman" class="${inputCls('font-mono text-xs leading-relaxed mb-3')}"></textarea>
+3977:           <div id="im-prev" class="space-y-2 mb-4"></div>
+3978:           <div class="grid grid-cols-2 gap-2.5">
+3979:             <button id="im-go" type="button" onclick="runImport()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.impRead}</button>
+3980:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+3981:           </div>
+3982:         </div>`);
+3983:     }
+3984:     function resetImport() { roster = null; document.getElementById('im-prev').innerHTML = ''; document.getElementById('im-go').textContent = t().impRead }
+3985:     async function runImport() {
+3986:       const L = t(), prev = document.getElementById('im-prev');
+3987:       if (!roster) {
+3988:         const p = parseRoster(document.getElementById('im-txt').value), g = matchRoster(p);
+3989:         if (!g.length) { prev.innerHTML = `<p class="text-xs font-semibold text-orange-300">${L.impNone}</p>`; return }
+3990:         roster = { date: p.date || curDate(), groups: g };
+3991:         const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0), dm = roster.date.slice(8) + '/' + roster.date.slice(5, 7);
+3992:         prev.innerHTML = g.map(x => `<div class="rounded-2xl bg-black/45 border border-white/10 p-3 text-xs">
+3993:           <div class="font-bold text-white"><span class="font-mono">${esc(x.site ? x.site.code : x.code)}</span> ${x.time ? `<span class="text-slate-300 font-normal">${esc(x.time)}</span>` : ''} ${x.site ? '' : `<span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[11px]">${L.impNewSite}</span>`}</div>
+3994:           ${x.note ? `<div class="text-slate-300 mt-0.5">${esc(x.note)}</div>` : ''}
+3995:           <div class="mt-1.5 leading-relaxed">${x.people.map(y => y.id ? `<span class="text-emerald-300">${esc(y.name)}</span>` : `<span class="text-orange-300">${esc(y.n)}</span>`).join('<span class="text-slate-600"> · </span>') || '—'}</div></div>`).join('')
+3996:           + (miss ? `<p class="text-xs text-orange-300">${L.impUnknown(miss)}</p>` : '');
+3997:         document.getElementById('im-go').textContent = L.impApply(dm);
+3998:         return;
+3999:       }
+4000:       const r = roster;
+4001:       const body = { type: 'roster', date: r.date, groups: r.groups.map(x => ({ site: x.site ? x.site.id : null, code: x.code, name: x.name, time: x.time, note: x.note, missing: x.people.filter(y => !y.id).length, users: x.people.filter(y => y.id).map(y => y.id) })) };
+4002:       closeModal();
+4003:       const off = Math.round((Date.parse(r.date) - Date.parse(state.today)) / 864e5);
+4004:       if (off >= DAY_MIN && off <= DAY_MAX) state.dateOffset = off;
+4005:       await act('roster', body, x => L.impDone(x.count) + (x.away && x.away.length ? ' · ' + L.impAway(x.away.map(id => esc(loc((state.workers.find(w => w.id === id) || {}).name || ''))).filter(Boolean).join(', ')) : ''), x => x.away && x.away.length ? 'orange' : 'green');
+4006:     }
+4007: 
+4008:     // ---------- 指纹 / 人脸登录 ----------
+4009:     const pkOK = !!(window.PublicKeyCredential && navigator.credentials);
+4010:     const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+4011:     const ub64u = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((x.length + 3) % 4)), c => c.charCodeAt(0));
+4012:     async function pkSignIn() {
+4013:       try {
+4014:         const o = await api('/api/pk/login-options', {});
+4015:         const a = await navigator.credentials.get({ publicKey: { challenge: ub64u(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: 60000 } });
+4016:         await api('/api/pk/login', { cid: o.cid, id: b64u(a.rawId), cdj: b64u(a.response.clientDataJSON), ad: b64u(a.response.authenticatorData), sig: b64u(a.response.signature) });
+4017:         await enterWorkspace();
+4018:       } catch (e) { showToast(e && e.message === 'net' ? t().errNet : t().pkLoginFail, 'orange') }
+4019:     }
+4020:     async function pkAdd() {
+4021:       const box = document.getElementById('pk-pin'), L = t(); let o;
+4022:       if (box && !PIN6.test(val('pk-pin'))) { pinBad('pk-pin', true); return }
+4023:       try { o = await api('/api/pk/reg-options', box ? { pin: val('pk-pin') } : {}) }
+4024:       catch (e) {
+4025:         if (e.message === 'needpin') { document.getElementById('pk-ask').innerHTML = `<label for="pk-pin" class="block text-xs text-slate-300 mb-1.5">${L.pkPin}</label>${pinHTML('pk-pin', 'current-password')}`; document.getElementById('pk-pin').focus(); return }
+4026:         if (e.message === 'oldpin' && box) pinBad('pk-pin');
+4027:         showToast(errText(e), 'orange'); return;
+4028:       }
+4029:       try {
+4030:         const c = await navigator.credentials.create({ publicKey: { challenge: ub64u(o.challenge), rp: o.rp, user: { id: ub64u(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, timeout: 60000, excludeCredentials: o.exclude.map(id => ({ type: 'public-key', id: ub64u(id) })), attestation: 'none' } });
+4031:         const r = c.response;
+4032:         await api('/api/pk/register', { cid: o.cid, id: b64u(c.rawId), cdj: b64u(r.clientDataJSON), pk: b64u(r.getPublicKey()), alg: r.getPublicKeyAlgorithm(), label: (/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(navigator.userAgent) || ['—'])[0] });
+4033:         showToast(t().pkOk, 'green'); const ask = document.getElementById('pk-ask'); if (ask) ask.innerHTML = '';
+4034:         pkList();
+4035:       } catch (e) { showToast(t().pkFail, 'orange') }
+4036:     }
+4037:     async function pkList() {
+4038:       const el = document.getElementById('pk-list');
+4039:       if (!el) return;
+4040:       try {
+4041:         const r = await api('/api/pk/list');
+4042:         el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center justify-between rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs text-slate-200"><span>${esc(c.label || '—')} · <span class="font-mono text-slate-300">${new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10)}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" class="tactile px-3 h-9 rounded-full border border-orange-500/35 text-[12px] text-orange-300">${t().pkDel}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${t().pkNone}</p>`;
+4043:       } catch (_) { el.innerHTML = '' }
+4044:     }
+4045:     async function pkDel(id) { try { await api('/api/pk/delete', { id }); showToast(t().pkGone, 'gold') } catch (e) { showToast(errText(e), 'orange') } pkList() }
+4046: 
+4047:     function openQuick() { // asks first; the phone itself then shows its fingerprint or face check
+4048:       const L = t();
+4049:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.qkT}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+4050:         <div class="flex justify-center py-4 text-gold-200"><svg class="w-16 h-16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M5.2 7.4A8.6 8.6 0 0118.8 7.4M3.6 11.9a8.4 8.4 0 0116.8 0c0 2-.1 3.6-.5 5.2M6.7 18.2c.6-1.7.8-3.7.8-6.2a4.5 4.5 0 019 0c0 3.2-.3 5.9-1.2 8.4M12 11.9c0 3.5-.4 6.4-1.6 9"/></svg></div>
+4051:         <p class="text-sm leading-6 text-slate-200 text-center">${L.qkM}</p><div id="pk-list" class="space-y-2 my-4 text-center"></div><div id="pk-ask" class="mb-4"></div>
+4052:         <button type="button" onclick="pkAdd()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.pkAdd}</button></div>`);
+4053:       pkList();
+4054:     }
+4055:     function openChangePin() { // stays open until the new PIN is really saved (or × is pressed)
+4056:       const L = t(), f = (id, label, auto) => `<span class="pn-span"><label for="${id}" class="pn-label">${label}</label>${pinHTML(id, auto)}</span>`;
+4057:       openModal(`<div class="w-full max-w-sm glass-card rounded-[28px] p-5 animate-pop"><div class="mh flex items-center mb-4"><h3 class="text-lg font-extrabold text-white">${L.changePin}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+4058:         <form class="pn" novalidate onsubmit="changeMyPin(event)" oninput="pinTyped(event)">
+4059:           ${f('cp-old', L.oldPin, 'current-password')}${f('cp-new', L.newPin, 'new-password')}${f('cp-new2', L.pinConfirmLabel, 'new-password')}
+4060:           <div id="cp-msg" class="pn-msg" role="alert"></div>
+4061:           <button id="cp-go" class="pn-submit" type="submit">${L.btnSave}</button>
+4062:           <span class="pn-line"><button type="button" onclick="this.parentNode.textContent = t().auForgotM">${L.auForgot}</button></span>
+4063:         </form></div>`, { keep: true });
+4064:       document.getElementById('cp-old').focus();
+4065:     }
+4066:     const PIN6 = /^\d{6}$/;
+4067:     function pinTyped(e) {
+4068:       document.getElementById('cp-msg').textContent = '';
+4069:       document.getElementById('cp-go').classList.toggle('is-ready', ['cp-old', 'cp-new', 'cp-new2'].every(k => PIN6.test(val(k))) && val('cp-new') === val('cp-new2'));
+4070:     }
+4071:     async function changeMyPin(e) {
+4072:       e.preventDefault();
+4073:       const L = t(), go = document.getElementById('cp-go'); if (go.disabled) return;
+4074:       const no = (id, text, keep) => { document.getElementById('cp-msg').textContent = text; pinBad(id, keep) };
+4075:       if (!PIN6.test(val('cp-old'))) return no('cp-old', L.errPin, true);
+4076:       if (!PIN6.test(val('cp-new'))) return no('cp-new', L.errPin, true);
+4077:       if (val('cp-new') !== val('cp-new2')) return no('cp-new2', L.toastPinMismatch);
+4078:       go.disabled = true;
+4079:       try { const r = await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); ['cp-old', 'cp-new', 'cp-new2'].forEach(pinOk); await new Promise(r => setTimeout(r, 650)); if (document.getElementById('cp-go')) closeModal(); if (r.quick && pkOK) { openQuick(); showToast(L.pinQuick, 'green') } else showToast(L.pinChanged, 'green') }
+4080:       catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else if (err.message === 'weakpin') { pinEmpty('cp-new2'); no('cp-new', errText(err)) } else document.getElementById('cp-msg').textContent = errText(err) }
+4081:     }
+4082:     /**
+4083:      * ============================================================================
+4084:      * 14. 双向自由拖拽引擎（泡泡池 ↔ 站点 / 站点 ↔ 站点）
+4085:      * ============================================================================
+4086:      */
+4087:     let dragState = null;
+4088: 
+4089:     function bindDragEvents(root) {
+4090:       root.querySelectorAll('[data-draggable="true"]').forEach(el => {
+4091:         el.addEventListener('pointerdown', onBubblePointerDown);
+4092:       });

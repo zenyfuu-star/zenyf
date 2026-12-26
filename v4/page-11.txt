@@ -1,0 +1,138 @@
+3204:       const tot = done.reduce((s, x) => s + x.out - x.in, 0), site = getSite(state.raw.siteToday);
+3205:       const face = run ? (run.extra ? 'bg-gradient-to-br from-[#fde68a] via-[#f59e0b] to-[#b45309] text-obsidian' : 'bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-700 text-obsidian') : again ? 'bg-[#0a1326] text-gold-200' : 'btn-gold';
+3206:       return `<section class="glass-card rounded-[32px] p-6 text-center">
+3207:         ${pays && run ? `<div class="text-xs text-slate-300">${L.zEarn} · <span id="live-clock" class="ltr-n font-mono">00:00:00</span></div><div class="ltr-n big-n hero-n text-gold-200 mt-0.5"><span class="cur font-sans">${L.currency}</span><span id="live-money">${money(earnNow().sum)}</span></div>`
+3208:           : `<div class="text-xs text-slate-300">${L.clockTitle}</div><div id="live-clock" class="ltr-n big-n hero-n text-white mt-0.5">00:00:00</div>`}
+3209:         ${pays && !run && done.length ? `<div class="text-sm font-bold text-gold-200 mt-1">${L.zEarned} ${amt(m.earned)}</div>` : ''}
+3210:         <div class="text-xs mt-1.5 min-h-[18px] ${done.length ? 'text-emerald-300' : 'text-slate-300'}">${run && (run.code) ? `<span class="text-gold-200 font-bold font-mono">${esc(run.code)}</span>` : done.length ? L.ckDone(done.length, hrs(tot)) : site ? `${L.ckSite} · <span class="text-gold-200 font-bold font-mono">${loc(site.code)}</span>${site.time ? ' · ' + loc(site.time) : ''}` : ''}</div>
+3211:         <div class="orb-wrap mt-5 mb-4" style="width:196px;height:196px;margin-inline:auto">
+3212:           <svg viewBox="0 0 196 196" class="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true"><circle cx="98" cy="98" r="88" fill="none" stroke="#1b3058" stroke-width="9"/><circle id="work-ring" cx="98" cy="98" r="88" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="553" style="opacity:0"/></svg>
+3213:           <button type="button" id="clock-orb" onclick="${run ? 'clockOut()' : again ? 'openShiftSheet()' : 'clockIn()'}" class="tactile clock-orb w-36 h-36 rounded-full flex flex-col items-center justify-center gap-1 px-2 font-extrabold ${face}" ${again ? 'style="border:2px solid rgba(245,220,147,.7);box-shadow:0 14px 32px -12px rgba(212,165,49,.4)"' : ''}>
+3214:             <span class="text-base leading-tight">${run ? L.clockOut : again ? L.ckAgain : L.clockIn}</span>
+3215:             <span class="text-[12px] leading-tight ${again ? 'text-slate-300 font-semibold' : 'font-semibold'}">${run ? `${L.clockedAt} <span class="ltr-n font-mono">${fmtTime(run.in)}</span>` : again ? L.ckAgainSub : L.tapToClock}</span>
+3216:           </button></div>
+3217:         ${m && m.month ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/45 text-[13px] font-bold text-gold-200">★ ${L.zDays(m.month)}</span>` : ''}</section>`;
+3218:     }
+3219:     function shiftListHTML() {
+3220:       const L = t(), { all } = shiftNow(); if (!all.length) return '';
+3221:       return `<section class="glass-card rounded-3xl p-4"><h3 class="text-center text-lg font-extrabold text-white mb-3">${L.ckToday}</h3>
+3222:         ${all.map((s, i) => { const p = all[i - 1], gap = p && p.out ? s.in - p.out : 0;
+3223:           return `${gap >= 6e5 ? `<div class="ms-[4px] ps-4 py-1.5 border-s border-dashed border-white/25 text-[12px] text-slate-400">${L.ckGap(hrs(gap))}</div>` : i ? '<div class="h-1.5"></div>' : ''}
+3224:           <div class="flex items-center gap-2.5 text-xs"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${s.miss ? 'bg-orange-500' : s.extra ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+3225:             <span class="font-mono font-bold text-gold-200 truncate min-w-0">${esc(s.code) || '—'}</span>${s.extra ? `<span class="shrink-0 px-1.5 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-400 text-[11px] font-bold">${L.ckExtra}</span>` : ''}
+3226:             <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
+3227:             ${s.out ? `<span class="shrink-0 min-w-[48px] whitespace-nowrap text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
+3228:     }
+3229:     async function clockIn(extra = {}) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
+3230:     function clockOut(sure) {
+3231:       const L = t(), { run } = shiftNow(); if (!run) return;
+3232:       const m = Math.floor((Date.now() - run.in) / 6e4);
+3233:       if (!sure && m < 10) { // a second tap by accident must not end the shift
+3234:         openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold text-white mb-4">${L.ckSure(m)}</p>
+3235:           <div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.ckNoYet}</button><button type="button" onclick="closeModal(); clockOut(true)" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-sm font-semibold text-slate-200">${L.ckYes}</button></div></div>`);
+3236:         return;
+3237:       }
+3238:       buzz(15); act('punch', { op: 'out' }, r => L.toastClockOut(r.time));
+3239:     }
+3240:     let shiftPick = null;
+3241:     function openShiftSheet() {
+3242:       const L = t(), { done } = shiftNow(), last = done[done.length - 1];
+3243:       const sites = [...state.sites].sort((a, b) => (last && a.id === last.site ? 1 : 0) - (last && b.id === last.site ? 1 : 0));
+3244:       shiftPick = null;
+3245:       const cls = 'tactile shift-opt min-h-[54px] rounded-2xl border border-white/20 bg-white/[0.05] px-3 py-2 text-start';
+3246:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-amber-400/45 flex flex-col">
+3247:         <div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.ckWhere}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+3248:         <p class="text-xs text-emerald-300 mt-1 mb-3.5">${L.ckNo}</p>
+3249:         <div class="grid grid-cols-2 gap-2.5">${sites.map(s => `<button type="button" data-site="${s.id}" onclick="pickShift(this)" class="${cls}"><span class="block font-mono font-extrabold text-[16px] text-gold-200 truncate">${loc(s.code)}</span>${s.name !== s.code ? `<span class="block text-[12px] text-slate-300 truncate">${loc(s.name)}</span>` : ''}</button>`).join('')}
+3250:           <button type="button" data-site="" onclick="pickShift(this)" class="${cls} border-dashed"><span class="text-sm font-bold text-slate-200">+ ${L.ckOther}</span></button></div>
+3251:         <input id="shift-place" type="text" maxlength="60" placeholder="${L.ckOtherPh}" class="hidden ${inputCls('mt-2.5')}" />
+3252:         <button id="shift-go" type="button" disabled style="opacity:.45" onclick="startShift()" class="tactile w-full h-[52px] mt-4 shrink-0 rounded-2xl text-base font-extrabold btn-gold">${L.ckStart(`<span class="ltr-n font-mono">${nowTime()}</span>`)}</button></div>`);
+3253:     }
+3254:     function pickShift(el) {
+3255:       shiftPick = el.dataset.site; buzz(8);
+3256:       document.querySelectorAll('.shift-opt').forEach(b => { b.style.borderColor = b === el ? '#d4a531' : ''; b.style.background = b === el ? 'rgba(212,165,49,.25)' : '' });
+3257:       const p = document.getElementById('shift-place'), g = document.getElementById('shift-go');
+3258:       p.classList.toggle('hidden', shiftPick !== ''); if (shiftPick === '') p.focus();
+3259:       g.disabled = false; g.style.opacity = '';
+3260:     }
+3261:     async function startShift() {
+3262:       const place = val('shift-place'); if (shiftPick === null) return;
+3263:       if (shiftPick === '' && !place) { document.getElementById('shift-place').focus(); return }
+3264:       const data = shiftPick ? { site: shiftPick } : { place };
+3265:       closeModal(); await clockIn(data);
+3266:     }
+3267:     function renderWorkerView() {
+3268:       const L = t();
+3269:       const me = getWorker(state.user.id);
+3270:       if (!me) return '';
+3271:       const mySite = getWorkerSite(me.id);
+3272:       const teammates = mySite ? mySite.assigned.filter(id => id !== me.id).map(getWorker).filter(Boolean) : [];
+3273:       const availT = state.raw.availTomorrow;
+3274: 
+3275:       return `
+3276:         <div class="max-w-md mx-auto space-y-5 animate-pop">
+3277:           ${goCardHTML()}
+3278: 
+3279:           ${clockCardHTML()}
+3280:           ${shiftListHTML()}
+3281: 
+3282:           <div class="glass-card rounded-3xl p-4 flex items-center justify-between gap-3">
+3283:             <div class="flex items-center gap-3">
+3284:               <img src="${me.avatar}" alt="${loc(me.name)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-gold-400/70" />
+3285:               <div>
+3286:                 <div class="text-xs font-bold text-white">${L.tomorrowAvail}</div>
+3287:                 <div class="text-[12px] mt-0.5 ${availT === true ? 'text-emerald-400' : availT === false ? 'text-slate-300' : 'text-gold-300'}">
+3288:                   ${availT === true ? L.availLocked : availT === false ? L.btnRestTomorrow : `<span class="inline-block">${L.availPending}</span> <span class="inline-block">${L.availDeadline}</span>`}
+3289:                 </div>
+3290:               </div>
+3291:             </div>
+3292:             <button type="button" onclick="openBookingModal()" class="tactile btn-gold px-3.5 py-2 rounded-full text-xs font-bold shrink-0">${L.bookNow}</button>
+3293:           </div>
+3294: 
+3295: 
+3296:           <section class="glass-card rounded-3xl p-4">
+3297:             <div class="flex flex-col items-center text-center gap-1 mb-3.5">
+3298:               <h3 class="text-lg font-extrabold text-white">${L.myTask}</h3><div class="text-xs font-semibold text-white"><span class="whitespace-nowrap"><span class="ltr-n font-mono text-gold-200">${dmy(curDate())}</span> ${dayWord(curDate())}</span></div>
+3299:               ${mySite ? `<span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
+3300:             </div>
+3301: 
+3302:             ${mySite ? `
+3303:               <div class="rounded-2xl bg-black/45 border border-white/10 p-4 space-y-3.5">
+3304:                 <div class="flex flex-col items-center text-center">${tower(mySite.code, [me.absent ? 'bad' : 'me', ...teammates.map(x => x.absent ? 'bad' : 'on'), ...Array(Math.max(0, mySite.req - 1 - teammates.length)).fill('')], { w: 62, k: 'm' + mySite.id + state.raw.date, cls: 'shrink-0' })}<div class="cd text-xl text-gold-200 mt-1">${loc(mySite.code)}</div>
+3305:                   ${mySite.name && mySite.name !== mySite.code ? `<div class="text-sm font-semibold text-white">${loc(mySite.name)}</div>` : ''}
+3306:                   ${mySite.time ? `<div class="text-xs text-slate-200 mt-0.5">${loc(mySite.time)}</div>` : ''}</div>
+3307:                 ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-9 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
+3308:                 ${mySite.note ? `<div class="text-center text-xs text-slate-300 bg-white/[0.04] rounded-xl px-3 py-2.5">${L.siteNotePrefix}${loc(mySite.note)}</div>` : ''}
+3309: 
+3310:                 ${teammates.length > 0 ? `
+3311:                   <div>
+3312:                     <div class="text-center text-[12px] text-slate-300 mb-2">${L.teammatesLabel}</div>
+3313:                     <div class="flex items-center justify-center gap-2 flex-wrap">
+3314:                       ${teammates.map(tm => `
+3315:                         <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
+3316:                           <img src="${tm.avatar}" class="w-6 h-6 rounded-full object-cover" />
+3317:                           <span>${loc(tm.name)}</span>
+3318:                         </button>
+3319:                       `).join('')}
+3320:                     </div>
+3321:                   </div>
+3322:                 ` : ''}
+3323: 
+3324:                 ${curDate() < state.today ? '' : `<div class="grid grid-cols-2 gap-2.5 pt-1">
+3325:                   <button type="button" onclick="workerConfirmShift()" aria-pressed="${me.confirmed}" class="tactile py-3 rounded-2xl border border-emerald-500/45 text-xs font-bold ${me.confirmed ? 'bg-emerald-500 text-obsidian' : 'bg-emerald-500/20 text-emerald-300'}">${me.confirmed ? '✓ ' : ''}${L.btnConfirmAttend}</button>
+3326:                   <button type="button" onclick="workerReportAbsent()" aria-pressed="${me.absent}" class="tactile py-3 rounded-2xl border border-orange-500/45 text-xs font-bold ${me.absent ? 'bg-orange-500 text-obsidian' : 'bg-orange-500/15 text-orange-300'}">${me.absent ? '✓ ' : ''}${L.btnCannotAttend}</button>
+3327:                 </div>`}
+3328:               </div>
+3329:             ` : `
+3330:               <div class="py-8 text-center rounded-2xl border border-dashed border-white/10 space-y-1.5">
+3331:                 <div class="text-sm font-semibold text-slate-300">${L.noTaskYet}</div>
+3332:                 <p class="text-xs text-slate-400 px-4">${availT === true ? L.waitDispatchHint : L.pleaseBookHint}</p>
+3333:               </div>
+3334:             `}
+3335:           </section>
+3336:         </div>
+3337:       `;
+3338:     }
+3339:     /**
+3340:      * ============================================================================
+3341:      * 13. 通知中心 / 考勤薪资 / 我的视图

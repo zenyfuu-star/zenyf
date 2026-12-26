@@ -43,7 +43,7 @@
 43: // PINs that anybody would try first: 111111, 121212, 123123, 123456, 654321 ... or the end of the own phone number, which crew mates can see.
 44: // The page has the same function. Only NEW PINs are refused; an old one still opens the account and the page asks to change it.
 45: const EASY = ' 112233 332211 123321 321123 159753 147258 258369 741852 789456 456123 789123 121314 131211 102030 010203 998877 ';
-46: const weakPin = (pin, phone) => new Set(pin).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
+46: const weakPin = (pin, phone) => new Set(pin = String(pin)).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
 47: // a real day of the calendar (2026-02-31 is not one)
 48: const isDay = d => typeof d === 'string' && /^2\d{3}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d + 'T00:00:00Z')) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
 49: const REASONS = ['reassign', 'sick', 'emergency', 'traffic'];
@@ -89,11 +89,11 @@
 89: const LATER = { z3_sites: ['lat REAL', 'lng REAL', 'place TEXT', 'link TEXT', 'lead TEXT'], z3_sessions: ['pin_ts INTEGER'], z3_paid: ['prev REAL'] };
 90: async function init(db) { // the version check keeps cold starts at one query
 91:   try { const r = await db.prepare(`SELECT v FROM z3_config WHERE k = 'schema'`).first(); if (r && r.v === SCHEMA_V) return } catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e }
-92:   await db.batch(SCHEMA.map(s => db.prepare(s)));
-93:   for (const tb of Object.keys(LATER)) {
-94:     const have = new Set((await db.prepare(`SELECT name FROM pragma_table_info('${tb}')`).all()).results.map(r => r.name));
-95:     for (const c of LATER[tb]) if (!have.has(c.split(' ')[0])) { try { await db.prepare(`ALTER TABLE ${tb} ADD COLUMN ${c}`).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
-96:   }
+92:   // only what is missing: Cloudflare allows 50 queries per call and the page still has to be answered
+93:   const there = new Set((await db.prepare(`SELECT name FROM sqlite_master WHERE name LIKE 'z3%'`).all()).results.map(r => r.name)), todo = SCHEMA.filter(s => !there.has(s.match(/IF NOT EXISTS (\w+)/)[1]));
+94:   if (todo.length) await db.batch(todo.map(s => db.prepare(s)));
+95:   const have = new Set((await db.prepare(Object.keys(LATER).map(tb => `SELECT '${tb}.' || name AS n FROM pragma_table_info('${tb}')`).join(' UNION ALL ')).all()).results.map(r => r.n));
+96:   for (const tb of Object.keys(LATER)) for (const c of LATER[tb]) if (!have.has(tb + '.' + c.split(' ')[0])) { try { await db.prepare(`ALTER TABLE ${tb} ADD COLUMN ${c}`).run() } catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e } }
 97:   await db.prepare(`INSERT INTO z3_config (k, v) VALUES ('schema', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v`).bind(SCHEMA_V).run();
 98: }
 99: 
@@ -123,7 +123,7 @@
 123:   return r.n <= max;
 124: }
 125: const forgive = (db, k) => db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind(k).run();
-126: async function fail(db, k) { const t = Date.now(); await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END, ts = ?`).bind(k, t, t, t).run() }
+126: async function fail(db, k) { const t = Date.now(); await db.prepare(`INSERT INTO z3_fails (k, n, ts) VALUES (?, 1, ?) ON CONFLICT (k) DO UPDATE SET n = CASE WHEN ? - ts > 600000 THEN 1 ELSE n + 1 END, ts = CASE WHEN ? - ts > 600000 THEN ? ELSE ts END`).bind(k, t, t, t, t).run() } // per 10 minutes, counted from the first: a site full of phones behind one address must not add up all day
 127: const UCOLS = `id, acc, name, phone, role, team_id, skill, rate, avatar IS NOT NULL AS has_av, avatar_v, is_new, active, created`; // never load everyone's photo
 128: function cookie(req, name) { const m = (req.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)')); return m ? m[1] : null }
 129: const sessionCookie = (tok, days) => `zf3=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.round(days * 86400)}`;
@@ -139,26 +139,3 @@
 139:   const u = await db.prepare(`SELECT ${UCOLS}, pin_hash, pin_salt, expires, token, pin_ts FROM z3_sessions s JOIN z3_users u ON u.id = s.user_id WHERE s.token IN (?, ?) AND s.expires > ?`).bind(key, tok, Date.now()).first();
 140:   if (!u || !u.active) return null;
 141:   if (u.token !== key) await db.prepare(`UPDATE OR REPLACE z3_sessions SET token = ? WHERE token = ?`).bind(key, tok).run(); // signed in before 2026-12-25
-142:   u.tok = key; u.cookie = tok; return u;
-143: }
-144: async function body(req) { // always an object, never more than 400 KB
-145:   if (Number(req.headers.get('content-length') || 0) > 400000) return {};
-146:   try { const x = await req.text(), b = x.length > 400000 ? null : JSON.parse(x); return b && typeof b === 'object' && !Array.isArray(b) ? b : {} } catch { return {} }
-147: }
-148: async function tidy(db) { // old things nobody can see any more; runs after a sign-in
-149:   const now = Date.now();
-150:   await db.batch([db.prepare(`DELETE FROM z3_sessions WHERE expires < ?`).bind(now), db.prepare(`DELETE FROM z3_notifs WHERE created < ?`).bind(now - 90 * 86400e3), db.prepare(`DELETE FROM z3_hide WHERE notif_id NOT IN (SELECT id FROM z3_notifs)`), db.prepare(`DELETE FROM z3_fails WHERE ts < ?`).bind(now - 86400e3)]);
-151: }
-152: async function notify(db, n) {
-153:   await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-154:     .bind(uid('n'), n.role || null, n.user || null, n.kind, JSON.stringify(n.data || {}), n.site || null, n.worker || null, Date.now()).run();
-155: }
-156: async function notifyMany(db, list) { // one statement, so big crews stay inside D1's per-request query limit
-157:   if (!list.length) return;
-158:   const rows = list.map(n => ({ id: uid('n'), u: n.user, k: n.kind, d: JSON.stringify(n.data || {}), s: n.site || null }));
-159:   for (let i = 0; i < rows.length; i += 200)
-160:     await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) SELECT json_extract(value,'$.id'), NULL, json_extract(value,'$.u'), json_extract(value,'$.k'), json_extract(value,'$.d'), json_extract(value,'$.s'), NULL, ? FROM json_each(?)`).bind(Date.now(), JSON.stringify(rows.slice(i, i + 200))).run();
-161: }
-162: const pubUser = (u, me) => {
-163:   const o = { id: u.id, acc: u.id === me.id || me.role !== 'worker' ? u.acc : '', name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active, joined: u.created ? klDate(u.created) : null };
-164:   return o;

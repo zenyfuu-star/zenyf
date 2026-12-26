@@ -1,3 +1,26 @@
+142:   u.tok = key; u.cookie = tok; return u;
+143: }
+144: async function body(req) { // always an object, never more than 400 KB
+145:   if (Number(req.headers.get('content-length') || 0) > 400000) return {};
+146:   try { const x = await req.text(), b = x.length > 400000 ? null : JSON.parse(x); return b && typeof b === 'object' && !Array.isArray(b) ? b : {} } catch { return {} }
+147: }
+148: async function tidy(db) { // old things nobody can see any more; runs after a sign-in
+149:   const now = Date.now();
+150:   await db.batch([db.prepare(`DELETE FROM z3_sessions WHERE expires < ?`).bind(now), db.prepare(`DELETE FROM z3_notifs WHERE created < ?`).bind(now - 90 * 86400e3), db.prepare(`DELETE FROM z3_hide WHERE notif_id NOT IN (SELECT id FROM z3_notifs)`), db.prepare(`DELETE FROM z3_fails WHERE ts < ?`).bind(now - 86400e3)]);
+151: }
+152: async function notify(db, n) {
+153:   await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+154:     .bind(uid('n'), n.role || null, n.user || null, n.kind, JSON.stringify(n.data || {}), n.site || null, n.worker || null, Date.now()).run();
+155: }
+156: async function notifyMany(db, list) { // one statement, so big crews stay inside D1's per-request query limit
+157:   if (!list.length) return;
+158:   const rows = list.map(n => ({ id: uid('n'), u: n.user, k: n.kind, d: JSON.stringify(n.data || {}), s: n.site || null }));
+159:   for (let i = 0; i < rows.length; i += 200)
+160:     await db.prepare(`INSERT INTO z3_notifs (id, role, user_id, kind, data, site_id, worker_id, created) SELECT json_extract(value,'$.id'), NULL, json_extract(value,'$.u'), json_extract(value,'$.k'), json_extract(value,'$.d'), json_extract(value,'$.s'), NULL, ? FROM json_each(?)`).bind(Date.now(), JSON.stringify(rows.slice(i, i + 200))).run();
+161: }
+162: const pubUser = (u, me) => {
+163:   const o = { id: u.id, acc: u.id === me.id || me.role !== 'worker' ? u.acc : '', name: u.name, role: u.role, teamId: u.team_id, skill: u.skill || '', phone: u.phone || '', avatarV: u.has_av || u.avatar ? u.avatar_v : 0, isNew: !!u.is_new, active: !!u.active, joined: u.created ? klDate(u.created) : null };
+164:   return o;
 165: };
 166: /* ---------- attendance and pay for one month ---------- */
 167: async function rulebook(db, one) { // every rule and team move, ready to ask "what applies to this person on that day?"
@@ -19,7 +42,7 @@
 183:         if (x != null && x !== -1) { v = x; src = name; break }
 184:       }
 185:       // the first wage ever entered also covers the days worked before it was entered
-186:       if (v == null && f === 'rate') for (const [name, rs] of lv) { const r = rs.find(r => r.rate != null && r.rate !== -1 && r.start > day); if (r) { v = r.rate; src = name; break } }
+186:       if (v == null && f === 'rate') { let first = null; for (const [name, rs] of lv) { const r = rs.find(r => r.rate != null && r.rate !== -1 && r.start > day); if (r && (!first || r.start < first)) { v = r.rate; src = name; first = r.start } } } // the earliest one, not a raise planned for later
 187:       out[f] = v == null ? BASE[f] : v; out.src[f] = src;
 188:     }
 189:     return out;
@@ -137,28 +160,3 @@
 301:     const v = x.searchParams.get(k); if (!v) continue;
 302:     const m = v.match(new RegExp('^(?:loc:)?\\s*' + N + '\\s*,\\s*' + N + '\\s*$'));
 303:     if (m) p = p || okPt(m[1], m[2]); else if (k !== 'll') out.place = out.place || undo(v);
-304:   }
-305:   if (out.place && numish(out.place)) delete out.place;
-306:   if (p) return { ...out, ...p };
-307:   const at = full.match(new RegExp('/@' + N + ',' + N)), emb = full.match(new RegExp('!2d' + N + '!3d' + N));
-308:   p = at ? okPt(at[1], at[2]) : emb && x.pathname.startsWith('/maps/embed') ? okPt(emb[2], emb[1]) : null;
-309:   return p ? { ...out, ...p, approx: true } : out; // only the middle of the map is known
-310: }
-311: async function readPlace(text) { // null = not something we can use; { wrong: 'search' } = a Google Search link, not a map link
-312:   text = str(text, 3000);
-313:   let url = (text.match(/https?:\/\/[^\s<>"]+/i) || [])[0];
-314:   if (!url) { const m = text.match(/(?:^|\s)((?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6}|(?:www\.)?waze\.com|share\.google|g\.co)[^\s<>"]*)/i); if (m) url = m[1] } // address bars often drop the https
-315:   if (!url) {
-316:     const m = text.match(/^\s*\(?(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\)?\s*$/), p = m && okPt(m[1], m[2]);
-317:     if (p) return { ...p, place: '', link: '' };
-318:     return text.length > 2 && !/\.(com|gl|my|google)\b/i.test(text) ? { lat: null, lng: null, place: str(text.replace(/\s+/g, ' '), 160), link: '', loose: true } : null;
-319:   }
-320:   const raw = url, href = (/^https?:/i.test(url) ? url.replace(/^http:/i, 'https:') : 'https://' + url).replace(/[)\].,'’]+$/, '');
-321:   if (/^https:\/\/(share\.google|g\.co|search\.app)\//i.test(href)) return { wrong: 'search' };
-322:   let x = mapUrl(href); if (!x) return null;
-323:   if (!isMapPage(x)) return { wrong: 'search' };
-324:   const said = str(text.replace(raw, ' ').replace(/<[^>]*>?/g, ' ').replace(/\s+/g, ' '), 160); // Google's share text carries the name in front of the link
-325:   // Only short links are opened. A full address already says everything it knows, and Google answers servers with a robot check.
-326:   for (let i = 0; i < 4 && isShort(x); i++) {
-327:     let r; try { r = await fetch(x.href, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 'accept-language': 'en' }, signal: AbortSignal.timeout(6000) }) } catch { break }
-328:     if (r.status === 404 || r.status === 410) return null; // a dead link must not be saved as a location

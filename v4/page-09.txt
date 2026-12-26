@@ -1,0 +1,166 @@
+2852:       document.body.appendChild(s); setTimeout(() => s.remove(), 700);
+2853:     }
+2854: 
+2855:     // ---------- 薪资页：每天开工人数 ----------
+2856:     function barsHTML(d) {
+2857:       const L = t(), n = daysIn(d.month), v = []; let max = 1;
+2858:       for (let i = 1; i <= n; i++) { let c = 0, w = 0; for (const r of d.rows) { const x = r.cells[pad2(i)]; if (x && x.d) { c++; w += x.w || 0 } } v.push([c, w]); max = Math.max(max, c) }
+2859:       if (!v.some(x => x[0])) return '';
+2860:       const cur = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : n, pick = Math.min(cur, n), tip = (i) => barTip(d, i, v[i - 1]);
+2861:       barVals = v;
+2862:       return `<div class="glass-card rounded-3xl p-4"><div class="text-center"><h3 class="text-lg font-extrabold text-slate-100">${L.zBars}</h3><div id="bar-tip" class="text-xs text-gold-200 font-semibold mt-0.5">${tip(pick)}</div></div>
+2863:         <div id="bars" data-k="${d.month}" class="flex h-[84px] mt-3" style="direction:ltr">${v.map((x, i) => `<button type="button" onclick="pickBar(${i + 1})" aria-label="${i + 1}" class="bar ${i + 1 === cur && d.month === d.today.slice(0, 7) ? 'is-now' : ''} ${x[0] ? '' : 'is-off'}"><span style="height:${x[0] ? Math.max(8, Math.round(x[0] / max * 100)) : 3}%"></span></button>`).join('')}</div>
+2864:         <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(n / 2)}</span><span>${n}</span></div></div>`;
+2865:     }
+2866:     let barVals = [];
+2867:     const barTip = (d, i, x) => `<span class="ltr-n font-mono">${pad2(i)}/${d.month.slice(5)}</span> · ${t().ppl(x[0])} · ${amt(cents2(x[1]))}`;
+2868:     const cents2 = (n) => Math.round(n * 100) / 100;
+2869:     function pickBar(i) { buzz(6); document.getElementById('bar-tip').innerHTML = barTip(state.monthData, i, barVals[i - 1]); document.querySelectorAll('#bars .bar').forEach((b, k) => b.classList.toggle('is-pick', k === i - 1)) }
+2870: 
+2871:     // ---------- 让新画好的一页动起来：数字滚动、圆环、亮灯 ----------
+2872:     const was = new Map();
+2873:     function liven(page) {
+2874:       const quiet = still() || document.hidden;
+2875:       page.querySelectorAll('[data-n]').forEach(el => {
+2876:         const k = page.dataset.page + el.dataset.k, to = +el.dataset.n, from = was.has(k) ? was.get(k) : 0; was.set(k, to);
+2877:         if (quiet || from === to) return;
+2878:         const f = el.dataset.f ? money : String, end = el.textContent, t0 = performance.now(), dec = to % 1 !== 0;
+2879:         const step = () => { if (!el.isConnected) return; const p = Math.min(1, (performance.now() - t0) / 650), v = from + (to - from) * (1 - Math.pow(1 - p, 4)); el.textContent = p < 1 ? f(dec ? Math.round(v * 100) / 100 : Math.round(v)) : end; if (p < 1) setTimeout(() => requestAnimationFrame(step), 24) };
+2880:         el.textContent = f(from); requestAnimationFrame(step);
+2881:       });
+2882:       page.querySelectorAll('[data-ring]').forEach(el => {
+2883:         const k = el.dataset.k, to = +el.dataset.ring, from = was.has(k) ? was.get(k) : 251.3; was.set(k, to);
+2884:         if (!quiet && from !== to && el.animate) el.animate([{ strokeDashoffset: from }, { strokeDashoffset: to }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+2885:       });
+2886:       page.querySelectorAll('[data-lit]').forEach(svg => {
+2887:         const w = [...svg.querySelectorAll('.lit')], now = w.map(x => x.getAttribute('fill')).join(), k = svg.dataset.lit, old = was.get(k); was.set(k, now);
+2888:         if (quiet || old === now || !svg.animate) return;
+2889:         const o = old == null ? [] : old.split(',');
+2890:         w.forEach((r, i) => { if (o[i] === r.getAttribute('fill')) return; r.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, delay: Math.min(i, 12) * 45, easing: 'cubic-bezier(.34,1.45,.5,1)', fill: 'backwards' }) });
+2891:       });
+2892:       for (const bars of page.querySelectorAll('#bars, #hbars')) if (was.get(bars.id) !== bars.dataset.k) { was.set(bars.id, bars.dataset.k); if (!quiet && bars.animate) bars.querySelectorAll('.bar > span, .hbar > span').forEach((s, i) => s.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 480, delay: i * 14, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' })) }
+2893:     }
+2894: 
+2895:     /**
+2896:      * ============================================================================
+2897:      * 10. 调度排班视图（老板 & 项目经理）
+2898:      * ============================================================================
+2899:      */
+2900:     function renderDispatchView() {
+2901:       const L = t();
+2902:       const isBoss = state.user.role === 'boss';
+2903:       const pool = getPool(state.selectedDispatchTeam);
+2904:       const allGaps = state.sites.flatMap(s => s.gaps.map(g => ({ ...g, siteId: s.id, siteCode: loc(s.code) })));
+2905: 
+2906:       return `
+2907:         <div class="space-y-5 animate-pop">
+2908:           ${boardHTML()}
+2909:           <!-- 团队筛选胶囊 -->
+2910:           <div class="mid-row pb-1"><div class="items-center gap-2">
+2911:             <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+2912:               ${L.allTeams}
+2913:             </button>
+2914:             ${state.teams.map(tm => `
+2915:               <button type="button" onclick="state.selectedDispatchTeam='${tm.id}'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border flex items-center gap-1.5 ${state.selectedDispatchTeam === tm.id ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
+2916:                 <span class="w-2 h-2 rounded-full ${tm.dot}"></span>
+2917:                 <span>${loc(tm.name)}</span>
+2918:               </button>
+2919:             `).join('')}
+2920:           </div></div>
+2921: 
+2922:           <!-- 老板专属：紧急缺口预警横幅 -->
+2923:           ${isBoss && allGaps.length > 0 ? `
+2924:             <section class="glass-card rounded-3xl p-4 sm:p-5 border border-orange-500/55 bg-gradient-to-r from-orange-500/15 to-transparent space-y-3 animate-pop">
+2925:               <div class="flex items-center justify-between gap-2">
+2926:                 <div class="flex items-center gap-2 text-orange-400 font-bold text-sm">
+2927:                   <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-ping"></span>
+2928:                   <span>${L.gapAlertTitle} (${allGaps.length})</span>
+2929:                 </div>
+2930:                 <span class="text-[12px] text-orange-300/80">${L.gapAlertSub}</span>
+2931:               </div>
+2932:               <div class="space-y-2">
+2933:                 ${allGaps.map(g => `
+2934:                   <div class="rounded-2xl bg-black/45 border border-orange-500/30 p-3 flex items-center justify-between gap-3">
+2935:                     <div>
+2936:                       <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+2937:                         <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-mono text-[12px]">${g.siteCode}</span>
+2938:                         <span>${L.prevWorker}${g.prevName}</span>
+2939:                       </div>
+2940:                       <div class="text-[12px] text-slate-300 mt-0.5">${g.reason} · ${g.time}</div>
+2941:                     </div>
+2942:                     <button type="button" onclick="openFillGapModal('${g.siteId}')" class="tactile btn-gold px-4 py-2 rounded-full text-xs font-bold shrink-0">${L.quickFill}</button>
+2943:                   </div>
+2944:                 `).join('')}
+2945:               </div>
+2946:             </section>
+2947:           ` : ''}
+2948: 
+2949:           <!-- 待命队员泡泡池（支持作为拖回投放区） -->
+2950:           <section id="pool-drop-zone" class="glass-card rounded-3xl p-4 sm:p-5 transition-all">
+2951:             <div class="flex flex-col items-center text-center gap-3 mb-4">
+2952:               <div>
+2953:                 <h2 class="text-lg font-extrabold text-white flex flex-wrap items-center justify-center gap-2">
+2954:                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+2955:                   <span>${L.standbyPool}</span>
+2956:                   <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-200 text-xs font-mono">${pool.length} ${L.standbyCount}</span>
+2957:                 </h2>
+2958:                 <p class="text-xs text-slate-300 mt-0.5">${L.poolHint}</p>
+2959:               </div>
+2960:               <div class="flex flex-wrap justify-center gap-2"><button type="button" onclick="openImportModal()" class="tactile h-9 px-3.5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-200 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 7h6m-6 4h4"/></svg>${L.impBtn}</button><button type="button" onclick="openWhatsAppModal()" class="tactile h-9 px-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/45 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.502 2 2 6.485 2 12c0 1.766.463 3.49 1.
+2961:             </div>
+2962: 
+2963:             <div id="pool-drop-hint" class="hidden mb-3 py-2 rounded-2xl bg-gold-500/15 border border-dashed border-gold-300 text-center text-xs font-bold text-gold-200">
+2964:               ${L.dropToPoolHint}
+2965:             </div>
+2966: 
+2967:             ${pool.length === 0 ? `
+2968:               <div class="py-7 text-center rounded-2xl border border-dashed border-white/10 text-xs text-slate-300">${L.poolEmpty}</div>
+2969:             ` : `
+2970:               <div class="flex flex-wrap justify-center gap-3 sm:gap-4 pt-1">
+2971:                 ${pool.map(w => {
+2972:                   const tm = getTeam(w.teamId);
+2973:                   return `
+2974:                     <div class="worker-bubble flex flex-col items-center gap-1.5 cursor-grab active:cursor-grabbing group"
+2975:                          data-worker-id="${w.id}" data-source-site="" data-draggable="true">
+2976:                       <div class="relative w-14 h-14 rounded-full p-[2px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-lg group-hover:scale-105 transition-transform">
+2977:                         <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
+2978:                         ${w.isNew ? `<span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-[11px] font-extrabold shadow">${L.newBadge}</span>` : ''}
+2979:                         <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${tm ? tm.dot : 'bg-emerald-400'} ring-2 ring-obsidian"></span>
+2980:                       </div>
+2981:                       <div class="text-center leading-tight">
+2982:                         <div dir="auto" class="text-xs font-bold text-slate-100">${loc(w.name)}</div>
+2983:                         <div class="text-[11px] text-slate-300">${loc(w.skill)}</div>
+2984:                       </div>
+2985:                     </div>
+2986:                   `;
+2987:                 }).join('')}
+2988:               </div>
+2989:             `}
+2990:           </section>
+2991: 
+2992:           <!-- 站点排班卡片列表 -->
+2993:           <section>
+2994:             <div class="flex flex-col items-center text-center gap-2.5 mb-3.5 px-1">
+2995:               <div class="min-w-0"><h3 class="text-lg font-extrabold text-slate-100">${L.siteSchedule} (${state.sites.length})</h3>
+2996:               <p class="text-xs text-slate-300 mt-0.5">${L.dragTip}</p></div>
+2997:               <button type="button" onclick="openAddSiteModal()" class="tactile shrink-0 h-9 px-3 rounded-xl bg-white/[0.07] border border-white/15 text-slate-200 text-xs font-semibold">+ ${L.addSite}</button>
+2998:             </div>
+2999:             ${(() => {
+3000:               const mine = state.user.role === 'manager' ? state.sites.filter(s => s.lead === state.user.id) : [], rest = state.sites.filter(s => !mine.includes(s));
+3001:               const part = (l, title) => l.length ? `${title ? `<h4 class="text-[13px] font-bold text-gold-200 px-1 mt-4 mb-2.5 text-center">${title} (${l.length})</h4>` : ''}<div class="grid grid-cols-1 md:grid-cols-3 gap-4">${l.map(s => renderSiteCard(s, isBoss)).join('')}</div>` : '';
+3002:               return mine.length ? part(mine, L.ldMine) + part(rest, L.ldOther) : part(rest);
+3003:             })()}
+3004:           </section>
+3005:         </div>
+3006:       `;
+3007:     }
+3008: 
+3009:     // ---------- 哪个 PM 带队 ----------
+3010:     const leadsList = () => state.people.filter(w => w.role === 'manager' || w.role === 'boss').sort((a, b) => (b.id === state.user.id) - (a.id === state.user.id) || (b.role === 'manager') - (a.role === 'manager'));
+3011:     function leadHTML(site) {
+3012:       const L = t(), w = site.lead && getWorker(site.lead);
+3013:       return `<button type="button" onclick="openLead('${site.id}')" class="tactile w-full h-11 mb-2.5 px-2.5 rounded-xl flex items-center gap-2.5 text-start border ${w ? 'bg-gold-500/15 border-gold-500/45' : 'border-dashed border-white/25'}">${w ? `<img src="${w.avatar}" alt="" draggable="false" class="w-8 h-8 rounded-full object-cover ring-2 ring-gold-300 shrink-0" /><span class="min-w-0 flex-1 text-[13px] text-slate-300 truncate">${L.ldBy} <b dir="auto" class="text-white">${w.name}</b></span>` : `<span class="flex-1 text-center text-[13px] font-semibold text-slate-300">+ ${L.ldNone}</span>`}</button>`;
+3014:     }
+3015:     function openLead(siteId) {
+3016:       const L = t(), s = getSite(siteId); if (!s) return;
+3017:       const row = (id, inner) => `<button type="button" onclick="closeModal(); ${id === s.lead ? '' : `act('editSite', { site: '${s.id}', lead: ${id ? `'${id}'` : 'null'} }, t().siteSaved)`}" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start">${inner}${id === s.lead ? '<span class="w-7 h-7 shrink-0 rounded-full bg-gold-300 text-obsidian flex items-center justify-center text-sm font-extrabold">✓</span>' : ''}</button>`;

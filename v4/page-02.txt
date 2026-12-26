@@ -1,0 +1,236 @@
+1833:     let epoch = 0, stale = false; // epoch: goes up at every sign-out; stale: new data came in while a finger was dragging
+1834:     async function loadState() {
+1835:       const want = curDate(), who = epoch;
+1836:       const r = await api('/api/state?date=' + want);
+1837:       if (who !== epoch) return false; // signed out (or somebody else signed in) while this was on its way
+1838:       if (state.today && want !== curDate()) return false; // the date was changed meanwhile
+1839:       state.isLoggedIn = true;
+1840:       const sig = JSON.stringify(r);
+1841:       if (sig === state.sig && state.raw) return false;
+1842:       state.sig = sig;
+1843:       buildModel(r);
+1844:       if (r.date !== curDate()) { state.sig = ''; return loadState() } // midnight has passed: "tomorrow" is another day now
+1845:       warmPhotos();
+1846:       return true;
+1847:     }
+1848: 
+1849:     async function refresh() {
+1850:       let changed = true;
+1851:       try { changed = await loadState() } catch (e) {
+1852:         if (e.status === 401) { forget(); renderAll(); return }
+1853:         throw e;
+1854:       }
+1855:       if (dragState) { stale = stale || changed; return }
+1856:       if (!state.isLoggedIn) return renderAll();
+1857:       if (!changed && !stale) return;
+1858:       stale = false;
+1859:       if (menu.open) drawMenu();
+1860:       renderTopBar();
+1861:       renderBottomDock();
+1862:       renderMain();
+1863:     }
+1864: 
+1865:     // Changes are sent one after the other, so two quick moves both count; the same change twice (a shaky thumb) is sent once.
+1866:     const acting = new Set(); let line = Promise.resolve();
+1867:     const seeNew = async () => { if (acting.size) return; await refresh().catch(() => {}); if (state.isLoggedIn && (state.currentTab === 'payroll' || state.currentTab === 'heads')) loadMonth() };
+1868:     // nothing of the person who was signed in may stay for the next one, also when the server ended the session
+1869:     function forget() {
+1870:       epoch++; acting.clear(); stale = false; ntNew.clear(); ntSeen.clear();
+1871:       Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, dateOffset: 1, authTab: 'login' });
+1872:     }
+1873:     function act(type, data = {}, okMsg, okType = 'green') {
+1874:       const body = { type, date: curDate(), ...data }, key = JSON.stringify(body), who = epoch;
+1875:       if (acting.has(key)) return Promise.resolve(null);
+1876:       acting.add(key);
+1877:       const job = line.then(async () => {
+1878:         if (who !== epoch) { acting.delete(key); return null }
+1879:         try {
+1880:           const r = await api('/api/act', body);
+1881:           if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, typeof okType === 'function' ? okType(r) : okType);
+1882:           acting.delete(key);
+1883:           if (who !== epoch) return null;
+1884:           await seeNew();
+1885:           return r;
+1886:         } catch (e) {
+1887:           acting.delete(key);
+1888:           if (who !== epoch) return null;
+1889:           if (e.status === 401) { forget(); renderAll() }
+1890:           else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = '' } seeNew() } // somebody else was faster, or the line broke: show how it is now
+1891:           return null;
+1892:         }
+1893:       });
+1894:       line = job.catch(() => {});
+1895:       return job;
+1896:     }
+1897: 
+1898:     // 后台每 20 秒同步一次（有弹窗或正在拖拽时不打扰）
+1899:     setInterval(() => {
+1900:       if (!state.isLoggedIn || document.hidden || dragState) return;
+1901:       const m = document.getElementById('modal-root');
+1902:       if (!m.classList.contains('hidden')) return;
+1903:       const a = document.activeElement;
+1904:       if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return;
+1905:       refresh().catch(() => {});
+1906:       if (state.currentTab === 'heads' && ++headTick % 3 === 0) loadMonth(); // people are clocking in: once a minute is enough
+1907:     }, 20000);
+1908:     let headTick = 0;
+1909:     document.addEventListener('visibilitychange', () => { if (!document.hidden && state.isLoggedIn && !dragState) { refresh().catch(() => {}); if (state.currentTab === 'heads') loadMonth() } });
+1910:     /**
+1911:      * ============================================================================
+1912:      * 5. 全局触点水波纹 + 卡片聚光灯追踪引擎
+1913:      * ============================================================================
+1914:      */
+1915:     document.addEventListener('pointerdown', (e) => {
+1916:       const target = e.target.closest('.tactile');
+1917:       if (!target) return;
+1918:       const rect = target.getBoundingClientRect();
+1919:       const wave = document.createElement('span');
+1920:       const size = Math.max(rect.width, rect.height);
+1921:       wave.className = 'ripple-wave';
+1922:       wave.style.width = size + 'px';
+1923:       wave.style.height = size + 'px';
+1924:       wave.style.left = (e.clientX - rect.left) + 'px';
+1925:       wave.style.top = (e.clientY - rect.top) + 'px';
+1926:       target.appendChild(wave);
+1927:       setTimeout(() => wave.remove(), 650);
+1928:       if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+1929:     });
+1930: 
+1931:     document.addEventListener('pointermove', (e) => {
+1932:       if (e.pointerType !== 'mouse') return;
+1933:       const card = e.target.closest('.glass-card');
+1934:       if (!card) return;
+1935:       const rect = card.getBoundingClientRect();
+1936:       card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+1937:       card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+1938:     });
+1939: 
+1940:     /**
+1941:      * ============================================================================
+1942:      * 6. 纯净语言切换 & Toast & Zeni 3.1 被动陪伴
+1943:      * ============================================================================
+1944:      */
+1945:     function applyLang() {
+1946:       document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : state.lang;
+1947:       document.documentElement.dir = state.lang === 'ur' ? 'rtl' : 'ltr';
+1948:     }
+1949:     function setLang(lang) {
+1950:       state.lang = lang;
+1951:       LS.set('z3lang', lang);
+1952:       applyLang();
+1953:       if (state.raw) buildModel(state.raw);
+1954:       renderAll();
+1955:       if (menu.open) drawMenu();
+1956:     }
+1957:     // ---------- 日 / 夜（开关外观：Uiverse.io, Galahhad） ----------
+1958:     const isDay = () => document.documentElement.classList.contains('day');
+1959:     function modeHTML(px) {
+1960:       return `<label class="ts" style="--toggle-size:${px}px"><input class="ts-in" type="checkbox" role="switch" aria-label="${t().dnMode}" onchange="setMode(this.checked)" ${isDay() ? '' : 'checked'}><span class="ts-box"><span class="ts-clouds"></span><span class="ts-stars"><svg viewBox="0 0 144 55" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.
+1961:     }
+1962:     function setMode(night) { // at once: no fades anywhere except in the switch itself
+1963:       const root = document.documentElement;
+1964:       root.classList.add('swap'); root.classList.toggle('day', !night); root.classList.toggle('dark', night);
+1965:       bg.sync(); // the other film is already waiting
+1966:       document.querySelector('meta[name=theme-color]').content = night ? '#050509' : '#dfe2fc'; document.querySelectorAll('.ts-in').forEach(x => { x.checked = night });
+1967:       LS.set('zfMode', night ? 'night' : 'day'); buzz(12);
+1968:       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('swap')));
+1969:     }
+1970:     function langSwitcherHTML(compact = false) {
+1971:       const opts = LANGS.map(([code, label]) => ({ code, label }));
+1972:       return `
+1973:         <div dir="ltr" class="inline-flex flex-wrap items-center bg-black/50 p-0.5 rounded-full border border-white/10">
+1974:           ${opts.map(o => `
+1975:             <button type="button" onclick="setLang('${o.code}')" class="tactile lang-b ${compact ? 'px-2 h-9 text-[12px]' : 'px-3 h-9 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-300 hover:text-white'}">
+1976:               ${o.label}
+1977:             </button>
+1978:           `).join('')}
+1979:         </div>
+1980:       `;
+1981:     }
+1982: 
+1983: 
+1984:     function showToast(message, type = 'gold', action) {
+1985:       const root = document.getElementById('toast-root');
+1986:       const styles = {
+1987:         gold: 'border-gold-400/50 text-gold-200',
+1988:         orange: 'border-orange-500/60 text-orange-300',
+1989:         green: 'border-emerald-500/55 text-emerald-300'
+1990:       };
+1991:       const el = document.createElement('div');
+1992:       el.className = `pointer-events-auto glass-island px-4 py-2.5 rounded-full border text-xs sm:text-sm font-semibold flex items-center gap-2 animate-pop ${styles[type] || styles.gold}`;
+1993:       el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${message}</span>`;
+1994:       if (action) {
+1995:         const b = document.createElement('button');
+1996:         b.type = 'button'; b.className = 'tactile ms-1 px-3 h-8 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
+1997:         b.onclick = () => { el.remove(); action.run() };
+1998:         el.appendChild(b);
+1999:       }
+2000:       while (root.firstChild) root.firstChild.remove();
+2001:       root.appendChild(el);
+2002:       setTimeout(() => {
+2003:         el.style.opacity = '0';
+2004:         el.style.transform = 'translateY(-8px)';
+2005:         el.style.transition = 'all 0.25s ease';
+2006:         setTimeout(() => el.remove(), 260);
+2007:       }, action ? 5000 : Math.min(7000, Math.max(2800, String(message).length * 60))); // a long message stays long enough to be read
+2008:     }
+2009: 
+2010:     let zeniTimer = null;
+2011:     function showZeni(text) {
+2012:       const el = document.getElementById('zeni-companion');
+2013:       document.getElementById('zeni-msg').textContent = unesc(String(text)); // names arrive escaped
+2014:       el.classList.remove('zeni-hidden');
+2015:       el.classList.add('zeni-visible');
+2016:       clearTimeout(zeniTimer);
+2017:       zeniTimer = setTimeout(() => {
+2018:         el.classList.remove('zeni-visible');
+2019:         el.classList.add('zeni-hidden');
+2020:       }, 3000);
+2021:     }
+2022: 
+2023: 
+2024:     /**
+2025:      * ============================================================================
+2026:      * 7. 渲染总入口
+2027:      * ============================================================================
+2028:      */
+2029:     function renderAll() {
+2030:       const gate = document.getElementById('auth-gate');
+2031:       const shell = document.getElementById('app-shell');
+2032:       if (state.isLoggedIn === shell.classList.contains('hidden')) window.scrollTo(0, 0);
+2033:       if (!state.isLoggedIn) {
+2034:         dropPages();
+2035:         gate.classList.remove('hidden');
+2036:         shell.classList.add('hidden');
+2037:         renderAuthGate();
+2038:         document.body.classList.remove('in-app');
+2039:       } else {
+2040:         document.body.classList.add('in-app');
+2041:         gate.classList.add('hidden');
+2042:         shell.classList.remove('hidden');
+2043:         renderTopBar();
+2044:         renderBottomDock();
+2045:         renderMain();
+2046:         warmPages();
+2047:       }
+2048:     }
+2049: 
+2050:     /**
+2051:      * ============================================================================
+2052:      * 8. 登录与自助注册门户（含香槟金盾牌徽标）
+2053:      * ============================================================================
+2054:      */
+2055:     function inputCls(extra = '') { return `w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white ${extra}` }
+2056: 
+2057:     function renderAuthGate() {
+2058:       const L = t(), gate = document.getElementById('auth-gate'), isLogin = state.authTab === 'login';
+2059:       const top = `<div class="relative z-[1] w-full max-w-[340px] flex flex-wrap items-center justify-between gap-2.5 mb-5">${modeHTML(12)}${langSwitcherHTML(true)}</div>
+2060:         <div class="relative z-[1] flex items-center gap-3 mb-5"><div class="emblem-badge w-12 h-12 rounded-2xl flex items-center justify-center">${shieldLogoSVG('w-7 h-7')}</div><h1 class="wordmark text-2xl text-white">${L.brand}</h1></div>`;
+2061:       const field = (id, label, attrs, cls = '', after = '') => `<div class="au-group"><label for="${id}">${label}</label><input id="${id}" ${attrs} class="${cls}" />${after}</div>`;
+2062:       const pin = (id, label, auto) => `<div class="au-group"><label for="${id}">${label}</label>${pinHTML(id, auto)}</div>`;
+2063:       const two = (a, b) => `<div class="au-two">${a}${b}</div>`;
+2064:       const go = (tab) => `state.authTab='${tab}'; renderAuthGate(); window.scrollTo(0, 0)`;
+2065:       const camera = `<div class="text-center px-2"><svg class="w-7 h-7 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span class="block text-[11px] leading-[14px] font-semibold">${L.uploadFace}</span></div>`;
+2066: 
+2067:       const card = state.setupNeeded ? `
+2068:         <p class="au-title">${L.setupTitle}</p><p class="text-xs text-center mt-2" style="color:var(--dim)">${L.setupSub}</p>

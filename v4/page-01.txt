@@ -1,0 +1,190 @@
+1643:     const TABS = { boss: ['wall', 'dispatch', 'payroll'], manager: ['wall', 'dispatch', 'alerts'], hr: ['payroll', 'heads', 'alerts'], worker: ['payroll', 'dispatch', 'alerts'] }; // the middle one is the most used; everything personal is in the menu behind the logo
+1644:     const tabsOf = (r) => TABS[r] || TABS.worker, homeTab = (r) => r === 'hr' ? 'heads' : 'dispatch';
+1645:     const loc = (obj) => (typeof obj === 'string' ? obj : (obj[state.lang] || obj.en || obj.zh));
+1646: 
+1647:     /**
+1648:      * ============================================================================
+1649:      * 3. 高辨识度矢量人像生成器（12 位队员各自拥有独立长相，告别字母头像）
+1650:      * ============================================================================
+1651:      */
+1652:     function makePortrait(seed) {
+1653:       const bgs = ['#1a2c4e', '#173530', '#311f47', '#422816', '#163344', '#3b1c2d', '#22351e', '#262b46'];
+1654:       const skins = ['#f6d5b8', '#eac096', '#d9a477', '#c2885b', '#a86f44', '#f2cbb0', '#e0ac82', '#b87d52'];
+1655:       const hairs = ['#15151a', '#2b1e16', '#3d2817', '#1c1d24', '#4a3222', '#26262b'];
+1656:       const shirts = ['#d4a531', '#3b82f6', '#10b981', '#8b5cf6', '#f97316', '#06b6d4', '#e11d48', '#64748b'];
+1657: 
+1658:       const bg = bgs[seed % bgs.length];
+1659:       const skin = skins[(seed * 3) % skins.length];
+1660:       const hair = hairs[(seed * 5) % hairs.length];
+1661:       const shirt = shirts[(seed * 7) % shirts.length];
+1662:       const hStyle = seed % 5;
+1663:       const beard = seed % 4;
+1664:       const glasses = seed % 3 === 1;
+1665:       const smile = seed % 3;
+1666: 
+1667:       let hairSvg = '';
+1668:       if (hStyle === 0) hairSvg = `<path d="M56 84 C56 48 144 48 144 84 C140 66 122 58 100 58 C78 58 60 66 56 84 Z" fill="${hair}"/>`;
+1669:       else if (hStyle === 1) hairSvg = `<path d="M54 88 C52 44 148 44 146 88 C134 62 96 68 72 64 C62 66 57 76 54 88 Z" fill="${hair}"/>`;
+1670:       else if (hStyle === 2) hairSvg = `<path d="M58 80 C60 54 140 54 142 80 C134 66 118 62 100 62 C82 62 66 66 58 80 Z" fill="${hair}"/>`;
+1671:       else if (hStyle === 3) hairSvg = `<circle cx="68" cy="64" r="14" fill="${hair}"/><circle cx="88" cy="56" r="16" fill="${hair}"/><circle cx="112" cy="56" r="16" fill="${hair}"/><circle cx="132" cy="64" r="14" fill="${hair}"/>`;
+1672:       else {
+1673:         const hc = seed % 2 === 0 ? '#f5dc93' : '#f1f5f9';
+1674:         hairSvg = `<path d="M50 76 C50 38 150 38 150 76 Z" fill="${hc}"/><rect x="42" y="72" width="116" height="9" rx="4.5" fill="${hc}" stroke="#091224" stroke-width="2"/>`;
+1675:       }
+1676: 
+1677:       const beardSvg = beard === 1 ? `<path d="M84 123 Q100 116 116 123 Q100 127 84 123 Z" fill="${hair}" opacity="0.88"/>`
+1678:         : beard === 2 ? `<path d="M62 108 C62 146 138 146 138 108 C134 134 118 140 100 140 C82 140 66 134 62 108 Z" fill="${hair}" opacity="0.72"/>` : '';
+1679: 
+1680:       const glassesSvg = glasses ? `<rect x="69" y="87" width="24" height="17" rx="5" fill="none" stroke="#0f172a" stroke-width="2.8"/><rect x="107" y="87" width="24" height="17" rx="5" fill="none" stroke="#0f172a" stroke-width="2.8"/><line x1="93" y1="95" x2="107" y2="95" stroke="#0f172a" stroke-width="2.4"/>` : '';
+1681:       const mouthSvg = smile === 0 ? `<path d="M88 124 Q100 133 112 124" fill="none" stroke="#6b3a2a" stroke-width="3" stroke-linecap="round"/>`
+1682:         : smile === 1 ? `<path d="M86 122 Q100 136 114 122 Z" fill="#fff" stroke="#6b3a2a" stroke-width="2"/>`
+1683:         : `<path d="M90 126 Q100 129 110 126" fill="none" stroke="#6b3a2a" stroke-width="2.8" stroke-linecap="round"/>`;
+1684: 
+1685:       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/><path d="M28 205 C34 156 166 156 172 205 Z" fill="${shirt}"/><rect x="86" y="136" width="28" height="28" rx="10" fill="${skin}"/><circle cx="56" cy="102" r="9" fill="${skin}"/><circle cx="144" cy="102" r="9" fill="${skin}"/><rect x="58" y="54" width="84" height="94" rx="40" fill="${skin}"/><circle cx="81" cy="96" r="4.2" fill="#111827"/><circle cx="119" cy="96" r="4.2" fill="#111827"/><circle cx="82.5" cy="94.5" r="1.4" fill="#fff"/><circle cx="120.5" cy="94.5" r="1.4" fill="#fff"/>${beardSvg}${mouthSvg}${glassesSvg}${hairSvg}</svg>`;
+1686:       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+1687:     }
+1688: 
+1689:     function compressPhoto(file, cb) {
+1690:       const url = URL.createObjectURL(file), img = new Image(); // object URL: a 12 MP photo must not be copied into memory as text
+1691:       img.onload = () => {
+1692:         const canvas = document.createElement('canvas');
+1693:         canvas.width = 200;
+1694:         canvas.height = 200;
+1695:         const s = Math.min(img.naturalWidth, img.naturalHeight);
+1696:         canvas.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 200, 200);
+1697:         URL.revokeObjectURL(url);
+1698:         cb(canvas.toDataURL('image/jpeg', 0.82));
+1699:       };
+1700:       img.onerror = () => { URL.revokeObjectURL(url); showToast(t().errPhoto, 'orange') };
+1701:       img.src = url;
+1702:     }
+1703: 
+1704:     /**
+1705:      * ============================================================================
+1706:      * 4. 应用状态（数据全部来自服务器 /api/state）
+1707:      * ============================================================================
+1708:      */
+1709:     const BUILD = '__BUILD__';
+1710:     const LS = { get: k => { try { return localStorage.getItem(k) } catch (_) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (_) {} } };
+1711:     const state = {
+1712:       lang: LANGS.some(x => x[0] === LS.get('z3lang')) ? LS.get('z3lang') : 'en',
+1713:       isLoggedIn: false,
+1714:       setupNeeded: false,
+1715:       authTab: 'login',
+1716:       user: null,
+1717:       raw: null,
+1718:       today: '',
+1719:       currentTab: 'dispatch',
+1720:       dateOffset: 1,
+1721:       selectedDispatchTeam: 'ALL',
+1722:       selectedWallTeam: 'ALL',
+1723:       wallQuery: '',
+1724:       wallOnlyNew: false,
+1725:       signupAvatar: '',
+1726:       avatarEditTargetId: null,
+1727:       hasPromptedBooking: false,
+1728:       busy: false,
+1729:       teams: [],
+1730:       people: [],
+1731:       workers: [],
+1732:       sites: [],
+1733:       notifications: [],
+1734:       month: '',
+1735:       monthData: null,
+1736:       payTab: 'pay'
+1737:     };
+1738: 
+1739:     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+1740:     const getTeam = (id) => state.teams.find(x => x.id === id);
+1741:     const getWorker = (id) => state.people.find(x => x.id === id);
+1742:     const getSite = (id) => state.sites.find(x => x.id === id);
+1743:     const getWorkerSite = (wid) => state.sites.find(s => s.assigned.includes(wid));
+1744:     const getPool = (teamFilter = 'ALL') => {
+1745:       const assigned = new Set(state.sites.flatMap(s => s.assigned));
+1746:       return state.workers.filter(w => w.available !== false && !assigned.has(w.id) && (teamFilter === 'ALL' || w.teamId === teamFilter));
+1747:     };
+1748:     const nowTime = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16);
+1749:     const fmtTime = (ms) => ms ? new Date(ms + 8 * 3600e3).toISOString().slice(11, 16) : '';
+1750:     const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) };
+1751:     const curDate = () => addDays(state.today || new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), state.dateOffset);
+1752:     const seedOf = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 97 };
+1753:     const avatarOf = (u) => u.avatarV ? `/api/avatar/${u.id}?v=${u.avatarV}` : makePortrait(seedOf(u.id));
+1754:     const reasonLabel = (k) => ({ reassign: t().reasonReassign, sick: t().reasonSick, emergency: t().reasonEmergency, traffic: t().reasonTraffic })[k] || k || '';
+1755: 
+1756:     // 三种语言各算一份，通知切换语言时也能即时变
+1757:     function notifText(n) {
+1758:       const out = { title: {}, msg: {} };
+1759:       for (const lg of Object.keys(I18N)) {
+1760:         const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, esc(v)]));
+1761:         const rl = ({ reassign: L.reasonReassign, sick: L.reasonSick, emergency: L.reasonEmergency, traffic: L.reasonTraffic })[d.reason] || d.reason || '';
+1762:         if (n.kind === 'assigned') { out.title[lg] = L.nAssignedT(d); out.msg[lg] = L.nAssignedM(d) }
+1763:         else if (n.kind === 'gap') { out.title[lg] = L.nGapT(d); out.msg[lg] = L.nGapM(d, rl) }
+1764:         else if (n.kind === 'absent') { out.title[lg] = L.nAbsentT(d); out.msg[lg] = L.nAbsentM(d) }
+1765:         else if (n.kind === 'joined') { out.title[lg] = L.nJoinedT(d); out.msg[lg] = L.nJoinedM(d) }
+1766:         else if (n.kind === 'note') { out.title[lg] = L.nNoteT(d); out.msg[lg] = L.nNoteM(d) }
+1767:         else if (n.kind === 'extra') { out.title[lg] = L.nExtraT(d); out.msg[lg] = L.nExtraM(d) }
+1768:         else if (n.kind === 'lead') { out.title[lg] = L.nLeadT(d); out.msg[lg] = L.nLeadM(d) }
+1769:         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
+1770:         else if (n.kind === 'off') { out.title[lg] = L.nOffT(d); out.msg[lg] = L.nOffM(d) }
+1771:         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
+1772:         else { out.title[lg] = n.kind; out.msg[lg] = '' }
+1773:       }
+1774:       return out;
+1775:     }
+1776: 
+1777:     function buildModel(r) {
+1778:       const wasRole = state.user && state.user.id === r.me.id && state.user.role;
+1779:       state.raw = r;
+1780:       state.today = r.today;
+1781:       state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId, phone: r.me.phone || '' };
+1782:       if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
+1783:       if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
+1784:       state.teams = r.teams.map(tm => ({ id: tm.id, name: esc(tm.name), short: esc(tm.name), code: tm.code || '', dot: tm.dot || 'bg-slate-400' }));
+1785:       const av = new Map(r.avail.map(a => [a.user, a.yes]));
+1786:       const asg = new Map(r.assign.map(a => [a.user, a]));
+1787:       state.people = r.users.map(u => {
+1788:         const a = asg.get(u.id) || {};
+1789:         return {
+1790:           id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))), trade: esc(u.skill),
+1791:           phone: esc(u.phone), isNew: u.isNew,
+1792:           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
+1793:           confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
+1794:         };
+1795:       });
+1796:       state.workers = state.people.filter(w => w.role === 'worker');
+1797:       state.sites = r.sites.map(s => ({
+1798:         id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null, lead: (state.people.find(w => w.id === s.lead && (w.role === 'manager' || w.role === 'boss')) || {}).id || null,
+1799:         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
+1800:         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: reasonLabel(g.reason), time: g.time }))
+1801:       }));
+1802:       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
+1803:       state.notifications = r.notifs.map(n => {
+1804:         const tx = notifText(n);
+1805:         return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
+1806:       });
+1807:       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
+1808:         const m = document.getElementById('modal-root');
+1809:         // at most once in 2 minutes: while a deploy rolls out, old and new servers can answer in turn
+1810:         const last = +(sessionStorage.getItem('zfReload') || 0);
+1811:         if (!dragState && m.classList.contains('hidden') && Date.now() - last > 12e4) { sessionStorage.setItem('zfReload', String(Date.now())); location.reload() }
+1812:       }
+1813:     }
+1814: 
+1815:     async function api(path, body) {
+1816:       let res; const stop = new AbortController(), wait = setTimeout(() => stop.abort(), path === '/api/signup' ? 60000 : 30000); // a dead line must not hold up everything behind it
+1817:       try {
+1818:         res = await fetch(path, body ? { signal: stop.signal, method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { signal: stop.signal, credentials: 'same-origin' });
+1819:       } catch (_) { clearTimeout(wait); const e = new Error('net'); e.status = 0; throw e }
+1820:       let j = {}, cut = false;
+1821:       try { j = await res.json() } catch (_) { cut = res.ok }
+1822:       clearTimeout(wait);
+1823:       if (cut) { const e = new Error('net'); e.status = 0; throw e } // the answer broke off half way
+1824:       if (!res.ok) { const e = new Error(j.error || 'generic'); e.status = res.status; throw e }
+1825:       return j;
+1826:     }
+1827: 
+1828:     function errText(e) {
+1829:       const L = t();
+1830:       return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
+1831:     }
+1832: 

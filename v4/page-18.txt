@@ -1,0 +1,261 @@
+4093:     }
+4094: 
+4095:     function onBubblePointerDown(e) {
+4096:       if (e.button !== 0 && e.pointerType === 'mouse') return;
+4097:       if (e.target.closest('button')) return;
+4098:       const el = e.currentTarget;
+4099:       dragState = {
+4100:         workerId: el.dataset.workerId,
+4101:         sourceSiteId: el.dataset.sourceSite || null,
+4102:         el,
+4103:         startX: e.clientX,
+4104:         startY: e.clientY,
+4105:         isDragging: false,
+4106:         ghost: null,
+4107:         activeSiteId: null,
+4108:         overPool: false
+4109:       };
+4110:       window.addEventListener('pointermove', onPointerMove);
+4111:       window.addEventListener('pointerup', onPointerUp);
+4112:       window.addEventListener('pointercancel', onPointerCancel);
+4113:     }
+4114: 
+4115:     function onPointerCancel() {
+4116:       if (dragState) { dragState.isDragging = dragState.isDragging || false; dragState.cancelled = true; }
+4117:       onPointerUp();
+4118:     }
+4119: 
+4120:     function dragRoll() { // near the top or bottom edge the page scrolls by itself, so far-away sites can be reached
+4121:       const d = dragState; if (!d || !d.isDragging) return;
+4122:       const top = 120, low = innerHeight - 130, v = d.y < top ? -(top - d.y) : d.y > low ? d.y - low : 0;
+4123:       if (v) { const y0 = scrollY; window.scrollBy(0, Math.max(-16, Math.min(16, v * .2))); if (scrollY !== y0) onPointerMove({ clientX: d.x, clientY: d.y }) }
+4124:       requestAnimationFrame(dragRoll);
+4125:     }
+4126:     function onPointerMove(e) {
+4127:       if (!dragState) return;
+4128:       if (!dragState.isDragging && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) {
+4129:         dragState.isDragging = true;
+4130:         const w = getWorker(dragState.workerId);
+4131:         const ghost = document.createElement('div');
+4132:         ghost.className = 'drag-ghost flex flex-col items-center';
+4133:         ghost.innerHTML = `
+4134:           <img src="${w.avatar}" class="w-14 h-14 rounded-full object-cover ring-2 ring-gold-200 shadow-2xl" />
+4135:           <span class="mt-1 px-2.5 py-0.5 rounded-full bg-obsidian/90 text-gold-200 text-xs font-bold border border-gold-400/50">${loc(w.name)}</span>
+4136:         `;
+4137:         document.body.appendChild(ghost);
+4138:         dragState.ghost = ghost;
+4139:         dragState.el.style.opacity = '0.32';
+4140: 
+4141:         if (dragState.sourceSiteId) {
+4142:           document.getElementById('pool-drop-zone')?.classList.add('pool-drop-ready');
+4143:           document.getElementById('pool-drop-hint')?.classList.remove('hidden');
+4144:         }
+4145:       }
+4146: 
+4147:       if (dragState.isDragging && dragState.ghost) {
+4148:         dragState.x = e.clientX; dragState.y = e.clientY;
+4149:         if (!dragState.roll) { dragState.roll = true; requestAnimationFrame(dragRoll) }
+4150:         dragState.ghost.style.left = e.clientX + 'px';
+4151:         dragState.ghost.style.top = e.clientY + 'px';
+4152: 
+4153:         const hit = document.elementFromPoint(e.clientX, e.clientY);
+4154:         const siteZone = hit ? hit.closest('.site-drop-zone') : null;
+4155:         const poolZone = hit ? hit.closest('#pool-drop-zone') : null;
+4156: 
+4157:         const nextSiteId = (siteZone && siteZone.dataset.siteId !== dragState.sourceSiteId) ? siteZone.dataset.siteId : null;
+4158:         const nextOverPool = Boolean(dragState.sourceSiteId && poolZone);
+4159: 
+4160:         if (dragState.activeSiteId !== nextSiteId || dragState.overPool !== nextOverPool) {
+4161:           clearDropHighlights(false);
+4162:           dragState.activeSiteId = nextSiteId;
+4163:           dragState.overPool = nextOverPool;
+4164: 
+4165:           if (nextSiteId && siteZone) {
+4166:             siteZone.classList.add('site-drop-active');
+4167:             const hint = siteZone.querySelector('.drop-hint');
+4168:             const st = getSite(nextSiteId);
+4169:             if (hint && st) {
+4170:               hint.textContent = `${dragState.sourceSiteId ? t().dropMoveTo : t().dropAssignTo} ${loc(st.code)}`;
+4171:               hint.classList.remove('hidden');
+4172:             }
+4173:           }
+4174:           if (nextOverPool && poolZone) poolZone.classList.add('pool-drop-active');
+4175:         }
+4176:       }
+4177:     }
+4178: 
+4179:     function onPointerUp() {
+4180:       window.removeEventListener('pointermove', onPointerMove);
+4181:       window.removeEventListener('pointerup', onPointerUp);
+4182:       window.removeEventListener('pointercancel', onPointerCancel);
+4183:       if (!dragState) return;
+4184:       const { workerId, sourceSiteId, activeSiteId, overPool, isDragging, ghost, el, cancelled } = dragState;
+4185:       dragState = null;
+4186:       if (stale) setTimeout(() => { if (!dragState && state.isLoggedIn && stale) { stale = false; renderTopBar(); renderBottomDock(); renderMain() } }, 0);
+4187: 
+4188:       if (isDragging) {
+4189:         if (ghost) ghost.remove();
+4190:         el.style.opacity = '1';
+4191:         clearDropHighlights(true);
+4192: 
+4193:         if (!sourceSiteId && activeSiteId) assignWorker(workerId, activeSiteId);
+4194:         else if (sourceSiteId && activeSiteId) openTransferModal(workerId, sourceSiteId, activeSiteId);
+4195:         else if (sourceSiteId && overPool) openReturnPoolModal(workerId, sourceSiteId);
+4196:       } else if (!cancelled) {
+4197:         openFaceCard(workerId);
+4198:       }
+4199:     }
+4200: 
+4201:     function clearDropHighlights(resetPool = true) {
+4202:       document.querySelectorAll('.site-drop-zone').forEach(z => {
+4203:         z.classList.remove('site-drop-active');
+4204:         z.querySelector('.drop-hint')?.classList.add('hidden');
+4205:       });
+4206:       const pool = document.getElementById('pool-drop-zone');
+4207:       if (pool) {
+4208:         pool.classList.remove('pool-drop-active');
+4209:         if (resetPool) pool.classList.remove('pool-drop-ready');
+4210:       }
+4211:       if (resetPool) document.getElementById('pool-drop-hint')?.classList.add('hidden');
+4212:     }
+4213: 
+4214:     /**
+4215:      * ============================================================================
+4216:      * 15. 业务操作与精简弹窗（提示 / 左确认右取消）
+4217:      * ============================================================================
+4218:      */
+4219:     function openModal(html, opt = {}) {
+4220:       const m = document.getElementById('modal-root');
+4221:       paint(m, html);
+4222:       document.getElementById('toast-root').innerHTML = '';
+4223:       m.classList.remove('hidden');
+4224:       m.classList.add('flex');
+4225:       m.dataset.keep = opt.keep ? '1' : '';
+4226:       document.body.classList.add('modal-open');
+4227:     }
+4228: 
+4229:     let afterModal = null; // something waiting for the current pop-up to close
+4230:     function closeModal() {
+4231:       const m = document.getElementById('modal-root');
+4232:       m.classList.add('hidden');
+4233:       m.classList.remove('flex');
+4234:       m.innerHTML = '';
+4235:       document.body.classList.remove('modal-open');
+4236:       if (afterModal) { const f = afterModal; afterModal = null; setTimeout(f, 250) }
+4237:     }
+4238:     const modalOpen = () => !document.getElementById('modal-root').classList.contains('hidden');
+4239:     document.getElementById('modal-root').addEventListener('click', (e) => { if (e.target.id === 'modal-root' && !e.target.dataset.keep) closeModal() });
+4240:     // keep pop-ups inside the part of the screen that is really visible (keyboard, address bar)
+4241:     if (window.visualViewport) {
+4242:       const fit = () => { const v = visualViewport; if (v.scale > 1.01) return; const r = document.documentElement.style; r.setProperty('--vh', Math.round(v.height) + 'px'); r.setProperty('--vt', Math.max(0, Math.round(v.offsetTop)) + 'px') };
+4243:       visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); fit();
+4244:     }
+4245: 
+4246:     function assignWorker(workerId, siteId) {
+4247:       const w = getWorker(workerId), s = getSite(siteId);
+4248:       if (!w || !s) return;
+4249:       act('assign', { user: workerId, site: siteId }, r => r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)), 'gold').then(r => {
+4250:         if (r) showZeni(r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)));
+4251:       });
+4252:     }
+4253:     // 精简版「提示」弹窗 1：跨站点调动（无原因选择、无复选框、左确认右取消）
+4254:     function openTransferModal(workerId, fromId, toId) {
+4255:       const L = t();
+4256:       const w = getWorker(workerId);
+4257:       const fromS = getSite(fromId);
+4258:       const toS = getSite(toId);
+4259:       if (!w || !fromS || !toS) return;
+4260:       openModal(`
+4261:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
+4262:           <div class="flex items-center gap-2 text-gold-200 text-xs font-bold mb-2">
+4263:             <span class="w-2 h-2 rounded-full bg-gold-300"></span>
+4264:             <span>${L.noticeTitle}</span>
+4265:           </div>
+4266:           <p class="text-sm text-slate-200 leading-relaxed mb-5">${L.confirmMoveMsg(loc(w.name), loc(fromS.code), loc(toS.code))}</p>
+4267:           <div class="grid grid-cols-2 gap-2.5">
+4268:             <button type="button" onclick="confirmTransfer('${workerId}', '${fromId}', '${toId}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnConfirmMove}</button>
+4269:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+4270:           </div>
+4271:         </div>
+4272:       `);
+4273:     }
+4274: 
+4275:     function confirmTransfer(workerId, fromId, toId) {
+4276:       closeModal();
+4277:       const w = getWorker(workerId), toS = getSite(toId);
+4278:       if (!w || !toS) return;
+4279:       act('move', { user: workerId, from: fromId, to: toId }, t().toastMoved(loc(w.name), loc(toS.code)), 'gold').then(r => { if (r) showZeni(t().zeniMoved(loc(w.name), loc(toS.code))) });
+4280:     }
+4281:     // 精简版「提示」弹窗 2：移回待命队员池（左确认右取消）
+4282:     function openReturnPoolModal(workerId, fromId) {
+4283:       const L = t();
+4284:       const w = getWorker(workerId);
+4285:       const fromS = getSite(fromId);
+4286:       if (!w || !fromS) return;
+4287:       openModal(`
+4288:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
+4289:           <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2">
+4290:             <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+4291:             <span>${L.noticeTitle}</span>
+4292:           </div>
+4293:           <p class="text-sm text-slate-200 leading-relaxed mb-5">${L.confirmRemovePoolMsg(loc(w.name), loc(fromS.code))}</p>
+4294:           <div class="grid grid-cols-2 gap-2.5">
+4295:             <button type="button" onclick="confirmReturnPool('${workerId}', '${fromId}')" class="tactile py-2.5 rounded-2xl bg-orange-500 text-white text-xs font-bold">${L.btnConfirmRemove}</button>
+4296:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+4297:           </div>
+4298:         </div>
+4299:       `);
+4300:     }
+4301: 
+4302:     function confirmReturnPool(workerId, fromId) {
+4303:       closeModal();
+4304:       const w = getWorker(workerId), s = getSite(fromId);
+4305:       if (!w || !s) return;
+4306:       act('unassign', { user: workerId, site: fromId, reason: 'reassign' }, t().toastReturned(loc(w.name), loc(s.code)), 'orange');
+4307:     }
+4308:     // 点击 × 突发移除弹窗（「现场人手调整」放回待命池）
+4309:     function openRemoveModal(siteId, workerId) {
+4310:       const L = t();
+4311:       const w = getWorker(workerId);
+4312:       const s = getSite(siteId);
+4313:       if (!w || !s) return;
+4314:       const reasons = [
+4315:         { key: 'reassign', label: L.reasonReassign, toPool: true },
+4316:         { key: 'sick', label: L.reasonSick, toPool: false },
+4317:         { key: 'emergency', label: L.reasonEmergency, toPool: false },
+4318:         { key: 'traffic', label: L.reasonTraffic, toPool: false }
+4319:       ];
+4320:       openModal(`
+4321:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
+4322:           <h3 class="text-base font-bold text-white mb-1">${L.removeTitle(loc(w.name))}</h3>
+4323:           <p class="text-xs text-slate-300 mb-4">${L.removeSub(loc(s.code))}</p>
+4324:           <div class="space-y-2 mb-4">
+4325:             ${reasons.map(r => `
+4326:               <button type="button" onclick="confirmRemove('${siteId}', '${workerId}', '${r.key}', ${r.toPool})"
+4327:                       class="tactile w-full py-2.5 px-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-left text-xs font-semibold text-orange-200">
+4328:                 <span>${r.label}</span>
+4329:                 ${r.toPool ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200">${L.returnPoolTag}</span>` : ''}
+4330:               </button>
+4331:             `).join('')}
+4332:           </div>
+4333:           <button type="button" onclick="closeModal()" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
+4334:         </div>
+4335:       `);
+4336:     }
+4337:     function confirmRemove(siteId, workerId, reason, toPool) {
+4338:       closeModal();
+4339:       const w = getWorker(workerId), s = getSite(siteId);
+4340:       if (!w || !s) return;
+4341:       act('unassign', { user: workerId, site: siteId, reason }, toPool ? t().toastReturned(loc(w.name), loc(s.code)) : t().toastRemoved(loc(w.name)), 'orange');
+4342:     }
+4343:     // 老板快速补人弹窗
+4344:     function openFillGapModal(siteId) {
+4345:       const L = t();
+4346:       const s = getSite(siteId);
+4347:       if (!s) return;
+4348:       const pool = getPool('ALL');
+4349:       openModal(`
+4350:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
+4351:           <h3 class="text-base font-bold text-white mb-3">${L.fillModalTitle(loc(s.code))}</h3>
+4352:           ${pool.length === 0 ? `<div class="py-6 text-center text-xs text-slate-300">${L.noStandbyAvailable}</div>` : `
+4353:             <div class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto no-scrollbar mb-4">

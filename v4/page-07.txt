@@ -1,0 +1,95 @@
+2662:     })();
+2663: 
+2664:     // ---------- 大楼：一扇窗 = 一个人 ----------
+2665:     const WIN = { in: '#34d399', done: '#d99a4e', on: '#f5dc93', me: '#ffffff', bad: '#f97316' };
+2666:     const hashOf = (x) => { let h = 7; for (const c of String(x)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h ^ (h >>> 9) };
+2667:     function tower(code, wins, o = {}) {
+2668:       const h = hashOf(code), n = Math.min(wins.length, 24), shape = h % 4;
+2669:       // few people = few big windows, many people = many small ones, so the lights always fill the building
+2670:       const cols = n <= 6 ? 2 + (h >> 3) % 2 : n <= 12 ? 3 : 4, least = n <= 6 ? 3 : 4, rows = Math.max(least, Math.ceil(n / cols)), p = Math.min((cols === 2 ? 20 : cols === 3 ? 16 : 13), 63 / rows), g = p * .24, ww = p - g;
+2671:       const bw = cols * p + g + 6, bh = rows * p + g + 6, x = Math.round(44 - bw / 2), G = 90, y = G - bh;
+2672:       const st = 'fill="url(#twBody)" stroke="rgba(212,165,49,.5)" stroke-width="1"', cap = (d) => `<path d="${d}" stroke="#f5dc93" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".85"/>`;
+2673:       let top = y, s = `<ellipse cx="44" cy="91" rx="40" ry="5" fill="url(#twGlow)"/><path d="M${x - 11} ${G}V${G - bh * .55}h12V${G}zM${x + bw - 1} ${G}V${G - bh * .4}h11V${G}z" fill="#0a1732" opacity=".9"/>`;
+2674:       if (shape === 0) { top = y - 9; s += `<path d="M${x + 7} ${y}v-9h${bw - 14}v9" ${st}/><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" ${st}/>${cap(`M${x + 8} ${y - 9}h${bw - 16}`)}` }
+2675:       else if (shape === 1) { top = y - 12; s += `<path d="M${x} ${G}V${y}L${x + bw} ${y - 12}V${G}z" ${st}/>${cap(`M${x + 1} ${y}L${x + bw - 1} ${y - 12}`)}` }
+2676:       else if (shape === 2) { top = y - 6; s += `<path d="M${x} ${G}V${y - 6}h${bw / 2 - 2}V${y}h4v-6h${bw / 2 - 2}V${G}z" ${st}/>${cap(`M${x + 1} ${y - 6}h${bw / 2 - 4}M${x + bw / 2 + 3} ${y - 6}h${bw / 2 - 4}`)}` }
+2677:       else { top = y - 11; s += `<path d="M${x} ${G}V${y}Q${x} ${y - 11} 44 ${y - 11}T${x + bw} ${y}V${G}z" ${st}/>${cap(`M${x + 5} ${y - 6.5}Q${x + bw * .25} ${y - 11} 44 ${y - 11}T${x + bw - 5} ${y - 6.5}`)}` }
+2678:       const ax = shape === 1 ? x + bw - 4 : shape === 2 ? x + 9 : 44, ah = Math.min(8 + (h >> 7) % 7, Math.max(4, top - 4)), short = wins.some(w => w === 'need' || w === 'bad'), idle = !n;
+2679:       s += `<path d="M${ax} ${top}v${-ah}" stroke="#d4a531" stroke-width="1.3"/><circle ${short ? 'class="lamp" ' : ''}cx="${ax}" cy="${top - ah}" r="2.1" fill="${idle ? '#64748b' : short ? '#fb7185' : '#34d399'}"/>`;
+2680:       const sz = `width="${ww.toFixed(1)}" height="${ww.toFixed(1)}" rx="${Math.min(2.4, ww * .2).toFixed(1)}"`;
+2681:       for (let i = 0; i < rows * cols; i++) {
+2682:         const w = i < n ? wins[i] : '', wx = (x + 3 + g + (i % cols) * p).toFixed(1), wy = (G - 3 - p - Math.floor(i / cols) * p).toFixed(1);
+2683:         s += WIN[w] ? `<rect class="w lit" x="${wx}" y="${wy}" ${sz} fill="${WIN[w]}"/>` : w ? `<rect class="w" x="${wx}" y="${wy}" ${sz} fill="#050b1a" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="2.6 1.7"/>` : `<rect class="w" x="${wx}" y="${wy}" ${sz} fill="#1c3463" opacity=".55"/>`;
+2684:       }
+2685:       return `<svg class="tw ${o.cls || ''}" ${o.k ? `data-lit="${o.k}"` : ''} viewBox="0 0 88 96" width="${o.w || 72}" height="${Math.round((o.w || 72) * 96 / 88)}" aria-hidden="true">${s}<rect x="${x - 3}" y="${G}" width="${bw + 6}" height="2.6" rx="1.3" fill="url(#twBase)"/></svg>`;
+2686:     }
+2687:     // ---------- 现场：这一天谁到了、谁还没到 ----------
+2688:     const liveOf = () => state.raw.live || [];
+2689:     const startOf = time => { const m = String(time || '').match(/(?:^|\D)(\d{1,2})(?:[:.](\d{2})\s*(am|pm)?|\s*(am|pm))(?![a-z\d])/i); if (!m) return null; const ap = (m[3] || m[4] || '').toLowerCase(), h = +m[1], n = +(m[2] || 0); return n > 59 || (ap ? h < 1 || h > 12 : h > 23) ? null : (ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h) * 60 + n };
+2690:     const cameTo = (uid, sid) => liveOf().filter(x => x.user === uid && (x.site === sid || !x.site));
+2691:     const isOn = (x) => !x.out && !x.miss;
+2692:     function siteWins(site) {
+2693:       const o = { in: [], done: [], on: [], bad: [] };
+2694:       site.assigned.map(getWorker).filter(Boolean).forEach(w => { const c = cameTo(w.id, site.id); (c.length ? (c.some(isOn) ? o.in : o.done) : w.absent ? o.bad : o.on).push(w.id) });
+2695:       const extra = [...new Set(liveOf().filter(x => x.site === site.id && !site.assigned.includes(x.user)).map(x => x.user))];
+2696:       extra.forEach(u => (liveOf().some(x => x.user === u && x.site === site.id && isOn(x)) ? o.in : o.done).push(u));
+2697:       const need = Math.max(0, site.req - (site.assigned.length - o.bad.length)), all = (k) => o[k].map(() => k);
+2698:       return { ...o, need, wins: [...all('in'), ...all('done'), ...all('on'), ...all('bad'), ...Array(need).fill('need')] };
+2699:     }
+2700:     function dayBoard() {
+2701:       const date = state.raw.date, past = date <= state.today, isToday = date === state.today, now = new Date(Date.now() + 8 * 3600e3), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+2702:       const b = { date, past, isToday, need: 0, req: 0, plan: 0, ok: 0, in: [], done: [], wait: [], away: [], walk: [], shut: 0 };
+2703:       state.sites.forEach(s => {
+2704:         const o = siteWins(s), st = startOf(s.time);
+2705:         b.need += o.need; b.req += s.req; b.plan += s.assigned.length - o.bad.length;
+2706:         s.assigned.map(getWorker).filter(Boolean).forEach(w => {
+2707:           const c = cameTo(w.id, s.id), row = { w, s, c }; if (w.confirmed) b.ok++;
+2708:           if (c.length) (c.some(isOn) ? b.in : b.done).push(row); else if (w.absent) b.away.push(row);
+2709:           else b.wait.push({ ...row, late: date < state.today || (isToday && st != null && mins > st + 10) });
+2710:         });
+2711:         if (o.done.length && !o.in.length && !o.on.length) b.shut++;
+2712:       });
+2713:       const seen = new Set([...b.in, ...b.done].map(r => r.w.id));
+2714:       liveOf().forEach(x => { if (seen.has(x.user)) return; const w = getWorker(x.user); if (!w) return; seen.add(x.user); b.walk.push({ w, s: getSite(x.site), c: liveOf().filter(y => y.user === x.user) }); b.wait = b.wait.filter(r => r.w.id !== x.user) });
+2715:       b.came = b.in.length + b.done.length; b.all = b.came + b.wait.length + b.away.length + b.walk.filter(r => state.sites.some(s => s.assigned.includes(r.w.id))).length;
+2716:       b.came += b.all - b.came - b.wait.length - b.away.length;
+2717:       return b;
+2718:     }
+2719:     const nTxt = (k, v, f) => `<span data-n="${v}" data-k="${k}"${f ? ` data-f="${f}"` : ''}>${f ? money(v) : v}</span>`;
+2720:     function ringHTML(k, a, z, label, tone) {
+2721:       const C = 251.3, off = z ? C * (1 - Math.min(1, a / z)) : C;
+2722:       return `<div class="relative w-[108px] h-[108px] shrink-0"><svg viewBox="0 0 96 96" class="w-full h-full -rotate-90"><circle cx="48" cy="48" r="40" fill="none" stroke="#1b3058" stroke-width="8"/><circle data-ring="${off.toFixed(1)}" data-k="${k}" cx="48" cy="48" r="40" fill="none" stroke="${tone}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off.toFixed(1)}"${a ? '' : ' opacity="0"'}/></svg>
+2723:         <div class="absolute inset-0 flex flex-col items-center justify-center leading-none"><span class="ltr-n big-n text-white"><span class="sum-n">${nTxt(k + 'n', a)}</span><span class="text-sm text-slate-300">/${z}</span></span><span class="text-[12px] font-bold text-slate-200 mt-1">${label}</span></div></div>`;
+2724:     }
+2725:     const faces = (l) => `<span class="flex shrink-0">${l.slice(0, 3).map((w, i) => `<img src="${w.avatar}" alt="" draggable="false" class="w-7 h-7 rounded-full object-cover ring-2 ring-[#13213f] ${i ? '-ms-2.5' : ''}" />`).join('')}</span>`;
+2726:     const goDay = (o) => setDay(o);
+2727:     const showSite = (id) => { const c = document.getElementById('site-card-' + id); if (c) c.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' }) };
+2728:     function boardHTML() {
+2729:       const L = t(), b = dayBoard(), dOff = Math.round((Date.parse(b.date) - Date.parse(state.today)) / 864e5), pool = getPool();
+2730:       const last = [...liveOf()].sort((x, y) => (y.out || y.in) - (x.out || x.in))[0], lw = last && getWorker(last.user), late = b.wait.filter(r => r.late).length;
+2731:       const tile = (fn, cls, inner) => `<button type="button" onclick="${fn}" class="tactile tile min-w-0 flex-1 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-x-2.5 text-center ${cls}">${inner}</button>`;
+2732:       const allShut = b.past && state.sites.length && b.shut === state.sites.length;
+2733:       const right = b.past ? tile('openLive()', late ? 'border-rose-400/60 bg-rose-500/15' : '', b.wait.length ? `<span class="min-w-0"><span class="block text-[12px] font-bold ${late ? 'text-rose-300' : 'text-slate-300'}">${b.isToday ? L.zNotIn : L.zNoShow}</span><span class="big-n text-xl leading-6 text-white">${nTxt('w', b.wait.length)}</span></span>${faces(b.wait.map(r => r.w))}`
+2734:             : `<span class="text-sm font-bold ${b.all ? 'text-emerald-300' : 'text-slate-300'}">${b.all ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
+2735:           + tile('openLive()', '', last && lw ? `${faces([lw])}<span class="min-w-0 text-[12px] leading-4"><span dir="auto" class="block font-bold text-white truncate">${lw.name}</span><span class="block text-slate-300 truncate"><span class="ltr-n font-mono text-gold-200">${fmtTime(last.out || last.in)}</span> ${last.out ? L.zLeft : L.zGot}</span></span>` : `<span class="text-[13px] text-slate-300">${L.zNone}</span>`)
+2736:         : tile("document.getElementById('pool-drop-zone').scrollIntoView({block:'center',behavior:'smooth'})", '', `<span class="min-w-0"><span class="block text-[12px] font-bold text-slate-300">${L.zFree}</span><span class="big-n text-xl leading-6 text-white">${nTxt('p', pool.length)}</span></span>${faces(pool)}`)
+2737:           + tile('openLive()', '', `<span class="min-w-0"><span class="block text-[12px] font-bold text-slate-300">${L.confirmedBadge}</span><span class="ltr-n big-n text-xl leading-6 text-white">${nTxt('o', b.ok)}<span class="text-sm text-slate-300">/${b.plan}</span></span></span>`);
+2738:       const dot = (c, x) => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-[3px]" style="${c}"></span>${x}</span>`;
+2739:       if (!state.sites.length && !b.walk.length) return `<section id="board" class="glass-card rounded-[28px] p-5 text-center">
+2740:         <div class="flex items-end justify-center gap-1">${tower('MY352', Array(6).fill(''), { w: 70 })}${tower('KUL21', Array(6).fill('need'), { w: 104 })}${tower('SEL40', Array(6).fill(''), { w: 70 })}</div>
+2741:         <p class="text-sm text-slate-200 mt-4">${L.noSitesHint}</p><button type="button" onclick="openAddSiteModal()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-base font-extrabold">+ ${L.addSite}</button></section>`;
+2742:       const canFill = dOff >= 0 && b.need > 0 && pool.length > 0;
+2743:       return `<section id="board" class="glass-card rounded-[28px] p-4 space-y-3.5">
+2744:         ${b.isToday ? `<div class="ttl flex items-center justify-center gap-2.5 text-lg font-extrabold text-emerald-300"><span class="live-dot"></span>${L.zLive}</div>` : b.past ? '' : b.need ? `<div class="ttl text-center text-lg font-extrabold text-gold-200">${L.shortBy} ${b.need} ${L.personUnit}</div>` : b.req ? `<div class="ttl text-center text-lg font-extrabold text-emerald-300">✓ ${L.fullCrew}</div>` : ''}
+2745:         <div class="flex items-stretch gap-3">${b.past ? ringHTML('r0' + b.date, b.came, b.all, L.zIn, '#34d399') : ringHTML('r1' + b.date, b.plan, Math.max(b.req, b.plan), L.zPlan, '#f5dc93')}<div class="min-w-0 flex-1 flex flex-col gap-2">${right}</div></div>
+2746:         ${state.sites.length ? `<div class="mid-row -mx-4 px-4 pt-1"><div class="items-start gap-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="cd mt-1 max-w-full truncate text-sm text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div></div>
+2747:         <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1 text-[12px] text-slate-300">${b.past ? dot('background:#34d399', L.zIn) + (b.done.length ? dot('background:#d99a4e', L.zLeft) : '') : ''}${dot('background:#f5dc93', b.past ? L.zNotIn : L.zPlan)}${dot('background:#050b1a;box-shadow:inset 0 0 0 1.5px #fbbf24', L.zNeed)}</div>` : ''}
+2748:         ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-center"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
+2749:       </section>`;
+2750:     }
+2751:     const waNum = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length < 8 ? '' : d.startsWith('0') ? '6' + d : d };
+2752:     function openLive() { // everyone of that day in one list; people who are not here yet come first, one tap away
+2753:       const L = t(), b = dayBoard();
+2754:       const row = (r, kind) => {
+2755:         const c = r.c || [], a = c[0], z = c[c.length - 1], num1 = waNum(r.w.phone), run = c.some(isOn);
+2756:         const site = kind === 'walk' ? (r.s ? r.s.code : esc(a && a.code || '')) : r.s.code;
