@@ -388,6 +388,11 @@
     html[lang^=zh] :is(h2, h3, h4, .ttl), html[lang=bn] :is(h2, h3, h4, .ttl), html[lang=ur] :is(h2, h3, h4, .ttl) { letter-spacing: 0; }
     /* pop-ups: the title stands in the middle, × in the corner */
     #modal-root h3 { text-align: center; } #modal-root .is-start h3 { text-align: start; }
+    /* pop-ups: one size of title, one size of button (deep check with Gemini, 2026-12-26) */
+    #modal-root h3.text-base { font-size: 18px; line-height: 26px; font-weight: 800; }
+    #modal-root .tactile.py-2\.5.rounded-2xl { min-height: 48px; font-size: 14px; line-height: 18px; }
+    #modal-root .tactile.py-2\.5.rounded-full { min-height: 44px; }
+    .fc-in { min-height: 44px; } .dock-badge { color: #fff !important; } .lang-b { min-width: 40px; } @media (max-width: 350px) { .lang-b { min-width: 0; } }
     .mh { position: relative; min-height: 40px; justify-content: center !important; } .mh > h3 { flex: 1; min-width: 0; padding-inline: 46px; } .mh > button { position: absolute; inset-inline-end: 0; top: 0; }
     /* a row that stands in the middle and still scrolls from its beginning when it is too long */
     .mid-row { overflow-x: auto; scrollbar-width: none; } .mid-row::-webkit-scrollbar { display: none; } .mid-row > div { display: flex; width: max-content; margin-inline: auto; }
@@ -662,7 +667,7 @@
     .pn-span { width: 100%; display: flex; flex-direction: column; gap: .5rem; }
     .pn-label { align-self: flex-start; color: var(--clr); font-weight: 600; font-size: 15px; }
     .pn-msg { width: 100%; min-height: 20px; margin: -.25rem 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #fda4af; } html.day .pn-msg { color: #be123c; }
-    .pn-submit { padding: 1rem 1.25rem; width: 100%; display: flex; align-items: center; gap: .5rem; border-radius: 3rem; background-color: var(--bg-dark); color: var(--bg-light); border: none; cursor: pointer; transition: background-color 300ms, color 300ms; font-weight: 700; font-size: 1rem; }
+    .pn-submit { padding: 1rem 1.25rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 3rem; background-color: var(--bg-dark); color: var(--bg-light); border: none; cursor: pointer; transition: background-color 300ms, color 300ms; font-weight: 700; font-size: 1rem; }
     .pn-submit.is-ready, .pn-submit:active { background-color: #58bc82; color: #0c2417; } .pn-submit[disabled] { opacity: .6; }
     @media (hover: hover) and (pointer: fine) { .pn-submit:hover { background-color: #58bc82; color: #0c2417; } }
     .pn-line { color: var(--dim); font-size: 14px; line-height: 21px; text-align: center; } .pn-line button { color: var(--clr); font-weight: 600; padding: 10px 6px; }
@@ -1773,7 +1778,7 @@
       const wasRole = state.user && state.user.id === r.me.id && state.user.role;
       state.raw = r;
       state.today = r.today;
-      state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId };
+      state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId, phone: r.me.phone || '' };
       if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
       if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
       state.teams = r.teams.map(tm => ({ id: tm.id, name: esc(tm.name), short: esc(tm.name), code: tm.code || '', dot: tm.dot || 'bg-slate-400' }));
@@ -1808,12 +1813,14 @@
     }
 
     async function api(path, body) {
-      let res;
+      let res; const stop = new AbortController(), wait = setTimeout(() => stop.abort(), path === '/api/signup' ? 60000 : 30000); // a dead line must not hold up everything behind it
       try {
-        res = await fetch(path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' });
-      } catch (_) { const e = new Error('net'); e.status = 0; throw e }
-      let j = {};
-      try { j = await res.json() } catch (_) {}
+        res = await fetch(path, body ? { signal: stop.signal, method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { signal: stop.signal, credentials: 'same-origin' });
+      } catch (_) { clearTimeout(wait); const e = new Error('net'); e.status = 0; throw e }
+      let j = {}, cut = false;
+      try { j = await res.json() } catch (_) { cut = res.ok }
+      clearTimeout(wait);
+      if (cut) { const e = new Error('net'); e.status = 0; throw e } // the answer broke off half way
       if (!res.ok) { const e = new Error(j.error || 'generic'); e.status = res.status; throw e }
       return j;
     }
@@ -1842,7 +1849,7 @@
     async function refresh() {
       let changed = true;
       try { changed = await loadState() } catch (e) {
-        if (e.status === 401) { state.isLoggedIn = false; state.user = null; renderAll(); return }
+        if (e.status === 401) { forget(); renderAll(); return }
         throw e;
       }
       if (dragState) { stale = stale || changed; return }
@@ -1857,22 +1864,30 @@
 
     // Changes are sent one after the other, so two quick moves both count; the same change twice (a shaky thumb) is sent once.
     const acting = new Set(); let line = Promise.resolve();
+    const seeNew = async () => { if (acting.size) return; await refresh().catch(() => {}); if (state.isLoggedIn && (state.currentTab === 'payroll' || state.currentTab === 'heads')) loadMonth() };
+    // nothing of the person who was signed in may stay for the next one, also when the server ended the session
+    function forget() {
+      epoch++; acting.clear(); stale = false; ntNew.clear(); ntSeen.clear();
+      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, dateOffset: 1, authTab: 'login' });
+    }
     function act(type, data = {}, okMsg, okType = 'green') {
       const body = { type, date: curDate(), ...data }, key = JSON.stringify(body), who = epoch;
       if (acting.has(key)) return Promise.resolve(null);
       acting.add(key);
       const job = line.then(async () => {
-        if (who !== epoch) return null;
+        if (who !== epoch) { acting.delete(key); return null }
         try {
           const r = await api('/api/act', body);
           if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, typeof okType === 'function' ? okType(r) : okType);
           acting.delete(key);
-          if (!acting.size) { await refresh().catch(() => {}); if (state.currentTab === 'payroll') loadMonth() }
+          if (who !== epoch) return null;
+          await seeNew();
           return r;
         } catch (e) {
           acting.delete(key);
-          if (e.status === 401) { state.isLoggedIn = false; renderAll() }
-          else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = ''; refresh().catch(() => {}) } } // somebody else was faster: show how it is now
+          if (who !== epoch) return null;
+          if (e.status === 401) { forget(); renderAll() }
+          else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = '' } seeNew() } // somebody else was faster, or the line broke: show how it is now
           return null;
         }
       });
@@ -1957,7 +1972,7 @@
       return `
         <div dir="ltr" class="inline-flex flex-wrap items-center bg-black/50 p-0.5 rounded-full border border-white/10">
           ${opts.map(o => `
-            <button type="button" onclick="setLang('${o.code}')" class="tactile ${compact ? 'px-2 h-9 text-[12px]' : 'px-3 h-9 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-300 hover:text-white'}">
+            <button type="button" onclick="setLang('${o.code}')" class="tactile lang-b ${compact ? 'px-2 h-9 text-[12px]' : 'px-3 h-9 text-xs'} rounded-full font-semibold transition-all ${state.lang === o.code ? 'bg-gradient-to-r from-gold-200 to-gold-500 text-obsidian shadow' : 'text-slate-300 hover:text-white'}">
               ${o.label}
             </button>
           `).join('')}
@@ -2159,7 +2174,7 @@
     function pinOk(id) { const box = pinBox(id); if (box) { box.classList.remove('is-bad'); box.classList.add('is-ok') } }
     // same rule as in server.js
     const EASY = ' 112233 332211 123321 321123 159753 147258 258369 741852 789456 456123 789123 121314 131211 102030 010203 998877 ';
-    const weakPin = (pin, phone) => new Set(pin).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
+    const weakPin = (pin, phone) => new Set(pin = String(pin)).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
     const PIN_NEXT = { 'su-pin': 'su-pin2', 'st-pin': 'st-pin2', 'cp-old': 'cp-new', 'cp-new': 'cp-new2' };
     document.addEventListener('input', (e) => {
       const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return;
@@ -2167,7 +2182,7 @@
       if (clean !== x.value) x.value = clean;
       const box = x.closest('.cs'), byHand = /^insert(Text|CompositionText|FromPaste)$/.test(e.inputType || ''); clearTimeout(x._bad); box.classList.remove('is-bad'); pinDraw(x, byHand);
       if (x.value.length < PINS || n >= PINS || !byHand) return; // the sixth digit has just been typed
-      if (/^(su-pin|st-pin|cp-new|fc-pin)$/.test(x.id) && weakPin(x.value, x.id === 'su-pin' ? val('su-phone') : '')) { setTimeout(() => { pinSay(t().errWeak); pinBad(x.id) }, 0); return } // said at once, not after the whole form
+      if (/^(su-pin|st-pin|cp-new|fc-pin)$/.test(x.id) && weakPin(x.value, x.id === 'su-pin' ? val('su-phone') : x.id === 'cp-new' ? state.user && state.user.phone : (x.closest('[data-phone]') || { dataset: {} }).dataset.phone)) { setTimeout(() => { pinSay(t().errWeak); pinBad(x.id) }, 0); return } // said at once, not after the whole form
       const next = document.getElementById(PIN_NEXT[x.id]); if (next && next.value.length < PINS) { next.focus(); return }
       const first = { 'su-pin2': 'su-pin', 'st-pin2': 'st-pin', 'cp-new2': 'cp-new' }[x.id];
       if (first && val(first).length === PINS && val(first) !== x.value) setTimeout(() => { pinSay(t().toastPinMismatch); pinBad(x.id) }, 0);
@@ -2177,14 +2192,12 @@
     ['focusin', 'focusout'].forEach(n => document.addEventListener(n, (e) => { const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return; x.closest('.cs').classList.toggle('is-focus', n === 'focusin'); pinDraw(x) }));
     document.addEventListener('selectionchange', () => { const x = document.activeElement; if (x && x.classList.contains('cs-in') && (x.selectionStart !== x.value.length) && x.selectionStart === x.selectionEnd) x.setSelectionRange(x.value.length, x.value.length) }); // typing always goes on at the end
 
-    function once(form) { // one press = one request, even with a shaky thumb
-      if (form.dataset.busy) return false;
-      form.dataset.busy = '1'; setTimeout(() => { delete form.dataset.busy }, 1500);
-      return true;
-    }
-    async function handleSignup(e) {
-      e.preventDefault();
-      if (!once(e.target)) return;
+    // one press = one request, however long a weak signal needs for it
+    const once = (run) => async (e) => {
+      e.preventDefault(); const f = e.target; if (f.dataset.busy) return;
+      f.dataset.busy = '1'; try { await run(e) } finally { delete f.dataset.busy }
+    };
+    const handleSignup = once(async (e) => {
       const L = t();
       if (!state.signupAvatar) { showToast(L.errImage, 'orange'); document.getElementById('su-face').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       const pin = val('su-pin'), pin2 = val('su-pin2');
@@ -2195,11 +2208,9 @@
         showToast(L.toastSignedUp(esc(r.team)), 'green');
         await enterWorkspace();
       } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'weakpin') { pinEmpty('su-pin2'); pinBad('su-pin') } }
-    }
+    });
 
-    async function handleSetup(e) {
-      e.preventDefault();
-      if (!once(e.target)) return;
+    const handleSetup = once(async (e) => {
       const L = t();
       const pin = val('st-pin'), pin2 = val('st-pin2');
       if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); pinBad(/^\d{6}$/.test(pin) ? 'st-pin2' : 'st-pin'); return; }
@@ -2208,10 +2219,8 @@
         state.setupNeeded = false;
         await enterWorkspace();
       } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'weakpin') { pinEmpty('st-pin2'); pinBad('st-pin') } }
-    }
-    async function handleLogin(e) {
-      e.preventDefault();
-      if (!once(e.target)) return;
+    });
+    const handleLogin = once(async (e) => {
       try {
         const r = await api('/api/login', { acc: val('li-acc'), pin: val('li-pin') });
         clearDraft(); pinOk('li-pin');
@@ -2220,8 +2229,8 @@
           const ask = () => { if (!state.isLoggedIn) return; openChangePin(); pinSay(t().weakAsk) }, first = afterModal;
           if (!modalOpen()) ask(); else afterModal = first ? () => { first(); afterModal = ask } : ask;
         }, 800);
-      } catch (err) { delete e.target.dataset.busy; showToast(errText(err), 'orange'); if (err.message === 'wrong') pinBad('li-pin') }
-    }
+      } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'wrong') pinBad('li-pin') }
+    });
 
     async function enterWorkspace(after) {
       state.currentTab = 'dispatch';
@@ -2236,14 +2245,7 @@
     }
     async function signOut() {
       try { await api('/api/logout', {}) } catch (e) { if (!e.status) { showToast(errText(e), 'orange'); return } } // without a signal the phone would still be signed in: say so
-      closeMenu(); epoch++; stale = false; ntNew.clear(); ntSeen.clear(); state.hasPromptedBooking = false; state.notifications = []; state.wallQuery = ''; state.headQ = '';
-      state.isLoggedIn = false;
-      state.user = null;
-      state.raw = null;
-      state.sig = '';
-      state.monthData = null;
-      state.dateOffset = 1;
-      state.authTab = 'login';
+      closeMenu(); forget();
       showToast(t().toastSignedOut, 'gold');
       renderAll();
     }
@@ -2684,7 +2686,7 @@
     }
     // ---------- 现场：这一天谁到了、谁还没到 ----------
     const liveOf = () => state.raw.live || [];
-    const startOf = (time) => { const m = String(time || '').match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/i); if (!m || (!m[2] && !m[3])) return null; let h = +m[1] % (m[3] ? 12 : 24); if (/pm/i.test(m[3] || '')) h += 12; return h * 60 + +(m[2] || 0) };
+    const startOf = time => { const m = String(time || '').match(/(?:^|\D)(\d{1,2})(?:[:.](\d{2})\s*(am|pm)?|\s*(am|pm))(?![a-z\d])/i); if (!m) return null; const ap = (m[3] || m[4] || '').toLowerCase(), h = +m[1], n = +(m[2] || 0); return n > 59 || (ap ? h < 1 || h > 12 : h > 23) ? null : (ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h) * 60 + n };
     const cameTo = (uid, sid) => liveOf().filter(x => x.user === uid && (x.site === sid || !x.site));
     const isOn = (x) => !x.out && !x.miss;
     function siteWins(site) {
@@ -3046,7 +3048,7 @@
             ${leadHTML(site)}
             <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
               <span class="truncate ${site.note ? '' : 'text-slate-400'}">${loc(site.note) || L.siteNotePh}</span>
-              <span class="text-[11px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
+              <span class="text-[12px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
             </button>
 
             <div class="flex flex-wrap justify-center gap-2 items-center">
@@ -3439,14 +3441,15 @@
     const money = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
     const num = (n) => String(Math.round((n || 0) * 100) / 100);
 
+    let monthRun = 0;
     async function loadMonth(m) {
       m = m || state.month || state.today.slice(0, 7);
-      state.month = m;
+      state.month = m; const who = epoch, run = ++monthRun;
       try {
         const d = await api('/api/month?m=' + m);
-        if (state.month !== m) return;
+        if (who !== epoch || run !== monthRun) return; // another person, another month or a newer answer
         state.monthData = d;
-      } catch (e) { showToast(errText(e), 'orange'); return }
+      } catch (e) { if (who === epoch && run === monthRun) showToast(errText(e), 'orange'); return }
       if (state.currentTab === 'payroll' || state.currentTab === 'heads') renderMain();
     }
     function shiftMonth(n) {
@@ -3672,10 +3675,10 @@
       try { await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay }) }
       catch (e) { r.paid = before; r.busy = false; if (state.monthData === d) renderMain(); showToast(e.message === 'changed' ? L.errChanged : errText(e), 'orange'); if (e.message === 'changed') loadMonth(); return }
       r.busy = false;
-      showToast(L.paidToast(esc(r.name), rm(r.pay - (before ? before.amount : 0))), 'green', { label: L.undo, run: () => payUndo(id, d.month, before) });
+      showToast(L.paidToast(esc(r.name), rm(r.pay - (before ? before.amount : 0))), 'green', { label: L.undo, run: () => payUndo(id, d.month, before, r.pay) });
     }
-    async function payUndo(id, m, before) {
-      try { await api('/api/act', { type: 'pay', user: id, month: m, undo: 1, back: before ? before.amount : null }) } catch (e) { showToast(errText(e), 'orange') }
+    async function payUndo(id, m, before, seen) { // seen = the amount on this screen; if somebody else has marked a newer one it stays
+      try { await api('/api/act', { type: 'pay', user: id, month: m, undo: 1, back: before ? before.amount : null, seen }) } catch (e) { showToast(errText(e), 'orange') }
       loadMonth();
     }
     const calcLines = (r) => { const L = t(), line = (n, u, v) => `<div class="flex justify-between gap-3"><span class="ltr-n text-slate-300">${num(n)} ${u} × ${money(v)}</span><span class="font-mono text-slate-100">${amt(n * v)}</span></div>`; return r.dayParts.map(([v, n]) => line(n, L.dayUnit, v)).join('') + r.otParts.map(([v, n]) => line(n, L.otU, v)).join('') };
@@ -3694,7 +3697,7 @@
         <div class="grid ${state.user.role === 'hr' ? '' : 'grid-cols-2'} gap-2.5 mt-4">
           <button type="button" ${state.user.role === 'hr' ? 'hidden' : ''} onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
           <button type="button" onclick="closeModal(); state.payTab='sheet'; renderMain()" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-slate-200 text-sm font-semibold">${L.seeDays}</button></div>
-        ${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}')" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
+        ${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
       </div>`);
     }
 
@@ -3925,7 +3928,7 @@
         let m = line.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);
         if (m && !out.groups.length) {
           const y = m[3].length === 2 ? '20' + m[3] : m[3], iso = `${y}-${pad2(m[2])}-${pad2(m[1])}`;
-          if (!isNaN(Date.parse(iso)) && +m[2] <= 12) out.date = iso;
+          const d = new Date(iso + 'T00:00:00Z'); if (!isNaN(d) && d.toISOString().slice(0, 10) === iso) out.date = iso; // 31/04 is no day
           continue;
         }
         m = line.match(/^(\d{1,3})\s*[.)、\-]\s*(.*)$/);
@@ -4401,26 +4404,26 @@
               ${w.role === 'worker' ? `<button type="button" onclick="openPaySheet('user','${w.id}')" class="tactile w-full h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>` : ''}
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[11px] text-slate-300 mb-1">${L.teamLabel}</label>
-                  <select id="fc-team" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
+                  <label class="block text-[12px] text-slate-300 mb-1">${L.teamLabel}</label>
+                  <select id="fc-team" class="fc-in w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
                     <option value="" ${!w.teamId ? 'selected' : ''}>${L.noTeam}</option>
                     ${state.teams.map(x => `<option value="${x.id}" ${w.teamId === x.id ? 'selected' : ''}>${loc(x.name)}</option>`).join('')}
                   </select>
                 </div>
                 <div>
-                  <label class="block text-[11px] text-slate-300 mb-1">${L.roleLabel}</label>
-                  <select id="fc-role" ${isSelf ? 'disabled' : ''} class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
+                  <label class="block text-[12px] text-slate-300 mb-1">${L.roleLabel}</label>
+                  <select id="fc-role" ${isSelf ? 'disabled' : ''} class="fc-in w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
                     ${roleOpts.map(([v, l]) => `<option value="${v}" ${w.role === v ? 'selected' : ''}>${l}</option>`).join('')}
                   </select>
                 </div>
-                <div>
-                  <label class="block text-[11px] text-slate-300 mb-1">${L.skillLabel}</label>
-                  <input id="fc-skill" type="text" value="${w.trade}" class="w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+                <div class="col-span-2">
+                  <label class="block text-[12px] text-slate-300 mb-1">${L.skillLabel}</label>
+                  <input id="fc-skill" type="text" value="${w.trade}" class="fc-in w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
                 </div>
               </div>
               <button type="button" onclick="saveBossStaffEdit('${w.id}')" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
               ${isSelf ? '' : `
-                <label for="fc-pin" class="block text-center text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label>${pinHTML('fc-pin', 'off')}
+                <label for="fc-pin" class="block text-center text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label><div data-phone="${String(w.phone || '').replace(/\D/g, '')}">${pinHTML('fc-pin', 'off')}</div>
                 <button type="button" onclick="bossResetPin('${w.id}')" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
                 <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.deactivate}</button>
               `}

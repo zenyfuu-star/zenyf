@@ -105,4 +105,38 @@ const sql = (q, ...a) => { const db = new DatabaseSync(process.argv[3]); db.exec
   ok(no.every(p => weak(p)) && !yes.some(p => weak(p)) && weak('345678', '') && weak('773912', '+60 12-773 912') && !weak('773913', '+60 12-773 912'), 'which PINs count as easy'); let all = 0; for (let i = 0; i < 1e6; i++) if (weak(String(i).padStart(6, '0'))) all++; ok(all < 10000, 'more than 99% of all PINs stay possible (' + all + ' refused)');
   const e = await call('/api/signup', { invite: 'A888', acc: 'easy', name: 'E', pin: '123456', phone: '012', avatar: IMG }), n = await join('easy2'); ok(e.j.error === 'weakpin' && (await call('/api/signup', { invite: 'A888', acc: 'easy', name: 'E', pin: '773912', phone: '012-773912', avatar: IMG })).j.error === 'weakpin', 'sign-up refuses them');
   ok((await act(n.ck, 'changePin', { old: '135246', pin: '111111' })).j.error === 'weakpin' && (await act(boss, 'resetPin', { id: n.id, pin: '123123' })).j.error === 'weakpin', 'changing and resetting too'); ok((await call('/api/login', { acc: 'easy2', pin: '135246' })).j.weak === false, 'a good PIN signs in as before'); }
+// ---- second deep check with Gemini, 2026-12-26
+{ const T0 = T.slice(0, 7), g = await join('gx1'), h = await join('gx2'), sx = (await act(boss, 'addSite', { code: 'GX1', req: 1 })).j.id, sy = (await act(boss, 'addSite', { code: 'GX2', req: 1 })).j.id;
+  ok((await act(boss, 'resetPin', { id: bossId, pin: '739154' })).s === 403 && (await call('/api/login', { acc: 'kuan', pin: '246810' })).s === 200, 'the boss changes his own PIN only with the old one');
+  await act(boss, 'assign', { user: g.id, site: sx, date: M }); const n0 = (await st(boss)).notifs.filter(n => n.kind === 'absent').length;
+  const r = await Promise.all([1, 2, 3].map(() => act(g.ck, 'absent', { date: M, site: sx }))); ok(r.every(x => x.s === 200) && (await st(boss)).notifs.filter(n => n.kind === 'absent').length === n0 + 1, 'cannot come, sent three times at once: one message');
+  // a team wage from the 10th and a raise planned for next year: the days before the 10th get the team wage
+  const tm = (await act(boss, 'newTeam', { name: 'GX', code: 'GXGX' })).s === 200 && (await st(boss)).teams.find(t => t.code === 'GXGX').id; await act(boss, 'editUser', { id: h.id, team: tm });
+  sql('DELETE FROM z3_pay'); sql('UPDATE z3_member SET start = ? WHERE user_id = ? AND team_id = ?', '2000-01-02', h.id, tm);
+  for (const [sc, tg, day, rate] of [['team', tm, '2026-11-10', 120], ['user', h.id, '2099-01-01', 150]]) sql('INSERT INTO z3_pay (id, scope, target, start, rate, created) VALUES (?, ?, ?, ?, ?, ?)', sc + tg, sc, tg, day, rate, 1);
+  sql('INSERT INTO z3_shift (id, user_id, date, t_in, t_out) VALUES (?, ?, ?, ?, ?)', 'gxs', h.id, '2026-11-05', Date.parse('2026-11-05T08:00:00+08:00'), Date.parse('2026-11-05T17:00:00+08:00'));
+  const w = (await call('/api/month?m=2026-11', null, boss)).j.rows.find(q => q.id === h.id); ok(w && w.pay === 120, 'a raise planned for later never reaches back past the first wage (' + (w && w.pay) + ')');
+  // same invite code from two phones
+  const c = await Promise.all([1, 2].map(i => act(boss, 'newTeam', { name: 'Z' + i, code: 'ZZ11' }))); ok(c.filter(x => x.s === 200).length === 1 && c.some(x => x.j.error === 'codetaken'), 'one invite code, two teams at once: a clean answer');
+  // sign-up on a weak signal: sent twice at once and once more later = one account, the same person comes in; somebody else does not
+  const su = (pin = '135246', acc = 'dup') => call('/api/signup', { invite: 'A888', acc, name: 'Dup', pin, phone: '012', avatar: IMG }), d2 = [...await Promise.all([su(), su()]), await su(), await su('739154'), await su('135246', 'gx1')];
+  sql('UPDATE z3_users SET created = created - 1000000 WHERE acc = ?', 'dup'); d2.push(await su());
+  ok(d2.map(x => x.s).join() === '200,200,200,409,409,409' && sql('SELECT id FROM z3_users WHERE acc = ?', 'dup').length === 1 && (await st(boss)).notifs.filter(n => n.kind === 'joined' && n.data.name === 'Dup').length === 1, 'sign-up sent again after a lost answer: ' + d2.map(x => x.s));
+  // two people and the pay list: an old "undo" does not remove what somebody else marked later
+  const mm = T.slice(0, 7), P = { user: g.id, month: mm }, amt = () => sql('SELECT amount FROM z3_paid WHERE user_id = ? AND month = ?', g.id, mm)[0]?.amount; await act(boss, 'setPay', { scope: 'user', id: g.id, start: mm + '-01', rate: 100, ot: 10, hours: 8, half: 0 });
+  await act(boss, 'adjust', { user: g.id, day: T, d: 1, ot: 0 }); await act(boss, 'pay', { ...P, amount: 100 }); await act(boss, 'adjust', { user: g.id, day: T, d: 1, ot: 3 }); await act(hr.ck, 'pay', { ...P, amount: 130 });
+  const u1 = await act(boss, 'pay', { ...P, undo: 1, seen: 100 }), a1 = amt(), u2 = await act(hr.ck, 'pay', { ...P, undo: 1, back: 100, seen: 130 }), a2 = amt(), u3 = await act(boss, 'pay', { ...P, undo: 1, seen: 100 }), u4 = await act(boss, 'pay', { ...P, undo: 1, seen: 100 });
+  ok([u1.s, a1, u2.s, a2, u3.s, amt(), u4.s].join() === '409,130,200,100,200,,200', 'undo only takes back what was on the screen'); ok((await act(boss, 'pay', { ...P, amount: 'x' })).j.error === 'changed', 'an amount that is no number marks nothing as paid');
+  // the same new site pasted by two people at the same moment
+  await Promise.all([act(boss, 'roster', { date: K(3), groups: [{ code: 'TWIN', users: [g.id] }] }), act(boss, 'roster', { date: K(3), groups: [{ code: 'twin', users: [h.id] }] })]);
+  { const x = await st(boss, K(3)), tw = x.sites.filter(q => /^twin$/i.test(q.code)); ok(tw.length === 1 && x.assign.filter(q => q.site === tw[0].id).length === 2, 'one new site in two pasted texts at once = one site, nobody lost') }
+  // one address for the whole crew: 200 fingerprint calls long ago in this window do not add up for ever
+  sql('DELETE FROM z3_fails'); sql('INSERT INTO z3_fails (k, n, ts) VALUES (?, ?, ?)', 'pk:', 239, Date.now() - 9 * 60e3); await call('/api/pk/login-options', {}); const t9 = sql('SELECT ts FROM z3_fails WHERE k = ?', 'pk:')[0]; ok(t9 && Date.now() - t9.ts > 8 * 60e3, 'the 10 minutes run from the first call'); sql('DELETE FROM z3_fails');
+  // reading the time of a site, the same on page and server
+  const so = await import('node:fs').then(f => ['src/server.js', 'src/index.html'].map(p => f.readFileSync(p, 'utf8').match(/const startOf = [^\n]+/)[0])), read = new Function(so[0] + '; return startOf')(), want = { '08:30 Meet': 510, '08:30 集合': 510, '8.30集合': 510, '7am': 420, '7 AM Oracle': 420, '08:30 Berkumpul': 510, '12am': 0, '12:15pm': 735, '10pm': 1320, 'Gate 2 06:00': 360, 'Hall 3 5:30am': 330, '1st shift 6am': 360, 'Meet 15 min before 06:00': 360, '24:00': null, '08:75': null, '': null, 'Hall 3': null, '9 amber': null, '早上 8:00': 480, '0830': null };
+  const off = Object.entries(want).filter(([k, v]) => read(k) !== v).map(([k]) => k + '=' + read(k)); ok(so[0] === so[1] && !off.length, 'start times are read right ' + off);
+  // Cloudflare allows 50 queries per call
+  const many = async (p, b, ck = boss) => +(await fetch(B + p, b ? { method: 'POST', headers: { 'content-type': 'application/json', cookie: ck }, body: JSON.stringify(b) } : { headers: { cookie: ck } })).headers.get('x-queries');
+  const big = Array.from({ length: 40 }, (_, i) => ({ code: 'Q' + i, time: '08:00', note: 'n', users: i ? [] : [g.id, h.id] })), q = [await many('/api/state?date=' + M), await many('/api/month?m=' + T0), await many('/api/habits'), await many('/api/act', { type: 'roster', date: M, groups: big }), await many('/api/act', { type: 'punch', op: 'in' }, h.ck)];
+  ok(q.every(n => n > 0 && n < 30), 'queries per call: ' + q.join(' ')); }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

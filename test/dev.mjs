@@ -4,11 +4,12 @@ import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 const file = process.argv[2] || ':memory:';
 const sq = new DatabaseSync(file);
+let nQ = 0; // queries of the running request, sent back as x-queries (Cloudflare's free plan allows 50); only exact while one request runs at a time
 class Stmt { constructor(sql, args = []) { this.sql = sql; this.args = args }
   bind(...a) { return new Stmt(this.sql, a) }
-  async first() { return sq.prepare(this.sql).get(...this.args) ?? null }
-  async all() { return { results: sq.prepare(this.sql).all(...this.args) } }
-  async run() { if (/\bRETURNING\b/.test(this.sql)) return { success: true, results: sq.prepare(this.sql).all(...this.args) }; const r = sq.prepare(this.sql).run(...this.args); return { success: true, results: [], meta: { changes: Number(r.changes) } } } }
+  async first() { nQ++; return sq.prepare(this.sql).get(...this.args) ?? null }
+  async all() { nQ++; return { results: sq.prepare(this.sql).all(...this.args) } }
+  async run() { nQ++; if (/\bRETURNING\b/.test(this.sql)) return { success: true, results: sq.prepare(this.sql).all(...this.args) }; const r = sq.prepare(this.sql).run(...this.args); return { success: true, results: [], meta: { changes: Number(r.changes) } } } }
 const DB = { prepare: s => new Stmt(s), async batch(list) { sq.exec('BEGIN'); try { const r = []; for (const s of list) r.push(await s.run()); sq.exec('COMMIT'); return r } catch (e) { sq.exec('ROLLBACK'); throw e } } };
 if (process.env.MOCK_MAPS) { // stand-in for Google's short links, so tests need no internet
   const real = globalThis.fetch, to = {
@@ -22,7 +23,7 @@ http.createServer(async (req, res) => {
   if (/^\/bg\/[\w-]+\.mp4$/.test(req.url)) { try { const f = (await import('node:fs')).readFileSync('public' + req.url); res.writeHead(200, { 'content-type': 'video/mp4' }); return res.end(f) } catch (_) {} } // Cloudflare serves public/ by itself
   const chunks = []; for await (const c of req) chunks.push(c);
   const r = new Request('http://localhost:8787' + req.url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
-  const out = await worker.fetch(r, { DB }, { waitUntil() {} });
-  const h = {}; out.headers.forEach((v, k) => h[k] = v);
+  nQ = 0; const out = await worker.fetch(r, { DB }, { waitUntil() {} });
+  const h = { 'x-queries': String(nQ) }; out.headers.forEach((v, k) => h[k] = v);
   res.writeHead(out.status, h); res.end(Buffer.from(await out.arrayBuffer()));
 }).listen(8787, () => console.log('listening 8787'));

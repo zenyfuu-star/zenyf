@@ -77,5 +77,14 @@ Deep check with Gemini (2026-12-25), rules that must stay:
 - Buttons are at least 40 px high (`.tactile.py-2, .h-9`). The owner's Uiverse / React Bits parts, the words 输入文字 / 导出文字 and the menu order are not to be "unified", even if a review suggests it.
 - Test: `node --no-warnings test/sec_test.mjs <SETUPCODE> <db file>` on a fresh database (attacks, conflicts, Gemini's findings).
 - Test for HR and site leads: `node --no-warnings test/hr_test.mjs <SETUPCODE> <db file>` on a fresh database.
+Second deep check with Gemini (2026-12-26), rules that must stay:
+- `forget()` in the page clears everything of the signed-in person (sign-out and every 401). Anything new that belongs to a person goes there too. `api()` gives up after 30 s (sign-up 60 s); forms use `once(run)` and stay locked until the answer is there.
+- `startOf()` skips loose numbers ("Gate 2 06:00") and is the same line in server.js and in the page (sec_test compares them). A clock-in before 05:00 goes to the day before only if that day was closed properly.
+- `rulebook.on()`: days before the first wage get the EARLIEST wage ever entered, never a raise planned for later.
+- `pay` undo sends `seen` (the amount on the screen); another amount in the table = 409. `fail()` counts per 10 minutes from the first call.
+- Sign-up sent again within 15 minutes with the same ID, name, phone, team and PIN signs in instead of `acctaken`.
+- Pop-ups: titles 18px, main buttons 48px (`#modal-root .tactile.py-2.5.rounded-2xl`), inputs in the face card `.fc-in` 44px.
+- test/dev.mjs answers with `x-queries` (Cloudflare's free plan: 50 per call; now at most about 15).
+- Not taken over: passkey attestation (a self-made key can fake it, `none` proves nothing); unique index on site codes (two active sites with one code are allowed when added by hand).
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.
