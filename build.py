@@ -3,6 +3,12 @@ import json, base64, pathlib, subprocess
 root = pathlib.Path(__file__).parent
 src = (root/'src/server.js').read_text(encoding='utf8')
 html = (root/'src/index.html').read_text(encoding='utf8')
+import re, tempfile
+for n, code in [('server.js', src)] + [('index.html', x) for x in re.findall(r'<script>(.*?)</script>', html, re.S)]:  # a broken page must never be built
+    with tempfile.NamedTemporaryFile('w', suffix='.mjs' if n == 'server.js' else '.js', encoding='utf8') as f:
+        f.write(code); f.flush()
+        r = subprocess.run(['node', '--check', f.name], capture_output=True, text=True)
+        if r.returncode: raise SystemExit('syntax error in ' + n + '\n' + r.stderr[:600])
 css = subprocess.run(['node', str(root/'tools/css.mjs')], capture_output=True, text=True, check=True, encoding='utf8').stdout
 assert '<' not in css
 assert html.count('__CSS__') == 1

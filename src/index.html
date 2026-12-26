@@ -601,8 +601,9 @@
     .logo-dot { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #0b1428; }
     html.day .logo-dot { box-shadow: 0 0 0 2px #fbf8f1; }
     #days { flex: 1 1 0; min-width: 0; height: 48px; margin-inline-end: 48px; display: flex; align-items: center; justify-content: center; border-radius: 15px; overflow: hidden; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
-    .day-now { display: flex; align-items: baseline; justify-content: center; gap: 8px; max-width: 100%; white-space: nowrap; font-size: 20px; line-height: 28px; font-weight: 800; color: #fff; pointer-events: none; will-change: transform; }
-    .day-now b { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f5dc93; } .day-now svg { align-self: center; width: 15px; height: 15px; color: #94a3b8; }
+    .day-now { display: flex; align-items: baseline; justify-content: center; gap: 7px; max-width: 100%; white-space: nowrap; font-size: 18px; line-height: 28px; font-weight: 800; color: #fff; pointer-events: none; will-change: transform; }
+    .day-now b { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f5dc93; } .day-now svg { align-self: center; flex: none; width: 14px; height: 14px; color: #94a3b8; }
+    @media (max-width: 350px) { #days { margin-inline-end: 10px; } .day-now { font-size: 17px; } }
     html.day .day-now { color: #0b1630; } html.day .day-now b { color: #855a06; } html.day .day-now svg { color: #4b5d7a; }
     @keyframes calGrow { from { transform: translateY(-34%) scale(.45); opacity: 0; } to { transform: none; opacity: 1; } }
     #modal-root > .cal { align-self: flex-start; margin-top: 6px; transform-origin: 50% 0; animation: calGrow .3s cubic-bezier(.3, 1.3, .5, 1) both; }
@@ -2237,23 +2238,17 @@
      * ============================================================================
      */
     const DAY_MIN = -31, DAY_MAX = 31;
-    function dateLabelStr() {
-      const L = t(), d = curDate(), o = state.dateOffset;
-      const prefix = o === 0 ? L.today : o === 1 ? L.tomorrow : o === 2 ? L.dayAfter : new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
-      return `${prefix} · ${d.slice(8, 10)}/${d.slice(5, 7)}`;
-    }
-
     let shiftTimer = null;
     const shiftDate = (delta) => setDay(state.dateOffset + delta);
 
     const tbPlay = (b) => { if (!b) return; b.classList.remove('is-tap'); void b.offsetWidth; b.classList.add('is-tap'); setTimeout(() => b.classList.remove('is-tap'), 450) };
     document.addEventListener('pointerdown', (e) => { const r = e.target.closest && e.target.closest('.tb, .mn-row'); const b = r && (r.classList.contains('tb') ? r : r.querySelector('.tb')); if (b) { buzz(8); tbPlay(b) } }, { passive: true });
     const unreadN = () => state.notifications.filter(n => n.role === state.user.role && !n.read).length;
-    // the day in the top bar: always the weekday, never "today / tomorrow" (owner's wish and spelling, 2026-12-26). Sunday first
-    const WEEK = { en: ['SUN', 'MON', 'TUES', 'WED', 'THURS', 'FRI', 'SAT'].map(x => `(${x})`), zh: [...'日一二三四五六'].map(x => `(${x})`), ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'],
+    // a date is written 26/12/2026 (SAT) in every language, never "today / tomorrow" (owner's wish and spelling, 2026-12-26). Sunday first
+    const WEEK = { en: ['SUN', 'MON', 'TUES', 'WED', 'THURS', 'FRI', 'SAT'], zh: [...'日一二三四五六'], ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'],
       bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };
-    const dayWord = (o) => WEEK[state.lang][new Date(addDays(state.today, o) + 'T00:00:00Z').getUTCDay()];
-    const daysHTML = () => `<div id="days" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${dateLabelStr()}"><div class="day-now"><span dir="auto">${dayWord(state.dateOffset)}</span><b class="ltr-n">${dm(addDays(state.today, state.dateOffset))}</b><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div></div>`;
+    const dayWord = (iso) => `(${WEEK[state.lang][new Date(iso + 'T00:00:00Z').getUTCDay()]})`, dateFull = (iso) => `${dmy(iso)} ${dayWord(iso)}`;
+    const daysHTML = () => `<div id="days" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${dateFull(curDate())}"><div class="day-now"><b class="ltr-n">${dmy(curDate())}</b><span>${dayWord(curDate())}</span><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div></div>`;
     function renderTopBar() {
       if (days.drag) return; // never redraw the strip under a finger
       const L = t(), bar = document.getElementById('top-bar'), n = unreadN(), tab = state.currentTab, dated = state.user.role !== 'hr' && (tab === 'dispatch' || tab === 'wall');
@@ -3293,7 +3288,7 @@
 
           <section class="glass-card rounded-3xl p-4">
             <div class="flex items-center justify-between mb-3.5">
-              <h3 class="text-sm font-bold text-white">${L.myTask} · <span dir="auto">${dayWord(state.dateOffset)}</span> <span class="ltr-n font-mono text-gold-200">${dm(curDate())}</span></h3>
+              <h3 class="text-sm font-bold text-white flex flex-wrap gap-x-2"><span>${L.myTask}</span><span class="whitespace-nowrap"><span class="ltr-n font-mono text-gold-200">${dmy(curDate())}</span> ${dayWord(curDate())}</span></h3>
               ${mySite ? `<span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
             </div>
 
@@ -4725,7 +4720,7 @@
 
     function openWhatsAppModal() {
       const L = t();
-      const lines = [`*${L.brand} ${L.waHeader} (${dateLabelStr()})*`, curDate().split('-').reverse().join('/'), ''];
+      const lines = [`*${L.brand} ${L.waHeader}*`, dateFull(curDate()), ''];
       state.sites.forEach(s => {
         const names = s.assigned.map(id => {
           const w = getWorker(id);
