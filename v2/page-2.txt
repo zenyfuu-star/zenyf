@@ -1,0 +1,136 @@
+2303:     const offOf = (iso) => Math.round((Date.parse(iso) - Date.parse(state.today)) / 864e5);
+2304:     function openDays() { days.month = addDays(state.today, state.dateOffset).slice(0, 7); openModal(calHTML()) }
+2305:     function calGo(n) { const [y, m] = days.month.split('-').map(Number); days.month = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); buzz(6); const c = document.querySelector('.cal'); if (c) { c.outerHTML = calHTML(); document.querySelector('.cal').style.animation = 'none' } }
+2306:     function calPick(iso) { closeModal(); buzz(10); setDay(offOf(iso)) }
+2307:     function calHTML() {
+2308:       const L = t(), m = days.month, n = daysIn(m), wk = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'narrow', timeZone: 'UTC' }), lead = (new Date(m + '-01T00:00:00Z').getUTCDay() + 6) % 7, sel = addDays(state.today, state.dateOffset);
+2309:       const arrow = (k, path, ok) => `<button type="button" onclick="calGo(${k})" ${ok ? '' : 'disabled'} aria-label="${k < 0 ? '−1' : '+1'}" class="tactile w-11 h-11 rounded-2xl bg-white/[0.07] border border-white/15 text-slate-100 flex items-center justify-center ${ok ? '' : 'opacity-25'}"><svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
+2310:       let g = ''; for (let i = 0; i < 7; i++) g += `<span class="text-center text-[13px] font-bold ${i === 6 ? 'text-orange-300' : 'text-slate-300'} py-1">${wk.format(new Date(Date.UTC(2024, 0, 1 + i)))}</span>`;
+2311:       for (let i = 0; i < lead; i++) g += '<span></span>';
+2312:       for (let i = 1; i <= n; i++) { const iso = m + '-' + pad2(i), o = offOf(iso); g += `<button type="button" ${o < DAY_MIN || o > DAY_MAX ? 'disabled' : `onclick="calPick('${iso}')"`} class="cal-day ${iso === state.today ? 'is-today' : ''} ${iso === sel ? 'is-on' : ''}" ${iso === sel ? 'aria-current="date"' : ''}>${i}</button>` }
+2313:       return `<div class="cal w-full max-w-sm glass-card rounded-[28px] p-4"><div class="flex items-center justify-between mb-2">${arrow(-1, 'M15 19l-7-7 7-7', offOf(m + '-01') > DAY_MIN)}<div class="text-lg font-extrabold text-white">${monthName(m)}</div>${arrow(1, 'M9 5l7 7-7 7', offOf(m + '-' + pad2(n)) < DAY_MAX)}</div><div class="cal-grid">${g}</div>
+2314:         ${state.dateOffset ? `<button type="button" onclick="calPick('${state.today}')" class="tactile w-full h-11 mt-3 rounded-2xl bg-gold-500/15 border border-gold-500/50 text-base font-bold text-gold-200">${L.today}</button>` : ''}</div>`;
+2315:     }
+2316: 
+==== page turn
+2567:     // ---------- 翻书：旧的一页绕着左边翻过去，往回则翻回来。只动 transform，照片不重画 ----------
+2568:     let turn = null, turnAt = 0; // the turn in progress; how far down the old page stood
+2569:     function turnEnd() { if (!turn) return; const x = turn; turn = null; clearTimeout(x.timer); x.a.forEach(a => a.cancel()); x.done() }
+2570:     function turnPage(old, page, back, ghost) {
+2571:       turnEnd();
+2572:       const main = document.getElementById('app-main'); if (!old || !old.animate || still() || document.hidden || slowPhone) { if (ghost) old.remove(); return }
+2573:       const cs = getComputedStyle(main), pad = parseFloat(cs.paddingTop), from = turnAt, up = ghost ? 0 : from, mid = Math.round(innerHeight / 2 - main.getBoundingClientRect().top), top = back ? page : old;
+2574:       old.hidden = false; old.classList.add('flip-old'); old.style.cssText = `top:${pad - up}px;left:${cs.paddingLeft};right:${cs.paddingRight};height:${from + innerHeight}px`;
+2575:       top.classList.add('flip-top'); main.style.overflow = 'clip'; main.style.perspective = '1500px'; main.style.perspectiveOrigin = `50% ${mid}px`; top.style.transformOrigin = `0 ${mid - pad + (top === old ? up : 0)}px`;
+2576:       const flat = { transform: 'rotateY(0deg)' }, over = { transform: 'rotateY(-90deg)' }, opt = { duration: 360, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' };
+2577:       const a = [top.animate(back ? [over, flat] : [flat, over], opt), (back ? old : page).animate(back ? [{ opacity: 1 }, { opacity: .35 }] : [{ opacity: .35 }, { opacity: 1 }], opt)];
+2578:       const me = turn = { a, done: () => { top.classList.remove('flip-top'); top.style.transformOrigin = ''; main.style.perspective = main.style.perspectiveOrigin = main.style.overflow = ''; if (ghost) old.remove(); else { old.classList.remove('flip-old'); old.style.cssText = ''; old.hidden = old.dataset.page !== state.currentTab } } };
+2579:       me.timer = setTimeout(() => { if (turn === me) turnEnd() }, 380);
+2580:     }
+2581:     function drawPage(tab) { // brings one tab's page up to date, visible or not
+2582:       const main = document.getElementById('app-main');
+2583:       let page = [...main.children].find(x => x.dataset.page === tab);
+2584:       if (!page) { page = document.createElement('div'); page.dataset.page = tab; page.className = 'still'; page.hidden = true; main.appendChild(page) }
+2585:       const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'heads' ? renderHeadsView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
+==== changes
+1854:       renderBottomDock();
+1855:       renderMain();
+1856:     }
+1857: 
+1858:     // Changes are sent one after the other, so two quick moves both count; the same change twice (a shaky thumb) is sent once.
+1859:     const acting = new Set(); let line = Promise.resolve();
+1860:     function act(type, data = {}, okMsg, okType = 'green') {
+1861:       const body = { type, date: curDate(), ...data }, key = JSON.stringify(body), who = epoch;
+1862:       if (acting.has(key)) return Promise.resolve(null);
+1863:       acting.add(key);
+1864:       const job = line.then(async () => {
+1865:         if (who !== epoch) return null;
+1866:         try {
+1867:           const r = await api('/api/act', body);
+1868:           if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, typeof okType === 'function' ? okType(r) : okType);
+1869:           acting.delete(key);
+1870:           if (!acting.size) { await refresh().catch(() => {}); if (state.currentTab === 'payroll') loadMonth() }
+1871:           return r;
+1872:         } catch (e) {
+1873:           acting.delete(key);
+1874:           if (e.status === 401) { state.isLoggedIn = false; renderAll() }
+1875:           else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = ''; refresh().catch(() => {}) } } // somebody else was faster: show how it is now
+1876:           return null;
+1877:         }
+1878:       });
+1879:       line = job.catch(() => {});
+1880:       return job;
+1881:     }
+1882: 
+1883:     // 后台每 20 秒同步一次（有弹窗或正在拖拽时不打扰）
+1884:     setInterval(() => {
+1885:       if (!state.isLoggedIn || document.hidden || dragState) return;
+1886:       const m = document.getElementById('modal-root');
+1887:       if (!m.classList.contains('hidden')) return;
+1888:       const a = document.activeElement;
+1889:       if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return;
+==== loading
+1819:     }
+1820: 
+1821:     function errText(e) {
+1822:       const L = t();
+1823:       return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
+1824:     }
+1825: 
+1826:     let epoch = 0, stale = false; // epoch: goes up at every sign-out; stale: new data came in while a finger was dragging
+1827:     async function loadState() {
+1828:       const want = curDate(), who = epoch;
+1829:       const r = await api('/api/state?date=' + want);
+1830:       if (who !== epoch) return false; // signed out (or somebody else signed in) while this was on its way
+1831:       if (state.today && want !== curDate()) return false; // the date was changed meanwhile
+1832:       state.isLoggedIn = true;
+1833:       const sig = JSON.stringify(r);
+1834:       if (sig === state.sig && state.raw) return false;
+1835:       state.sig = sig;
+1836:       buildModel(r);
+1837:       if (r.date !== curDate()) { state.sig = ''; return loadState() } // midnight has passed: "tomorrow" is another day now
+1838:       warmPhotos();
+1839:       return true;
+1840:     }
+1841: 
+1842:     async function refresh() {
+1843:       let changed = true;
+1844:       try { changed = await loadState() } catch (e) {
+1845:         if (e.status === 401) { state.isLoggedIn = false; state.user = null; renderAll(); return }
+1846:         throw e;
+1847:       }
+1848:       if (dragState) { stale = stale || changed; return }
+1849:       if (!state.isLoggedIn) return renderAll();
+1850:       if (!changed && !stale) return;
+1851:       stale = false;
+1852:       if (menu.open) drawMenu();
+1853:       renderTopBar();
+1854:       renderBottomDock();
+1855:       renderMain();
+1856:     }
+1857: 
+1858:     // Changes are sent one after the other, so two quick moves both count; the same change twice (a shaky thumb) is sent once.
+1859:     const acting = new Set(); let line = Promise.resolve();
+1860:     function act(type, data = {}, okMsg, okType = 'green') {
+1861:       const body = { type, date: curDate(), ...data }, key = JSON.stringify(body), who = epoch;
+1862:       if (acting.has(key)) return Promise.resolve(null);
+1863:       acting.add(key);
+1864:       const job = line.then(async () => {
+1865:         if (who !== epoch) return null;
+1866:         try {
+1867:           const r = await api('/api/act', body);
+1868:           if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, typeof okType === 'function' ? okType(r) : okType);
+1869:           acting.delete(key);
+1870:           if (!acting.size) { await refresh().catch(() => {}); if (state.currentTab === 'payroll') loadMonth() }
+1871:           return r;
+==== reading the roster text
+3912:     // ---------- 输入文字：贴 WhatsApp 排班 ----------
+3913:     const normName = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu, '');
+3914:     function parseRoster(text) {
+3915:       const out = { date: null, groups: [] };
+3916:       let cur = null;
+3917:       const siteKeys = new Set(state.raw.sites.map(s => normName(s.code)));
+3918:       const all = (k) => Object.values(I18N).map(L => L[k].replace(/[：:\s]+$/, '').toLowerCase());
+3919:       const crewL = all('waCrewLabel'), gapL = all('waGapLabel'), noteL = all('waNoteLabel'), none = all('waPending');
+3920:       const open = (code, name, time) => { cur = { code: code.trim(), name: (name || '').trim(), time: (time || '').trim(), note: '', names: [] }; out.groups.push(cur) };
+3921:       for (let line of String(text).split(/\r?\n/)) {

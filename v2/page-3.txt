@@ -1,0 +1,134 @@
+3922:         if (/^\s*📍|https?:\/\/\S*(maps|goo\.gl|waze)/i.test(line)) continue; // location lines
+3923:         line = line.replace(/[*_~✓\u200e\u200f]/g, '').trim();
+3924:         if (!line || /^@/.test(line)) continue;
+3925:         let m = line.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);
+3926:         if (m && !out.groups.length) {
+3927:           const y = m[3].length === 2 ? '20' + m[3] : m[3], iso = `${y}-${pad2(m[2])}-${pad2(m[1])}`;
+3928:           if (!isNaN(Date.parse(iso)) && +m[2] <= 12) out.date = iso;
+3929:           continue;
+3930:         }
+3931:         m = line.match(/^(\d{1,3})\s*[.)、\-]\s*(.*)$/);
+3932:         if (m) { if (cur && m[2].trim()) cur.names.push(m[2].trim()); continue }
+3933:         m = line.match(/^(.+?) · (.+?)(?:\s*\((.*)\))?$/); // Zenyf's own export
+3934:         if (m && !/\(/.test(m[1])) { open(m[1], m[2], m[3]); continue }
+3935:         m = line.match(/^([^:：]{1,20})\s*[:：]\s*(.*)$/);
+3936:         if (m && cur) {
+3937:           const k = m[1].trim().toLowerCase();
+3938:           if (crewL.includes(k)) { if (!none.includes(m[2].trim().toLowerCase())) cur.names.push(...m[2].split(/\s*[\/、,，]\s*/).filter(Boolean)); continue }
+3939:           if (gapL.includes(k)) continue;
+3940:           if (noteL.includes(k)) { cur.note = m[2].trim(); continue }
+3941:         }
+3942:         let rest = line, time = '';
+3943:         const tm = rest.match(/\d{1,2}[:.]\d{2}\s*(?:am|pm)?(?:\s*[-–~]\s*\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?)?|\b\d{1,2}\s*(?:am|pm)\b/i);
+3944:         if (tm) { time = tm[0].trim(); rest = rest.replace(tm[0], ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim() }
+3945:         const known = siteKeys.has(normName(rest)), looks = /^[A-Za-z]{2,}\s?\d+[A-Za-z]?(?=\s|$|\()/.test(rest);
+3946:         if (known || (looks && (!cur || cur.names.length || !cur.note))) {
+3947:           if (!cur || cur.names.length || known || looks) { open(rest, '', time); continue }
+3948:         }
+3949:         if (cur && !cur.names.length) cur.note = (cur.note ? cur.note + ' ' : '') + line;
+3950:       }
+3951:       return out;
+3952:     }
+3953:     function matchRoster(p) {
+3954:       const sites = new Map();
+3955:       state.raw.sites.forEach(s => { const a = normName(s.code), b = normName(s.name); if (!sites.has(a)) sites.set(a, s); if (b && !sites.has(b)) sites.set(b, s) });
+3956:       const ws = state.raw.users.filter(u => u.role === 'worker').map(u => ({ id: u.id, name: u.name, k: normName(u.name), a: normName(u.acc) }));
+3957:       const find = (n) => {
+3958:         const k = normName(n); if (!k) return null;
+3959:         const hit = (l) => l.length === 1 ? l[0] : null;
+3960:         return hit(ws.filter(w => w.k === k)) || hit(ws.filter(w => w.a === k)) || (k.length >= (/^[a-z0-9]+$/.test(k) ? 3 : 2) ? hit(ws.filter(w => w.k.startsWith(k) || String(w.name).toLowerCase().split(/\s+/).some(x => normName(x) === k))) : null);
+3961:       };
+3962:       const used = new Set();
+3963:       return p.groups.map(g => ({ ...g, site: sites.get(normName(g.code)) || null, people: g.names.map(n => { const w = find(n.replace(/\(.*?\)/g, '')); if (!w || used.has(w.id)) return { n, id: null }; used.add(w.id); return { n, id: w.id, name: w.name } }) }));
+3964:     }
+3965:     let roster = null;
+==== fingerprint
+4011:         const o = await api('/api/pk/login-options', {});
+4012:         const a = await navigator.credentials.get({ publicKey: { challenge: ub64u(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: 60000 } });
+4013:         await api('/api/pk/login', { cid: o.cid, id: b64u(a.rawId), cdj: b64u(a.response.clientDataJSON), ad: b64u(a.response.authenticatorData), sig: b64u(a.response.signature) });
+4014:         await enterWorkspace();
+4015:       } catch (e) { showToast(e && e.message === 'net' ? t().errNet : t().pkLoginFail, 'orange') }
+4016:     }
+4017:     async function pkAdd() {
+4018:       const box = document.getElementById('pk-pin'), L = t(); let o;
+4019:       if (box && !PIN6.test(val('pk-pin'))) { pinBad('pk-pin', true); return }
+4020:       try { o = await api('/api/pk/reg-options', box ? { pin: val('pk-pin') } : {}) }
+4021:       catch (e) {
+4022:         if (e.message === 'needpin') { document.getElementById('pk-ask').innerHTML = `<label for="pk-pin" class="block text-xs text-slate-300 mb-1.5">${L.pkPin}</label>${pinHTML('pk-pin', 'current-password')}`; document.getElementById('pk-pin').focus(); return }
+4023:         if (e.message === 'oldpin' && box) pinBad('pk-pin');
+4024:         showToast(errText(e), 'orange'); return;
+4025:       }
+4026:       try {
+4027:         const c = await navigator.credentials.create({ publicKey: { challenge: ub64u(o.challenge), rp: o.rp, user: { id: ub64u(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, timeout: 60000, excludeCredentials: o.exclude.map(id => ({ type: 'public-key', id: ub64u(id) })), attestation: 'none' } });
+4028:         const r = c.response;
+4029:         await api('/api/pk/register', { cid: o.cid, id: b64u(c.rawId), cdj: b64u(r.clientDataJSON), pk: b64u(r.getPublicKey()), alg: r.getPublicKeyAlgorithm(), label: (/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(navigator.userAgent) || ['—'])[0] });
+4030:         showToast(t().pkOk, 'green'); const ask = document.getElementById('pk-ask'); if (ask) ask.innerHTML = '';
+4031:         pkList();
+4032:       } catch (e) { showToast(t().pkFail, 'orange') }
+4033:     }
+4034:     async function pkList() {
+4035:       const el = document.getElementById('pk-list');
+4036:       if (!el) return;
+4037:       try {
+4038:         const r = await api('/api/pk/list');
+4039:         el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center justify-between rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-xs text-slate-200"><span>${esc(c.label || '—')} · <span class="font-mono text-slate-300">${new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10)}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" class="tactile px-3 h-9 rounded-full border border-orange-500/35 text-[12px] text-orange-300">${t().pkDel}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${t().pkNone}</p>`;
+4040:       } catch (_) { el.innerHTML = '' }
+4041:     }
+4042:     async function pkDel(id) { try { await api('/api/pk/delete', { id }); showToast(t().pkGone, 'gold') } catch (e) { showToast(errText(e), 'orange') } pkList() }
+4043: 
+4044:     function openQuick() { // asks first; the phone itself then shows its fingerprint or face check
+4045:       const L = t();
+4046:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.qkT}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+4047:         <div class="flex justify-center py-4 text-gold-200"><svg class="w-16 h-16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M5.2 7.4A8.6 8.6 0 0118.8 7.4M3.6 11.9a8.4 8.4 0 0116.8 0c0 2-.1 3.6-.5 5.2M6.7 18.2c.6-1.7.8-3.7.8-6.2a4.5 4.5 0 019 0c0 3.2-.3 5.9-1.2 8.4M12 11.9c0 3.5-.4 6.4-1.6 9"/></svg></div>
+4048:         <p class="text-sm leading-6 text-slate-200 text-center">${L.qkM}</p><div id="pk-list" class="space-y-2 my-4 text-center"></div><div id="pk-ask" class="mb-4"></div>
+4049:         <button type="button" onclick="pkAdd()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.pkAdd}</button></div>`);
+4050:       pkList();
+==== change PIN
+4052:     function openChangePin() { // stays open until the new PIN is really saved (or × is pressed)
+4053:       const L = t(), f = (id, label, auto) => `<span class="pn-span"><label for="${id}" class="pn-label">${label}</label>${pinHTML(id, auto)}</span>`;
+4054:       openModal(`<div class="w-full max-w-sm glass-card rounded-[28px] p-5 animate-pop"><div class="mh flex items-center mb-4"><h3 class="text-lg font-extrabold text-white">${L.changePin}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+4055:         <form class="pn" novalidate onsubmit="changeMyPin(event)" oninput="pinTyped(event)">
+4056:           ${f('cp-old', L.oldPin, 'current-password')}${f('cp-new', L.newPin, 'new-password')}${f('cp-new2', L.pinConfirmLabel, 'new-password')}
+4057:           <div id="cp-msg" class="pn-msg" role="alert"></div>
+4058:           <button id="cp-go" class="pn-submit" type="submit">${L.btnSave}</button>
+4059:           <span class="pn-line"><button type="button" onclick="this.parentNode.textContent = t().auForgotM">${L.auForgot}</button></span>
+4060:         </form></div>`, { keep: true });
+4061:       document.getElementById('cp-old').focus();
+4062:     }
+4063:     const PIN6 = /^\d{6}$/;
+4064:     function pinTyped(e) {
+4065:       document.getElementById('cp-msg').textContent = '';
+4066:       document.getElementById('cp-go').classList.toggle('is-ready', ['cp-old', 'cp-new', 'cp-new2'].every(k => PIN6.test(val(k))) && val('cp-new') === val('cp-new2'));
+4067:     }
+4068:     async function changeMyPin(e) {
+4069:       e.preventDefault();
+4070:       const L = t(), go = document.getElementById('cp-go'); if (go.disabled) return;
+4071:       const no = (id, text, keep) => { document.getElementById('cp-msg').textContent = text; pinBad(id, keep) };
+4072:       if (!PIN6.test(val('cp-old'))) return no('cp-old', L.errPin, true);
+4073:       if (!PIN6.test(val('cp-new'))) return no('cp-new', L.errPin, true);
+4074:       if (val('cp-new') !== val('cp-new2')) return no('cp-new2', L.toastPinMismatch);
+4075:       go.disabled = true;
+4076:       try { const r = await api('/api/act', { type: 'changePin', old: val('cp-old'), pin: val('cp-new') }); ['cp-old', 'cp-new', 'cp-new2'].forEach(pinOk); await new Promise(r => setTimeout(r, 650)); if (document.getElementById('cp-go')) closeModal(); if (r.quick && pkOK) { openQuick(); showToast(L.pinQuick, 'green') } else showToast(L.pinChanged, 'green') }
+4077:       catch (err) { if (!document.getElementById('cp-go')) return; go.disabled = false; if (err.message === 'oldpin') no('cp-old', errText(err)); else if (err.message === 'weakpin') { pinEmpty('cp-new2'); no('cp-new', errText(err)) } else document.getElementById('cp-msg').textContent = errText(err) }
+4078:     }
+4079:     /**
+4080:      * ============================================================================
+4081:      * 14. 双向自由拖拽引擎（泡泡池 ↔ 站点 / 站点 ↔ 站点）
+4082:      * ============================================================================
+4083:      */
+4084:     let dragState = null;
+4085: 
+4086:     function bindDragEvents(root) {
+4087:       root.querySelectorAll('[data-draggable="true"]').forEach(el => {
+4088:         el.addEventListener('pointerdown', onBubblePointerDown);
+4089:       });
+4090:     }
+4091: 
+4092:     function onBubblePointerDown(e) {
+4093:       if (e.button !== 0 && e.pointerType === 'mouse') return;
+4094:       if (e.target.closest('button')) return;
+4095:       const el = e.currentTarget;
+4096:       dragState = {
+4097:         workerId: el.dataset.workerId,
+4098:         sourceSiteId: el.dataset.sourceSite || null,
+4099:         el,

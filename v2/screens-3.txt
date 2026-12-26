@@ -1,0 +1,218 @@
+# kind|text|x,y,w,h|font px/weight|corner radius|night text on own background ; day text on own background|CUT = text is cut off. Screen 390x844. "-" or missing = transparent.
+## 11 attendance
+button|Menu|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on #fbf8f1
+text|8|53,11,19,19|11/800|r10|#ffffff on #e11d48 ; day n/a
+text|Payroll|71,28,248,25|18/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+button|Pay|62,91,53,40|13/700|r12|#cbd5e1 on #000000/50 ; day #2b3e60 on #ece6d8
+button|Attendance|118,91,105,40|13/700|r12|#090d16 on grad ; day #090d16 on grad
+button|Headcount|228,91,101,40|13/700|r12|#cbd5e1 on #000000/50 ; day #2b3e60 on #ece6d8
+button||97,149,40,40|16/400|pill|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|December 2026|137,160,117,18|13/600|r0|#f1f5f9 on #000000/45 ; day #0b1630 on #f7f3e9
+button||253,149,40,40|16/400|pill|#cbd5e1 on #000000/45 ; day #2b3e60 on #f7f3e9
+text|Total Crew|19,221,101,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|8|19,243,101,28|21/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|Man-Days|144,221,101,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|140.5|144,243,101,28|21/700|r0|#34d399 on grad ; day #03694a on #fffefa
+text|Est. Payroll|270,221,101,18|12/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|18,465|270,243,101,28|21/700|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+button|Pay Rules|87,300,93,40|13/600|pill|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+button|Export Sheet|188,300,115,40|13/600|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+text|Full day|31,356,58,18|12/400|r0|#cbd5e1 on #040711 ; day #2b3e60 on #eceffb
+text|Half day|103,356,61,18|12/400|r0|#cbd5e1 on #040711 ; day #2b3e60 on #eceffb
+text|Overtime|178,356,68,18|12/400|r0|#cbd5e1 on #040711 ; day #2b3e60 on #eceffb
+text|Off|260,356,33,18|12/400|r0|#cbd5e1 on #040711 ; day #2b3e60 on #eceffb
+text|Edited|307,356,52,18|12/400|r0|#cbd5e1 on #040711 ; day #2b3e60 on #eceffb
+text|Crew|13,383,126,50|13/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|T|-35,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|17|-35,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|F|6,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|18|6,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|S|47,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|19|47,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|S|88,391,38,15|11/600|r0|#fb923c on grad ; day #c2410c on #fffefa
+text|20|88,406,38,20|12/900|r7|#fb923c on grad ; day #c2410c on #fffefa
+text|M|129,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|21|129,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|T|170,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|22|170,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|W|211,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|23|211,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|T|252,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|24|252,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|F|293,391,38,15|11/600|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|25|293,406,38,20|12/900|r7|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|S|334,391,38,15|11/600|r0|#f5dc93 on #d4a531/10 ; day #855a06 on #d4a531/10
+text|26|334,406,38,20|12/800|r7|#040711 on #d4a531 ; day #040711 on #d4a531
+text|S|375,391,38,15|11/600|r0|#fb923c on grad ; day #c2410c on #fffefa
+text|27|375,406,38,20|12/900|r7|#fb923c on grad ; day #c2410c on #fffefa
+text|Alex Tan|57,443,48,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|21|57,457,48,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|Alex Tan 2026-12-17|-35,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Alex Tan 2026-12-18|6,435,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+text|Off|16,452,17,12|11/700|r0|#fcd34d on #f59e0b/15 ; day #92400e on #fdecc8
+button|Alex Tan 2026-12-19|47,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,442,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|52,458,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Alex Tan 2026-12-20|88,435,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Alex Tan 2026-12-21|129,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|145,442,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|134,458,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Alex Tan 2026-12-22|170,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,442,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|175,458,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Alex Tan 2026-12-23|211,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|227,442,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|216,458,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Alex Tan 2026-12-24|252,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|268,442,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|257,458,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Alex Tan 2026-12-25|293,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|309,442,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|298,458,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Alex Tan 2026-12-26|334,435,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|350,451,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|Rahim Uddin|57,491,73,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|21|57,505,73,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|Rahim Uddin 2026-12-17|-35,483,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+button|Rahim Uddin 2026-12-18|6,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|22,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Rahim Uddin 2026-12-19|47,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Rahim Uddin 2026-12-20|88,483,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Rahim Uddin 2026-12-21|129,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|145,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Rahim Uddin 2026-12-22|170,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Rahim Uddin 2026-12-23|211,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|227,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Rahim Uddin 2026-12-24|252,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|268,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Rahim Uddin 2026-12-25|293,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|309,490,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|298,506,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Rahim Uddin 2026-12-26|334,483,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|350,499,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|Tan Wei Ming|57,539,76,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|18.5|57,553,76,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|Tan Wei Ming 2026-12-17|-35,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-18|6,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|22,547,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-19|47,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,547,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-20|88,531,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Tan Wei Ming 2026-12-21|129,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|145,547,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-22|170,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,547,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-23|211,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|227,547,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-24|252,531,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|268,547,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Tan Wei Ming 2026-12-25|293,531,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+text|Off|303,548,17,12|11/700|r0|#fcd34d on #f59e0b/15 ; day #92400e on #fdecc8
+button|Tan Wei Ming 2026-12-26|334,531,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+text|Kumar Raj|57,587,58,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|20|57,601,58,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|Kumar Raj 2026-12-17|-35,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Kumar Raj 2026-12-18|6,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|22,595,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Kumar Raj 2026-12-19|47,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,595,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Kumar Raj 2026-12-20|88,579,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Kumar Raj 2026-12-21|129,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|145,595,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Kumar Raj 2026-12-22|170,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,595,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Kumar Raj 2026-12-23|211,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|227,595,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Kumar Raj 2026-12-24|252,579,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+text|Off|262,596,17,12|11/700|r0|#fcd34d on #f59e0b/15 ; day #92400e on #fdecc8
+button|Kumar Raj 2026-12-25|293,579,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|309,586,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|298,602,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Kumar Raj 2026-12-26|334,579,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+text|阿明|57,635,24,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|20|57,649,24,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|阿明 2026-12-17|-35,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|阿明 2026-12-18|6,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|22,643,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|阿明 2026-12-19|47,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,643,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|阿明 2026-12-20|88,627,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|阿明 2026-12-21|129,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|145,643,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|阿明 2026-12-22|170,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,643,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|阿明 2026-12-23|211,627,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+text|Off|221,644,17,12|11/700|r0|#fcd34d on #f59e0b/15 ; day #92400e on #fdecc8
+button|阿明 2026-12-24|252,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|268,643,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|阿明 2026-12-25|293,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|309,634,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|298,650,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|阿明 2026-12-26|334,627,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|350,643,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|Soh Chun Kit|57,683,74,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|1|57,697,74,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|Soh Chun Kit 2026-12-17|-35,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-18|6,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-19|47,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-20|88,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-21|129,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-22|170,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-23|211,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-24|252,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-25|293,675,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|Soh Chun Kit 2026-12-26|334,675,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|350,691,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|O'Brien <x>|57,731,65,14|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|19|57,745,65,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|O'Brien <x> 2026-12-17|-35,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|O'Brien <x> 2026-12-18|6,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|22,739,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|O'Brien <x> 2026-12-19|47,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,739,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|O'Brien <x> 2026-12-20|88,723,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+button|O'Brien <x> 2026-12-21|129,723,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+text|Off|139,740,17,12|11/700|r0|#fcd34d on #f59e0b/15 ; day #92400e on #fdecc8
+button|O'Brien <x> 2026-12-22|170,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,739,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|O'Brien <x> 2026-12-23|211,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|227,739,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|O'Brien <x> 2026-12-24|252,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|268,739,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|O'Brien <x> 2026-12-25|293,723,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|309,730,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|298,746,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|O'Brien <x> 2026-12-26|334,723,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+text|Mohd Zulkifli bin Abdullah|57,772,76,28|12/600|r0|#f8fafc on #0a1224 ; day #0b1630 on #fffefa
+text|20|57,800,76,15|12/600|r0|#f5dc93 on #0a1224 ; day #855a06 on #fffefa
+button|Mohd Zulkifli bin Abdullah 2026-12|-35,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|6,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|22,787,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|47,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|63,787,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|88,771,38,44|12/400|r9|#cbd5e1 on #f59e0b/15 ; day #cbd5e1 on #fdecc8
+text|Off|98,788,17,12|11/700|r0|#fcd34d on #f59e0b/15 ; day #92400e on #fdecc8
+button|Mohd Zulkifli bin Abdullah 2026-12|129,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|145,787,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|170,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|186,787,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|211,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|227,787,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|252,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|268,787,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+button|Mohd Zulkifli bin Abdullah 2026-12|293,771,38,44|12/400|r9|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|1|309,778,5,14|13/700|r0|#f5dc93 on #d4a531/27 ; day #5c3d02 on #f3dfa6
+text|+2.5|298,794,27,15|11/700|r4|#6ee7b7 on #022c22/88 ; day #065f46 on #d1fae5
+button|Mohd Zulkifli bin Abdullah 2026-12|334,771,38,44|12/400|r9|#cbd5e1 on #ffffff/4 ; day #cbd5e1 on #f1ede2
+text|Tap a cell to correct it · Gold ou|12,834,366,36|12/400|r0|#cbd5e1 on #040711 ; day #2b3e60 on #eceffb
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Payroll|298,807,36,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|Payroll|298,807,36,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1

@@ -1,0 +1,177 @@
+# kind|text|x,y,w,h|font px/weight|corner radius|night text on own background ; day text on own background|CUT = text is cut off. Screen 390x844. "-" or missing = transparent.
+## 12 change pay
+text|Change Pay|93,37,99,18|12/700|r0|#ebd07c on grad ; day #855a06 on #fffefa
+text|Alex Tan|93,55,99,22|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+button|Follow team|204,37,101,40|13/600|r12|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+button|×|317,37,40,40|18/400|pill|#cbd5e1 on #ffffff/6 ; day #2b3e60 on #0b1630/6
+button||33,95,324,61|16/400|r16|#f8fafc on #10b981/15 ; day #0b1630 on #10b981/15
+text|Starts today|48,106,199,21|15/700|r0|#6ee7b7 on #10b981/15 ; day #03694a on #10b981/15
+text|Pay before this date stays the sam|48,127,199,18|12/400|r0|#cbd5e1 on #10b981/15 ; day #2b3e60 on #10b981/15
+text|Change date|261,117,81,18|13/700|r0|#f5dc93 on #10b981/15 ; day #855a06 on #10b981/15
+text|Daily wage|46,181,298,18|13/600|r0|#e2e8f0 on #000000/35 ; day #1b2c4d on #f7f3e9
+text|RM|46,217,19,18|13/400|r0|#cbd5e1 on #000000/35 ; day #2b3e60 on #f7f3e9
+input||73,205,271,41|26/800|r0|#f5dc93 on #000000/35 ; day #855a06 on #f7f3e9
+button|−5|46,256,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+button|+5|122,256,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+button|+10|198,256,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+button|+20|274,256,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+text|Overtime per hour|46,336,298,18|13/600|r0|#e2e8f0 on #000000/35 ; day #1b2c4d on #f7f3e9
+text|RM|46,372,19,18|13/400|r0|#cbd5e1 on #000000/35 ; day #2b3e60 on #f7f3e9
+input||73,360,271,41|26/800|r0|#f5dc93 on #000000/35 ; day #855a06 on #f7f3e9
+button|−1|46,411,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+button|+1|122,411,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+button|+2|198,411,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+button|+5|274,411,70,44|15/700|r12|#f1f5f9 on #ffffff/6 ; day #0b1630 on #0b1630/6
+text|Normal hours per day|46,491,298,18|13/600|r0|#e2e8f0 on #000000/35 ; day #1b2c4d on #f7f3e9
+text|h|46,527,7,18|13/400|r0|#cbd5e1 on #000000/35 ; day #2b3e60 on #f7f3e9
+input||61,515,283,41|26/800|r0|#f5dc93 on #000000/35 ; day #855a06 on #f7f3e9
+button|8|46,566,70,40|13/700|r12|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+button|9|122,566,70,40|13/700|r12|#090d16 on grad ; day #090d16 on grad
+button|10|198,566,70,40|13/700|r12|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+button|12|274,566,70,40|13/700|r12|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+button||33,631,324,90|16/400|r16|#f8fafc on #ffffff/4 ; day #0b1630 on #0b1630/5
+text|Change again automatically (option|50,646,230,42|15/700|r0|#f1f5f9 on #ffffff/4 ; day #0b1630 on #0b1630/5
+text|Example: RM20 now, RM25 after 3 we|50,688,230,18|12/400|r0|#cbd5e1 on #ffffff/4 ; day #2b3e60 on #0b1630/5
+text|Nothing changed yet|33,733,324,43|13/400|r16|#94a3b8 on #ffffff/4 ; day #4b5d7a on #0b1630/5
+button|Save Changes|33,788,324,52|15/800|r16|#090d16 on grad ; day #090d16 on grad
+## 13 alerts
+button|Menu|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on #fbf8f1
+text|Alerts|71,28,248,25|18/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+button|Mark All Read|115,86,160,40|13/600|pill|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+text|New Member: Mohd Zulkifli bin Abdu|79,151,253,42|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,153,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Mohd Zulkifli bin Abdullah joined |79,195,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: O'Brien <x>|79,269,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,271,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|O'Brien <x> joined 第一施工队 with a fa|79,292,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Soh Chun Kit|79,366,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,368,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Soh Chun Kit joined M&E Team with |79,389,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: 阿明|79,463,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,465,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|阿明 joined 第一施工队 with a face photo.|79,486,286,19|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Kumar Raj|79,541,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,543,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Kumar Raj joined M&E Team with a f|79,564,286,19|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Tan Wei Ming|79,619,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,621,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Tan Wei Ming joined 第一施工队 with a f|79,642,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Rahim Uddin|79,716,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,718,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Rahim Uddin joined M&E Team with a|79,739,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Alex Tan|79,813,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,815,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Alex Tan joined 第一施工队 with a face |79,836,286,19|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Payroll|298,807,36,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+## 14 menu
+button|Menu|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on #fbf8f1
+text|Alerts|71,28,248,25|18/800|r0|#ffffff on grad ; day #0b1630 on #fbf8f1
+button|Mark All Read|115,86,160,40|13/600|pill|#e2e8f0 on #ffffff/5 ; day #1b2c4d on #0b1630/6
+text|New Member: Mohd Zulkifli bin Abdu|79,151,253,42|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,153,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Mohd Zulkifli bin Abdullah joined |79,195,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: O'Brien <x>|79,269,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,271,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|O'Brien <x> joined 第一施工队 with a fa|79,292,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Soh Chun Kit|79,366,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,368,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Soh Chun Kit joined M&E Team with |79,389,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: 阿明|79,463,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,465,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|阿明 joined 第一施工队 with a face photo.|79,486,286,19|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Kumar Raj|79,541,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,543,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Kumar Raj joined M&E Team with a f|79,564,286,19|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Tan Wei Ming|79,619,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,621,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Tan Wei Ming joined 第一施工队 with a f|79,642,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Rahim Uddin|79,716,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,718,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Rahim Uddin joined M&E Team with a|79,739,286,38|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|New Member: Alex Tan|79,813,253,21|15/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|now|342,815,23,18|12/400|r0|#94a3b8 on grad ; day #4b5d7a on #fffefa
+text|Alex Tan joined 第一施工队 with a face |79,836,286,19|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Crew|60,807,28,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Dispatch|171,807,48,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|Payroll|298,807,36,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|ZENYF|31,35,57,22|15/800|r0|#f5dc93 on grad ; day #f5dc93 on grad
+text|Boss|250,33,48,26|12/800|pill|#040711 on #ebd07c ; day #040711 on #ebd07c
+button||31,71,78,78|16/400|r20|#f8fafc on grad ; day #0b1630 on grad
+text|Kuan|123,86,52,28|21/800|r0|#ffffff on grad ; day #ffffff on grad
+text|kuan|123,114,52,21|15/400|r0|#f5dc93 on grad ; day #f5dc93 on grad
+text|Team|31,176,128,17|11/400|r0|#cbd5e1 on grad ; day #cbd5e1 on grad
+text|All Teams|31,193,128,20|13/700|r0|#ffffff on grad ; day #ffffff on grad
+text|Joined|171,176,128,17|11/400|r0|#cbd5e1 on grad ; day #cbd5e1 on grad
+text|26/12/2026|171,194,71,17|13/700|r0|#ffffff on grad ; day #ffffff on grad
+text|Day / Night|74,265,135,24|16/700|r0|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+button||14,309,301,56|16/700|r16|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+text|Alerts|74,325,199,24|16/700|r0|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+button||14,369,301,56|16/700|r16|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+text|EN|32,387,17,20|13/800|r0|#ffffff on #2c2c2c ; day #ffffff on #2c2c2c
+text|Language|74,385,199,24|16/700|r0|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+button||14,429,301,56|16/700|r16|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+text|Reset PIN|74,445,199,24|16/700|r0|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+button||14,489,301,56|16/700|r16|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+text|Quick Sign-In|74,505,199,24|16/700|r0|#f8fafc on #070f21 ; day #0b1630 on #fbf8f1
+button|Sign Out|14,778,301,48|15/700|r16|#fda4af on #070f21 ; day #be123c on #fbf8f1
+## 15 reset PIN
+text|Reset PIN|33,176,324,25|18/800|r0|#ffffff on grad ; day #0b1630 on #fffefa
+button|×|317,168,40,40|18/400|pill|#cbd5e1 on #ffffff/6 ; day #2b3e60 on #0b1630/6
+text|Current PIN|45,224,83,23|15/600|r0|#58bc82 on grad ; day #1c7a48 on #fffefa
+text|New PIN (6 digits)|45,328,127,23|15/600|r0|#58bc82 on grad ; day #1c7a48 on #fffefa
+text|Confirm 6-Digit PIN|45,431,140,23|15/600|r0|#58bc82 on grad ; day #1c7a48 on #fffefa
+button|Save Changes|45,563,300,56|16/700|r48|#f4f4f4 on #646464 ; day #f4f4f4 on #646464
+button|Forgot PIN?|151,635,88,41|14/600|r0|#58bc82 on grad ; day #1c7a48 on #fffefa
+## 16 worker booking
+text|今晚十点截止|144,260,102,26|13/700|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+text|明日出勤报备|37,298,316,28|21/800|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|你好 Alex Tan，请在今晚十点前确认明日能否出勤。锁定后项目经|37,334,316,73|15/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+button|明日可以工作（锁定名额）|37,431,316,51|15/700|r16|#090d16 on grad ; day #090d16 on grad
+button|明日请假休息|37,492,316,44|13/600|r16|#cbd5e1 on #ffffff/6 ; day #2b3e60 on #0b1630/6
+button|稍后再说|37,540,316,44|15/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+## 17 worker clock
+button|菜单|15,16,48,48|16/400|r14|#f8fafc on grad ; day #0b1630 on #fbf8f1
+text|2|53,11,19,19|11/800|r10|#ffffff on #e11d48 ; day #ffffff on #e11d48
+text|27/12/2026|111,25,120,28|18/700|r0|- on grad ; day - on grad
+text|(日)|239,27,27,28|14/700|r0|#e2e8f0 on grad ; day #1e293b on #fbf8f1
+text|今天去这里|116,104,85,26|13/800|pill|#040711 on #ebd07c ; day #040711 on #ebd07c
+text|今日|211,108,62,18|13/700|r0|#e2e8f0 on #0c162b ; day #1b2c4d on #fffefa
+text|26/12|240,108,33,17|13/700|r0|#e2e8f0 on #0c162b ; day #1b2c4d on #fffefa
+text|KUL21|30,136,330,37|31/700|r0|#ffffff on #0c162b ; day #0b1630 on #fffefa
+text|08:30|30,173,330,21|15/700|r0|#f5dc93 on #0c162b ; day #855a06 on #fffefa
+text|Oracle|30,196,330,21|15/400|r0|#e2e8f0 on #0c162b ; day #1b2c4d on #fffefa
+text|地点还没设好，请问老板或经理|101,223,210,21|15/400|r0|#fbbf24 on #0c162b ; day #92400e on #fffefa
+text|今天大约赚了 ·|37,307,316,18|13/400|r0|#cbd5e1 on grad ; day #2b3e60 on #fffefa
+text|14:22:22|215,307,47,17|13/400|r0|#cbd5e1 on grad ; day n/a
+text|马币|108,347,36,24|18/700|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|49.87|150,324,133,52|42/700|r0|#f5dc93 on grad ; day n/a
+text|KUL21|177,380,37,17|13/700|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+button||123,444,144,144|16/800|pill|#040711 on grad ; day #040711 on grad
+text|下班打卡|165,497,60,19|15/800|r0|#040711 on grad ; day #040711 on grad
+text|已打卡|162,520,66,15|12/600|r0|#040711 on grad ; day #040711 on grad
+text|11:09|201,519,27,16|12/600|r0|#040711 on grad ; day #040711 on grad
+text|★ 本月打卡 21 天|132,630,126,30|13/700|pill|#f5dc93 on #d4a531/15 ; day #855a06 on #d4a531/15
+text|今日出勤|29,722,332,25|18/800|r0|#ffffff on grad ; day #0b1630 on #fffefa
+text|KUL21|49,759,37,18|13/700|r0|#f5dc93 on grad ; day #855a06 on #fffefa
+text|11:09|291,759,28,17|13/400|r0|#f1f5f9 on grad ; day #0b1630 on #fffefa
+text|进行中|322,759,39,17|13/700|r0|#6ee7b7 on grad ; day #03694a on #fffefa
+text|明日出勤报备|89,836,171,18|13/700|r0|#ffffff on grad ; day #0b1630 on #fffefa
+button|立即报备|279,835,82,40|13/700|pill|#090d16 on grad ; day #090d16 on grad
+button||14,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|薪资|63,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||135,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|打卡|184,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+button||255,774,121,54|16/400|r20|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|2|320,776,17,17|11/700|pill|#ffffff on #000011 ; day #0b1630 on #000011
+text|通知|305,807,22,14|11/700|r0|#cbd5e1 on grad ; day #475569 on #fbf8f1
+text|薪资|63,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|打卡|184,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1
+text|通知|305,807,22,14|11/700|r0|#040711 on grad ; day #475569 on #fbf8f1

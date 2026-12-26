@@ -1,0 +1,162 @@
+821:   if (post && req.headers.get('origin') && req.headers.get('origin') !== url.origin) return bad('origin', 403);
+822: 
+823:   if (p === '/api/setup' && !post) return json({ needed: !(await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) });
+824:   if (p === '/api/setup' && post) {
+825:     const b = await body(req);
+826:     if (await locked(db, 'setup')) return bad('locked', 429);
+827:     if (await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) return bad('done', 409);
+828:     if (!same(await sha256(str(b.code, 64).toUpperCase()), SETUP_HASH)) { await fail(db, 'setup'); return bad('setupcode', 403) }
+829:     const acc = str(b.acc, 24), name = str(b.name, 60);
+830:     if (!ACC_RE.test(acc)) return bad('acc');
+831:     if (!name) return bad('name');
+832:     if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, b.phone)) return bad('weakpin');
+833:     const id = uid('u');
+834:     await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'boss', NULL, '', 0, 0, 1, ?, ?, ?)`)
+835:       .bind(id, acc, name, str(b.phone, 30), ...Object.values(await pinFields(b.pin)), Date.now()).run();
+836:     // Owner asked (2026-12-24) for a clean start: remove the tables of the older versions
+837:     // (Claude's v1/v2 and Gemini's 2.x). Cloudflare D1 Time Travel can still restore them for 7 days.
+838:     const old = (await db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all()).results.map(r => r.name)
+839:       .filter(n => /^(z2_\w+|docs|meta|sessions|creds|challenges|fails)$/.test(n));
+840:     for (const n of old) await db.prepare(`DROP TABLE IF EXISTS "${n}"`).run();
+841:     const tok = await startSession(db, id);
+842:     return json({ ok: true, cleared: old.length }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+843:   }
+844:   if (p === '/api/login' && post) {
+845:     const b = await body(req), acc = str(b.acc, 24), key = 'acc:' + acc.toLowerCase();
+846:     if (await locked(db, 'ip:' + ip, 60) || !(await mayTry(db, key))) return bad('locked', 429);
+847:     const u = await db.prepare(`SELECT id, active, phone, pin_hash, pin_salt FROM z3_users WHERE acc = ?`).bind(acc).first();
+848:     if (!u || !u.active || !same(await pbkdf2(String(b.pin || ''), u.pin_salt), u.pin_hash)) { await fail(db, 'ip:' + ip); return bad('wrong', 401) }
+849:     await forgive(db, key); later(tidy(db));
+850:     const tok = await startSession(db, u.id);
+851:     return json({ ok: true, weak: weakPin(b.pin, u.phone) }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+852:   }
+853:   if (p === '/api/invite' && !post) {
+854:     const code = str(url.searchParams.get('code'), 16), key = 'inv:' + ip;
+855:     if (await locked(db, key, 40)) return bad('locked', 429); // nobody may try out codes until one fits
+856:     const t = code ? await db.prepare(`SELECT name FROM z3_teams WHERE code = ?`).bind(code).first() : null;
+857:     if (code && !t) await fail(db, key);
+858:     return t ? json({ team: t.name }) : bad('invite', 404);
+859:   }
+860:   if (p === '/api/signup' && post) {
+861:     const b = await body(req);
+862:     const ipKey = 'signup:' + ip;
+863:     if (await locked(db, ipKey, 20)) return bad('locked', 429);
+864:     const t = await db.prepare(`SELECT * FROM z3_teams WHERE code = ?`).bind(str(b.invite, 16)).first();
+865:     if (!t) { await fail(db, ipKey); return bad('invite') }
+866:     const acc = str(b.acc, 24), name = str(b.name, 60), avatar = String(b.avatar || '');
+867:     if (!ACC_RE.test(acc)) return bad('acc');
+868:     if (!name) return bad('name');
+869:     if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, b.phone)) return bad('weakpin');
+870:     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar) || avatar.length > 200000) return bad('image');
+871:     if (await db.prepare(`SELECT 1 FROM z3_users WHERE acc = ?`).bind(acc).first()) return bad('acctaken', 409);
+872:     const id = uid('u');
+873:     await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, avatar, avatar_v, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'worker', ?, '', 0, ?, 1, 1, 1, ?, ?, ?)`)
+874:       .bind(id, acc, name, str(b.phone, 30), t.id, avatar, ...Object.values(await pinFields(b.pin)), Date.now()).run();
+875:     await notify(db, { role: 'boss', kind: 'joined', data: { name, team: t.name }, worker: id });
+876:     const tok = await startSession(db, id);
+877:     return json({ ok: true, team: t.name }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+878:   }
+879: 
+880:   if ((p === '/api/pk/login-options' || p === '/api/pk/login') && post) { // no PIN here, so only the number of calls is limited (a whole crew may share one address)
+881:     if (await locked(db, 'pk:' + ip, 240)) return bad('locked', 429);
+882:     await fail(db, 'pk:' + ip);
+883:     return p === '/api/pk/login' ? pkLogin(db, url, await body(req)) : json({ ...(await challenge(db, 'auth', null)), rpId: url.hostname });
+884:   }
+885: 
+886:   const me = await whoami(req, db);
+887:   if (!me) return bad('auth', 401);
+888:   if (p === '/api/pk/reg-options' && post) { // a phone left open must not be enough to add a second key to the account
+889:     if (!(me.pin_ts && Date.now() - me.pin_ts < PIN_FRESH)) {
+890:       const pin = String((await body(req)).pin || ''); if (!pin) return bad('needpin', 403);
+891:       if (!(await mayTry(db, 'pin:' + me.id))) return bad('locked', 429);
+892:       if (!same(await pbkdf2(pin, me.pin_salt), me.pin_hash)) return bad('oldpin', 403);
+893:       await db.batch([db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind('pin:' + me.id), db.prepare(`UPDATE z3_sessions SET pin_ts = ? WHERE token = ?`).bind(Date.now(), me.tok)]);
+894:     }
+895:     const mine = (await db.prepare(`SELECT id FROM z3_creds WHERE user_id = ?`).bind(me.id).all()).results.map(r => r.id);
+896:     return json({ ...(await challenge(db, 'reg', me.id)), rp: { name: 'Zenyf', id: url.hostname }, user: { id: b64u(new TextEncoder().encode(me.id)), name: me.acc, displayName: me.name }, exclude: mine });
+897:   }
+898:   if (p === '/api/pk/register' && post) {
+899:     const b = await body(req), c = await takeChallenge(db, b.cid, 'reg');
+900:     if (!c || c.user_id !== me.id) return bad('passkey');
+901:     try {
+902:       const cd = JSON.parse(new TextDecoder().decode(ub64u(b.cdj)));
+903:       if (cd.type !== 'webauthn.create' || cd.challenge !== c.ch || cd.origin !== url.origin || ![-7, -257].includes(Number(b.alg))) return bad('passkey');
+904:       await importKey(Number(b.alg), ub64u(b.pk));
+905:     } catch { return bad('passkey') }
+906:     if (await db.prepare(`SELECT 1 FROM z3_creds WHERE id = ?`).bind(String(b.id)).first()) return bad('passkey', 409);
+907:     if (!b.id || String(b.id).length > 1400 || String(b.pk).length > 2000) return bad('passkey');
+908:     await db.prepare(`INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)`).bind(String(b.id), me.id, String(b.pk), Number(b.alg), str(b.label, 40), Date.now()).run();
+909:     return json({ ok: true });
+910:   }
+911:   if (p === '/api/pk/list' && !post) return json({ list: (await db.prepare(`SELECT id, label, created FROM z3_creds WHERE user_id = ? ORDER BY created`).bind(me.id).all()).results });
+912:   if (p === '/api/pk/delete' && post) { await db.prepare(`DELETE FROM z3_creds WHERE id = ? AND user_id = ?`).bind(String((await body(req)).id || ''), me.id).run(); return json({ ok: true }) }
+913:   if (p === '/api/month' && !post) {
+914:     if (me.role === 'manager') return bad('forbidden', 403);
+915:     const m = url.searchParams.get('m') || '';
+916:     return json(await month(db, me, /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : klDate().slice(0, 7)));
+917:   }
+918:   if (p === '/api/pay' && !post) {
+919:     if (me.role !== 'boss') return bad('forbidden', 403);
+920:     const r = await payInfo(db, url.searchParams.get('scope'), url.searchParams.get('id'));
+921:     return r ? json(r) : bad('notfound', 404);
+922:   }
+923:   if (p === '/api/habits' && !post) {
+924:     if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
+925:     const d = url.searchParams.get('date');
+926:     return json(await habits(db, isDay(d) ? d : addDays(klDate(), 1)));
+927:   }
+928:   if (p === '/api/place' && post) {
+929:     if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
+930:     const l = await readPlace((await body(req)).text);
+931:     return !l ? bad('maplink') : l.wrong ? bad('searchlink') : json(l);
+932:   }
+933:   if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
+934:   if (p === '/api/state' && !post) {
+935:     const d = url.searchParams.get('date');
+936:     const out = await state(db, me, isDay(d) ? d : addDays(klDate(), 1)), now = Date.now();
+937:     if (me.expires - now > (SESSION_DAYS - 7) * 86400e3) return json(out);
+938:     await db.prepare(`UPDATE z3_sessions SET expires = ? WHERE token = ?`).bind(now + SESSION_DAYS * 86400e3, me.tok).run(); // whoever uses the app stays signed in
+939:     return json(out, 200, { 'set-cookie': sessionCookie(me.cookie, SESSION_DAYS) });
+940:   }
+941:   const av = p.match(/^\/api\/avatar\/([A-Za-z0-9_]+)$/);
+942:   if (av && !post) {
+943:     const u = await db.prepare(`SELECT avatar FROM z3_users WHERE id = ?${me.role === 'worker' ? ' AND active = 1' : ''}`).bind(av[1]).first();
+944:     if (!u || !u.avatar) return new Response(null, { status: 404 });
+945:     const [, type, b64] = u.avatar.match(/^data:(image\/[a-z]+);base64,(.*)$/) || [];
+946:     if (!b64) return new Response(null, { status: 404 });
+947:     return new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'private, max-age=31536000, immutable' } });
+948:   }
+949:   if (p === '/api/act' && post) return act(db, me, await body(req));
+950:   return bad('notfound', 404);
+951: }
+952: 
+953: const inviteOf = url => { const c = (url.searchParams.get('invite') || '').toUpperCase(); return /^[A-Z0-9]{3,16}$/.test(c) ? c : '' };
+954: 
+955: // Only our own files may be loaded or contacted; nobody may put the app into a frame.
+956: const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+957: const SAFE = { 'x-content-type-options': 'nosniff', 'strict-transport-security': 'max-age=31536000', 'referrer-policy': 'same-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=(self)' };
+958: const safe = r => { for (const k in SAFE) r.headers.set(k, SAFE[k]); return r };
+959: const file = (b64, type, age) => new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'public, max-age=' + age } });
+960: 
+961: async function serve(req, env, ctx) {
+962:   if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
+963:   const url = new URL(req.url), p = url.pathname;
+964:   try {
+965:     if (p.startsWith('/api/')) {
+966:       ready = ready || init(env.DB).catch(e => { ready = null; throw e });
+967:       await ready;
+968:       return await api(req, env, url, job => { const j = job.catch(e => console.error(e)); if (ctx && ctx.waitUntil) ctx.waitUntil(j) });
+969:     }
+970:     if (ICONS[p]) return file(ICONS[p], 'image/png', 604800);
+971:     if (p === '/logo.png') return file(LOGO_B64, 'image/png', 86400);
+972:     if (p === '/manifest.webmanifest') return new Response(manifest(inviteOf(url)), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+973:     if (p === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
+974:     const inv = inviteOf(url);
+975:     return new Response(inv ? HTML.replace('/manifest.webmanifest', '/manifest.webmanifest?invite=' + inv) : HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'content-security-policy': CSP } });
+976:   } catch (e) {
+977:     console.error(e);
+978:     return bad('server', 500);
+979:   }
+980: }
+981: export default { fetch: async (req, env, ctx) => safe(await serve(req, env, ctx)) };
+982: 

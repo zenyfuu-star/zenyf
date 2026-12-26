@@ -1,0 +1,136 @@
+==== PIN fields
+2161:     const EASY = ' 112233 332211 123321 321123 159753 147258 258369 741852 789456 456123 789123 121314 131211 102030 010203 998877 ';
+2162:     const weakPin = (pin, phone) => new Set(pin).size < 3 || pin.slice(0, 3) === pin.slice(3) || EASY.includes(' ' + pin + ' ') || [1, 9].some(d => [...pin].every((c, i) => !i || (+c - +pin[i - 1] + 10) % 10 === d)) || String(phone || '').replace(/\D/g, '').endsWith(pin);
+2163:     const PIN_NEXT = { 'su-pin': 'su-pin2', 'st-pin': 'st-pin2', 'cp-old': 'cp-new', 'cp-new': 'cp-new2' };
+2164:     document.addEventListener('input', (e) => {
+2165:       const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return;
+2166:       const n = x.parentNode.querySelectorAll('.is-in').length, clean = x.value.replace(/[\u0660-\u0669\u06f0-\u06f9\u09e6-\u09ef]/g, c => { const k = c.charCodeAt(0); return k >= 0x9e6 ? k - 0x9e6 : k & 15 }).replace(/\D/g, ''); // Urdu and Bengali keyboards
+2167:       if (clean !== x.value) x.value = clean;
+2168:       const box = x.closest('.cs'), byHand = /^insert(Text|CompositionText|FromPaste)$/.test(e.inputType || ''); clearTimeout(x._bad); box.classList.remove('is-bad'); pinDraw(x, byHand);
+2169:       if (x.value.length < PINS || n >= PINS || !byHand) return; // the sixth digit has just been typed
+2170:       if (/^(su-pin|st-pin|cp-new|fc-pin)$/.test(x.id) && weakPin(x.value, x.id === 'su-pin' ? val('su-phone') : '')) { setTimeout(() => { pinSay(t().errWeak); pinBad(x.id) }, 0); return } // said at once, not after the whole form
+2171:       const next = document.getElementById(PIN_NEXT[x.id]); if (next && next.value.length < PINS) { next.focus(); return }
+2172:       const first = { 'su-pin2': 'su-pin', 'st-pin2': 'st-pin', 'cp-new2': 'cp-new' }[x.id];
+2173:       if (first && val(first).length === PINS && val(first) !== x.value) setTimeout(() => { pinSay(t().toastPinMismatch); pinBad(x.id) }, 0);
+2174:       if (x.id === 'li-pin' && val('li-acc')) setTimeout(() => { if (x.isConnected && x.value.length === PINS) x.form.requestSubmit() }, 160); // no need to press "Sign in"
+2175:     }, true);
+2176:     document.addEventListener('change', (e) => { if (e.target.classList && e.target.classList.contains('cs-in')) pinDraw(e.target) }, true); // password managers
+2177:     ['focusin', 'focusout'].forEach(n => document.addEventListener(n, (e) => { const x = e.target; if (!x.classList || !x.classList.contains('cs-in')) return; x.closest('.cs').classList.toggle('is-focus', n === 'focusin'); pinDraw(x) }));
+2178:     document.addEventListener('selectionchange', () => { const x = document.activeElement; if (x && x.classList.contains('cs-in') && (x.selectionStart !== x.value.length) && x.selectionStart === x.selectionEnd) x.setSelectionRange(x.value.length, x.value.length) }); // typing always goes on at the end
+2179: 
+2180:     function once(form) { // one press = one request, even with a shaky thumb
+2181:       if (form.dataset.busy) return false;
+2182:       form.dataset.busy = '1'; setTimeout(() => { delete form.dataset.busy }, 1500);
+2183:       return true;
+2184:     }
+==== sign-up, sign-in, sign-out
+2185:     async function handleSignup(e) {
+2186:       e.preventDefault();
+2187:       if (!once(e.target)) return;
+2188:       const L = t();
+2189:       if (!state.signupAvatar) { showToast(L.errImage, 'orange'); document.getElementById('su-face').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+2190:       const pin = val('su-pin'), pin2 = val('su-pin2');
+2191:       if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); pinBad(/^\d{6}$/.test(pin) ? 'su-pin2' : 'su-pin'); return; }
+2192:       try {
+2193:         const r = await api('/api/signup', { invite: val('su-invite').toUpperCase(), name: val('su-name'), acc: val('su-acc'), phone: val('su-phone'), pin, avatar: state.signupAvatar });
+2194:         clearDraft();
+2195:         showToast(L.toastSignedUp(esc(r.team)), 'green');
+2196:         await enterWorkspace();
+2197:       } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'weakpin') { pinEmpty('su-pin2'); pinBad('su-pin') } }
+2198:     }
+2199: 
+2200:     async function handleSetup(e) {
+2201:       e.preventDefault();
+2202:       if (!once(e.target)) return;
+2203:       const L = t();
+2204:       const pin = val('st-pin'), pin2 = val('st-pin2');
+2205:       if (pin !== pin2 || !/^\d{6}$/.test(pin)) { showToast(L.toastPinMismatch, 'orange'); pinBad(/^\d{6}$/.test(pin) ? 'st-pin2' : 'st-pin'); return; }
+2206:       try {
+2207:         await api('/api/setup', { code: val('st-code'), name: val('st-name'), acc: val('st-acc'), pin });
+2208:         state.setupNeeded = false;
+2209:         await enterWorkspace();
+2210:       } catch (err) { showToast(errText(err), 'orange'); if (err.message === 'weakpin') { pinEmpty('st-pin2'); pinBad('st-pin') } }
+2211:     }
+2212:     async function handleLogin(e) {
+2213:       e.preventDefault();
+2214:       if (!once(e.target)) return;
+2215:       try {
+2216:         const r = await api('/api/login', { acc: val('li-acc'), pin: val('li-pin') });
+2217:         clearDraft(); pinOk('li-pin');
+2218:         await enterWorkspace(new Promise(r => setTimeout(r, 480))); // the tick shows while the data is loading
+2219:         if (r.weak) setTimeout(() => { // an old, easy PIN: asked to change it, after any other pop-up
+2220:           const ask = () => { if (!state.isLoggedIn) return; openChangePin(); pinSay(t().weakAsk) }, first = afterModal;
+2221:           if (!modalOpen()) ask(); else afterModal = first ? () => { first(); afterModal = ask } : ask;
+2222:         }, 800);
+2223:       } catch (err) { delete e.target.dataset.busy; showToast(errText(err), 'orange'); if (err.message === 'wrong') pinBad('li-pin') }
+2224:     }
+2225: 
+2226:     async function enterWorkspace(after) {
+2227:       state.currentTab = 'dispatch';
+2228:       LS.set('zfKnown', '1');
+2229:       try { await loadState().catch(() => new Promise(r => setTimeout(r, 1200)).then(loadState)); await after } catch (err) { showToast(errText(err), 'orange'); document.querySelectorAll('.cs.is-ok').forEach(x => x.classList.remove('is-ok')); return }
+2230:       renderAll();
+2231:       showZeni(t().zeniWelcome(loc(state.user.name)));
+2232:       if (state.user.role === 'worker' && !state.hasPromptedBooking && state.raw.availTomorrow === null) {
+2233:         state.hasPromptedBooking = true;
+2234:         if (modalOpen()) afterModal = openBookingModal; else setTimeout(() => { if (modalOpen()) afterModal = openBookingModal; else openBookingModal() }, 450);
+2235:       }
+2236:     }
+==== sign-out
+2237:     async function signOut() {
+2238:       try { await api('/api/logout', {}) } catch (e) { if (!e.status) { showToast(errText(e), 'orange'); return } } // without a signal the phone would still be signed in: say so
+2239:       closeMenu(); epoch++; stale = false; ntNew.clear(); ntSeen.clear(); state.hasPromptedBooking = false; state.notifications = []; state.wallQuery = ''; state.headQ = '';
+2240:       state.isLoggedIn = false;
+2241:       state.user = null;
+2242:       state.raw = null;
+2243:       state.sig = '';
+2244:       state.monthData = null;
+2245:       state.dateOffset = 1;
+2246:       state.authTab = 'login';
+2247:       showToast(t().toastSignedOut, 'gold');
+2248:       renderAll();
+2249:     }
+2250:     /**
+2251:      * ============================================================================
+2252:      * 9. 顶部悬浮胶囊导航栏 & 底部悬浮岛 Dock
+==== date bar and calendar
+2263:     const WEEK = { en: ['SUN', 'MON', 'TUES', 'WED', 'THURS', 'FRI', 'SAT'], zh: [...'日一二三四五六'], ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'],
+2264:       bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };
+2265:     const dayWord = (iso) => `(${WEEK[state.lang][new Date(iso + 'T00:00:00Z').getUTCDay()]})`, dateFull = (iso) => `${dmy(iso)} ${dayWord(iso)}`;
+2266:     const daysHTML = () => `<div id="days" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${dateFull(curDate())}"><div class="day-now"><b class="ltr-n">${dmy(curDate())}</b><span>${dayWord(curDate())}</span><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div></div>`;
+2267:     function renderTopBar() {
+2268:       if (days.drag) return; // never redraw the strip under a finger
+2269:       const L = t(), bar = document.getElementById('top-bar'), n = unreadN(), tab = state.currentTab, dated = state.user.role !== 'hr' && (tab === 'dispatch' || tab === 'wall');
+2270:       const html = `<button type="button" class="logo-key ${LS.get('zfMenu') ? '' : 'is-new'}" onclick="openMenu()" aria-label="${L.mnMenu}">${shieldLogoSVG('w-[42px] h-[42px]')}${n ? `<span class="logo-dot ltr-n">${n > 99 ? '99+' : n}</span>` : ''}</button>
+2271:         ${dated ? daysHTML() : `<div class="min-w-0 flex-1 px-3 text-center text-lg font-extrabold text-white truncate ttl">${(L.dock || {})[tab === 'dispatch' ? 'today' : tab] || ''}</div><span class="w-12 shrink-0"></span>`}`;
+2272:       const key = plain(html); if (bar.key === key) return; bar.key = key; bar.innerHTML = html;
+2273:     }
+2274:     // ---------- 日期：只看到一天。昨天在左、明天在右：手指往左拉 = 明天，往右拉 = 昨天；点一下才放大成月历 ----------
+2275:     const days = { drag: null, month: '', swiped: -1e4 };
+2276:     function setDay(o, side = 0) { // side: which way the finger went
+2277:       o = Math.max(DAY_MIN, Math.min(DAY_MAX, o));
+2278:       const moved = o !== state.dateOffset; side = side || Math.sign(state.dateOffset - o); state.dateOffset = o; document.getElementById('top-bar').key = ''; renderTopBar();
+2279:       const now = document.querySelector('.day-now'); if (now && now.animate && !still()) now.animate([{ transform: `translateX(${moved ? -side * 70 : side * 14}px)`, opacity: moved ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'cubic-bezier(.22,1,.36,1)' });
+2280:       if (!moved) return; clearTimeout(shiftTimer); shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 60);
+2281:     }
+2282:     (function bindDays() {
+2283:       const bar = document.getElementById('top-bar');
+2284:       bar.addEventListener('pointerdown', (e) => {
+2285:         const box = e.target.closest('#days'); if (!box || e.button || days.drag) return;
+2286:         days.drag = { id: e.pointerId, x0: e.clientX, t0: performance.now(), dx: 0, now: box.querySelector('.day-now') }; try { box.setPointerCapture(e.pointerId) } catch (_) {}
+2287:       });
+2288:       bar.addEventListener('pointermove', (e) => {
+2289:         const d = days.drag; if (!d || e.pointerId !== d.id) return;
+2290:         d.dx = e.clientX - d.x0; if (!d.on && Math.abs(d.dx) > 6) d.on = true; if (!d.on) return;
+2291:         d.now.style.transform = `translateX(${(d.dx * .8).toFixed(1)}px)`; d.now.style.opacity = Math.max(.25, 1 - Math.abs(d.dx) / 190).toFixed(2);
+2292:         const far = Math.abs(d.dx) > 34; if (far !== d.far) { d.far = far; if (far) buzz(8) }
+2293:       });
+2294:       const end = (e) => {
+2295:         const d = days.drag; if (!d || e.pointerId !== d.id) return; days.drag = null;
+2296:         if (!d.on) return; days.swiped = performance.now();
+2297:         const quick = Math.abs(d.dx) > 16 && performance.now() - d.t0 < 260, side = Math.sign(d.dx); setDay(state.dateOffset - (Math.abs(d.dx) > 34 || quick ? side : 0), side); // pulled to the left: the day waiting on the right comes in
+2298:       };
+2299:       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => bar.addEventListener(n, end));
+2300:       bar.addEventListener('click', (e) => { if (e.target.closest('#days') && !(performance.now() - days.swiped < 400)) { buzz(8); openDays() } }); // on click, not on finger-up: the same tap would close the calendar again
+2301:       bar.addEventListener('keydown', (e) => { if (e.target.id !== 'days') return; const k = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (k) { e.preventDefault(); setDay(state.dateOffset + k); document.getElementById('days').focus() } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDays() } });
+2302:     })();
