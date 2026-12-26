@@ -1,0 +1,71 @@
++      ms: { nTimeT: d => `Masa ${d.code} bertukar`, nTimeM: d => `Masa berkumpul: ${d.time || '—'}${d.was ? ` (dahulu ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} boleh datang semula`, nBackM: d => `${d.name} kini boleh hadir pada ${d.date}.`, errWeak: 'PIN ini terlalu mudah diteka. Sila pilih yang lain (bukan 123456, 111111 atau nombor telefon).', weakAsk: 'PIN anda terlalu mudah diteka. Sila pilih yang baharu.', otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
++      bn: { nTimeT: d => `${d.code} এর সময় বদলেছে`, nTimeM: d => `জড়ো হওয়ার সময়: ${d.time || '—'}${d.was ? ` (আগে ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} আসতে পারবে`, nBackM: d => `${d.name} এখন ${d.date} আসতে পারবে।`, errWeak: 'এই পিন সহজেই অনুমান করা যায়। অন্য একটি দিন (123456, 111111 বা ফোন নম্বর নয়)।', weakAsk: 'আপনার পিন সহজেই অনুমান করা যায়। নতুন একটি দিন।', otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} ত�
++      ur: { nTimeT: d => `${d.code} کا وقت بدل گیا`, nTimeM: d => `جمع ہونے کا وقت: ${d.time || '—'}${d.was ? ` (پہلے ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} اب آ سکتے ہیں`, nBackM: d => `${d.name} اب ${d.date} کو آ سکتے ہیں۔`, errWeak: 'یہ پن آسانی سے بوجھا جا سکتا ہے۔ کوئی اور چنیں (123456، 111111 یا فون نمبر نہیں)۔', weakAsk: 'آپ کا پن آسانی سے بوجھا جا سکتا ہے۔ نیا پن چنیں۔', otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گ
+@@ -1760 +1761,2 @@
+-        const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, esc(v)]));
++        const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, k === 'date' && /^\d{4}-\d\d-\d\d$/.test(v) ? dateFull(v, lg) : esc(v)]));
++        if (lg === 'ur') for (const k of ['name', 'code', 'team', 'prev', 'by', 'place', 'time', 'was', 'date']) if (d[k]) d[k] = '\u2068' + d[k] + '\u2069'; // names and codes keep their own direction inside an Urdu sentence
+@@ -1770,0 +1773,2 @@
++        else if (n.kind === 'time') { out.title[lg] = L.nTimeT(d); out.msg[lg] = L.nTimeM(d) }
++        else if (n.kind === 'back') { out.title[lg] = L.nBackT(d); out.msg[lg] = L.nBackM(d) }
+@@ -1780 +1784 @@
+-      state.today = r.today;
++      state.today = r.today; dayWait();
+@@ -1805 +1809 @@
+-        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
++        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off', 'time'].includes(n.kind) ? 'urgent' : ['assigned', 'joined', 'back'].includes(n.kind) ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created, day: (n.data || {}).date || '' };
+@@ -1870,2 +1874,2 @@
+-      epoch++; acting.clear(); stale = false; ntNew.clear(); ntSeen.clear();
+-      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, dateOffset: 1, authTab: 'login' });
++      epoch++; acting.clear(); smart = null; monthWas = null; stale = false; ntNew.clear(); ntSeen.clear();
++      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' });
+@@ -1996 +2000 @@
+-        b.type = 'button'; b.className = 'tactile ms-1 px-3 h-8 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
++        b.type = 'button'; b.className = 'tactile ms-1 -my-1 px-3.5 h-10 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
+@@ -2126 +2130 @@
+-    const fillDraft = () => document.querySelectorAll('#auth-gate input').forEach(el => { if (el.type !== 'file' && draft.v[el.id]) el.value = draft.v[el.id] });
++    const fillDraft = () => document.querySelectorAll('#auth-gate input').forEach(el => { if (el.type !== 'file' && draft.v[el.id]) { el.value = draft.v[el.id]; if (el.classList.contains('cs-in')) pinDraw(el) } });
+@@ -2168 +2172 @@
+-      const full = [...box.querySelectorAll('.is-in')].reverse(); x.value = ''; x.focus();
++      const full = [...box.querySelectorAll('.is-in')].reverse(); x.value = ''; delete draft.v[id]; x.focus();
+@@ -2267 +2271 @@
+-    const dayWord = (iso) => `(${WEEK[state.lang][new Date(iso + 'T00:00:00Z').getUTCDay()]})`, dateFull = (iso) => `${dmy(iso)} ${dayWord(iso)}`;
++    const dayWord = (iso, lg = state.lang) => `(${WEEK[lg][new Date(iso + 'T00:00:00Z').getUTCDay()]})`, dateFull = (iso, lg) => `${dmy(iso)} ${dayWord(iso, lg)}`;
+@@ -2277,0 +2282,2 @@
++    const dayWait = () => document.body.classList.toggle('day-wait', !!(state.raw && state.raw.date !== curDate())); // the list still belongs to another day: it must not be used
++    function dayBack() { if (!state.raw || state.raw.date === curDate()) return dayWait(); state.dateOffset = offOf(state.raw.date); dayWait(); document.getElementById('top-bar').key = ''; renderTopBar() } // no signal: back to the day that is really shown
+@@ -2282 +2288 @@
+-      if (!moved) return; clearTimeout(shiftTimer); shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 60);
++      if (!moved) return; clearTimeout(shiftTimer); dayWait(); shiftTimer = setTimeout(() => refresh().catch(err => { showToast(errText(err), 'orange'); dayBack() }), 60);
+@@ -2536 +2542 @@
+-        if (had) api('/api/act', { type: 'readAll' }).catch(() => {});
++        if (had) api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {});
+@@ -2685 +2691 @@
+-      return `<svg class="tw ${o.cls || ''}" ${o.k ? `data-lit="${o.k}"` : ''} viewBox="0 0 88 96" width="${o.w || 72}" height="${Math.round((o.w || 72) * 96 / 88)}" aria-hidden="true">${s}<rect x="${x - 3}" y="${G}" width="${bw + 6}" height="2.6" rx="1.3" fill="url(#twBase)"/></svg>`;
++      return `<svg class="tw ${o.cls || ''}" ${o.k ? `data-lit="${esc(o.k)}"` : ''} viewBox="0 0 88 96" width="${o.w || 72}" height="${Math.round((o.w || 72) * 96 / 88)}" aria-hidden="true">${s}<rect x="${x - 3}" y="${G}" width="${bw + 6}" height="2.6" rx="1.3" fill="url(#twBase)"/></svg>`;
+@@ -2689 +2695 @@
+-    const startOf = time => { const m = String(time || '').match(/(?:^|\D)(\d{1,2})(?:[:.](\d{2})\s*(am|pm)?|\s*(am|pm))(?![a-z\d])/i); if (!m) return null; const ap = (m[3] || m[4] || '').toLowerCase(), h = +m[1], n = +(m[2] || 0); return n > 59 || (ap ? h < 1 || h > 12 : h > 23) ? null : (ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h) * 60 + n };
++    const startOf = time => { for (const re of [/(?:^|[^\d.])(\d{1,2})(?::(\d{2})\s*(am|pm)?|\s*(am|pm))(?![a-z\d])/i, /(?:^|\D)(\d{1,2})\.(\d{2})\s*(am|pm)?(?![a-z\d])/i]) { const m = String(time || '').match(re); if (!m) continue; const ap = (m[3] || m[4] || '').toLowerCase(), h = +m[1], n = +(m[2] || 0); return n > 59 || (ap ? h < 1 || h > 12 : h > 23) ? null : (ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h) * 60 + n } return null };
+@@ -2714 +2720 @@
+-      liveOf().forEach(x => { if (seen.has(x.user)) return; const w = getWorker(x.user); if (!w) return; seen.add(x.user); b.walk.push({ w, s: getSite(x.site), c: liveOf().filter(y => y.user === x.user) }); b.wait = b.wait.filter(r => r.w.id !== x.user) });
++      liveOf().forEach(x => { if (seen.has(x.user)) return; const w = getWorker(x.user); if (!w) return; seen.add(x.user); b.walk.push({ w, s: getSite(x.site), c: liveOf().filter(y => y.user === x.user) }); b.wait = b.wait.filter(r => r.w.id !== x.user); b.away = b.away.filter(r => r.w.id !== x.user) });
+@@ -2719 +2725 @@
+-    const nTxt = (k, v, f) => `<span data-n="${v}" data-k="${k}"${f ? ` data-f="${f}"` : ''}>${f ? money(v) : v}</span>`;
++    const nTxt = (k, v, f) => `<span data-n="${v}" data-k="${esc(k)}"${f ? ` data-f="${f}"` : ''}>${f ? money(v) : v}</span>`;
+@@ -2734 +2740 @@
+-            : `<span class="text-sm font-bold ${b.all ? 'text-emerald-300' : 'text-slate-300'}">${b.all ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
++            : `<span class="text-sm font-bold ${b.away.length ? 'text-orange-300' : b.came ? 'text-emerald-300' : 'text-slate-300'}">${b.away.length ? `${L.absentPendingBadge} <span class="ltr-n">${b.away.length}</span>` : b.came ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
+@@ -2746 +2752 @@
+-        ${state.sites.length ? `<div class="mid-row -mx-4 px-4 pt-1"><div class="items-start gap-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="cd mt-1 max-w-full truncate text-sm text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div></div>
++        ${state.sites.length ? `<div class="mid-row -mx-4 px-4 pt-1"><div class="items-start gap-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="cd mt-1 max-w-full truncate text-sm text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length - o.bad.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div></div>
+@@ -2763 +2769 @@
+-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="ltr-n font-mono text-sm text-gold-200">${dm(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
++      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="inline-block text-sm text-gold-200">${dateFull(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+@@ -2774,2 +2780,3 @@
+-      smart = { busy: true }; buzz(10);
+-      let h; try { h = await api('/api/habits?date=' + state.raw.date) } catch (e) { smart = null; showToast(errText(e), 'orange'); return }
++      const mine = smart = { busy: true }, day = state.raw.date; buzz(10);
++      let h; try { h = await api('/api/habits?date=' + day) } catch (e) { if (smart === mine) { smart = null; showToast(errText(e), 'orange') } return }
++      if (smart !== mine) return; if (!state.raw || state.raw.date !== day || state.currentTab !== 'dispatch' || modalOpen()) { smart = null; return } // gone on to something else meanwhile
+@@ -2797 +2804 @@
+-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>

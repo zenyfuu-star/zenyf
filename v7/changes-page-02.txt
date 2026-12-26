@@ -1,0 +1,109 @@
++      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="inline-block text-sm text-slate-200">${dateFull(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+@@ -2812 +2819 @@
+-      if (!smart || smart.busy || acting.size) return;
++      if (!smart || smart.busy) return;
+@@ -2858 +2865 @@
+-      for (let i = 1; i <= n; i++) { let c = 0, w = 0; for (const r of d.rows) { const x = r.cells[pad2(i)]; if (x && x.d) { c++; w += x.w || 0 } } v.push([c, w]); max = Math.max(max, c) }
++      for (let i = 1; i <= n; i++) { let c = 0, w = 0; for (const r of d.rows) { const x = r.cells[pad2(i)]; if (x && (x.d || x.ot)) { c++; w += x.w || 0 } } v.push([c, w]); max = Math.max(max, c) }
+@@ -3026 +3033 @@
+-      const barColor = (hasGaps || hasAbsent) ? 'border-l-orange-500' : shortage === 0 ? 'border-l-emerald-500' : 'border-l-gold-400';
++      const barColor = (hasGaps || hasAbsent) ? 'border-s-orange-500' : shortage === 0 ? 'border-s-emerald-500' : 'border-s-gold-400';
+@@ -3030 +3037 @@
+-             class="site-drop-zone glass-card rounded-3xl p-4 border-l-4 ${barColor} flex flex-col justify-between min-h-[235px]">
++             class="site-drop-zone glass-card rounded-3xl p-4 border-s-4 ${barColor} flex flex-col justify-between min-h-[235px]">
+@@ -3043 +3050 @@
+-                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
++                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="-my-1.5 min-h-[40px] inline-flex items-center gap-1 max-w-full text-[12px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
+@@ -3049 +3056 @@
+-            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
++            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-start text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
+@@ -3056 +3063 @@
+-                <div class="worker-bubble animate-pop relative flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
++                <div class="worker-bubble animate-pop relative flex items-center gap-1.5 ps-1 pe-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
+@@ -3072,2 +3079,2 @@
+-                <button type="button" onclick="${isBoss ? `openFillGapModal('${site.id}')` : ''}"
+-                        class="tactile gap-slot w-full px-3 py-2 rounded-2xl border-2 border-dashed flex items-center justify-between gap-2 text-left">
++                <${isBoss ? `button type="button" onclick="openFillGapModal('${site.id}')"` : 'div'}
++                        class="${isBoss ? 'tactile' : ''} gap-slot w-full px-3 py-2 rounded-2xl border-2 border-dashed flex items-center justify-between gap-2 text-start">
+@@ -3076 +3083 @@
+-                </button>
++                </${isBoss ? 'button' : 'div'}>
+@@ -3265 +3272,2 @@
+-      closeModal(); await clockIn(data);
++      const go = document.getElementById('shift-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
++      if (await clockIn(data)) closeModal(); else { go.disabled = false; go.style.opacity = '' } // not through: the window stays, with what was typed
+@@ -3307 +3315 @@
+-                ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-9 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
++                ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-10 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
+@@ -3315 +3323 @@
+-                        <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
++                        <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 ps-1 pe-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
+@@ -3347,0 +3356 @@
++      time: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', back: 'M5 13l4 4L19 7',
+@@ -3349,0 +3359 @@
++    const ntDir = () => state.lang === 'ur' ? 'rtl' : 'auto'; // our own sentences read from the right in Urdu, also when they start with a Latin name
+@@ -3360 +3370 @@
+-            return `<div class="nt-row" data-nt="${n.id}"><div class="nt glass-card is-${n.type}" role="button" tabindex="0"><span class="nt-ic">${w ? `<img src="${w.avatar}" alt="" draggable="false" />` : `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${NT_ICO[n.kind] || NT_ICO.note}"/></svg>`}</span><span class="nt-tx"><span class="nt-top"><b dir="auto">${loc(n.title)}</b><time data-ts="${n.ts}"></time></span><span class="nt-msg" dir="auto">${loc(n.msg)}</span></span>${ntNew.has(n.id) || !n.read ? '<i class="nt-dot"></i>' : ''}</div></div>`;
++            return `<div class="nt-row" data-nt="${n.id}"><div class="nt glass-card is-${n.type}" role="button" tabindex="0"><span class="nt-ic">${w ? `<img src="${w.avatar}" alt="" draggable="false" />` : `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${NT_ICO[n.kind] || NT_ICO.note}"/></svg>`}</span><span class="nt-tx"><span class="nt-top"><b dir="${ntDir()}">${loc(n.title)}</b><time data-ts="${n.ts}"></time></span><span class="nt-msg" dir="${n.kind === 'note' ? 'auto' : ntDir()}">${loc(n.msg)}</span></span>${ntNew.has(n.id) || !n.read ? '<i class="nt-dot"></i>' : ''}</div></div>`;
+@@ -3377 +3387 @@
+-      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); api('/api/act', { type: 'readAll' }).catch(() => {}); renderTopBar(); renderBottomDock() } // it arrived while the list was open
++      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {}); renderTopBar(); renderBottomDock() } // it arrived while the list was open
+@@ -3402 +3412 @@
+-      ['pointerup', 'pointercancel'].forEach(n => main.addEventListener(n, end));
++      ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, end)); // also when the finger is lifted on the dock
+@@ -3420 +3430 @@
+-      api('/api/act', { type: 'readAll' }).catch(() => {});
++      api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {});
+@@ -3425,2 +3435,2 @@
+-    function handleAlertClick(id) {
+-      const n = state.notifications.find(x => x.id === id);
++    async function handleAlertClick(id) {
++      const n = state.notifications.find(x => x.id === id), staff = state.user.role === 'boss' || state.user.role === 'manager';
+@@ -3429 +3439,8 @@
+-      if (n.workerId && state.user.role === 'hr') { switchTab('heads'); openWho(n.workerId) }
++      // the day the message is about comes first, or somebody would be sent on the wrong day
++      if (staff && ['gap', 'absent', 'back', 'extra'].includes(n.kind) && n.day && n.day !== curDate()) {
++        const o = offOf(n.day); if (o < DAY_MIN || o > DAY_MAX) return;
++        state.dateOffset = o; dayWait(); document.getElementById('top-bar').key = ''; renderTopBar();
++        try { await refresh() } catch (e) { showToast(errText(e), 'orange'); dayBack(); return }
++        if (!state.isLoggedIn || state.raw.date !== n.day) return;
++      }
++      if (n.workerId && state.user.role === 'hr') { switchTab('heads'); const m = (n.day || state.today).slice(0, 7); if (!state.monthData || state.monthData.month !== m) await loadMonth(m); if (state.isLoggedIn && state.currentTab === 'heads') openWho(n.workerId, n.day ? +n.day.slice(8) : undefined) }
+@@ -3434 +3451 @@
+-        if (s && s.gaps.length > 0) openFillGapModal(n.siteId);
++        if (s && s.gaps.length > 0 && !(n.day && n.day < state.today)) openFillGapModal(n.siteId);
+@@ -3444 +3461 @@
+-    let monthRun = 0;
++    let monthRun = 0, monthWas = null; // monthWas = the month on the screen before the arrow was pressed
+@@ -3452 +3469,2 @@
+-      } catch (e) { if (who === epoch && run === monthRun) showToast(errText(e), 'orange'); return }
++        monthWas = null;
++      } catch (e) { if (who !== epoch || run !== monthRun) return; showToast(errText(e), 'orange'); if (!monthWas || state.monthData) return; state.monthData = monthWas; state.month = monthWas.month; monthWas = null }
+@@ -3458 +3476 @@
+-      state.monthData = null;
++      monthWas = state.monthData || monthWas; state.monthData = null; state.month = x;
+@@ -3517,0 +3536 @@
++    const ownPay = (r) => state.user.role === 'hr' && r.id === state.user.id; // HR never touches the own pay
+@@ -3521 +3540,2 @@
+-      if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
++      if (ownPay(r)) side = r.paid ? `<span class="shrink-0 text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span>` : '';
++      else if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
+@@ -3523 +3543 @@
+-      else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(money(o))}</button>`;
++      else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(rm(o))}</button>`;
+@@ -3569 +3589 @@
+-      const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { state.sig = ''; renderMain() } } };
++      const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { const pg = box.closest('[data-page]'); if (pg) pg.key = ''; renderMain() } } };
+@@ -3587 +3607 @@
+-          ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + s.code + iso, cls: 'shrink-0' })}
++          ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + hashOf(s.code) + iso, cls: 'shrink-0' })}
+@@ -3590 +3610 @@
+-          <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
++          <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + hashOf(s.code), l.length)}</span></span></button>` };
+@@ -3602 +3622 @@
+-    const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
++    const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n\u2028\u2029]/g, ' ');
+@@ -3621,2 +3641,2 @@
+-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(siteLabel(code), `<span class="ltr-n font-mono text-gold-200">${dm(iso)}</span> ${dayName(iso)} · <b class="text-white">${L.ppl(l.length)}</b>`)}
+-        <div class="mt-3">${l.map(o => `<button type="button" onclick="openWho('${o.r.id}', ${day})" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start"><img src="${rowAvatar(o.r)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${esc(o.r.name)}</span><span class="block text-[13px] text-slate-300">${o.s.map(clockSpan).join(' · ') || L.hManual}</span></span>${o.x.ot ? `<span class="shrink-0 text-[12px] font-bold text-emerald-300">OT ${num(o.x.ot)}</span>` : ''}</button>`).join('')}</div></div>`);
++      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(siteLabel(code), `<span class="inline-block text-gold-200">${dateFull(iso)}</span> · <b class="text-white">${L.ppl(l.length)}</b>`)}

@@ -1,0 +1,102 @@
+       if (edits.length) todo.push(db.prepare(`UPDATE z3_sites SET time = (SELECT ${J('time')} FROM json_each(?1) WHERE ${J('id')} = z3_sites.id), note = (SELECT ${J('note')} FROM json_each(?1) WHERE ${J('id')} = z3_sites.id) WHERE id IN (SELECT ${J('id')} FROM json_each(?1))`).bind(JSON.stringify([...new Map(edits.map(x => [x.id, x])).values()])));
+-      if (rows.length) todo.push(db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) SELECT ?, ${J('u')}, COALESCE((SELECT id FROM z3_sites WHERE id = ${J('s')}), (SELECT id FROM z3_sites WHERE active = 1 AND code = ${J('c')} COLLATE NOCASE ORDER BY created LIMIT 1)), 0, 0 FROM json_each(?) WHERE true ON CONFLICT (date, user_id) DO UPDATE SET site_id = excluded.site_id, confirmed = 0, absent = 0`).bind(date, JSON.stringify(rows)));
++      if (rows.length) todo.push(db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) SELECT ?, ${J('u')}, COALESCE((SELECT id FROM z3_sites WHERE id = ${J('s')} AND active = 1), (SELECT id FROM z3_sites WHERE active = 1 AND code = ${J('c')} COLLATE NOCASE ORDER BY created LIMIT 1)) AS sid, 0, 0 FROM json_each(?) WHERE sid IS NOT NULL AND (${tell ? 0 : 1} OR NOT EXISTS (SELECT 1 FROM z3_avail v WHERE v.date = ? AND v.user_id = ${J('u')} AND v.yes = 0) OR EXISTS (SELECT 1 FROM z3_assign o WHERE o.date = ? AND o.user_id = ${J('u')} AND o.absent = 0)) ON CONFLICT (date, user_id) DO UPDATE SET site_id = excluded.site_id, confirmed = 0, absent = 0 WHERE ${tell ? 'site_id != excluded.site_id AND absent = 0' : 'site_id != excluded.site_id OR absent = 1'} RETURNING user_id`).bind(date, JSON.stringify(rows), date, date));
+       // every newcomer closes one open place of his site
+@@ -582,5 +602,6 @@ async function act(db, me, b) {
+       if (gone.length) todo.push(db.prepare(`DELETE FROM z3_gaps WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(gone)));
+-      if (todo.length) await db.batch(todo);
++      const done = todo.length ? await db.batch(todo) : [], put = new Set(rows.length ? done[(fresh.length ? 1 : 0) + (edits.length ? 1 : 0)].results.map(r => r.user_id) : []); // only those really placed are told
+       if (tell && fresh.length) { const real = new Map((await db.prepare(`SELECT id, code FROM z3_sites WHERE active = 1 ORDER BY created DESC`).all()).results.map(x => [x.code.toLowerCase(), x.id])), mine = new Set(fresh.map(x => x.id)); for (const n of notes) if (mine.has(n.site)) n.site = real.get(n.data.code.toLowerCase()) || n.site }
+-      if (tell) await notifyMany(db, notes);
++      if (tell) await notifyMany(db, notes.filter(n => put.has(n.user)));
++      await tellSite([...new Map(edits.map(x => [x.id, x])).values()], tell ? put : undefined);
+       return json({ ok: true, count, away });
+@@ -592,2 +613,4 @@ async function act(db, me, b) {
+       if (!w || !isDay(b.day) || b.day > today) return bad('notfound', 404);
++      const at = b.at == null ? null : Number(b.at); if (at != null && !isFinite(at)) return bad('value'); // the correction the window was opened with (0 = none): somebody else may have been faster
++      const cur = await db.prepare(`SELECT COALESCE(ts, 1) AS ts FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(b.day, w.id).first(); if (at != null && (cur ? cur.ts : 0) !== at) return bad('stale', 409);
+       if (b.clear) { await db.prepare(`DELETE FROM z3_adjust WHERE date = ? AND user_id = ?`).bind(b.day, w.id).run(); return json({ ok: true }) }
+@@ -595,4 +618,4 @@ async function act(db, me, b) {
+       if (![0, 0.5, 1, 1.5, 2].includes(d) || !(ot >= 0 && ot <= 24)) return bad('value');
+-      await db.prepare(`INSERT INTO z3_adjust (date, user_id, d, ot, by_id, ts) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET d = excluded.d, ot = excluded.ot, by_id = excluded.by_id, ts = excluded.ts`).bind(b.day, w.id, d, ot, me.id, Date.now()).run();
+-      return json({ ok: true });
++      const saved = await db.prepare(`INSERT INTO z3_adjust (date, user_id, d, ot, by_id, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (date, user_id) DO UPDATE SET d = excluded.d, ot = excluded.ot, by_id = excluded.by_id, ts = MAX(excluded.ts, COALESCE(ts, 0) + 1) WHERE ?7 IS NULL OR COALESCE(ts, 1) = ?7 RETURNING user_id`).bind(b.day, w.id, d, ot, me.id, Date.now(), at).first();
++      return saved ? json({ ok: true }) : bad('stale', 409);
+     }
+@@ -628,3 +651,6 @@ async function act(db, me, b) {
+       const w = await user(b.id); if (!w) return bad('notfound', 404);
+-      await db.batch([db.prepare(`DELETE FROM z3_pay WHERE scope = 'user' AND target = ? AND start >= ?`).bind(w.id, today),
++      // his first wage was entered only now or later and also pays the days before: they keep it
++      const rb = await rulebook(db, w.id), before = rb.on(w, null, addDays(today, -1)), old = before.src.rate === 'user' && !rb.list('user', w.id).some(r => r.start < today && r.rate != null && r.rate !== -1);
++      await db.batch([...(old ? [db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, by_id, created) VALUES (?, 'user', ?, ?, ?, ?, ?) ON CONFLICT (scope, target, start) DO UPDATE SET rate = excluded.rate`).bind(uid('r'), w.id, EPOCH, before.rate, me.id, Date.now())] : []),
++        db.prepare(`DELETE FROM z3_pay WHERE scope = 'user' AND target = ? AND start >= ?`).bind(w.id, today),
+         db.prepare(`INSERT INTO z3_pay (id, scope, target, start, rate, ot, hours, half, by_id, created) VALUES (?, 'user', ?, ?, -1, -1, -1, -1, ?, ?)`).bind(uid('r'), w.id, today, me.id, Date.now())]);
+@@ -644,4 +670,4 @@ async function act(db, me, b) {
+         // back = return to what was paid before; the amount comes from here, never from the page
+-        const seen = b.seen == null ? null : Number(b.seen), same = `(?3 IS NULL OR ABS(amount - ?3) < 0.01)`; // only what this person saw: a payment marked by somebody else a moment ago stays
+-        if (b.back != null) { if (!(await db.prepare(`UPDATE z3_paid SET amount = prev, prev = NULL, by_id = ?4, ts = ?5 WHERE user_id = ?1 AND month = ?2 AND ${same} AND prev IS NOT NULL RETURNING amount`).bind(String(b.user), m, seen, me.id, Date.now()).first())) return bad('stale', 409) }
++        const seen = b.seen == null ? null : Number(b.seen), same = `(?3 IS NULL OR ABS(amount - ?3) < 0.005)`; if (seen != null && !isFinite(seen)) return bad('value'); // only what this person saw: a payment marked by somebody else a moment ago stays
++        if (b.back) { if (!(await db.prepare(`UPDATE z3_paid SET amount = prev, prev = NULL, by_id = ?4, ts = ?5 WHERE user_id = ?1 AND month = ?2 AND ${same} AND prev IS NOT NULL RETURNING amount`).bind(String(b.user), m, seen, me.id, Date.now()).first())) return bad('stale', 409) }
+         else if (!(await db.prepare(`DELETE FROM z3_paid WHERE user_id = ?1 AND month = ?2 AND ${same} RETURNING amount`).bind(String(b.user), m, seen).first()) && await db.prepare(`SELECT 1 FROM z3_paid WHERE user_id = ? AND month = ?`).bind(String(b.user), m).first()) return bad('stale', 409);
+@@ -652,3 +678,3 @@ async function act(db, me, b) {
+       if (b.amount != null && !(Math.abs(Number(b.amount) - row.pay) <= 0.009)) return bad('changed', 409); // the screen was out of date
+-      await db.prepare(`INSERT INTO z3_paid (user_id, month, amount, by_id, ts) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, month) DO UPDATE SET prev = CASE WHEN amount = excluded.amount THEN prev ELSE amount END, amount = excluded.amount, by_id = excluded.by_id, ts = excluded.ts`).bind(row.id, m, row.pay, me.id, Date.now()).run();
++      await db.prepare(`INSERT INTO z3_paid (user_id, month, amount, by_id, ts) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, month) DO UPDATE SET prev = amount, amount = excluded.amount, by_id = excluded.by_id, ts = excluded.ts WHERE amount != excluded.amount`).bind(row.id, m, row.pay, me.id, Date.now()).run();
+       return json({ ok: true, amount: row.pay });
+@@ -679,10 +705,11 @@ async function act(db, me, b) {
+       if (team && team !== w.team_id && !(await db.prepare(`SELECT 1 FROM z3_teams WHERE id = ?`).bind(team).first())) return bad('value');
+-      if ((team || null) !== (w.team_id || null)) await db.batch([
+-        db.prepare(`INSERT INTO z3_member (user_id, start, team_id) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_member WHERE user_id = ?)`).bind(w.id, EPOCH, w.team_id, w.id),
+-        db.prepare(`INSERT INTO z3_member (user_id, start, team_id) VALUES (?, ?, ?) ON CONFLICT (user_id, start) DO UPDATE SET team_id = excluded.team_id`).bind(w.id, today, team),
+-      ]);
+-      await db.prepare(`UPDATE z3_users SET role = ?, team_id = ?, skill = ?, name = ?, phone = ?, is_new = 0 WHERE id = ?`)
+-        .bind(role, team, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id).run();
+-      if (w.role === 'worker' && role !== 'worker') await db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date > ?`).bind(w.id, today).run(); // no longer sent to sites
+-      if (role !== 'boss' && role !== 'manager' && role !== w.role) await db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id).run();
++      const other = (team || null) !== (w.team_id || null), todo = []; // all of it or nothing: the team shown and the team that pays must never differ
++      if (other) todo.push(
++        db.prepare(`INSERT INTO z3_member (user_id, start, team_id) SELECT ?, ?, team_id FROM z3_users WHERE id = ? AND NOT EXISTS (SELECT 1 FROM z3_member WHERE user_id = ?)`).bind(w.id, EPOCH, w.id, w.id),
++        db.prepare(`INSERT INTO z3_member (user_id, start, team_id) VALUES (?, ?, ?) ON CONFLICT (user_id, start) DO UPDATE SET team_id = excluded.team_id`).bind(w.id, today, team));
++      todo.push(db.prepare(`UPDATE z3_users SET role = ?1, team_id = CASE WHEN ?2 = 1 THEN ?3 ELSE team_id END, skill = ?4, name = ?5, phone = ?6, is_new = 0 WHERE id = ?7`)
++        .bind(role, other ? 1 : 0, team, b.skill != null ? str(b.skill, 40) : w.skill, str(b.name, 60) || w.name, b.phone != null ? str(b.phone, 30) : w.phone, w.id));
++      if (w.role === 'worker' && role !== 'worker') todo.push(db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date > ?`).bind(w.id, today)); // no longer sent to sites
++      if (role !== 'boss' && role !== 'manager' && role !== w.role) todo.push(db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id));
++      await db.batch(todo);
+       return json({ ok: true });
+@@ -692,3 +719,3 @@ async function act(db, me, b) {
+       const w = await user(b.id); if (!w || w.id === me.id) return bad('notfound', 404);
+-      await db.batch([db.prepare(`UPDATE z3_users SET active = 0 WHERE id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date >= ?`).bind(w.id, today), db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id)]);
++      await db.batch([db.prepare(`UPDATE z3_users SET active = 0 WHERE id = ?`).bind(w.id), db.prepare(`UPDATE z3_shift SET t_out = ? WHERE user_id = ? AND t_out IS NULL AND t_in > ?`).bind(Date.now(), w.id, Date.now() - FORGOT), /* he can no longer clock out himself */ db.prepare(`DELETE FROM z3_creds WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_sessions WHERE user_id = ?`).bind(w.id), db.prepare(`DELETE FROM z3_assign WHERE user_id = ? AND date >= ?`).bind(w.id, today), db.prepare(`UPDATE z3_sites SET lead = NULL WHERE lead = ?`).bind(w.id)]);
+       return json({ ok: true });
+@@ -726,3 +753,3 @@ async function act(db, me, b) {
+       const d = b.date && b.date >= today ? b.date : addDays(today, 1);
+-      await db.prepare(`INSERT INTO z3_avail (date, user_id, yes) VALUES (?, ?, ?) ON CONFLICT (date, user_id) DO UPDATE SET yes = excluded.yes`).bind(d, me.id, b.yes ? 1 : 0).run();
++      await setAvail(d, b.yes); await says(d, !!b.yes); // already sent somewhere that day: the plan must show it
+       return json({ ok: true });
+@@ -737,9 +764,11 @@ async function act(db, me, b) {
+       if (b.site && String(b.site) !== a.site_id) return bad('stale', 409);
+-      if (!(await db.prepare(`UPDATE z3_assign SET confirmed = ?, absent = ? WHERE date = ? AND user_id = ? AND site_id = ?${abs ? ' AND absent = 0' : ''} RETURNING user_id`).bind(abs ? 0 : 1, abs ? 1 : 0, date, me.id, a.site_id).first())) {
+-        const n = abs && await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
+-        return n && n.absent && n.site_id === a.site_id ? json({ ok: true }) : bad('stale', 409); // sent twice at the same moment: told once is enough
+-      }
+       if (abs) {
+-        const s = await site(a.site_id);
+-        for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'absent', data: { code: s ? s.code : '', name: me.name, date }, site: a.site_id, worker: me.id });
++        if (!(await says(date, false, a.site_id))) {
++          const n = await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, me.id).first();
++          return n && n.absent && n.site_id === a.site_id ? json({ ok: true }) : bad('stale', 409); // sent twice at the same moment: told once is enough
++        }
++        await setAvail(date, false); // off the site later on, he is not "free" for that day
++      } else {
++        if (a.absent) { await says(date, true, a.site_id); await setAvail(date, true) }
++        if (!(await db.prepare(`UPDATE z3_assign SET confirmed = 1 WHERE date = ? AND user_id = ? AND site_id = ? AND absent = 0 RETURNING user_id`).bind(date, me.id, a.site_id).first())) return bad('stale', 409);
+       }
+@@ -758,3 +787,3 @@ async function act(db, me, b) {
+       const last = h.rows.filter(r => r.t_out).pop();
+-      let s = await site(b.site), place = s ? '' : str(b.place, 60);
++      let s = await site(b.site), place = s ? '' : str(str(b.place, 200).replace(/[<>"`\u0000-\u001f]/g, ' ').replace(/\s+/g, ' '), 60); // typed by the crew, read by the boss: plain words only
+       if (!s && !place && last) { s = await site(last.site_id); place = s ? '' : last.place || '' }
+@@ -763,7 +792,7 @@ async function act(db, me, b) {
+       const extra = !!last && (now - last.t_out >= 2 * 3600e3 || (s ? s.id : place) !== (last.site_id || last.place || ''));
+-      const put = await db.prepare(`INSERT INTO z3_shift (id, user_id, date, t_in, site_id, place, extra) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_shift WHERE user_id = ? AND t_out IS NULL AND t_in > ?) RETURNING id`)
+-        .bind(uid('h'), me.id, h.day, now, s ? s.id : null, place || null, extra ? 1 : 0, me.id, now - FORGOT).first();

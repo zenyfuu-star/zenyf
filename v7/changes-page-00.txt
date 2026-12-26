@@ -1,0 +1,56 @@
+diff --git a/src/index.html b/src/index.html
+index eaae301..ae2d3d9 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -394,0 +395 @@
++    body.day-wait #app-main { pointer-events: none; opacity: .45; transition: opacity .2s .45s; }
+@@ -497 +498 @@
+-    html.day [data-ring][stroke="#f5dc93"] { stroke: #d4a531; } html.day [data-ring][stroke="#34d399"], html.day #work-ring { stroke: #10b981; }
++    html.day [data-ring][stroke="#f5dc93"] { stroke: #b8860b; } html.day [data-ring][stroke="#34d399"], html.day #work-ring { stroke: #059669; } /* 3:1 on the light card */
+@@ -1028 +1029 @@
+-        nAssignedM: (d) => `你被安排到 ${d.name || d.code}（${d.date}${d.time ? ' · ' + d.time : ''}）。`,
++        nAssignedM: (d) => `你被安排到 ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}。`,
+@@ -1030 +1031 @@
+-        nGapM: (d, r) => `原因：${r}（${d.date}）。点一下马上补人。`,
++        nGapM: (d, r) => `原因：${r} · ${d.date}。点一下马上补人。`,
+@@ -1259 +1260 @@
+-        nAssignedM: (d) => `You are assigned to ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''}).`,
++        nAssignedM: (d) => `You are assigned to ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}.`,
+@@ -1261 +1262 @@
+-        nGapM: (d, r) => `Reason: ${r} (${d.date}). Tap to fill.`,
++        nGapM: (d, r) => `Reason: ${r} · ${d.date}. Tap to fill.`,
+@@ -1490 +1491 @@
+-        nAssignedM: (d) => `Anda ditugaskan ke ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''}).`,
++        nAssignedM: (d) => `Anda ditugaskan ke ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}.`,
+@@ -1492 +1493 @@
+-        nGapM: (d, r) => `Sebab: ${r} (${d.date}). Ketik untuk isi.`,
++        nGapM: (d, r) => `Sebab: ${r} · ${d.date}. Ketik untuk isi.`,
+@@ -1532 +1533 @@
+-      nAssignedT: (d) => `নতুন কাজ: ${d.code}`, nAssignedM: (d) => `আপনার সাইট: ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''})।`, nGapT: (d) => `${d.code}-এ লোক কম (আগে: ${d.prev})`, nGapM: (d, r) => `কারণ: ${r} (${d.date})। পূরণ করতে চাপুন।`, nAbsentT: (d) => `${d.code}: ${d.name} আসবে না`, nAbsentM: (d) => `${d.name} ${d.date} আসতে পারবে না। বদলি দিন।`, nJoinedT: (d) => `নতুন সদস্য: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team}-এ যোগ দিয়েছে।`, nNoteT: (d) => `${d.code}-এর নোট বদলেছে`,
++      nAssignedT: (d) => `নতুন কাজ: ${d.code}`, nAssignedM: (d) => `আপনার সাইট: ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}।`, nGapT: (d) => `${d.code}-এ লোক কম (আগে: ${d.prev})`, nGapM: (d, r) => `কারণ: ${r} · ${d.date}। পূরণ করতে চাপুন।`, nAbsentT: (d) => `${d.code}: ${d.name} আসবে না`, nAbsentM: (d) => `${d.name} ${d.date} আসতে পারবে না। বদলি দিন।`, nJoinedT: (d) => `নতুন সদস্য: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team}-এ যোগ দিয়েছে।`, nNoteT: (d) => `${d.code}-এর নোট বদলেছে`,
+@@ -1545 +1546 @@
+-      nAssignedT: (d) => `نیا کام: ${d.code}`, nAssignedM: (d) => `آپ کی سائٹ: ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''})۔`, nGapT: (d) => `${d.code} پر کمی (پہلے: ${d.prev})`, nGapM: (d, r) => `وجہ: ${r} (${d.date})۔ پُر کرنے کے لیے دبائیں۔`, nAbsentT: (d) => `${d.code}: ${d.name} نہیں آئیں گے`, nAbsentM: (d) => `${d.name} ${d.date} کو نہیں آ سکتے۔ متبادل لگائیں۔`, nJoinedT: (d) => `نیا رکن: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team} میں شامل ہو گئے۔`, nNoteT: (d) => `${d.code} کا نوٹ بدل گیا`,
++      nAssignedT: (d) => `نیا کام: ${d.code}`, nAssignedM: (d) => `آپ کی سائٹ: ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}۔`, nGapT: (d) => `${d.code} پر کمی (پہلے: ${d.prev})`, nGapM: (d, r) => `وجہ: ${r} · ${d.date}۔ پُر کرنے کے لیے دبائیں۔`, nAbsentT: (d) => `${d.code}: ${d.name} نہیں آئیں گے`, nAbsentM: (d) => `${d.name} ${d.date} کو نہیں آ سکتے۔ متبادل لگائیں۔`, nJoinedT: (d) => `نیا رکن: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team} میں شامل ہو گئے۔`, nNoteT: (d) => `${d.code} کا نوٹ بدل گیا`,
+@@ -1554 +1555 @@
+-        nExtraT: d => `紧急出勤 · ${d.name}`, nExtraM: d => `${d.time} 在 ${d.code || '其他地方'} 再次打卡`, nMissT: d => `${d.name} 忘记打下班卡`, nMissM: d => `${d.date.split('-').reverse().join('/')} 没有下班时间，请到出勤表核对`,
++        nExtraT: d => `紧急出勤 · ${d.name}`, nExtraM: d => `${d.time} 在 ${d.code || '其他地方'} 再次打卡`, nMissT: d => `${d.name} 忘记打下班卡`, nMissM: d => `${d.date} 没有下班时间，请到出勤表核对`,
+@@ -1562 +1563 @@
+-        nExtraT: d => `Urgent work · ${d.name}`, nExtraM: d => `Clocked in again at ${d.time}, ${d.code || 'other place'}`, nMissT: d => `${d.name} forgot to clock out`, nMissM: d => `No clock-out on ${d.date.split('-').reverse().join('/')}. Please check the attendance sheet.`,
++        nExtraT: d => `Urgent work · ${d.name}`, nExtraM: d => `Clocked in again at ${d.time}, ${d.code || 'other place'}`, nMissT: d => `${d.name} forgot to clock out`, nMissM: d => `No clock-out on ${d.date}. Please check the attendance sheet.`,
+@@ -1570 +1571 @@
+-        nExtraT: d => `Kerja kecemasan · ${d.name}`, nExtraM: d => `Daftar masuk lagi pada ${d.time}, ${d.code || 'tempat lain'}`, nMissT: d => `${d.name} lupa daftar keluar`, nMissM: d => `Tiada masa keluar pada ${d.date.split('-').reverse().join('/')}. Sila semak jadual kehadiran.`,
++        nExtraT: d => `Kerja kecemasan · ${d.name}`, nExtraM: d => `Daftar masuk lagi pada ${d.time}, ${d.code || 'tempat lain'}`, nMissT: d => `${d.name} lupa daftar keluar`, nMissM: d => `Tiada masa keluar pada ${d.date}. Sila semak jadual kehadiran.`,
+@@ -1578 +1579 @@
+-        nExtraT: d => `জরুরি কাজ · ${d.name}`, nExtraM: d => `${d.time} এ আবার হাজিরা, ${d.code || 'অন্য জায়গা'}`, nMissT: d => `${d.name} ছুটির হাজিরা দিতে ভুলেছেন`, nMissM: d => `${d.date.split('-').reverse().join('/')} তারিখে ছুটির সময় নেই। হাজিরা শিট দেখুন।`,
++        nExtraT: d => `জরুরি কাজ · ${d.name}`, nExtraM: d => `${d.time} এ আবার হাজিরা, ${d.code || 'অন্য জায়গা'}`, nMissT: d => `${d.name} ছুটির হাজিরা দিতে ভুলেছেন`, nMissM: d => `${d.date} তারিখে ছুটির সময় নেই। হাজিরা শিট দেখুন।`,
+@@ -1586 +1587 @@
+-        nExtraT: d => `ہنگامی کام · ${d.name}`, nExtraM: d => `${d.time} پر دوبارہ حاضری، ${d.code || 'دوسری جگہ'}`, nMissT: d => `${d.name} چھٹی کی حاضری بھول گئے`, nMissM: d => `${d.date.split('-').reverse().join('/')} کو چھٹی کا وقت نہیں۔ حاضری شیٹ دیکھیں۔`,
++        nExtraT: d => `ہنگامی کام · ${d.name}`, nExtraM: d => `${d.time} پر دوبارہ حاضری، ${d.code || 'دوسری جگہ'}`, nMissT: d => `${d.name} چھٹی کی حاضری بھول گئے`, nMissM: d => `${d.date} کو چھٹی کا وقت نہیں۔ حاضری شیٹ دیکھیں۔`,
+@@ -1612,5 +1613,5 @@
+-      zh: { errWeak: '这个密码太容易猜到，请换一个（不要用 123456、111111 或电话号码）', weakAsk: '你的密码太容易猜到，请换一个新的', otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的密码', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
+-      en: { errWeak: 'This PIN is too easy to guess. Please choose another one (not 123456, 111111 or your phone number).', weakAsk: 'Your PIN is too easy to guess. Please choose a new one.', otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
+-      ms: { errWeak: 'PIN ini terlalu mudah diteka. Sila pilih yang lain (bukan 123456, 111111 atau nombor telefon).', weakAsk: 'PIN anda terlalu mudah diteka. Sila pilih yang baharu.', otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
+-      bn: { errWeak: 'এই পিন সহজেই অনুমান করা যায়। অন্য একটি দিন (123456, 111111 বা ফোন নম্বর নয়)।', weakAsk: 'আপনার পিন সহজেই অনুমান করা যায়। নতুন একটি দিন।', otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: '�
+-      ur: { errWeak: 'یہ پن آسانی سے بوجھا جا سکتا ہے۔ کوئی اور چنیں (123456، 111111 یا فون نمبر نہیں)۔', weakAsk: 'آپ کا پن آسانی سے بوجھا جا سکتا ہے۔ نیا پن چنیں۔', otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
++      zh: { nTimeT: d => `${d.code} 时间改了`, nTimeM: d => `集合时间：${d.time || '—'}${d.was ? `（原本 ${d.was}）` : ''}`, nBackT: d => `${d.code}：${d.name} 又可以来了`, nBackM: d => `${d.name} 表示 ${d.date} 可以出勤。`, errWeak: '这个密码太容易猜到，请换一个（不要用 123456、111111 或电话号码）', weakAsk: '你的密码太容易猜到，请换一个新的', otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的密码', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
++      en: { nTimeT: d => `${d.code}: new time`, nTimeM: d => `Meeting time: ${d.time || '—'}${d.was ? ` (was ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} can come after all`, nBackM: d => `${d.name} can work on ${d.date} after all.`, errWeak: 'This PIN is too easy to guess. Please choose another one (not 123456, 111111 or your phone number).', weakAsk: 'Your PIN is too easy to guess. Please choose a new one.', otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },

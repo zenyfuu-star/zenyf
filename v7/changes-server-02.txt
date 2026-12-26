@@ -1,0 +1,35 @@
++      const put = await db.prepare(`INSERT INTO z3_shift (id, user_id, date, t_in, site_id, place, extra) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM z3_shift WHERE user_id = ? AND date >= ? AND t_out IS NULL AND t_in > ?) RETURNING id`)
++        .bind(uid('h'), me.id, h.day, now, s ? s.id : null, place || null, extra ? 1 : 0, me.id, addDays(h.day, -1), now - FORGOT).first();
+       if (!put) return json({ ok: true, time: klTime(now), already: true }); // a second tap at the same moment
+       if (extra) for (const role of ['manager', 'boss']) await notify(db, { role, kind: 'extra', data: { name: me.name, code: s ? s.code : place, time: klTime(now), date: h.day }, site: s ? s.id : null, worker: me.id });
+-      if (h.missed.length && !h.rows.length) for (const role of ['boss', 'hr']) await notify(db, { role, kind: 'missed', data: { name: me.name, date: h.missed[h.missed.length - 1].date }, worker: me.id });
++      if (h.missed && !h.rows.length) for (const role of ['boss', 'hr']) await notify(db, { role, kind: 'missed', data: { name: me.name, date: h.missed.date }, worker: me.id });
+       return json({ ok: true, time: klTime(now), extra });
+@@ -778,3 +807,3 @@ async function act(db, me, b) {
+     case 'readAll': {
+-      await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = excluded.ts`).bind(me.id, Date.now()).run();
++      await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = MAX(ts, excluded.ts)`).bind(me.id, Math.min(Date.now(), Number(b.ts) > 0 ? Number(b.ts) : Date.now())).run(); // up to the newest one that was on the screen
+       return json({ ok: true });
+@@ -806,3 +835,3 @@ async function challenge(db, kind, userId) {
+ async function takeChallenge(db, cid, kind) { const c = await db.prepare(`DELETE FROM z3_chal WHERE id = ? AND kind = ? RETURNING ch, user_id, exp`).bind(String(cid || ''), kind).first(); return c && c.exp > Date.now() ? c : null }
+-async function pkLogin(db, url, b) {
++async function pkLogin(db, url, b, later) {
+   const c = await takeChallenge(db, b.cid, 'auth'); if (!c) return bad('passkey', 401);
+@@ -818,2 +847,3 @@ async function pkLogin(db, url, b) {
+   } catch { return bad('passkey', 401) }
++  later(tidy(db));
+   return json({ ok: true }, 200, { 'set-cookie': sessionCookie(await startSession(db, cred.user_id, false), SESSION_DAYS) });
+@@ -830,5 +860,6 @@ async function api(req, env, url, later) {
+     const b = await body(req);
+-    if (await locked(db, 'setup')) return bad('locked', 429);
+     if (await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) return bad('done', 409);
+-    if (!same(await sha256(str(b.code, 64).toUpperCase()), SETUP_HASH)) { await fail(db, 'setup'); return bad('setupcode', 403) }
++    if (!(await mayTry(db, 'setup'))) return bad('locked', 429);
++    if (!same(await sha256(str(b.code, 64).toUpperCase()), SETUP_HASH)) return bad('setupcode', 403);
++    await forgive(db, 'setup');
+     const acc = str(b.acc, 24), name = str(b.name, 60);
+@@ -895,3 +926,3 @@ async function api(req, env, url, later) {
+     await fail(db, 'pk:' + ip);
+-    return p === '/api/pk/login' ? pkLogin(db, url, await body(req)) : json({ ...(await challenge(db, 'auth', null)), rpId: url.hostname });
++    return p === '/api/pk/login' ? pkLogin(db, url, await body(req), later) : json({ ...(await challenge(db, 'auth', null)), rpId: url.hostname });
+   }

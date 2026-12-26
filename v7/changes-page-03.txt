@@ -1,0 +1,144 @@
++        <div class="mt-3">${l.map(o => `<button type="button" onclick="openWho('${o.r.id}', ${day})" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start"><img src="${rowAvatar(o.r)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${esc(o.r.name)}</span><span class="block text-[13px] text-slate-300">${o.s.map(clockSpan).join(' · ') || L.hManual}</span></span>${o.x.ot ? `<span class="shrink-0 text-[12px] font-bold text-emerald-300">${L.otW} ${num(o.x.ot)}</span>` : ''}</button>`).join('')}</div></div>`);
+@@ -3659 +3679 @@
+-      try { await api('/api/act', { type: 'review', user: id }) } catch (e) { state.raw.reviews = old; renderMain(); showToast(errText(e), 'orange') }
++      try { await api('/api/act', { type: 'review', user: id }) } catch (e) { if (!state.raw) return; state.raw.reviews = old; renderMain(); renderBottomDock(); showToast(errText(e), 'orange') }
+@@ -3700 +3720 @@
+-        ${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
++        ${ownPay(r) ? '' : o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
+@@ -3721 +3741 @@
+-          c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
++          c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut || ownPay(r) ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
+@@ -3737 +3757 @@
+-            <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), k + '/' + d.month.slice(5))}</div>
++            <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), `<span class="inline-block">${dateFull(date)}</span>`)}</div>
+@@ -3744 +3764 @@
+-            <button type="button" onclick="saveDay('${id}','${date}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
++            <button type="button" onclick="saveDay('${id}','${date}',false,${x.at || 0})" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+@@ -3747 +3767 @@
+-          ${x.adj ? `<button type="button" onclick="saveDay('${id}','${date}',true)" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-white/10 text-[12px] font-semibold text-slate-300">${L.backAuto}</button>` : ''}
++          ${x.adj ? `<button type="button" onclick="saveDay('${id}','${date}',true,${x.at || 0})" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-white/10 text-[12px] font-semibold text-slate-300">${L.backAuto}</button>` : ''}
+@@ -3755,3 +3775,4 @@
+-    async function saveDay(user, day, clear) {
+-      const data = clear ? { user, day, clear: 1 } : { user, day, d: Number(document.getElementById('dm-d').dataset.v), ot: Number(val('dm-ot') || 0) };
+-      try { await api('/api/act', { type: 'adjust', ...data }) } catch (e) { showToast(errText(e), 'orange'); return }
++    async function saveDay(user, day, clear, at) { // at = the correction this window was opened with
++      const data = clear ? { user, day, at, clear: 1 } : { user, day, at, d: Number(document.getElementById('dm-d').dataset.v), ot: Number(val('dm-ot') || 0) };
++      if (saveDay.busy) return; saveDay.busy = true;
++      try { await api('/api/act', { type: 'adjust', ...data }) } catch (e) { showToast(errText(e), 'orange'); if (e.status === 409) { closeModal(); loadMonth() } return } finally { saveDay.busy = false }
+@@ -3770 +3791 @@
+-        <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}OT ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
++        <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}${L.otW} ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
+@@ -3862 +3883 @@
+-    async function psDel(id) { try { await api('/api/act', { type: 'delPay', id }) } catch (e) { showToast(errText(e), 'orange'); return } const r = await psReload(); openPaySheet(r.scope, r.id) }
++    async function psDel(id) { try { await api('/api/act', { type: 'delPay', id }) } catch (e) { showToast(errText(e), 'orange'); return } const r = await psReload(); if (modalOpen()) openPaySheet(r.scope, r.id) }
+@@ -3894 +3915 @@
+-        cal += `<div class="rounded-xl py-1.5 text-center border ${isT ? 'border-gold-300' : 'border-transparent'} ${x.d >= 1 ? 'bg-gold-500/25' : x.d ? 'bg-gold-500/10' : x.off ? 'bg-orange-500/10' : 'bg-white/[0.03]'}">
++        cal += `<div class="rounded-xl py-1.5 text-center border ${isT ? 'border-gold-300' : 'border-transparent'} ${x.d >= 1 ? 'bg-gold-500/25' : x.d || x.ot ? 'bg-gold-500/10' : x.off ? 'bg-orange-500/10' : 'bg-white/[0.03]'}">
+@@ -3896 +3917 @@
+-          <div class="ltr-n text-[11px] h-3 leading-3 font-bold ${x.ot && x.d ? 'text-emerald-300' : x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d ? (x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : dayVal(x.d)) : x.off ? L.offMark : ''}</div></div>`;
++          <div class="ltr-n text-[11px] h-3 leading-3 font-bold ${x.ot && (x.d === 1 || !x.d) ? 'text-emerald-300' : x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : x.d ? dayVal(x.d) + (x.ot ? `<span class="text-emerald-300">+${num(x.ot)}</span>` : '') : x.ot ? '+' + num(x.ot) : x.off ? L.offMark : ''}</div></div>`;
+@@ -3903 +3924 @@
+-            <div class="flex flex-col items-center gap-0.5 mt-0.5"><span class="big-n hero-n text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-center">✓ ${L.paidL} <span class="ltr-n">${dm(r.paid.on)}</span></span>` : ''}</div>
++            <div class="flex flex-col items-center gap-0.5 mt-0.5"><span class="big-n hero-n text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-center">✓ ${L.paidL} <span class="ltr-n">${amt(r.paid.amount)} · ${dm(r.paid.on)}</span></span>${owed(r) > 0 ? `<span class="text-xs font-bold text-amber-400 text-center">${L.unpaidL} <span class="ltr-n">${amt(owed(r))}</span></span>` : ''}` : ''}</div>
+@@ -3991 +4012 @@
+-        const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0), dm = roster.date.slice(8) + '/' + roster.date.slice(5, 7);
++        const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0);
+@@ -3997 +4018 @@
+-        document.getElementById('im-go').textContent = L.impApply(dm);
++        document.getElementById('im-go').textContent = L.impApply(dateFull(roster.date));
+@@ -4002 +4023 @@
+-      closeModal();
++      const go = document.getElementById('im-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
+@@ -4005 +4026,2 @@
+-      await act('roster', body, x => L.impDone(x.count) + (x.away && x.away.length ? ' · ' + L.impAway(x.away.map(id => esc(loc((state.workers.find(w => w.id === id) || {}).name || ''))).filter(Boolean).join(', ')) : ''), x => x.away && x.away.length ? 'orange' : 'green');
++      const done = await act('roster', body, x => L.impDone(x.count) + (x.away && x.away.length ? ' · ' + L.impAway(x.away.map(id => loc((state.workers.find(w => w.id === id) || {}).name || '')).filter(Boolean).join(', ')) : ''), x => x.away && x.away.length ? 'orange' : 'green');
++      if (done) { if (document.getElementById('im-go')) closeModal() } else { go.disabled = false; go.style.opacity = ''; dayBack() } // no signal: the text is still there
+@@ -4012,0 +4035 @@
++      if (pkSignIn.busy) return; pkSignIn.busy = true;
+@@ -4018 +4041 @@
+-      } catch (e) { showToast(e && e.message === 'net' ? t().errNet : t().pkLoginFail, 'orange') }
++      } catch (e) { showToast(e && ['net', 'locked'].includes(e.message) ? errText(e) : t().pkLoginFail, 'orange') } finally { pkSignIn.busy = false }
+@@ -4097 +4120 @@
+-      if (e.target.closest('button')) return;
++      if (e.target.closest('button') || dragState) return;
+@@ -4099,0 +4123 @@
++        id: e.pointerId, // a second finger or the palm must not move or drop anybody
+@@ -4115 +4139,2 @@
+-    function onPointerCancel() {
++    function onPointerCancel(e) {
++      if (dragState && e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
+@@ -4123 +4148 @@
+-      if (v) { const y0 = scrollY; window.scrollBy(0, Math.max(-16, Math.min(16, v * .2))); if (scrollY !== y0) onPointerMove({ clientX: d.x, clientY: d.y }) }
++      if (v) { const y0 = scrollY; window.scrollBy(0, Math.max(-16, Math.min(16, v * .2))); if (scrollY !== y0) onPointerMove({ pointerId: d.id, clientX: d.x, clientY: d.y }) }
+@@ -4127 +4152 @@
+-      if (!dragState) return;
++      if (!dragState || e.pointerId !== dragState.id) return;
+@@ -4130 +4155 @@
+-        const w = getWorker(dragState.workerId);
++        const w = getWorker(dragState.workerId); if (!w) return onPointerCancel(e); // gone from the list a moment ago
+@@ -4179 +4204,2 @@
+-    function onPointerUp() {
++    function onPointerUp(e) {
++      if (dragState && e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
+@@ -4192,0 +4219 @@
++        if (cancelled) return; // broken off by the phone (a call, the system's own gesture): nobody is moved
+@@ -4327 +4354 @@
+-                      class="tactile w-full py-2.5 px-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-left text-xs font-semibold text-orange-200">
++                      class="tactile w-full py-2.5 px-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-start text-xs font-semibold text-orange-200">
+@@ -4356 +4383 @@
+-                        class="tactile p-2.5 rounded-2xl bg-black/50 border border-white/10 flex items-center gap-2.5 text-left">
++                        class="tactile p-2.5 rounded-2xl bg-black/50 border border-white/10 flex items-center gap-2.5 text-start">
+@@ -4508 +4535 @@
+-              <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${s.id}')" class="tactile w-full p-3 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between text-left">
++              <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${s.id}')" class="tactile w-full p-3 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between text-start">
+@@ -4511 +4538 @@
+-                  <div class="text-[12px] text-slate-300">${[s.time, s.assigned.length + '/' + s.req].filter(Boolean).join(' · ')}</div>
++                  <div class="text-[12px] text-slate-300">${[s.time, s.assigned.filter(id => !(getWorker(id) || {}).absent).length + '/' + s.req].filter(Boolean).join(' · ')}</div>
+@@ -4513 +4540 @@
+-                <span class="text-gold-200 text-xs font-bold">→</span>
++                <span class="text-gold-200 text-xs font-bold inline-block rtl:rotate-180">→</span>
+@@ -4572,0 +4600 @@
++      if (v && sl.busy) { sl.busy = null; drawLoc() } // an answer about the old text no longer counts
+@@ -4579 +4607 @@
+-        .catch(e => { if (sl.busy === job) { sl = { loc: null, dirty: sl.dirty, busy: null, warn: '', note: '', err: errText(e), typed: '' }; drawLoc() } });
++        .catch(e => { if (sl.busy === job) { sl = { ...sl, busy: null, warn: '', note: '', err: errText(e), typed: '' }; drawLoc() } });
+@@ -4642,0 +4671 @@
++    let editWas = {};
+@@ -4647 +4676 @@
+-      const raw = state.raw.sites.find(x => x.id === siteId);
++      const raw = state.raw.sites.find(x => x.id === siteId); editWas = raw;
+@@ -4677,0 +4707 @@
++      for (const k of ['code', 'name', 'time', 'req', 'note']) if (String(data[k] ?? '').trim() === String(editWas[k] ?? '').trim()) delete data[k]; // only what was changed here, so nobody else's change is undone
+@@ -4700 +4730 @@
+-      if (!name || !code) return;
++      if (!name || !code) { document.getElementById(name ? 'nt-code' : 'nt-name').focus(); return }
+@@ -4703,12 +4733,10 @@
+-    function copyTextFallback(text, okMsg) {
+-      const ta = document.createElement('textarea');
+-      ta.value = text;
+-      ta.style.position = 'fixed';
+-      ta.style.opacity = '0';
+-      document.body.appendChild(ta);
+-      ta.select();
+-      try {
+-        document.execCommand('copy');
+-        showToast(okMsg, 'green');
+-      } catch (_) {}
+-      ta.remove();
++    async function copyTextFallback(text, okMsg) {
++      let ok = false;
++      try { await navigator.clipboard.writeText(text); ok = true } catch (_) { // older phones and in-app browsers
++        const ta = document.createElement('textarea');
++        ta.value = text; ta.readOnly = true; ta.style.position = 'fixed'; ta.style.opacity = '0';
++        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
++        try { ok = document.execCommand('copy') } catch (_) {}
++        ta.remove();
++      }
++      showToast(ok ? okMsg : errText({ message: 'copy' }), ok ? 'green' : 'orange');
+@@ -4729,2 +4757,2 @@
+-          const w = getWorker(id);
+-          return w ? `${loc(w.name)}${w.confirmed ? '✓' : ''}` : '';
++          const w = getWorker(id); // whoever cannot come is not in the list for the crew
++          return w && !w.absent ? `${loc(w.name)}${w.confirmed ? '✓' : ''}` : '';
+@@ -4773,0 +4802 @@
++      if (new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) !== state.today) return refresh().then(() => { if (state.isLoggedIn) openBookingModal() }).catch(e => showToast(errText(e), 'orange')); // midnight has passed: ask again for the right day
