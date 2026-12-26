@@ -89,7 +89,7 @@ const p2 = await inn({ site: s2.id }); ws = (await st(w1.ck)).j;
 ok(p2.j.extra === true && ws.shifts.length === 3 && ws.shifts[2].code === 'MY352' && ws.shifts[2].extra, 'worker clocks in again at another site without approval');
 s = (await st(bk)).j; ms = (await st(mk)).j;
 ok(s.notifs.some(n => n.kind === 'extra' && n.data.code === 'MY352') && ms.notifs.some(n => n.kind === 'extra'), 'boss and manager are told about the extra clock-in'); await out();
-ok((await inn({ place: 'Shah Alam <b>' })).j.extra === true && (await st(w1.ck)).j.shifts.pop().code === 'Shah Alam <b>', 'a place that is not in the list can be typed'); await out();
+ok((await inn({ place: 'Shah Alam <b>' })).j.extra === true && (await st(w1.ck)).j.shifts.pop().code === 'Shah Alam b', 'a place that is not in the list can be typed'); await out();
 let mo = (await call('/api/month', null, w1.ck)).j;
 ok(mo.rows.length === 1 && mo.rows[0].days === 1 && mo.rows[0].next === null, 'several clock-ins = one worked day; worker sees only own month');
 const today = ws.today;

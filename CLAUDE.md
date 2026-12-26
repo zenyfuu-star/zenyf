@@ -86,5 +86,13 @@ Second deep check with Gemini (2026-12-26), rules that must stay:
 - Pop-ups: titles 18px, main buttons 48px (`#modal-root .tactile.py-2.5.rounded-2xl`), inputs in the face card `.fc-in` 44px.
 - test/dev.mjs answers with `x-queries` (Cloudflare's free plan: 50 per call; now at most about 15).
 - Not taken over: passkey attestation (a self-made key can fake it, `none` proves nothing); unique index on site codes (two active sites with one code are allowed when added by hand).
+Third deep check with Codex and Gemini (2026-12-27), rules that must stay:
+- Any text a person can type (name, phone, skill, clock-in place, site fields, notification data) goes through `esc()` before innerHTML, also as part of a key or attribute; use `hashOf()` for keys and `esc(jsq())` inside onclick. A typed clock-in place once ran code on the boss's headcount page.
+- `dayWait()` / `dayBack()`: while another day is loading the old list is locked (`body.day-wait`); without signal the page goes back to the day it really shows. The same for months: `monthWas`.
+- Notification kinds `time` (meeting time changed) and `back` (comes after all). `says()` = the only way a worker changes "absent"; bosses hear it once. Dates in `data.date` are ISO, the page writes them with `dateFull()`.
+- `adjust` sends `at` (ts of the correction the window was opened with, 0 = none), somebody faster = 409 `stale`. The month total is the sum of the rounded day lines.
+- The site form sends only fields that were changed (`editWas`). `placed` / `put` in `roster`: only people really placed are told.
+- Never compare the phone's clock with `state.today` to decide something for good: refresh first, the server knows the day.
+- `startOf()` prefers ":" or am/pm over "." (same line in server.js and in the page).
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.

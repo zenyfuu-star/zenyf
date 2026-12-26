@@ -57,7 +57,7 @@ ok((await st(w3.ck)).notifs[0].kind === 'off', 'a removed site: the people sent 
 
 // ---- a long roster in one go
 { const groups = Array.from({ length: 40 }, (_, i) => ({ code: 'R' + i, name: 'Site ' + i, time: '8am', users: i ? [] : [w1.id, w2.id], missing: 1 })); const r = await act(pm.ck, 'roster', { groups, date: K(2) }), x = await st(pm.ck, K(2)); ok(r.j.count === 2 && x.sites.filter(s => /^R\d+$/.test(s.code) && s.lead === pm.id).length === 40 && x.assign.length === 2, '40 new sites at once, all led by the PM who pasted them');
-  await act(w1.ck, 'confirm', { date: K(2) }); const id = x.sites.find(s => s.code === 'R0').id; const n0 = (await st(w1.ck)).notifs.length; await act(pm.ck, 'roster', { groups: [{ site: id, time: '9am', note: 'bring boots', users: [w1.id, w2.id] }], date: K(2) }); const y = await st(boss, K(2)), z = y.sites.find(s => s.id === id); ok(z.time === '9am' && z.note === 'bring boots' && y.assign.find(a => a.user === w1.id).confirmed && (await st(w1.ck)).notifs.length === n0, 'the same roster again: times updated, confirmations stay') }
+  await act(w1.ck, 'confirm', { date: K(2) }); const id = x.sites.find(s => s.code === 'R0').id; const n0 = (await st(w1.ck)).notifs.length; await act(pm.ck, 'roster', { groups: [{ site: id, time: '9am', note: 'bring boots', users: [w1.id, w2.id] }], date: K(2) }); const y = await st(boss, K(2)), z = y.sites.find(s => s.id === id); ok(z.time === '9am' && z.note === 'bring boots' && y.assign.find(a => a.user === w1.id).confirmed && (await st(w1.ck)).notifs.length === n0 + 2, 'the same roster again: times updated and told, confirmations stay') }
 
 // ---- signing in
 { const r = await Promise.all(Array.from({ length: 30 }, (_, i) => call('/api/login', { acc: 'w2', pin: String(100000 + i) }))); ok(r.filter(x => x.s === 401).length <= 8 && r.filter(x => x.s === 429).length >= 22, '30 guesses at the same moment: at most 8 are looked at (' + r.filter(x => x.s === 401).length + ')') }
@@ -133,10 +133,63 @@ const sql = (q, ...a) => { const db = new DatabaseSync(process.argv[3]); db.exec
   // one address for the whole crew: 200 fingerprint calls long ago in this window do not add up for ever
   sql('DELETE FROM z3_fails'); sql('INSERT INTO z3_fails (k, n, ts) VALUES (?, ?, ?)', 'pk:', 239, Date.now() - 9 * 60e3); await call('/api/pk/login-options', {}); const t9 = sql('SELECT ts FROM z3_fails WHERE k = ?', 'pk:')[0]; ok(t9 && Date.now() - t9.ts > 8 * 60e3, 'the 10 minutes run from the first call'); sql('DELETE FROM z3_fails');
   // reading the time of a site, the same on page and server
-  const so = await import('node:fs').then(f => ['src/server.js', 'src/index.html'].map(p => f.readFileSync(p, 'utf8').match(/const startOf = [^\n]+/)[0])), read = new Function(so[0] + '; return startOf')(), want = { '08:30 Meet': 510, '08:30 集合': 510, '8.30集合': 510, '7am': 420, '7 AM Oracle': 420, '08:30 Berkumpul': 510, '12am': 0, '12:15pm': 735, '10pm': 1320, 'Gate 2 06:00': 360, 'Hall 3 5:30am': 330, '1st shift 6am': 360, 'Meet 15 min before 06:00': 360, '24:00': null, '08:75': null, '': null, 'Hall 3': null, '9 amber': null, '早上 8:00': 480, '0830': null };
+  const so = await import('node:fs').then(f => ['src/server.js', 'src/index.html'].map(p => f.readFileSync(p, 'utf8').match(/const startOf = [^\n]+/)[0])), read = new Function(so[0] + '; return startOf')(), want = { '08:30 Meet': 510, '08:30 集合': 510, '8.30集合': 510, '7am': 420, '7 AM Oracle': 420, '08:30 Berkumpul': 510, '12am': 0, '12:15pm': 735, '10pm': 1320, 'Gate 2 06:00': 360, 'Hall 3 5:30am': 330, '1st shift 6am': 360, 'Meet 15 min before 06:00': 360, '24:00': null, '08:75': null, '': null, 'Hall 3': null, '9 amber': null, '早上 8:00': 480, '0830': null, '27.12 06:00': 360, 'Level 2.01 06:00': 360, 'B2.03 5am': 300, '8.30pm': 1230 };
   const off = Object.entries(want).filter(([k, v]) => read(k) !== v).map(([k]) => k + '=' + read(k)); ok(so[0] === so[1] && !off.length, 'start times are read right ' + off);
   // Cloudflare allows 50 queries per call
   const many = async (p, b, ck = boss) => +(await fetch(B + p, b ? { method: 'POST', headers: { 'content-type': 'application/json', cookie: ck }, body: JSON.stringify(b) } : { headers: { cookie: ck } })).headers.get('x-queries');
   const big = Array.from({ length: 40 }, (_, i) => ({ code: 'Q' + i, time: '08:00', note: 'n', users: i ? [] : [g.id, h.id] })), q = [await many('/api/state?date=' + M), await many('/api/month?m=' + T0), await many('/api/habits'), await many('/api/act', { type: 'roster', date: M, groups: big }), await many('/api/act', { type: 'punch', op: 'in' }, h.ck)];
   ok(q.every(n => n > 0 && n < 30), 'queries per call: ' + q.join(' ')); }
+// ---- third deep check (Gemini, Codex, own), 2026-12-27
+{ const a = await join('tx1'), b = await join('tx2'), c = await join('tx3'), D1 = K(1), nb = async (ck, kind) => (await st(ck)).notifs.filter(n => n.kind === kind);
+  const s1 = (await act(boss, 'addSite', { code: 'TT1', req: 2, time: '08:30' })).j.id, s2 = (await act(boss, 'addSite', { code: 'TT2', req: 1 })).j.id;
+  for (const w of [a, b]) await act(boss, 'assign', { user: w.id, site: s1, date: D1 }); await act(a.ck, 'confirm', { date: D1, site: s1 });
+  await act(boss, 'editSite', { site: s1, time: '07:00' }); const t1 = await nb(a.ck, 'time'); ok(t1.length === 1 && t1[0].data.time === '07:00' && t1[0].data.was === '08:30' && !(await nb(c.ck, 'time')).length, 'a new meeting time is told to those already sent there, to nobody else');
+  await act(boss, 'editSite', { site: s1, time: '07:00', name: 'x' }); ok((await nb(a.ck, 'time')).length === 1, 'nothing changed = no message');
+  // tomorrow off although already planned
+  const n0 = (await nb(boss, 'absent')).length; await act(a.ck, 'avail', { date: D1, yes: false }); await act(a.ck, 'avail', { date: D1, yes: false });
+  let x = (await st(boss, D1)).assign.find(q => q.user === a.id); ok(x.absent && !x.confirmed && (await nb(boss, 'absent')).length === n0 + 1, 'day off although planned: shown as absent, the boss is told once');
+  ok((await act(a.ck, 'confirm', { date: D1, site: s1 })).s === 200, 'comes after all'); x = (await st(boss, D1)); ok(x.assign.find(q => q.user === a.id).confirmed && x.avail.find(q => q.user === a.id).yes && (await nb(boss, 'back')).length === 1, 'comes after all: the boss is told, the day is open again');
+  await act(b.ck, 'absent', { date: D1, site: s1 }); await act(boss, 'unassign', { user: b.id, site: s1, date: D1, reason: 'reassign' }); ok((await st(boss, D1)).avail.find(q => q.user === b.id)?.yes === false, 'cannot come, then taken off: not "free" that day');
+  // a pasted text changes the time: those already there hear it, newcomers only get their job
+  await act(boss, 'roster', { date: D1, groups: [{ site: s1, code: 'TT1', time: '06:30', users: [a.id, c.id] }] }); ok((await nb(a.ck, 'time')).length === 2 && !(await nb(c.ck, 'time')).length && (await nb(c.ck, 'assigned')).length === 1, 'new time in a pasted text');
+  await Promise.all([1, 2].map(() => act(boss, 'roster', { date: D1, groups: [{ site: s2, code: 'TT2', users: [c.id] }] }))); ok((await nb(c.ck, 'assigned')).length === 2, 'the same text pasted twice at once: one message');
+  await Promise.all([1, 2].map(() => act(boss, 'removeSite', { site: s2 }))); ok((await nb(c.ck, 'off')).length === 1, 'a site removed twice at once: one message');
+  // forgotten clock-out before a day off
+  sql('INSERT INTO z3_shift (id, user_id, date, t_in) VALUES (?, ?, ?, ?)', 'txm', c.id, K(-3), Date.now() - 3 * 86400e3); const m0 = (await nb(boss, 'missed')).length; await act(c.ck, 'punch', { op: 'in' }); const m1 = await nb(boss, 'missed'); await act(c.ck, 'punch', { op: 'out' }); await act(c.ck, 'punch', { op: 'in' });
+  ok(m1.length === m0 + 1 && m1[0].data.date === K(-3) && (await nb(boss, 'missed')).length === m0 + 1, 'forgot to clock out before days off: told once when he is back');
+  // team changed by two bosses at once: the team shown is the team that pays
+  const T2 = []; for (const q of ['TXA', 'TXB']) { await act(boss, 'newTeam', { name: q, code: q }); T2.push((await st(boss)).teams.find(t => t.code === q).id) }
+  for (let i = 0; i < 6; i++) await Promise.all(T2.map(t => act(boss, 'editUser', { id: b.id, team: t }))); const shown = sql('SELECT team_id FROM z3_users WHERE id = ?', b.id)[0].team_id, pays = sql('SELECT team_id FROM z3_member WHERE user_id = ? ORDER BY start DESC LIMIT 1', b.id)[0].team_id; ok(shown === pays, 'team shown = team that pays');
+  // left in the middle of a shift
+  await act(boss, 'deactivate', { id: c.id }); ok(sql('SELECT COUNT(*) AS n FROM z3_shift WHERE user_id = ? AND t_out IS NULL AND id != ?', c.id, 'txm')[0].n === 0, 'deactivated during a shift: the shift ends now');
+  // a worker only reads his own site, HR no plan at all
+  const wa = (await st(a.ck, D1)).assign, all = (await st(boss, D1)).assign; ok(wa.length && wa.every(q => q.site === s1) && wa.length === all.filter(q => q.site === s1).length && !(await st(hr.ck, D1)).assign.length, 'crew list of the own site complete');
+  ok((await act(boss, 'pay', { user: a.id, month: T.slice(0, 7), undo: 1, seen: 'x' })).s === 400, 'undo with nonsense is refused'); }
+// ---- found by Codex's own tests, 2026-12-27
+{ const a = await join('cx1'), b = await join('cx2'), m = T.slice(0, 7), row = async id => (await call('/api/month?m=' + m, null, boss)).j.rows.find(q => q.id === id), nb = async (ck, kind) => (await st(ck)).notifs.filter(n => n.kind === kind), D1 = K(1), D2 = K(2);
+  await act(boss, 'setPay', { scope: 'user', id: a.id, start: m + '-01', rate: 128.17, ot: 10, hours: 8, half: 0 });
+  // two people correct the same day
+  await act(boss, 'adjust', { user: a.id, day: T, d: 0.5, ot: 0, at: 0 }); const at = (await row(a.id)).cells[T.slice(8)].at, s1 = await act(hr.ck, 'adjust', { user: a.id, day: T, d: 1, ot: 0, at: 0 }), s2 = await act(boss, 'adjust', { user: a.id, day: T, d: 1.5, ot: 0, at }), s3 = await act(hr.ck, 'adjust', { user: a.id, day: T, at, clear: 1 });
+  ok(at > 0 && [s1.s, s2.s, s3.s].join() === '409,200,409' && (await row(a.id)).days === 1.5, 'a day corrected by two people: the second one has to look again');
+  // sen: the month is the sum of its lines
+  if (T.slice(8) > '01') { const at2 = (await row(a.id)).cells[T.slice(8)].at; await act(boss, 'adjust', { user: a.id, day: T, d: 0.5, ot: 0, at: at2 }); await act(boss, 'adjust', { user: a.id, day: Y, d: 0.5, ot: 0 }); const r = await row(a.id); ok(r.pay === 128.17 && r.cells[T.slice(8)].w === 64.09, 'two half days of 128.17 = 128.17 (' + r.pay + ')') }
+  // paid twice with the same amount keeps the first day
+  const p0 = (await row(a.id)).pay; await act(boss, 'pay', { user: a.id, month: m, amount: p0 }); sql('UPDATE z3_paid SET ts = ts - 86400000 WHERE user_id = ?', a.id); const on = (await row(a.id)).paid.on; await act(hr.ck, 'pay', { user: a.id, month: m, amount: p0 }); ok((await row(a.id)).paid.on === on && on === Y, 'marked as paid again: the first date stays');
+  // the first wage also pays earlier days; following the team from today must not take that away
+  await act(boss, 'editUser', { id: b.id, team: '' }); sql("DELETE FROM z3_pay WHERE scope = 'all' OR (scope = 'user' AND target = ?)", b.id); sql('DELETE FROM z3_member WHERE user_id = ?', b.id); if (T.slice(8) > '01') { await act(boss, 'adjust', { user: b.id, day: Y, d: 1, ot: 0 }); await act(boss, 'setPay', { scope: 'user', id: b.id, start: T, rate: 90 }); const p1 = (await row(b.id)).pay; await act(boss, 'followTeam', { id: b.id }); ok(p1 === 90 && (await row(b.id)).pay === 90, 'first wage, then back to the team: the days before keep their pay') }
+  // 60 sites in one text
+  const many = await act(boss, 'roster', { date: K(9), groups: Array.from({ length: 60 }, (_, i) => ({ code: 'BIG' + i, users: i === 59 ? [a.id] : [] })) }); ok(many.j.count === 1 && (await st(boss, K(9))).assign.some(q => q.user === a.id), 'the 60th site of a long text is not lost'); for (const q of sql("SELECT id FROM z3_sites WHERE code LIKE 'BIG%'")) sql('UPDATE z3_sites SET active = 0 WHERE id = ?', q.id);
+  // a site taken away: he hears about each of his days
+  const s = (await act(boss, 'addSite', { code: 'CXA', req: 1 })).j.id; for (const d of [D1, D2]) await act(boss, 'assign', { user: b.id, site: s, date: d }); await act(boss, 'removeSite', { site: s }); ok((await nb(b.ck, 'off')).map(n => n.data.date).sort().join() === [D1, D2].join(), 'site removed: told for every planned day');
+  // read = only what was on the screen
+  const seen = Math.max(...(await st(b.ck)).notifs.map(n => n.created)); await new Promise(r => setTimeout(r, 5)); const s9 = (await act(boss, 'addSite', { code: 'CXB', req: 1 })).j.id; await act(boss, 'assign', { user: b.id, site: s9, date: D1 }); await act(b.ck, 'readAll', { ts: seen }); const nn = (await st(b.ck)).notifs; ok(nn.filter(n => !n.read).length === 1 && nn.find(n => !n.read).kind === 'assigned', 'a message that came in meanwhile stays unread');
+  await act(b.ck, 'avail', { date: D2, yes: false }); ok((await act(boss, 'fill', { date: D2, pairs: [{ user: b.id, site: s9 }] })).j.count === 0, 'the smart plan never places somebody who is off'); }
+// ---- Gemini on the changes themselves, 2026-12-27
+{ const a = await join('gz1'), D1 = K(1), nb = async (ck, kind) => (await st(ck)).notifs.filter(n => n.kind === kind);
+  const sA = (await act(boss, 'addSite', { code: 'GXA', req: 1, time: '08:00' })).j.id, sB = (await act(boss, 'addSite', { code: 'GXB', req: 1, time: '08:00' })).j.id;
+  await act(boss, 'assign', { user: a.id, site: sB, date: T }); await act(boss, 'roster', { date: D1, groups: [{ site: sA, code: 'GXA', users: [a.id] }, { site: sB, code: 'GXB', time: '06:30', users: [] }] });
+  const tm = await nb(a.ck, 'time'); ok(tm.length === 1 && tm[0].data.code === 'GXB' && (await st(boss, D1)).assign.some(q => q.user === a.id && q.site === sA), 'placed on A tomorrow, on B today: still hears that B starts earlier');
+  await act(boss, 'adjust', { user: a.id, day: T, d: 1, ot: 0 }); const r = async () => (await call('/api/month?m=' + T.slice(0, 7), null, boss)).j.rows.find(q => q.id === a.id).cells[T.slice(8)], at = (await r()).at;
+  await act(hr.ck, 'adjust', { user: a.id, day: T, d: 0.5, ot: 0, at }); ok((await act(boss, 'adjust', { user: a.id, day: T, clear: 1, at })).s === 409 && (await r()).at > at, 'clearing a day somebody just corrected is refused');
+  ok((await act(boss, 'adjust', { user: a.id, day: T, clear: 1, at: (await r()).at })).s === 200, 'clearing with the newest figures works'); }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

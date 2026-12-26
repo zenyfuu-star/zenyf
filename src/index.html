@@ -392,6 +392,7 @@
     #modal-root h3.text-base { font-size: 18px; line-height: 26px; font-weight: 800; }
     #modal-root .tactile.py-2\.5.rounded-2xl { min-height: 48px; font-size: 14px; line-height: 18px; }
     #modal-root .tactile.py-2\.5.rounded-full { min-height: 44px; }
+    body.day-wait #app-main { pointer-events: none; opacity: .45; transition: opacity .2s .45s; }
     .fc-in { min-height: 44px; } .dock-badge { color: #fff !important; } .lang-b { min-width: 40px; } @media (max-width: 350px) { .lang-b { min-width: 0; } }
     .mh { position: relative; min-height: 40px; justify-content: center !important; } .mh > h3 { flex: 1; min-width: 0; padding-inline: 46px; } .mh > button { position: absolute; inset-inline-end: 0; top: 0; }
     /* a row that stands in the middle and still scrolls from its beginning when it is too long */
@@ -494,7 +495,7 @@
     html.day .star-btn > span { background: #fffaf0; }
     html.day .sticky-foot { background: linear-gradient(180deg, rgba(255, 254, 250, 0), #fffefa 26%); }
     html.day [stroke="#1b3058"] { stroke: #dfe5ee; }
-    html.day [data-ring][stroke="#f5dc93"] { stroke: #d4a531; } html.day [data-ring][stroke="#34d399"], html.day #work-ring { stroke: #10b981; }
+    html.day [data-ring][stroke="#f5dc93"] { stroke: #b8860b; } html.day [data-ring][stroke="#34d399"], html.day #work-ring { stroke: #059669; } #work-ring.is-ot { stroke: #fbbf24; } html.day #work-ring.is-ot { stroke: #c2620a; } /* 3:1 on the light card */
     html.day .tw path[fill="#0a1732"] { fill: #c3cfe2; }
     html.day .emblem-badge { background: linear-gradient(145deg, #14294f, #0b1730); }
     html.day .bar > span, html.day .hbar > span { background: #7f9ccb; }
@@ -1025,9 +1026,9 @@
         notBooked: '未报备',
         faceRequired: '注册需要上传本人清晰正脸照',
         nAssignedT: (d) => `新排班：${d.code}`,
-        nAssignedM: (d) => `你被安排到 ${d.name || d.code}（${d.date}${d.time ? ' · ' + d.time : ''}）。`,
+        nAssignedM: (d) => `你被安排到 ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}。`,
         nGapT: (d) => `${d.code} 出现缺口（原：${d.prev}）`,
-        nGapM: (d, r) => `原因：${r}（${d.date}）。点一下马上补人。`,
+        nGapM: (d, r) => `原因：${r} · ${d.date}。点一下马上补人。`,
         nAbsentT: (d) => `${d.code} 队员报缺：${d.name}`,
         nAbsentM: (d) => `${d.name} 表示 ${d.date} 无法出勤，请安排替补。`,
         nJoinedT: (d) => `新成员加入：${d.name}`,
@@ -1256,9 +1257,9 @@
         notBooked: 'Not booked',
         faceRequired: 'Sign-up needs a clear photo of your face',
         nAssignedT: (d) => `New Shift: ${d.code}`,
-        nAssignedM: (d) => `You are assigned to ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''}).`,
+        nAssignedM: (d) => `You are assigned to ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}.`,
         nGapT: (d) => `${d.code} Open Gap (Prev: ${d.prev})`,
-        nGapM: (d, r) => `Reason: ${r} (${d.date}). Tap to fill.`,
+        nGapM: (d, r) => `Reason: ${r} · ${d.date}. Tap to fill.`,
         nAbsentT: (d) => `${d.code} Absence: ${d.name}`,
         nAbsentM: (d) => `${d.name} cannot attend on ${d.date}. Please assign a replacement.`,
         nJoinedT: (d) => `New Member: ${d.name}`,
@@ -1487,9 +1488,9 @@
         notBooked: 'Belum lapor',
         faceRequired: 'Pendaftaran memerlukan foto wajah yang jelas',
         nAssignedT: (d) => `Jadual Baharu: ${d.code}`,
-        nAssignedM: (d) => `Anda ditugaskan ke ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''}).`,
+        nAssignedM: (d) => `Anda ditugaskan ke ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}.`,
         nGapT: (d) => `${d.code} Kekosongan (Asal: ${d.prev})`,
-        nGapM: (d, r) => `Sebab: ${r} (${d.date}). Ketik untuk isi.`,
+        nGapM: (d, r) => `Sebab: ${r} · ${d.date}. Ketik untuk isi.`,
         nAbsentT: (d) => `${d.code} Tidak Hadir: ${d.name}`,
         nAbsentM: (d) => `${d.name} tidak dapat hadir pada ${d.date}. Sila cari pengganti.`,
         nJoinedT: (d) => `Ahli Baharu: ${d.name}`,
@@ -1529,7 +1530,7 @@
       payrollEst: 'এ মাসের আনুমানিক বেতন', daysWorked: 'কাজের দিন', dayUnit: 'দিন', otHours: 'ওভারটাইম', hourUnit: 'ঘণ্টা', dailyRate: 'দৈনিক মজুরি', teamCount: 'মোট কর্মী', totalManDays: 'মোট কাজের দিন', totalPayroll: 'মোট বেতন', langSetting: 'ভাষা', signOut: 'লগ আউট', markAllRead: 'সব পড়া হয়েছে', noAlerts: 'নতুন খবর নেই', waTitle: 'দৈনিক তালিকা', waCopy: 'কপি করুন', waCopied: 'তালিকা কপি হয়েছে', waHeader: 'দৈনিক তালিকা', waCrewLabel: 'কর্মী: ', waGapLabel: 'খালি: ', waNoteLabel: 'নোট: ', waPending: 'কেউ নেই',
       addSiteTitle: 'নতুন সাইট', siteCodePh: 'সাইট কোড (যেমন KUL22)', siteNamePh: 'সাইটের নাম', siteTimeDefault: '08:30', siteReqPh: 'কত জন লাগবে', siteNotePh: 'নোট', saveAndNotify: 'সংরক্ষণ ও জানান', newTeamTitle: 'নতুন দল ও কোড', teamNamePh: 'দলের নাম', teamCodePh: 'আমন্ত্রণ কোড (যেমন D777)', zeniWelcome: (n) => `স্বাগতম, ${n}!`, zeniAssigned: (n, s) => `${n} এখন ${s}-এ`, zeniFilled: (s) => `${s}-এর খালি জায়গা পূরণ হয়েছে!`, zeniMoved: (n, s) => `${n}-কে ${s}-এ সরানো হয়েছে`, toastMoved: (n, s) => `${n}-কে ${s}-এ সরানো হয়েছে`, toastReturned: (n, s) => `${n} তালিকায় ফিরেছে। ${s}-এর খালি জায়গা বসকে জানানো হয়েছে।`, toastRemoved: (n) => `${n} বাদ। বসকে জানানো হয়েছে।`, toastCopiedInvite: (a, c) => `${a}-এর লিংক কপি হয়েছে (${c})`, toastPhotoUpdated: (n) => `${n}-এর ছবি বদলানো হয়েছে`, toastSavedProfile: 'তথ্য সংরক্ষণ হয়েছে', toastClockIn: (x) => `কাজ শুরু (${x})`, toastClockOut: (x) => `কাজ শেষ (${x})`, toastConfirmed: 'নিশ্চিত করা হয়েছে', toastReportedAbsent: 'ম্যানেজারকে জানানো হয়েছে, ফোন লাগবে না', toastLockedAvail: 'জানানো হয়েছে: আগামীকাল আসবেন', toastRestAvail: 'জানানো হয়েছে: আগামীকাল ছুটি', toastSignedUp: (x) => `${x}-এ স্বাগতম!`, toastPinMismatch: 'দুই পিন মেলেনি', toastSignedOut: 'লগ আউট হয়েছে',
       nameLabel: 'নাম', skillLabel: 'কাজের ধরন', errWrong: 'আইডি বা পিন ভুল', errLocked: 'অনেকবার চেষ্টা হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন।', errAcc: 'আইডি: ২–২৪টি ইংরেজি অক্ষর বা সংখ্যা', errAccTaken: 'এই আইডি অন্য কেউ নিয়েছে', errPin: 'পিন ৬ সংখ্যার হতে হবে', errImage: 'আগে মুখের পরিষ্কার ছবি দিন', errInvite: 'আমন্ত্রণ কোড ঠিক নয়', errNet: 'সংযোগ সমস্যা। আবার চেষ্টা করুন।', errGeneric: 'হয়নি। আবার চেষ্টা করুন।', errOldPin: 'বর্তমান পিন ভুল', changePin: 'পিন বদলান', oldPin: 'বর্তমান পিন', newPin: 'নতুন পিন (৬ সংখ্যা)', pinChanged: 'পিন বদলানো হয়েছে', resetPin: 'পিন রিসেট', resetPinPh: 'নতুন ৬ সংখ্যার পিন', pinResetDone: (n) => `${n}-এর পিন রিসেট হয়েছে`, deactivate: 'অ্যাকাউন্ট বন্ধ', deactivateMsg: (n) => `${n}-এর অ্যাকাউন্ট বন্ধ করবেন? আর লগ ইন করতে পারবে না।`, deactivated: (n) => `${n}-এর অ্যাকাউন্ট বন্ধ হয়েছে`, noTeam: 'দল নেই', noTeamsHint: 'এখনও দল নেই। দল বানিয়ে লিংক পাঠান।', noSitesHint: 'এখনও সাইট নেই। "সাইট যোগ" চাপুন।', clockDone: 'আজকের কাজ শেষ', editSiteTitle: (s) => `সাইট বদলান ${s}`, removeSite: 'সাইট মুছুন', removeSiteMsg: (s) => `${s} মুছবেন? আজ থেকে এর সব কাজ মুছে যাবে।`, siteRemoved: 'সাইট মোছা হয়েছে', siteSaved: 'সাইট সংরক্ষণ হয়েছে', teamCreated: 'দল তৈরি হয়েছে', notBooked: 'জানায়নি', faceRequired: 'নিবন্ধনে মুখের পরিষ্কার ছবি লাগবে',
-      nAssignedT: (d) => `নতুন কাজ: ${d.code}`, nAssignedM: (d) => `আপনার সাইট: ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''})।`, nGapT: (d) => `${d.code}-এ লোক কম (আগে: ${d.prev})`, nGapM: (d, r) => `কারণ: ${r} (${d.date})। পূরণ করতে চাপুন।`, nAbsentT: (d) => `${d.code}: ${d.name} আসবে না`, nAbsentM: (d) => `${d.name} ${d.date} আসতে পারবে না। বদলি দিন।`, nJoinedT: (d) => `নতুন সদস্য: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team}-এ যোগ দিয়েছে।`, nNoteT: (d) => `${d.code}-এর নোট বদলেছে`,
+      nAssignedT: (d) => `নতুন কাজ: ${d.code}`, nAssignedM: (d) => `আপনার সাইট: ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}।`, nGapT: (d) => `${d.code}-এ লোক কম (আগে: ${d.prev})`, nGapM: (d, r) => `কারণ: ${r} · ${d.date}। পূরণ করতে চাপুন।`, nAbsentT: (d) => `${d.code}: ${d.name} আসবে না`, nAbsentM: (d) => `${d.name} ${d.date} আসতে পারবে না। বদলি দিন।`, nJoinedT: (d) => `নতুন সদস্য: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team}-এ যোগ দিয়েছে।`, nNoteT: (d) => `${d.code}-এর নোট বদলেছে`,
       segPay: 'বেতন', segSheet: 'হাজিরা', payRules: 'বেতনের নিয়ম', otRateL: 'ওভারটাইম প্রতি ঘণ্টা (RM)', hoursL: 'দিনে সাধারণ ঘণ্টা', halfL: 'এর কম হলে আধা দিন (ঘণ্টা)', halfHint: '0 = নিজে থেকে আধা দিন ধরা হবে না', rulesSaved: 'নিয়ম সংরক্ষণ হয়েছে', exportCsv: 'শিট ডাউনলোড', exported: 'শিট ডাউনলোড হয়েছে', manDayL: 'কাজের দিন', otL: 'ওভারটাইম ঘণ্টা', clockL: 'সময়', noClock: 'হাজিরার রেকর্ড নেই', backAuto: 'হাজিরার তথ্য ব্যবহার', daySaved: 'হাজিরা বদলানো হয়েছে', editedHint: 'ঠিক করতে ঘরে চাপুন · সোনালি দাগ = বদলানো · ছুটি = ছুটি জানিয়েছে', offMark: 'ছুটি', monthTotal: 'মোট', noRows: 'এ মাসে কোনো রেকর্ড নেই', loadingL: 'লোড হচ্ছে…', impBtn: 'লেখা দিন', impTitle: 'তালিকার লেখা দিন', impHint: 'WhatsApp-এর তালিকা এখানে পেস্ট করুন।', impRead: 'পড়ুন', impApply: (d) => `${d}-এর জন্য দিন`, impNone: 'সাইট বা নাম পাওয়া যায়নি', impNewSite: 'নতুন সাইট', impUnknown: (n) => `${n}টি নাম পাওয়া যায়নি (কমলা), বাদ যাবে।`, impDone: (n) => `${n} জনকে দেওয়া হয়েছে`,
       pkLogin: 'আঙুলের ছাপ / মুখ দিয়ে লগ ইন', pkTitle: 'আঙুলের ছাপ / মুখ দিয়ে লগ ইন', pkAdd: 'এই ফোনে চালু করুন', pkNone: 'এখনও চালু হয়নি', pkDel: 'সরান', pkOk: 'চালু হয়েছে। পরের বার আঙুলের ছাপ বা মুখ দিয়ে লগ ইন করুন।', pkFail: 'চালু করা যায়নি', pkLoginFail: 'হয়নি। আগে পিন দিয়ে লগ ইন করে "আমার" পাতায় চালু করুন।', pkGone: 'সরানো হয়েছে', langPick: 'ভাষা বাছুন', errValue: 'সংখ্যা ঠিক নয়' };
     I18N.ur = { ...I18N.en,
@@ -1542,7 +1543,7 @@
       payrollEst: 'اس ماہ کی متوقع تنخواہ', daysWorked: 'کام کے دن', dayUnit: 'دن', otHours: 'اوور ٹائم', hourUnit: 'گھنٹے', dailyRate: 'یومیہ اجرت', teamCount: 'کل کارکن', totalManDays: 'کل کام کے دن', totalPayroll: 'کل تنخواہ', langSetting: 'زبان', signOut: 'لاگ آؤٹ', markAllRead: 'سب پڑھ لیا', noAlerts: 'کوئی نئی اطلاع نہیں', waTitle: 'روزانہ فہرست', waCopy: 'کاپی کریں', waCopied: 'فہرست کاپی ہو گئی', waHeader: 'روزانہ فہرست', waCrewLabel: 'کارکن: ', waGapLabel: 'خالی: ', waNoteLabel: 'نوٹ: ', waPending: 'کوئی نہیں',
       addSiteTitle: 'نئی سائٹ', siteCodePh: 'سائٹ کوڈ (مثلاً KUL22)', siteNamePh: 'سائٹ کا نام', siteTimeDefault: '08:30', siteReqPh: 'کتنے کارکن', siteNotePh: 'نوٹ', saveAndNotify: 'محفوظ کر کے بتائیں', newTeamTitle: 'نئی ٹیم اور کوڈ', teamNamePh: 'ٹیم کا نام', teamCodePh: 'دعوتی کوڈ (مثلاً D777)', zeniWelcome: (n) => `خوش آمدید، ${n}!`, zeniAssigned: (n, s) => `${n} اب ${s} پر`, zeniFilled: (s) => `${s} کی خالی جگہ پُر ہو گئی!`, zeniMoved: (n, s) => `${n} کو ${s} منتقل کر دیا`, toastMoved: (n, s) => `${n} کو ${s} منتقل کر دیا`, toastReturned: (n, s) => `${n} فہرست میں واپس۔ ${s} کی خالی جگہ باس کو بتا دی گئی۔`, toastRemoved: (n) => `${n} کو ہٹا دیا۔ باس کو بتا دیا گیا۔`, toastCopiedInvite: (a, c) => `${a} کا لنک کاپی ہو گیا (${c})`, toastPhotoUpdated: (n) => `${n} کی تصویر بدل گئی`, toastSavedProfile: 'معلومات محفوظ ہو گئیں', toastClockIn: (x) => `کام شروع (${x})`, toastClockOut: (x) => `کام ختم (${x})`, toastConfirmed: 'تصدیق ہو گئی', toastReportedAbsent: 'مینیجر کو بتا دیا گیا، فون کی ضرورت نہیں', toastLockedAvail: 'بتا دیا گیا: کل آئیں گے', toastRestAvail: 'بتا دیا گیا: کل چھٹی', toastSignedUp: (x) => `${x} میں خوش آمدید!`, toastPinMismatch: 'دونوں پن ایک جیسے نہیں', toastSignedOut: 'لاگ آؤٹ ہو گئے',
       nameLabel: 'نام', skillLabel: 'کام کی قسم', errWrong: 'آئی ڈی یا پن غلط ہے', errLocked: 'بہت زیادہ کوششیں۔ 10 منٹ بعد دوبارہ کوشش کریں۔', errAcc: 'آئی ڈی: 2–24 انگریزی حروف یا ہندسے', errAccTaken: 'یہ آئی ڈی پہلے سے استعمال میں ہے', errPin: 'پن 6 ہندسوں کا ہونا چاہیے', errImage: 'پہلے چہرے کی صاف تصویر لگائیں', errInvite: 'دعوتی کوڈ درست نہیں', errNet: 'کنکشن کا مسئلہ۔ دوبارہ کوشش کریں۔', errGeneric: 'نہیں ہوا۔ دوبارہ کوشش کریں۔', errOldPin: 'موجودہ پن غلط ہے', changePin: 'پن بدلیں', oldPin: 'موجودہ پن', newPin: 'نیا پن (6 ہندسے)', pinChanged: 'پن بدل گیا', resetPin: 'پن ری سیٹ', resetPinPh: 'نیا 6 ہندسوں کا پن', pinResetDone: (n) => `${n} کا پن ری سیٹ ہو گیا`, deactivate: 'اکاؤنٹ بند کریں', deactivateMsg: (n) => `${n} کا اکاؤنٹ بند کریں؟ وہ دوبارہ لاگ ان نہیں کر سکیں گے۔`, deactivated: (n) => `${n} کا اکاؤنٹ بند ہو گیا`, noTeam: 'ٹیم نہیں', noTeamsHint: 'ابھی کوئی ٹیم نہیں۔ ٹیم بنا کر لنک بھیجیں۔', noSitesHint: 'ابھی کوئی سائٹ نہیں۔ "سائٹ شامل کریں" دبائیں۔', clockDone: 'آج کا کام ختم', editSiteTitle: (s) => `سائٹ تبدیل کریں ${s}`, removeSite: 'سائٹ حذف کریں', removeSiteMsg: (s) => `${s} حذف کریں؟ آج سے اس کا تمام شیڈول ختم ہو جائے گا۔`, siteRemoved: 'سائٹ حذف ہو گئی', siteSaved: 'سائٹ محفوظ ہو گئی', teamCreated: 'ٹیم بن گئی', notBooked: 'نہیں بتایا', faceRequired: 'رجسٹریشن کے لیے چہرے کی صاف تصویر ضروری ہے',
-      nAssignedT: (d) => `نیا کام: ${d.code}`, nAssignedM: (d) => `آپ کی سائٹ: ${d.name || d.code} (${d.date}${d.time ? ' · ' + d.time : ''})۔`, nGapT: (d) => `${d.code} پر کمی (پہلے: ${d.prev})`, nGapM: (d, r) => `وجہ: ${r} (${d.date})۔ پُر کرنے کے لیے دبائیں۔`, nAbsentT: (d) => `${d.code}: ${d.name} نہیں آئیں گے`, nAbsentM: (d) => `${d.name} ${d.date} کو نہیں آ سکتے۔ متبادل لگائیں۔`, nJoinedT: (d) => `نیا رکن: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team} میں شامل ہو گئے۔`, nNoteT: (d) => `${d.code} کا نوٹ بدل گیا`,
+      nAssignedT: (d) => `نیا کام: ${d.code}`, nAssignedM: (d) => `آپ کی سائٹ: ${d.name || d.code} · ${d.date}${d.time ? ' · ' + d.time : ''}۔`, nGapT: (d) => `${d.code} پر کمی (پہلے: ${d.prev})`, nGapM: (d, r) => `وجہ: ${r} · ${d.date}۔ پُر کرنے کے لیے دبائیں۔`, nAbsentT: (d) => `${d.code}: ${d.name} نہیں آئیں گے`, nAbsentM: (d) => `${d.name} ${d.date} کو نہیں آ سکتے۔ متبادل لگائیں۔`, nJoinedT: (d) => `نیا رکن: ${d.name}`, nJoinedM: (d) => `${d.name} ${d.team} میں شامل ہو گئے۔`, nNoteT: (d) => `${d.code} کا نوٹ بدل گیا`,
       segPay: 'تنخواہ', segSheet: 'حاضری', payRules: 'تنخواہ کے اصول', otRateL: 'اوور ٹائم فی گھنٹہ (RM)', hoursL: 'دن کے عام گھنٹے', halfL: 'اس سے کم ہو تو آدھا دن (گھنٹے)', halfHint: '0 = آدھا دن خود سے نہیں گنا جائے گا', rulesSaved: 'اصول محفوظ ہو گئے', exportCsv: 'شیٹ ڈاؤن لوڈ', exported: 'شیٹ ڈاؤن لوڈ ہو گئی', manDayL: 'کام کے دن', otL: 'اوور ٹائم گھنٹے', clockL: 'وقت', noClock: 'حاضری کا ریکارڈ نہیں', backAuto: 'اصل حاضری استعمال کریں', daySaved: 'حاضری بدل گئی', editedHint: 'درست کرنے کے لیے خانے پر دبائیں · سنہری کنارہ = بدلا ہوا · چھٹی = چھٹی بتائی', offMark: 'چھٹی', monthTotal: 'کل', noRows: 'اس ماہ کوئی ریکارڈ نہیں', loadingL: 'لوڈ ہو رہا ہے…', impBtn: 'متن ڈالیں', impTitle: 'فہرست کا متن ڈالیں', impHint: 'WhatsApp کی فہرست یہاں پیسٹ کریں۔', impRead: 'پڑھیں', impApply: (d) => `${d} کے لیے لگائیں`, impNone: 'سائٹ یا نام نہیں ملے', impNewSite: 'نئی سائٹ', impUnknown: (n) => `${n} نام نہیں ملے (نارنجی)، چھوڑ دیے جائیں گے۔`, impDone: (n) => `${n} افراد لگا دیے گئے`,
       pkLogin: 'فنگر پرنٹ / چہرے سے لاگ ان', pkTitle: 'فنگر پرنٹ / چہرے سے لاگ ان', pkAdd: 'اس فون پر چالو کریں', pkNone: 'ابھی چالو نہیں', pkDel: 'ہٹائیں', pkOk: 'چالو ہو گیا۔ اگلی بار فنگر پرنٹ یا چہرے سے لاگ ان کریں۔', pkFail: 'چالو نہیں ہو سکا', pkLoginFail: 'نہیں ہوا۔ پہلے پن سے لاگ ان کریں، پھر "میرا" میں چالو کریں۔', pkGone: 'ہٹا دیا گیا', langPick: 'زبان چنیں', errValue: 'نمبر درست نہیں' };
     // Dock 短标签与出勤表图例
@@ -1551,7 +1552,7 @@
     for (const [k, v] of Object.entries({
       zh: {
         ckAgain: '再打卡', ckAgainSub: '紧急 / 加班', ckDone: (n, h) => `已完成 ${n} 段 · ${h} 小时`, ckNo: '不用等老板批准，打卡后会自动通知老板。', ckWhere: '在哪里做工？', ckOther: '其他地方', ckOtherPh: '地点名称', ckStart: x => `开始打卡 ${x}`, ckToday: '今日出勤', ckGap: h => `中间休息 ${h} 小时`, ckRun: '进行中', ckExtra: '紧急', ckMiss: '没打下班卡', ckSite: '今天站点', ckSure: x => `刚打卡 ${x} 分钟，现在要下班吗？`, ckYes: '确定下班', ckNoYet: '继续做工',
-        nExtraT: d => `紧急出勤 · ${d.name}`, nExtraM: d => `${d.time} 在 ${d.code || '其他地方'} 再次打卡`, nMissT: d => `${d.name} 忘记打下班卡`, nMissM: d => `${d.date.split('-').reverse().join('/')} 没有下班时间，请到出勤表核对`,
+        nExtraT: d => `紧急出勤 · ${d.name}`, nExtraM: d => `${d.time} 在 ${d.code || '其他地方'} 再次打卡`, nMissT: d => `${d.name} 忘记打下班卡`, nMissM: d => `${d.date} 没有下班时间，请到出勤表核对`,
         due: '待付金额', settled: '本月已结清', paidL: '已付', unpaidL: '未付', allL: '全部', ppl: n => `${n} 人`, markPaid: '标记已付', paidToast: (n, x) => `${n} 已标记付 ${x}`, undo: '撤销', topUp: x => `补 ${x}`, over: x => `多付 ${x}`, errChanged: '数字刚更新，请再看一次', raise: '调薪', ownTag: '专属', nextL: '下次自动调整', setRate: '设日薪', howCalc: '怎么算的', seeDays: '看出勤', curRule: '现在的规则',
         rateF: '日薪', otF: '加班每小时', hoursF: '每天正常工时', halfF: '少于几小时算半天', halfNote: '填 0 = 不自动算半天', fromWhen: '从哪天开始', fromStart: '从头开始', nextM: '下月 1 日', pickD: '选日期', pastSafe: '之前的薪水不会变', laterQ: '之后自动再调整', laterWhen: '多久以后', wkN: n => `${n} 周后`, laterTo: '到时变成', fromD: d => `${d} 起`, backTeam: '跟回团队', whose: '要改谁的规则？', defAll: '全部人（默认）', teamsL: '团队', ownL: '个人专属', planned: '已设定的调整', del: '删除', noChange: '还没有改动', orig: '原', dateBad: '日期不对', wasSaved: '已保存，会自动计算', nobody: '没有队员',
         errPhoto: '读不到这张照片，请再拍一次', errNoShift: '没有进行中的打卡',
@@ -1559,7 +1560,7 @@
       },
       en: {
         ckAgain: 'Clock In Again', ckAgainSub: 'Urgent / extra', ckDone: (n, h) => `${n} shift${n > 1 ? 's' : ''} done · ${h} h`, ckNo: 'No approval needed. Your boss is told automatically.', ckWhere: 'Where are you working?', ckOther: 'Other place', ckOtherPh: 'Place name', ckStart: x => `Clock in ${x}`, ckToday: "Today's Shifts", ckGap: h => `${h} h break`, ckRun: 'Now', ckExtra: 'Urgent', ckMiss: 'No clock-out', ckSite: "Today's site", ckSure: x => `You clocked in ${x} min ago. Clock out now?`, ckYes: 'Clock Out', ckNoYet: 'Keep Working',
-        nExtraT: d => `Urgent work · ${d.name}`, nExtraM: d => `Clocked in again at ${d.time}, ${d.code || 'other place'}`, nMissT: d => `${d.name} forgot to clock out`, nMissM: d => `No clock-out on ${d.date.split('-').reverse().join('/')}. Please check the attendance sheet.`,
+        nExtraT: d => `Urgent work · ${d.name}`, nExtraM: d => `Clocked in again at ${d.time}, ${d.code || 'other place'}`, nMissT: d => `${d.name} forgot to clock out`, nMissM: d => `No clock-out on ${d.date}. Please check the attendance sheet.`,
         due: 'To Pay', settled: 'All paid this month', paidL: 'Paid', unpaidL: 'Unpaid', allL: 'All', ppl: n => `${n} ${n === 1 ? 'person' : 'people'}`, markPaid: 'Mark paid', paidToast: (n, x) => `${n} marked as paid ${x}`, undo: 'Undo', topUp: x => `Add ${x}`, over: x => `Over by ${x}`, errChanged: 'The amount just changed. Please check again.', raise: 'Change Pay', ownTag: 'Personal', nextL: 'Next change', setRate: 'Set wage', howCalc: 'How it adds up', seeDays: 'Attendance', curRule: 'Pay now',
         rateF: 'Daily wage', otF: 'Overtime per hour', hoursF: 'Normal hours per day', halfF: 'Half day if under (hours)', halfNote: '0 = never automatic', fromWhen: 'Starts from', fromStart: 'Beginning', nextM: '1st next month', pickD: 'Pick date', pastSafe: 'Earlier pay stays the same', laterQ: 'Change again later', laterWhen: 'After', wkN: n => `${n} week${n > 1 ? 's' : ''}`, laterTo: 'Then change to', fromD: d => `From ${d}`, backTeam: 'Follow team', whose: 'Whose pay rules?', defAll: 'Everyone (default)', teamsL: 'Teams', ownL: 'Personal', planned: 'Changes set', del: 'Delete', noChange: 'Nothing changed yet', orig: 'Was', dateBad: 'Please check the date', wasSaved: 'Saved. Pay is worked out for you.', nobody: 'No crew',
         errPhoto: 'Cannot read this photo. Please take it again.', errNoShift: 'You are not clocked in',
@@ -1567,7 +1568,7 @@
       },
       ms: {
         ckAgain: 'Daftar Lagi', ckAgainSub: 'Kecemasan / tambahan', ckDone: (n, h) => `${n} syif siap · ${h} jam`, ckNo: 'Tidak perlu kelulusan. Bos dimaklumkan secara automatik.', ckWhere: 'Bekerja di mana?', ckOther: 'Tempat lain', ckOtherPh: 'Nama tempat', ckStart: x => `Daftar masuk ${x}`, ckToday: 'Syif Hari Ini', ckGap: h => `Rehat ${h} jam`, ckRun: 'Sekarang', ckExtra: 'Kecemasan', ckMiss: 'Tiada daftar keluar', ckSite: 'Tapak hari ini', ckSure: x => `Anda daftar masuk ${x} minit lalu. Daftar keluar sekarang?`, ckYes: 'Daftar Keluar', ckNoYet: 'Terus Bekerja',
-        nExtraT: d => `Kerja kecemasan · ${d.name}`, nExtraM: d => `Daftar masuk lagi pada ${d.time}, ${d.code || 'tempat lain'}`, nMissT: d => `${d.name} lupa daftar keluar`, nMissM: d => `Tiada masa keluar pada ${d.date.split('-').reverse().join('/')}. Sila semak jadual kehadiran.`,
+        nExtraT: d => `Kerja kecemasan · ${d.name}`, nExtraM: d => `Daftar masuk lagi pada ${d.time}, ${d.code || 'tempat lain'}`, nMissT: d => `${d.name} lupa daftar keluar`, nMissM: d => `Tiada masa keluar pada ${d.date}. Sila semak jadual kehadiran.`,
         due: 'Perlu Dibayar', settled: 'Semua sudah dibayar', paidL: 'Dibayar', unpaidL: 'Belum', allL: 'Semua', ppl: n => `${n} orang`, markPaid: 'Tanda dibayar', paidToast: (n, x) => `${n} ditanda dibayar ${x}`, undo: 'Batal', topUp: x => `Tambah ${x}`, over: x => `Lebih ${x}`, errChanged: 'Jumlah baru berubah. Sila semak semula.', raise: 'Ubah Gaji', ownTag: 'Peribadi', nextL: 'Perubahan seterusnya', setRate: 'Tetapkan gaji', howCalc: 'Cara kiraan', seeDays: 'Kehadiran', curRule: 'Gaji sekarang',
         rateF: 'Gaji sehari', otF: 'Lebih masa sejam', hoursF: 'Jam biasa sehari', halfF: 'Separuh hari jika kurang (jam)', halfNote: '0 = tidak automatik', fromWhen: 'Bermula dari', fromStart: 'Dari awal', nextM: '1hb bulan depan', pickD: 'Pilih tarikh', pastSafe: 'Gaji sebelum ini tidak berubah', laterQ: 'Ubah lagi kemudian', laterWhen: 'Selepas', wkN: n => `${n} minggu`, laterTo: 'Kemudian jadi', fromD: d => `Mulai ${d}`, backTeam: 'Ikut pasukan', whose: 'Peraturan gaji siapa?', defAll: 'Semua (asal)', teamsL: 'Pasukan', ownL: 'Peribadi', planned: 'Perubahan ditetapkan', del: 'Padam', noChange: 'Belum ada perubahan', orig: 'Asal', dateBad: 'Sila semak tarikh', wasSaved: 'Disimpan. Gaji dikira automatik.', nobody: 'Tiada pekerja',
         errPhoto: 'Foto tidak dapat dibaca. Sila ambil semula.', errNoShift: 'Anda belum daftar masuk',
@@ -1575,7 +1576,7 @@
       },
       bn: {
         ckAgain: 'আবার হাজিরা', ckAgainSub: 'জরুরি / বাড়তি কাজ', ckDone: (n, h) => `${n} শিফট শেষ · ${h} ঘণ্টা`, ckNo: 'অনুমতি লাগবে না। বসকে নিজে থেকেই জানানো হবে।', ckWhere: 'কোথায় কাজ করছেন?', ckOther: 'অন্য জায়গা', ckOtherPh: 'জায়গার নাম', ckStart: x => `হাজিরা শুরু ${x}`, ckToday: 'আজকের শিফট', ckGap: h => `মাঝে ${h} ঘণ্টা বিরতি`, ckRun: 'চলছে', ckExtra: 'জরুরি', ckMiss: 'ছুটির হাজিরা নেই', ckSite: 'আজকের সাইট', ckSure: x => `${x} মিনিট আগে হাজিরা দিয়েছেন। এখন ছুটি নেবেন?`, ckYes: 'ছুটি নিন', ckNoYet: 'কাজ চালিয়ে যান',
-        nExtraT: d => `জরুরি কাজ · ${d.name}`, nExtraM: d => `${d.time} এ আবার হাজিরা, ${d.code || 'অন্য জায়গা'}`, nMissT: d => `${d.name} ছুটির হাজিরা দিতে ভুলেছেন`, nMissM: d => `${d.date.split('-').reverse().join('/')} তারিখে ছুটির সময় নেই। হাজিরা শিট দেখুন।`,
+        nExtraT: d => `জরুরি কাজ · ${d.name}`, nExtraM: d => `${d.time} এ আবার হাজিরা, ${d.code || 'অন্য জায়গা'}`, nMissT: d => `${d.name} ছুটির হাজিরা দিতে ভুলেছেন`, nMissM: d => `${d.date} তারিখে ছুটির সময় নেই। হাজিরা শিট দেখুন।`,
         due: 'দিতে হবে', settled: 'এ মাসে সব দেওয়া হয়েছে', paidL: 'দেওয়া', unpaidL: 'বাকি', allL: 'সব', ppl: n => `${n} জন`, markPaid: 'দেওয়া হলো', paidToast: (n, x) => `${n} কে ${x} দেওয়া হয়েছে`, undo: 'ফেরান', topUp: x => `আরও ${x}`, over: x => `বেশি ${x}`, errChanged: 'টাকার অঙ্ক এইমাত্র বদলেছে। আবার দেখুন।', raise: 'বেতন বদল', ownTag: 'ব্যক্তিগত', nextL: 'পরের বদল', setRate: 'মজুরি দিন', howCalc: 'হিসাব', seeDays: 'হাজিরা', curRule: 'এখনকার বেতন',
         rateF: 'দৈনিক মজুরি', otF: 'ওভারটাইম প্রতি ঘণ্টা', hoursF: 'দিনে স্বাভাবিক ঘণ্টা', halfF: 'এর কম হলে অর্ধেক দিন (ঘণ্টা)', halfNote: '0 = নিজে থেকে নয়', fromWhen: 'কবে থেকে', fromStart: 'শুরু থেকে', nextM: 'আগামী মাসের ১', pickD: 'তারিখ বাছুন', pastSafe: 'আগের বেতন বদলাবে না', laterQ: 'পরে আবার বদলাবে', laterWhen: 'কত পরে', wkN: n => `${n} সপ্তাহ`, laterTo: 'তখন হবে', fromD: d => `${d} থেকে`, backTeam: 'টিমের নিয়ম', whose: 'কার বেতনের নিয়ম?', defAll: 'সবাই (সাধারণ)', teamsL: 'টিম', ownL: 'ব্যক্তিগত', planned: 'ঠিক করা বদল', del: 'মুছুন', noChange: 'এখনও বদল নেই', orig: 'আগে', dateBad: 'তারিখ দেখুন', wasSaved: 'সংরক্ষিত। হিসাব নিজে হবে।', nobody: 'কর্মী নেই',
         errPhoto: 'ছবি পড়া যাচ্ছে না। আবার তুলুন।', errNoShift: 'আপনার হাজিরা চালু নেই',
@@ -1583,7 +1584,7 @@
       },
       ur: {
         ckAgain: 'دوبارہ حاضری', ckAgainSub: 'ہنگامی / اضافی کام', ckDone: (n, h) => `${n} شفٹ مکمل · ${h} گھنٹے`, ckNo: 'اجازت کی ضرورت نہیں۔ باس کو خود اطلاع ہو جائے گی۔', ckWhere: 'کہاں کام کر رہے ہیں؟', ckOther: 'دوسری جگہ', ckOtherPh: 'جگہ کا نام', ckStart: x => `حاضری لگائیں ${x}`, ckToday: 'آج کی شفٹیں', ckGap: h => `${h} گھنٹے کا وقفہ`, ckRun: 'جاری', ckExtra: 'ہنگامی', ckMiss: 'چھٹی کی حاضری نہیں', ckSite: 'آج کی سائٹ', ckSure: x => `آپ نے ${x} منٹ پہلے حاضری لگائی۔ ابھی چھٹی کریں؟`, ckYes: 'چھٹی کریں', ckNoYet: 'کام جاری رکھیں',
-        nExtraT: d => `ہنگامی کام · ${d.name}`, nExtraM: d => `${d.time} پر دوبارہ حاضری، ${d.code || 'دوسری جگہ'}`, nMissT: d => `${d.name} چھٹی کی حاضری بھول گئے`, nMissM: d => `${d.date.split('-').reverse().join('/')} کو چھٹی کا وقت نہیں۔ حاضری شیٹ دیکھیں۔`,
+        nExtraT: d => `ہنگامی کام · ${d.name}`, nExtraM: d => `${d.time} پر دوبارہ حاضری، ${d.code || 'دوسری جگہ'}`, nMissT: d => `${d.name} چھٹی کی حاضری بھول گئے`, nMissM: d => `${d.date} کو چھٹی کا وقت نہیں۔ حاضری شیٹ دیکھیں۔`,
         due: 'ادا کرنا ہے', settled: 'اس ماہ سب ادا ہو گیا', paidL: 'ادا شدہ', unpaidL: 'باقی', allL: 'سب', ppl: n => `${n} افراد`, markPaid: 'ادا ہو گیا', paidToast: (n, x) => `${n} کو ${x} ادا`, undo: 'واپس', topUp: x => `مزید ${x}`, over: x => `${x} زیادہ`, errChanged: 'رقم ابھی بدلی ہے۔ دوبارہ دیکھیں۔', raise: 'تنخواہ بدلیں', ownTag: 'ذاتی', nextL: 'اگلی تبدیلی', setRate: 'اجرت لکھیں', howCalc: 'حساب', seeDays: 'حاضری', curRule: 'موجودہ تنخواہ',
         rateF: 'روزانہ اجرت', otF: 'اوور ٹائم فی گھنٹہ', hoursF: 'دن کے عام گھنٹے', halfF: 'اس سے کم ہو تو آدھا دن (گھنٹے)', halfNote: '0 = خودکار نہیں', fromWhen: 'کب سے', fromStart: 'شروع سے', nextM: 'اگلے ماہ کی 1', pickD: 'تاریخ چنیں', pastSafe: 'پچھلی تنخواہ نہیں بدلے گی', laterQ: 'بعد میں پھر بدلے', laterWhen: 'کتنے بعد', wkN: n => `${n} ہفتے`, laterTo: 'تب ہو جائے', fromD: d => `${d} سے`, backTeam: 'ٹیم کے مطابق', whose: 'کس کے اصول؟', defAll: 'سب (عام)', teamsL: 'ٹیمیں', ownL: 'ذاتی', planned: 'طے شدہ تبدیلیاں', del: 'ہٹائیں', noChange: 'ابھی کچھ نہیں بدلا', orig: 'پہلے', dateBad: 'تاریخ دیکھیں', wasSaved: 'محفوظ۔ حساب خود ہوگا۔', nobody: 'کوئی کارکن نہیں',
         errPhoto: 'تصویر نہیں کھل رہی۔ دوبارہ لیں۔', errNoShift: 'آپ کی حاضری چالو نہیں',
@@ -1609,11 +1610,11 @@
     // HR
     for (const [k, v] of Object.entries({"zh": {"roleHr": "HR", "tabHeads": "站点人数", "hMonth": "本月人次", "hNone": "这天没有人开工", "hNoneSub": "点上面的柱子换日期", "hBack": "回到今天", "hBySite": "按站点", "hByWho": "按人", "hTimes": "人次", "hAll": "全部", "hSite": "站点", "hNoSite": "没选站点", "hFind": "找名字…", "hManual": "手动登记", "hAsk": "日薪还没设，请老板设", "errOwnPay": "自己的出勤和工钱要由老板处理"}, "en": {"roleHr": "HR", "tabHeads": "Headcount", "hMonth": "Man-days", "hNone": "Nobody worked this day", "hNoneSub": "Tap a bar above for another day", "hBack": "Back to today", "hBySite": "By site", "hByWho": "By person", "hTimes": "Total", "hAll": "All", "hSite": "Site", "hNoSite": "No site", "hFind": "Find a name…", "hManual": "Entered by hand", "hAsk": "No daily rate yet. Ask the boss.", "errOwnPay": "Your own days and pay are handled by the boss"}, "ms": {"roleHr": "HR", "tabHeads": "Pekerja", "hMonth": "Jumlah hari kerja", "hNone": "Tiada orang bekerja hari ini", "hNoneSub": "Ketik bar di atas untuk hari lain", "hBack": "Kembali ke hari ini", "hBySite": "Ikut tapak", "hByWho": "Ikut orang", "hTimes": "Jumlah", "hAll": "Semua", "hSite": "Tapak", "hNoSite": "Tiada tapak", "hFind": "Cari nama…", "hManual": "Direkod secara manual", "hAsk": "Kadar harian belum ada. Tanya bos.", "errOwnPay": "Kehadiran dan gaji anda sendiri diurus oleh bos"}, "bn": {"roleHr": "HR", "tabHeads": "সাইটে লোক", "hMonth": "মোট হাজিরা", "hNone": "এই দিনে কেউ কাজ করেনি", "hNoneSub": "অন্য দিনের জন্য উপরের বারে চাপ দিন", "hBack": "আজকে ফিরুন", "hBySite": "সাইট", "hByWho": "ব্যক্তি", "hTimes": "মোট", "hAll": "সব", "hSite": "সাইট", "hNoSite": "সাইট নেই", "hFind": "নাম খুঁজুন…", "hManual": "হাতে লেখা", "hAsk": "দৈনিক মজুরি নেই। বসকে বলুন।", "errOwnPay": "নিজের হাজিরা ও বেতন বস দেখবেন"}, "ur": {"roleHr": "HR", "tabHeads": "سائٹ پر لوگ", "hMonth": "کل حاضری", "hNone": "اس دن کسی نے کام نہیں کیا", "hNoneSub": "دوسرے دن کے لیے اوپر بار دبائیں", "hBack": "آج پر واپس", "hBySite": "سائٹ", "hByWho": "فرد", "hTimes": "کل", "hAll": "سب", "hSite": "سائٹ", "hNoSite": "سائٹ نہیں", "hFind": "نام تلاش کریں…", "hManual": "ہاتھ سے درج", "hAsk": "یومیہ اجرت نہیں ہے۔ باس سے کہیں۔", "errOwnPay": "اپنی حاضری اور تنخواہ باس دیکھیں گے"}})) { Object.assign(I18N[k], v); I18N[k].dock.heads = v.tabHeads }
     for (const [k, v] of Object.entries({
-      zh: { errWeak: '这个密码太容易猜到，请换一个（不要用 123456、111111 或电话号码）', weakAsk: '你的密码太容易猜到，请换一个新的', otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的密码', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
-      en: { errWeak: 'This PIN is too easy to guess. Please choose another one (not 123456, 111111 or your phone number).', weakAsk: 'Your PIN is too easy to guess. Please choose a new one.', otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
-      ms: { errWeak: 'PIN ini terlalu mudah diteka. Sila pilih yang lain (bukan 123456, 111111 atau nombor telefon).', weakAsk: 'PIN anda terlalu mudah diteka. Sila pilih yang baharu.', otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
-      bn: { errWeak: 'এই পিন সহজেই অনুমান করা যায়। অন্য একটি দিন (123456, 111111 বা ফোন নম্বর নয়)।', weakAsk: 'আপনার পিন সহজেই অনুমান করা যায়। নতুন একটি দিন।', otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
-      ur: { errWeak: 'یہ پن آسانی سے بوجھا جا سکتا ہے۔ کوئی اور چنیں (123456، 111111 یا فون نمبر نہیں)۔', weakAsk: 'آپ کا پن آسانی سے بوجھا جا سکتا ہے۔ نیا پن چنیں۔', otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
+      zh: { nTimeT: d => `${d.code} 时间改了`, nTimeM: d => `集合时间：${d.time || '—'}${d.was ? `（原本 ${d.was}）` : ''}`, nBackT: d => `${d.code}：${d.name} 又可以来了`, nBackM: d => `${d.name} 表示 ${d.date} 可以出勤。`, errWeak: '这个密码太容易猜到，请换一个（不要用 123456、111111 或电话号码）', weakAsk: '你的密码太容易猜到，请换一个新的', otU: '小时加班', otW: '加班', pkPin: '为了安全，请输入你的密码', pinQuick: '密码已修改。指纹 / 人脸要重新开启一次。', impAway: n => `这些人说过不能来，没有排入：${n}`, errStale: '资料刚被别人改过，已更新，请再看一次', nOffT: d => `不用去 ${d.code} 了`, nOffM: d => `${d.date} 的安排取消了，请等新的通知。`, abSure: '确定不能去？老板和经理会马上收到通知。', abYes: '不能去', abNo: '我会去' },
+      en: { nTimeT: d => `${d.code}: new time`, nTimeM: d => `Meeting time: ${d.time || '—'}${d.was ? ` (was ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} can come after all`, nBackM: d => `${d.name} can work on ${d.date} after all.`, errWeak: 'This PIN is too easy to guess. Please choose another one (not 123456, 111111 or your phone number).', weakAsk: 'Your PIN is too easy to guess. Please choose a new one.', otU: 'h OT', otW: 'OT', pkPin: 'For safety, please enter your PIN', pinQuick: 'PIN changed. Please turn fingerprint / face on again.', impAway: n => `Said they cannot come, so not placed: ${n}`, errStale: 'Someone changed this a moment ago. It is up to date now, please look again.', nOffT: d => `No need to go to ${d.code}`, nOffM: d => `Your job on ${d.date} was cancelled. Please wait for a new message.`, abSure: 'Are you sure you cannot go? Your boss and manager are told at once.', abYes: 'I cannot go', abNo: 'I will go' },
+      ms: { nTimeT: d => `Masa ${d.code} bertukar`, nTimeM: d => `Masa berkumpul: ${d.time || '—'}${d.was ? ` (dahulu ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} boleh datang semula`, nBackM: d => `${d.name} kini boleh hadir pada ${d.date}.`, errWeak: 'PIN ini terlalu mudah diteka. Sila pilih yang lain (bukan 123456, 111111 atau nombor telefon).', weakAsk: 'PIN anda terlalu mudah diteka. Sila pilih yang baharu.', otU: 'jam OT', otW: 'OT', pkPin: 'Untuk keselamatan, masukkan PIN anda', pinQuick: 'PIN telah ditukar. Sila aktifkan cap jari / wajah semula.', impAway: n => `Telah maklum tidak dapat datang, jadi tidak dimasukkan: ${n}`, errStale: 'Baru sahaja diubah oleh orang lain. Sudah dikemas kini, sila semak semula.', nOffT: d => `Tidak perlu pergi ke ${d.code}`, nOffM: d => `Tugasan anda pada ${d.date} dibatalkan. Sila tunggu mesej baharu.`, abSure: 'Pasti tidak dapat pergi? Bos dan pengurus akan dimaklumkan serta-merta.', abYes: 'Tidak dapat pergi', abNo: 'Saya akan pergi' },
+      bn: { nTimeT: d => `${d.code} এর সময় বদলেছে`, nTimeM: d => `জড়ো হওয়ার সময়: ${d.time || '—'}${d.was ? ` (আগে ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} আসতে পারবে`, nBackM: d => `${d.name} এখন ${d.date} আসতে পারবে।`, errWeak: 'এই পিন সহজেই অনুমান করা যায়। অন্য একটি দিন (123456, 111111 বা ফোন নম্বর নয়)।', weakAsk: 'আপনার পিন সহজেই অনুমান করা যায়। নতুন একটি দিন।', otU: 'ঘণ্টা OT', otW: 'OT', pkPin: 'নিরাপত্তার জন্য আপনার পিন দিন', pinQuick: 'পিন বদলেছে। আঙুলের ছাপ / মুখ আবার চালু করুন।', impAway: n => `আসতে পারবেন না বলেছেন, তাই রাখা হয়নি: ${n}`, errStale: 'এইমাত্র অন্য কেউ এটি বদলেছে। এখন আপডেট হয়েছে, আবার দেখুন।', nOffT: d => `${d.code}-এ যেতে হবে না`, nOffM: d => `${d.date} তারিখের কাজ বাতিল হয়েছে। নতুন বার্তার অপেক্ষা করুন।`, abSure: 'সত্যিই যেতে পারবেন না? বস ও ম্যানেজার সঙ্গে সঙ্গে জানতে পারবেন।', abYes: 'যেতে পারব না', abNo: 'আমি যাব', errCodeTaken: 'এই কোড আগেই ব্যবহার হয়েছে', errTeam: 'দলের নাম এবং ৩–১৬ অক্ষর বা সংখ্যার কোড দিন' },
+      ur: { nTimeT: d => `${d.code} کا وقت بدل گیا`, nTimeM: d => `جمع ہونے کا وقت: ${d.time || '—'}${d.was ? ` (پہلے ${d.was})` : ''}`, nBackT: d => `${d.code}: ${d.name} اب آ سکتے ہیں`, nBackM: d => `${d.name} اب ${d.date} کو آ سکتے ہیں۔`, errWeak: 'یہ پن آسانی سے بوجھا جا سکتا ہے۔ کوئی اور چنیں (123456، 111111 یا فون نمبر نہیں)۔', weakAsk: 'آپ کا پن آسانی سے بوجھا جا سکتا ہے۔ نیا پن چنیں۔', otU: 'گھنٹے OT', otW: 'OT', pkPin: 'حفاظت کے لیے اپنا پن لکھیں', pinQuick: 'پن بدل گیا۔ فنگر پرنٹ / چہرہ دوبارہ آن کریں۔', impAway: n => `انہوں نے کہا تھا نہیں آ سکتے، اس لیے شامل نہیں کیے: ${n}`, errStale: 'ابھی کسی اور نے اسے بدلا ہے۔ اب تازہ ہے، دوبارہ دیکھیں۔', nOffT: d => `${d.code} جانے کی ضرورت نہیں`, nOffM: d => `${d.date} کا کام منسوخ ہو گیا۔ نئے پیغام کا انتظار کریں۔`, abSure: 'کیا آپ واقعی نہیں جا سکتے؟ باس اور مینیجر کو فوراً اطلاع ملے گی۔', abYes: 'نہیں جا سکتا', abNo: 'میں جاؤں گا', errCodeTaken: 'یہ کوڈ پہلے سے استعمال میں ہے', errTeam: 'ٹیم کا نام اور 3–16 حروف یا ہندسوں کا کوڈ لکھیں' }
     })) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({ zh: '已删除', en: 'Removed', ms: 'Dibuang', bn: 'সরানো হয়েছে', ur: 'ہٹا دیا گیا' })) I18N[k].ntGone = v;
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
@@ -1757,7 +1758,8 @@
     function notifText(n) {
       const out = { title: {}, msg: {} };
       for (const lg of Object.keys(I18N)) {
-        const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, esc(v)]));
+        const L = I18N[lg], d = Object.fromEntries(Object.entries(n.data || {}).map(([k, v]) => [k, k === 'date' && /^\d{4}-\d\d-\d\d$/.test(v) ? dateFull(v, lg) : esc(v)]));
+        if (lg === 'ur') for (const k of ['name', 'code', 'team', 'prev', 'by', 'place', 'time', 'was', 'date']) if (d[k]) d[k] = '\u2068' + d[k] + '\u2069'; // names and codes keep their own direction inside an Urdu sentence
         const rl = ({ reassign: L.reasonReassign, sick: L.reasonSick, emergency: L.reasonEmergency, traffic: L.reasonTraffic })[d.reason] || d.reason || '';
         if (n.kind === 'assigned') { out.title[lg] = L.nAssignedT(d); out.msg[lg] = L.nAssignedM(d) }
         else if (n.kind === 'gap') { out.title[lg] = L.nGapT(d); out.msg[lg] = L.nGapM(d, rl) }
@@ -1768,8 +1770,10 @@
         else if (n.kind === 'lead') { out.title[lg] = L.nLeadT(d); out.msg[lg] = L.nLeadM(d) }
         else if (n.kind === 'missed') { out.title[lg] = L.nMissT(d); out.msg[lg] = L.nMissM(d) }
         else if (n.kind === 'off') { out.title[lg] = L.nOffT(d); out.msg[lg] = L.nOffM(d) }
+        else if (n.kind === 'time') { out.title[lg] = L.nTimeT(d); out.msg[lg] = L.nTimeM(d) }
+        else if (n.kind === 'back') { out.title[lg] = L.nBackT(d); out.msg[lg] = L.nBackM(d) }
         else if (n.kind === 'moved') { out.title[lg] = L.nMovedT(d); out.msg[lg] = L.nMovedM(d) }
-        else { out.title[lg] = n.kind; out.msg[lg] = '' }
+        else { out.title[lg] = esc(n.kind); out.msg[lg] = '' }
       }
       return out;
     }
@@ -1777,7 +1781,7 @@
     function buildModel(r) {
       const wasRole = state.user && state.user.id === r.me.id && state.user.role;
       state.raw = r;
-      state.today = r.today;
+      state.today = r.today; dayWait();
       state.user = { id: r.me.id, acc: r.me.acc, name: esc(r.me.name), role: r.me.role, teamId: r.me.teamId, phone: r.me.phone || '' };
       if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
       if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
@@ -1797,12 +1801,12 @@
       state.sites = r.sites.map(s => ({
         id: s.id, code: esc(s.code), name: esc(s.name), time: esc(s.time), req: s.req, note: esc(s.note), loc: s.loc || null, lead: (state.people.find(w => w.id === s.lead && (w.role === 'manager' || w.role === 'boss')) || {}).id || null,
         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
-        gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: reasonLabel(g.reason), time: g.time }))
+        gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: esc(reasonLabel(g.reason)), time: esc(g.time) }))
       }));
       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
-        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off'].includes(n.kind) ? 'urgent' : n.kind === 'assigned' || n.kind === 'joined' ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created };
+        return { id: n.id, role: state.user.role, type: ['gap', 'absent', 'extra', 'missed', 'moved', 'off', 'time'].includes(n.kind) ? 'urgent' : ['assigned', 'joined', 'back'].includes(n.kind) ? 'success' : 'info', title: tx.title, msg: tx.msg, siteId: n.siteId, workerId: n.workerId, read: n.read, time: n.time, kind: n.kind, ts: n.created, day: (n.data || {}).date || '' };
       });
       if (r.ver && r.ver !== BUILD && BUILD.indexOf('BUILD') < 0) {
         const m = document.getElementById('modal-root');
@@ -1867,8 +1871,8 @@
     const seeNew = async () => { if (acting.size) return; await refresh().catch(() => {}); if (state.isLoggedIn && (state.currentTab === 'payroll' || state.currentTab === 'heads')) loadMonth() };
     // nothing of the person who was signed in may stay for the next one, also when the server ended the session
     function forget() {
-      epoch++; acting.clear(); stale = false; ntNew.clear(); ntSeen.clear();
-      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, dateOffset: 1, authTab: 'login' });
+      epoch++; acting.clear(); smart = null; monthWas = null; stale = false; ntNew.clear(); ntSeen.clear();
+      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' }); dayWait();
     }
     function act(type, data = {}, okMsg, okType = 'green') {
       const body = { type, date: curDate(), ...data }, key = JSON.stringify(body), who = epoch;
@@ -1993,7 +1997,7 @@
       el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${message}</span>`;
       if (action) {
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'tactile ms-1 px-3 h-8 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
+        b.type = 'button'; b.className = 'tactile ms-1 -my-1 px-3.5 h-10 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
         b.onclick = () => { el.remove(); action.run() };
         el.appendChild(b);
       }
@@ -2123,7 +2127,7 @@
     }
     function clearDraft() { draft.v = {}; state.signupAvatar = ''; try { sessionStorage.removeItem('zfDraft') } catch (_) {} }
     document.getElementById('auth-gate').addEventListener('input', (e) => { if (e.target.id && e.target.type !== 'file') { draft.v[e.target.id] = e.target.value; if (e.target.id.startsWith('su-')) saveDraft() } });
-    const fillDraft = () => document.querySelectorAll('#auth-gate input').forEach(el => { if (el.type !== 'file' && draft.v[el.id]) el.value = draft.v[el.id] });
+    const fillDraft = () => document.querySelectorAll('#auth-gate input').forEach(el => { if (el.type !== 'file' && draft.v[el.id]) { el.value = draft.v[el.id]; if (el.classList.contains('cs-in')) pinDraw(el) } });
 
 
     let inviteTimer = null;
@@ -2165,7 +2169,7 @@
       const box = pinBox(id); if (!box) return; const x = box.querySelector('.cs-in'); buzz(30);
       clearTimeout(x._bad); box.classList.remove('is-bad'); void box.offsetWidth; box.classList.add('is-bad');
       if (keep) { x.focus(); return }
-      const full = [...box.querySelectorAll('.is-in')].reverse(); x.value = ''; x.focus();
+      const full = [...box.querySelectorAll('.is-in')].reverse(); x.value = ''; delete draft.v[id]; x.focus();
       full.forEach((el, k) => setTimeout(() => { if (!x.value) el.classList.remove('is-in') }, 180 + k * 20));
       x._bad = setTimeout(() => { box.classList.remove('is-bad'); pinDraw(x) }, 620);
     }
@@ -2264,7 +2268,7 @@
     // a date is written 26/12/2026 (SAT) in every language, never "today / tomorrow" (owner's wish and spelling, 2026-12-26). Sunday first
     const WEEK = { en: ['SUN', 'MON', 'TUES', 'WED', 'THURS', 'FRI', 'SAT'], zh: [...'日一二三四五六'], ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'],
       bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };
-    const dayWord = (iso) => `(${WEEK[state.lang][new Date(iso + 'T00:00:00Z').getUTCDay()]})`, dateFull = (iso) => `${dmy(iso)} ${dayWord(iso)}`;
+    const dayWord = (iso, lg = state.lang) => `(${WEEK[lg][new Date(iso + 'T00:00:00Z').getUTCDay()]})`, dateFull = (iso, lg) => `${dmy(iso)} ${dayWord(iso, lg)}`;
     const daysHTML = () => `<div id="days" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${dateFull(curDate())}"><div class="day-now"><b class="ltr-n">${dmy(curDate())}</b><span>${dayWord(curDate())}</span><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div></div>`;
     function renderTopBar() {
       if (days.drag) return; // never redraw the strip under a finger
@@ -2275,11 +2279,13 @@
     }
     // ---------- 日期：只看到一天。昨天在左、明天在右：手指往左拉 = 明天，往右拉 = 昨天；点一下才放大成月历 ----------
     const days = { drag: null, month: '', swiped: -1e4 };
+    const dayWait = () => document.body.classList.toggle('day-wait', !!(state.raw && state.raw.date !== curDate())); // the list still belongs to another day: it must not be used
+    function dayBack() { if (!state.raw || state.raw.date === curDate()) return dayWait(); state.dateOffset = offOf(state.raw.date); dayWait(); document.getElementById('top-bar').key = ''; renderTopBar() } // no signal: back to the day that is really shown
     function setDay(o, side = 0) { // side: which way the finger went
       o = Math.max(DAY_MIN, Math.min(DAY_MAX, o));
       const moved = o !== state.dateOffset; side = side || Math.sign(state.dateOffset - o); state.dateOffset = o; document.getElementById('top-bar').key = ''; renderTopBar();
       const now = document.querySelector('.day-now'); if (now && now.animate && !still()) now.animate([{ transform: `translateX(${moved ? -side * 70 : side * 14}px)`, opacity: moved ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'cubic-bezier(.22,1,.36,1)' });
-      if (!moved) return; clearTimeout(shiftTimer); shiftTimer = setTimeout(() => refresh().catch(err => showToast(errText(err), 'orange')), 60);
+      if (!moved) return; clearTimeout(shiftTimer); dayWait(); shiftTimer = setTimeout(() => refresh().catch(err => { showToast(errText(err), 'orange'); dayBack() }), 60);
     }
     (function bindDays() {
       const bar = document.getElementById('top-bar');
@@ -2533,7 +2539,7 @@
       if (tab === 'alerts') {
         const had = state.notifications.some(n => !n.read); ntNew.clear(); state.notifications.forEach(n => { if (!n.read) ntNew.add(n.id) });
         state.notifications.forEach(n => n.read = true);
-        if (had) api('/api/act', { type: 'readAll' }).catch(() => {});
+        if (had) api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {});
       }
       renderTopBar();
       renderBottomDock();
@@ -2686,7 +2692,7 @@
     }
     // ---------- 现场：这一天谁到了、谁还没到 ----------
     const liveOf = () => state.raw.live || [];
-    const startOf = time => { const m = String(time || '').match(/(?:^|\D)(\d{1,2})(?:[:.](\d{2})\s*(am|pm)?|\s*(am|pm))(?![a-z\d])/i); if (!m) return null; const ap = (m[3] || m[4] || '').toLowerCase(), h = +m[1], n = +(m[2] || 0); return n > 59 || (ap ? h < 1 || h > 12 : h > 23) ? null : (ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h) * 60 + n };
+    const startOf = time => { for (const re of [/(?:^|[^\d.])(\d{1,2})(?::(\d{2})\s*(am|pm)?|\s*(am|pm))(?![a-z\d])/i, /(?:^|\D)(\d{1,2})\.(\d{2})\s*(am|pm)?(?![a-z\d])/i]) { const m = String(time || '').match(re); if (!m) continue; const ap = (m[3] || m[4] || '').toLowerCase(), h = +m[1], n = +(m[2] || 0); return n > 59 || (ap ? h < 1 || h > 12 : h > 23) ? null : (ap ? h % 12 + (ap === 'pm' ? 12 : 0) : h) * 60 + n } return null };
     const cameTo = (uid, sid) => liveOf().filter(x => x.user === uid && (x.site === sid || !x.site));
     const isOn = (x) => !x.out && !x.miss;
     function siteWins(site) {
@@ -2711,7 +2717,7 @@
         if (o.done.length && !o.in.length && !o.on.length) b.shut++;
       });
       const seen = new Set([...b.in, ...b.done].map(r => r.w.id));
-      liveOf().forEach(x => { if (seen.has(x.user)) return; const w = getWorker(x.user); if (!w) return; seen.add(x.user); b.walk.push({ w, s: getSite(x.site), c: liveOf().filter(y => y.user === x.user) }); b.wait = b.wait.filter(r => r.w.id !== x.user) });
+      liveOf().forEach(x => { if (seen.has(x.user)) return; const w = getWorker(x.user); if (!w) return; seen.add(x.user); b.walk.push({ w, s: getSite(x.site), c: liveOf().filter(y => y.user === x.user) }); b.wait = b.wait.filter(r => r.w.id !== x.user); b.away = b.away.filter(r => r.w.id !== x.user) });
       b.came = b.in.length + b.done.length; b.all = b.came + b.wait.length + b.away.length + b.walk.filter(r => state.sites.some(s => s.assigned.includes(r.w.id))).length;
       b.came += b.all - b.came - b.wait.length - b.away.length;
       return b;
@@ -2731,7 +2737,7 @@
       const tile = (fn, cls, inner) => `<button type="button" onclick="${fn}" class="tactile tile min-w-0 flex-1 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-x-2.5 text-center ${cls}">${inner}</button>`;
       const allShut = b.past && state.sites.length && b.shut === state.sites.length;
       const right = b.past ? tile('openLive()', late ? 'border-rose-400/60 bg-rose-500/15' : '', b.wait.length ? `<span class="min-w-0"><span class="block text-[12px] font-bold ${late ? 'text-rose-300' : 'text-slate-300'}">${b.isToday ? L.zNotIn : L.zNoShow}</span><span class="big-n text-xl leading-6 text-white">${nTxt('w', b.wait.length)}</span></span>${faces(b.wait.map(r => r.w))}`
-            : `<span class="text-sm font-bold ${b.all ? 'text-emerald-300' : 'text-slate-300'}">${b.all ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
+            : `<span class="text-sm font-bold ${b.away.length ? 'text-orange-300' : b.came ? 'text-emerald-300' : 'text-slate-300'}">${b.away.length ? `${L.absentPendingBadge} <span class="ltr-n">${b.away.length}</span>` : b.came ? '✓ ' + (allShut ? L.zShut(b.shut) : L.zAllIn) : L.zNobody}</span>`)
           + tile('openLive()', '', last && lw ? `${faces([lw])}<span class="min-w-0 text-[12px] leading-4"><span dir="auto" class="block font-bold text-white truncate">${lw.name}</span><span class="block text-slate-300 truncate"><span class="ltr-n font-mono text-gold-200">${fmtTime(last.out || last.in)}</span> ${last.out ? L.zLeft : L.zGot}</span></span>` : `<span class="text-[13px] text-slate-300">${L.zNone}</span>`)
         : tile("document.getElementById('pool-drop-zone').scrollIntoView({block:'center',behavior:'smooth'})", '', `<span class="min-w-0"><span class="block text-[12px] font-bold text-slate-300">${L.zFree}</span><span class="big-n text-xl leading-6 text-white">${nTxt('p', pool.length)}</span></span>${faces(pool)}`)
           + tile('openLive()', '', `<span class="min-w-0"><span class="block text-[12px] font-bold text-slate-300">${L.confirmedBadge}</span><span class="ltr-n big-n text-xl leading-6 text-white">${nTxt('o', b.ok)}<span class="text-sm text-slate-300">/${b.plan}</span></span></span>`);
@@ -2743,7 +2749,7 @@
       return `<section id="board" class="glass-card rounded-[28px] p-4 space-y-3.5">
         ${b.isToday ? `<div class="ttl flex items-center justify-center gap-2.5 text-lg font-extrabold text-emerald-300"><span class="live-dot"></span>${L.zLive}</div>` : b.past ? '' : b.need ? `<div class="ttl text-center text-lg font-extrabold text-gold-200">${L.shortBy} ${b.need} ${L.personUnit}</div>` : b.req ? `<div class="ttl text-center text-lg font-extrabold text-emerald-300">✓ ${L.fullCrew}</div>` : ''}
         <div class="flex items-stretch gap-3">${b.past ? ringHTML('r0' + b.date, b.came, b.all, L.zIn, '#34d399') : ringHTML('r1' + b.date, b.plan, Math.max(b.req, b.plan), L.zPlan, '#f5dc93')}<div class="min-w-0 flex-1 flex flex-col gap-2">${right}</div></div>
-        ${state.sites.length ? `<div class="mid-row -mx-4 px-4 pt-1"><div class="items-start gap-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="cd mt-1 max-w-full truncate text-sm text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need || o.bad.length ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div></div>
+        ${state.sites.length ? `<div class="mid-row -mx-4 px-4 pt-1"><div class="items-start gap-1">${state.sites.map(s => { const o = siteWins(s); return `<button type="button" onclick="showSite('${s.id}')" class="tactile shrink-0 w-[84px] flex flex-col items-center">${tower(s.code, o.wins, { w: 78, k: 'b' + s.id + b.date })}<span class="cd mt-1 max-w-full truncate text-sm text-white">${s.code}</span><span class="ltr-n text-[12px] font-bold ${o.need ? 'text-amber-400' : 'text-emerald-300'}">${b.past ? o.in.length + o.done.length : s.assigned.length - o.bad.length}/${Math.max(s.req, s.assigned.length - o.bad.length)}</span>${s.lead && getWorker(s.lead) ? `<span dir="auto" class="max-w-full truncate text-[11px] text-slate-300">${getWorker(s.lead).name}</span>` : ''}</button>` }).join('')}</div></div>
         <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1 text-[12px] text-slate-300">${b.past ? dot('background:#34d399', L.zIn) + (b.done.length ? dot('background:#d99a4e', L.zLeft) : '') : ''}${dot('background:#f5dc93', b.past ? L.zNotIn : L.zPlan)}${dot('background:#050b1a;box-shadow:inset 0 0 0 1.5px #fbbf24', L.zNeed)}</div>` : ''}
         ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-center"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
       </section>`;
@@ -2760,7 +2766,7 @@
       };
       const part = (title, list, kind, tone) => list.length ? `<div class="mt-4"><div class="flex items-center gap-2 text-sm font-extrabold ${tone}">${title} <span class="ltr-n font-mono">${list.length}</span></div>${list.map(r => row(r, kind)).join('')}</div>` : '';
       const none = !b.in.length && !b.done.length && !b.wait.length && !b.walk.length && !b.away.length;
-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="ltr-n font-mono text-sm text-gold-200">${dm(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-white">${L.zList} <span class="inline-block text-sm text-gold-200">${dateFull(b.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         ${none ? `<div class="py-10 text-center text-sm text-slate-300">${L.zNobody}</div>` : ''}
         ${part(b.past ? (b.isToday ? L.zNotIn : L.zNoShow) : L.zPlan, [...b.wait].sort((x, y) => (y.late || 0) - (x.late || 0)), 'wait', b.past ? 'text-rose-300' : 'text-gold-200')}
         ${part(L.absentPendingBadge, b.away, 'away', 'text-orange-300')}${part(L.zOnSite, b.in, 'in', 'text-emerald-300')}${part(L.zLeft, b.done, 'done', 'text-gold-200')}${part(L.zWalk, b.walk, 'walk', 'text-cyan-400')}</div>`);
@@ -2771,8 +2777,9 @@
     let smart = null;
     async function openSmart() {
       const L = t(); if (smart && smart.busy) return;
-      smart = { busy: true }; buzz(10);
-      let h; try { h = await api('/api/habits?date=' + state.raw.date) } catch (e) { smart = null; showToast(errText(e), 'orange'); return }
+      const mine = smart = { busy: true }, day = state.raw.date; buzz(10);
+      let h; try { h = await api('/api/habits?date=' + day) } catch (e) { if (smart === mine) { smart = null; showToast(errText(e), 'orange') } return }
+      if (smart !== mine) return; if (!state.raw || state.raw.date !== day || state.currentTab !== 'dispatch' || modalOpen()) { smart = null; return } // gone on to something else meanwhile
       const last = {}, cnt = {};
       h.rows.forEach(([u, s, n, d]) => { cnt[u + s] = n; if (!last[u] || d > last[u][1]) last[u] = [s, d] });
       const need = new Map(state.sites.map(s => [s.id, siteWins(s).need])), cand = [], pool = getPool();
@@ -2794,7 +2801,7 @@
     }
     function drawSmart() {
       const L = t(), n = smart.rows.length;
-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="ltr-n font-mono text-sm text-slate-200">${dm(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 flex flex-col ${n > 8 ? 'nc-many' : ''}"><div class="mh flex items-center"><h3 class="text-lg font-extrabold text-gold-200">${L.zSmart} <span class="inline-block text-sm text-slate-200">${dateFull(smart.date)}</span></h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
         <p class="text-center text-[13px] leading-5 text-slate-300 mt-0.5">${L.zSmartHow}</p>
         ${state.sites.map(s => { const list = smart.rows.filter(r => r.s.id === s.id); if (!siteWins(s).need) return '';
           return `<div class="tile p-3 mt-3"><div id="sm-${s.id}" class="flex items-end gap-3">${smartSite(s)}</div>
@@ -2809,7 +2816,7 @@
       go.innerHTML = t().zApply(n); go.disabled = !n; go.style.opacity = n ? '' : '.45';
     }
     async function applySmart(btn) {
-      if (!smart || smart.busy || acting.size) return;
+      if (!smart || smart.busy) return;
       const pairs = smart.rows.filter(r => !smart.off.has(r.w.id)).map(r => ({ user: r.w.id, site: r.s.id })), date = smart.date;
       smart.busy = true; btn.style.opacity = '.6'; spark(btn); buzz(15);
       const r = await act('fill', { date, pairs }, x => t().zFilled(x.count)); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
@@ -2843,7 +2850,7 @@
       const el = document.getElementById('live-money'), ring = document.getElementById('work-ring'); if (!el && !ring) return;
       const e = earnNow(); if (!e) return;
       if (el) { const s = e.sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (el.textContent !== s) el.textContent = s }
-      if (ring) { ring.style.strokeDashoffset = (553 * (1 - Math.min(1, e.h / e.full))).toFixed(1); ring.style.opacity = e.h > 0 ? 1 : 0; ring.style.stroke = e.h > e.full ? '#fbbf24' : '#34d399' }
+      if (ring) { ring.style.strokeDashoffset = (553 * (1 - Math.min(1, e.h / e.full))).toFixed(1); ring.style.opacity = e.h > 0 ? 1 : 0; ring.classList.toggle('is-ot', e.h > e.full) }
     }
     function spark(el) {
       if (!el || still()) return; const r = el.getBoundingClientRect(), s = document.createElement('div'); s.className = 'spark'; s.style.left = r.left + r.width / 2 + 'px'; s.style.top = r.top + r.height / 2 + 'px';
@@ -2855,7 +2862,7 @@
     // ---------- 薪资页：每天开工人数 ----------
     function barsHTML(d) {
       const L = t(), n = daysIn(d.month), v = []; let max = 1;
-      for (let i = 1; i <= n; i++) { let c = 0, w = 0; for (const r of d.rows) { const x = r.cells[pad2(i)]; if (x && x.d) { c++; w += x.w || 0 } } v.push([c, w]); max = Math.max(max, c) }
+      for (let i = 1; i <= n; i++) { let c = 0, w = 0; for (const r of d.rows) { const x = r.cells[pad2(i)]; if (x && (x.d || x.ot)) { c++; w += x.w || 0 } } v.push([c, w]); max = Math.max(max, c) }
       if (!v.some(x => x[0])) return '';
       const cur = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : n, pick = Math.min(cur, n), tip = (i) => barTip(d, i, v[i - 1]);
       barVals = v;
@@ -3023,11 +3030,11 @@
       const assigned = site.assigned.map(getWorker).filter(Boolean);
       const shortage = siteWins(site).need, gaps = site.gaps.slice(0, shortage), hasGaps = gaps.length > 0; // people who called off do not count, as in the overview on top
       const hasAbsent = assigned.some(w => w.absent);
-      const barColor = (hasGaps || hasAbsent) ? 'border-l-orange-500' : shortage === 0 ? 'border-l-emerald-500' : 'border-l-gold-400';
+      const barColor = (hasGaps || hasAbsent) ? 'border-s-orange-500' : shortage === 0 ? 'border-s-emerald-500' : 'border-s-gold-400';
 
       return `
         <div id="site-card-${site.id}" data-site-id="${site.id}"
-             class="site-drop-zone glass-card rounded-3xl p-4 border-l-4 ${barColor} flex flex-col justify-between min-h-[235px]">
+             class="site-drop-zone glass-card rounded-3xl p-4 border-s-4 ${barColor} flex flex-col justify-between min-h-[235px]">
           <div>
             <div class="flex items-center gap-3 mb-3">
               ${tower(site.code, siteWins(site).wins, { w: 88, k: 'c' + site.id + state.raw.date, cls: 'shrink-0' })}
@@ -3040,20 +3047,20 @@
                   <span class="text-[12px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-slate-300">${assigned.filter(w => !w.absent).length}/${site.req}</span>
                 </div>
                 <div class="text-xs text-slate-300 mt-0.5">${[site.name, site.time].filter(Boolean).join(' · ')}</div>
-                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 max-w-full text-[12px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
+                ${site.loc ? `<a href="${esc(mapHref(site.loc))}" target="_blank" rel="noopener" class="-my-1.5 min-h-[40px] inline-flex items-center gap-1 max-w-full text-[12px] text-gold-200">${pinSVG('w-3.5 h-3.5')}<span dir="auto" class="truncate">${esc(locName(site.loc))}</span></a>`
                   : `<button type="button" onclick="openEditNoteModal('${site.id}')" class="-my-1.5 h-10 inline-flex items-center"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-400/50 bg-amber-400/10 text-[12px] font-bold text-amber-400">${pinSVG('w-3.5 h-3.5')}${L.locNone}</span></button>`}
               </div>
             </div>
 
             ${leadHTML(site)}
-            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-left text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
+            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-start text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
               <span class="truncate ${site.note ? '' : 'text-slate-400'}">${loc(site.note) || L.siteNotePh}</span>
               <span class="text-[12px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
             </button>
 
             <div class="flex flex-wrap justify-center gap-2 items-center">
               ${assigned.map(w => `
-                <div class="worker-bubble animate-pop relative flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
+                <div class="worker-bubble animate-pop relative flex items-center gap-1.5 ps-1 pe-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
                      data-worker-id="${w.id}" data-source-site="${site.id}" data-draggable="true">
                   <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-8 h-8 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
                   <div class="leading-tight pr-0.5">
@@ -3069,11 +3076,11 @@
               `).join('')}
 
               ${gaps.map(g => `
-                <button type="button" onclick="${isBoss ? `openFillGapModal('${site.id}')` : ''}"
-                        class="tactile gap-slot w-full px-3 py-2 rounded-2xl border-2 border-dashed flex items-center justify-between gap-2 text-left">
+                <${isBoss ? `button type="button" onclick="openFillGapModal('${site.id}')"` : 'div'}
+                        class="${isBoss ? 'tactile' : ''} gap-slot w-full px-3 py-2 rounded-2xl border-2 border-dashed flex items-center justify-between gap-2 text-start">
                   <span class="text-xs font-bold text-orange-300">${L.gapSlot} · ${isBoss ? L.tapToFill : L.notifiedBoss}</span>
                   <span class="text-[11px] text-orange-200/80">${L.prevWorker}${g.prevName}</span>
-                </button>
+                </${isBoss ? 'button' : 'div'}>
               `).join('')}
 
               ${assigned.length === 0 && !hasGaps ? `
@@ -3262,7 +3269,8 @@
       const place = val('shift-place'); if (shiftPick === null) return;
       if (shiftPick === '' && !place) { document.getElementById('shift-place').focus(); return }
       const data = shiftPick ? { site: shiftPick } : { place };
-      closeModal(); await clockIn(data);
+      const go = document.getElementById('shift-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
+      if (await clockIn(data)) closeModal(); else { go.disabled = false; go.style.opacity = '' } // not through: the window stays, with what was typed
     }
     function renderWorkerView() {
       const L = t();
@@ -3304,7 +3312,7 @@
                 <div class="flex flex-col items-center text-center">${tower(mySite.code, [me.absent ? 'bad' : 'me', ...teammates.map(x => x.absent ? 'bad' : 'on'), ...Array(Math.max(0, mySite.req - 1 - teammates.length)).fill('')], { w: 62, k: 'm' + mySite.id + state.raw.date, cls: 'shrink-0' })}<div class="cd text-xl text-gold-200 mt-1">${loc(mySite.code)}</div>
                   ${mySite.name && mySite.name !== mySite.code ? `<div class="text-sm font-semibold text-white">${loc(mySite.name)}</div>` : ''}
                   ${mySite.time ? `<div class="text-xs text-slate-200 mt-0.5">${loc(mySite.time)}</div>` : ''}</div>
-                ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-9 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
+                ${mySite.loc ? `<div class="flex items-center gap-2"><span class="min-w-0 flex-1 flex items-start gap-1.5 text-xs text-slate-200">${pinSVG('w-3.5 h-3.5 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${esc(locName(mySite.loc))}</span></span><a href="${esc(mapHref(mySite.loc))}" target="_blank" rel="noopener" class="tactile shrink-0 h-10 px-3 rounded-xl border border-white/20 text-xs font-semibold text-slate-200 flex items-center">${L.goMap} · <span class="ltr-n font-mono ms-1">${dm(curDate())}</span></a></div>` : ''}
                 ${mySite.note ? `<div class="text-center text-xs text-slate-300 bg-white/[0.04] rounded-xl px-3 py-2.5">${L.siteNotePrefix}${loc(mySite.note)}</div>` : ''}
 
                 ${teammates.length > 0 ? `
@@ -3312,7 +3320,7 @@
                     <div class="text-center text-[12px] text-slate-300 mb-2">${L.teammatesLabel}</div>
                     <div class="flex items-center justify-center gap-2 flex-wrap">
                       ${teammates.map(tm => `
-                        <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
+                        <button type="button" onclick="openFaceCard('${tm.id}')" class="tactile inline-flex items-center gap-1.5 ps-1 pe-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-100">
                           <img src="${tm.avatar}" class="w-6 h-6 rounded-full object-cover" />
                           <span>${loc(tm.name)}</span>
                         </button>
@@ -3345,8 +3353,10 @@
     // the others make room, the time runs, a swipe to either side throws it away.
     const NT_ICO = {
       gap: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0z', absent: 'M18 6 6 18M6 6l12 12', off: 'M18 6 6 18M6 6l12 12', extra: 'M13 2 4 14h7l-1 8 9-12h-7l1-8z', missed: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+      time: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', back: 'M5 13l4 4L19 7',
       moved: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zm0-8.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', assigned: 'M5 13l4 4L19 7', joined: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', note: 'M8 6h11M8 12h11M8 18h7M4 6h.01M4 12h.01M4 18h.01', lead: 'M5 21V4m0 0h12l-2 4 2 4H5'
     };
+    const ntDir = () => state.lang === 'ur' ? 'rtl' : 'auto'; // our own sentences read from the right in Urdu, also when they start with a Latin name
     const ntNew = new Set(), ntSeen = new Set(); // ntNew = was unread when the page was opened, ntSeen = has made its entrance
     function renderAlertsView() {
       const L = t(), items = state.notifications.filter(n => n.role === state.user.role);
@@ -3357,7 +3367,7 @@
           </div>
           ${items.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noAlerts}</div>` : `<div id="nt-list">${items.map(n => {
             const w = n.workerId && getWorker(n.workerId);
-            return `<div class="nt-row" data-nt="${n.id}"><div class="nt glass-card is-${n.type}" role="button" tabindex="0"><span class="nt-ic">${w ? `<img src="${w.avatar}" alt="" draggable="false" />` : `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${NT_ICO[n.kind] || NT_ICO.note}"/></svg>`}</span><span class="nt-tx"><span class="nt-top"><b dir="auto">${loc(n.title)}</b><time data-ts="${n.ts}"></time></span><span class="nt-msg" dir="auto">${loc(n.msg)}</span></span>${ntNew.has(n.id) || !n.read ? '<i class="nt-dot"></i>' : ''}</div></div>`;
+            return `<div class="nt-row" data-nt="${n.id}"><div class="nt glass-card is-${n.type}" role="button" tabindex="0"><span class="nt-ic">${w ? `<img src="${w.avatar}" alt="" draggable="false" />` : `<svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${NT_ICO[n.kind] || NT_ICO.note}"/></svg>`}</span><span class="nt-tx"><span class="nt-top"><b dir="${ntDir()}">${loc(n.title)}</b><time data-ts="${n.ts}"></time></span><span class="nt-msg" dir="${n.kind === 'note' ? 'auto' : ntDir()}">${loc(n.msg)}</span></span>${ntNew.has(n.id) || !n.read ? '<i class="nt-dot"></i>' : ''}</div></div>`;
           }).join('')}</div>`}
         </div>
       `;
@@ -3374,7 +3384,7 @@
     function ntEnter(page) {
       const rows = [...page.querySelectorAll('.nt-row')], add = rows.filter(r => !ntSeen.has(r.dataset.nt)), first = !page.ntDone; page.ntDone = true;
       add.forEach(r => ntSeen.add(r.dataset.nt)); ntTimes();
-      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); api('/api/act', { type: 'readAll' }).catch(() => {}); renderTopBar(); renderBottomDock() } // it arrived while the list was open
+      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {}); renderTopBar(); renderBottomDock() } // it arrived while the list was open
       if (!add.length || still() || document.hidden || !page.animate) return;
       const wait = first ? 160 : 0, ease = 'cubic-bezier(.22, 1.15, .36, 1)', rtl = document.documentElement.dir === 'rtl';
       add.slice(0, 9).forEach((r, i) => {
@@ -3399,7 +3409,7 @@
         if (e.type === 'pointerup' && (Math.abs(d) > c.offsetWidth * .36 || (Math.abs(v) > .55 && Math.abs(d) > 40 && v * d > 0))) return ntDrop(c.parentNode.dataset.nt, d < 0 ? -1 : 1);
         const from = c.style.transform; c.style.transform = ''; c.style.opacity = ''; if (c.animate && !still()) c.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
       };
-      ['pointerup', 'pointercancel'].forEach(n => main.addEventListener(n, end));
+      ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, end)); // also when the finger is lifted on the dock
       main.addEventListener('click', (e) => { const c = card(e); if (c && Date.now() - moved > 350) handleAlertClick(c.parentNode.dataset.nt) });
       main.addEventListener('keydown', (e) => { const c = card(e); if (!c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAlertClick(c.parentNode.dataset.nt) } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); ntDrop(c.parentNode.dataset.nt, 1) } });
     })();
@@ -3417,21 +3427,28 @@
 
     function markAllRead() {
       ntNew.clear(); state.notifications.forEach(n => n.read = true);
-      api('/api/act', { type: 'readAll' }).catch(() => {});
+      api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {});
       renderTopBar();
       renderBottomDock();
       renderMain();
     }
-    function handleAlertClick(id) {
-      const n = state.notifications.find(x => x.id === id);
+    async function handleAlertClick(id) {
+      const n = state.notifications.find(x => x.id === id), staff = state.user.role === 'boss' || state.user.role === 'manager';
       if (!n) return;
       n.read = true;
-      if (n.workerId && state.user.role === 'hr') { switchTab('heads'); openWho(n.workerId) }
+      // the day the message is about comes first, or somebody would be sent on the wrong day
+      if (staff && ['gap', 'absent', 'back', 'extra'].includes(n.kind) && n.day && n.day !== curDate()) {
+        const o = offOf(n.day); if (o < DAY_MIN || o > DAY_MAX) return;
+        state.dateOffset = o; dayWait(); document.getElementById('top-bar').key = ''; renderTopBar();
+        try { await refresh() } catch (e) { showToast(errText(e), 'orange'); dayBack(); return }
+        if (!state.isLoggedIn || state.raw.date !== n.day) return;
+      }
+      if (n.workerId && state.user.role === 'hr') { switchTab('heads'); const m = (n.day || state.today).slice(0, 7); if (!state.monthData || state.monthData.month !== m) await loadMonth(m); if (state.isLoggedIn && state.currentTab === 'heads' && state.monthData && state.monthData.month === m) openWho(n.workerId, n.day ? +n.day.slice(8) : undefined) }
       else if (n.workerId) openFaceCard(n.workerId);
       else if (n.siteId && state.user.role === 'boss') {
         switchTab('dispatch');
         const s = getSite(n.siteId);
-        if (s && s.gaps.length > 0) openFillGapModal(n.siteId);
+        if (s && s.gaps.length > 0 && !(n.day && n.day < state.today)) openFillGapModal(n.siteId);
       }
     }
 
@@ -3441,21 +3458,23 @@
     const money = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
     const num = (n) => String(Math.round((n || 0) * 100) / 100);
 
-    let monthRun = 0;
+    let monthRun = 0, monthWas = null; // monthWas = the month on the screen before the arrow was pressed
     async function loadMonth(m) {
       m = m || state.month || state.today.slice(0, 7);
+      if (state.monthData && state.monthData.month !== m) { monthWas = state.monthData; state.monthData = null }
       state.month = m; const who = epoch, run = ++monthRun;
       try {
         const d = await api('/api/month?m=' + m);
         if (who !== epoch || run !== monthRun) return; // another person, another month or a newer answer
         state.monthData = d;
-      } catch (e) { if (who === epoch && run === monthRun) showToast(errText(e), 'orange'); return }
+        monthWas = null;
+      } catch (e) { if (who !== epoch || run !== monthRun) return; showToast(errText(e), 'orange'); if (!monthWas || state.monthData) return; state.monthData = monthWas; state.month = monthWas.month; monthWas = null }
       if (state.currentTab === 'payroll' || state.currentTab === 'heads') renderMain();
     }
     function shiftMonth(n) {
       const [y, m] = state.month.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
       if (x > state.today.slice(0, 7)) return;
-      state.monthData = null;
+      monthWas = state.monthData || monthWas; state.monthData = null; state.month = x;
       renderMain();
       loadMonth(x);
     }
@@ -3515,12 +3534,14 @@
       return `<div class="mid-row"><div class="gap-2">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div></div>
         <div class="space-y-2">${list.map(payRowHTML).join('') || `<div class="glass-card rounded-3xl py-10 text-center text-sm text-slate-400">${L.nobody}</div>`}</div>`;
     }
+    const ownPay = (r) => state.user.role === 'hr' && r.id === state.user.id; // HR never touches the own pay
     function payRowHTML(r) {
       const L = t(), o = owed(r);
       let side;
-      if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
+      if (ownPay(r)) side = r.paid ? `<span class="shrink-0 text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span>` : '';
+      else if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
       else if (r.paid && o < 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] text-amber-400 whitespace-nowrap">${L.over(rm(-o))}</span></span>`;
-      else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(money(o))}</button>`;
+      else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(rm(o))}</button>`;
       else if (!r.rate && state.user.role === 'hr') side = r.days ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : '';
       else if (!r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
       else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
@@ -3566,7 +3587,7 @@
       const box = e.target.closest && e.target.closest('#bars, #hbars'); if (!box || !e.isPrimary) return;
       const list = [...box.children], at = ev => { const r = box.getBoundingClientRect(); let i = Math.max(0, Math.min(list.length - 1, Math.floor((ev.clientX - r.left) / r.width * list.length))); while (i > 0 && list[i].disabled) i--; return i };
       let cur = -1; const show = ev => { const i = at(ev); if (i === cur) return; cur = i; if (box.id === 'bars') pickBar(i + 1); else { buzz(4); list.forEach((b, k) => b.classList.toggle('is-pick', k === i)) } };
-      const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { state.sig = ''; renderMain() } } };
+      const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { const pg = box.closest('[data-page]'); if (pg) pg.key = ''; renderMain() } } };
       try { box.setPointerCapture(e.pointerId) } catch (_) {}
       for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.addEventListener(n, f);
       show(e);
@@ -3618,8 +3639,8 @@
     function openSiteDay(code, day) { // who was on this site on that day
       const L = t(), d = state.monthData, s = headData(d).sites.find(x => x.code === code), l = s && s.by[day]; if (!l) return;
       const iso = d.month + '-' + pad2(day);
-      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(siteLabel(code), `<span class="ltr-n font-mono text-gold-200">${dm(iso)}</span> ${dayName(iso)} · <b class="text-white">${L.ppl(l.length)}</b>`)}
-        <div class="mt-3">${l.map(o => `<button type="button" onclick="openWho('${o.r.id}', ${day})" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start"><img src="${rowAvatar(o.r)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${esc(o.r.name)}</span><span class="block text-[13px] text-slate-300">${o.s.map(clockSpan).join(' · ') || L.hManual}</span></span>${o.x.ot ? `<span class="shrink-0 text-[12px] font-bold text-emerald-300">OT ${num(o.x.ot)}</span>` : ''}</button>`).join('')}</div></div>`);
+      openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(siteLabel(code), `<span class="inline-block text-gold-200">${dateFull(iso)}</span> · <b class="text-white">${L.ppl(l.length)}</b>`)}
+        <div class="mt-3">${l.map(o => `<button type="button" onclick="openWho('${o.r.id}', ${day})" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start"><img src="${rowAvatar(o.r)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${esc(o.r.name)}</span><span class="block text-[13px] text-slate-300">${o.s.map(clockSpan).join(' · ') || L.hManual}</span></span>${o.x.ot ? `<span class="shrink-0 text-[12px] font-bold text-emerald-300">${L.otW} ${num(o.x.ot)}</span>` : ''}</button>`).join('')}</div></div>`);
     }
     function openWho(id, day) { // one person's month: which site on which day
       const L = t(), d = state.monthData, w = d && headData(d).who.find(x => x.r.id === id); if (!w) return;
@@ -3656,7 +3677,7 @@
     }
     async function skipReview(id) {
       const old = state.raw.reviews; state.raw.reviews = old.filter(r => r.user !== id); buzz(8); renderMain(); renderBottomDock();
-      try { await api('/api/act', { type: 'review', user: id }) } catch (e) { state.raw.reviews = old; renderMain(); showToast(errText(e), 'orange') }
+      try { await api('/api/act', { type: 'review', user: id }) } catch (e) { if (!state.raw) return; state.raw.reviews = old; renderMain(); renderBottomDock(); showToast(errText(e), 'orange') }
     }
     function paySummaryHTML(d) {
       const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || (!r.rate && r.days > 0)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
@@ -3697,7 +3718,7 @@
         <div class="grid ${state.user.role === 'hr' ? '' : 'grid-cols-2'} gap-2.5 mt-4">
           <button type="button" ${state.user.role === 'hr' ? 'hidden' : ''} onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
           <button type="button" onclick="closeModal(); state.payTab='sheet'; renderMain()" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-slate-200 text-sm font-semibold">${L.seeDays}</button></div>
-        ${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
+        ${ownPay(r) ? '' : o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
       </div>`);
     }
 
@@ -3718,7 +3739,7 @@
           const k = pad2(i), date = d.month + '-' + k, x = r.cells[k] || {}, fut = date > d.today;
           const inner = x.d || x.adj ? `<b>${dayVal(x.d || 0)}</b>${x.miss && !x.adj ? '<em>!</em>' : x.ot ? `<i>+${num(x.ot)}</i>` : ''}` : x.off ? `<em>${L.offMark}</em>` : x.site ? `<u>·</u>` : '';
           const cls = `${x.d >= 1 ? 'v-full' : x.d ? 'v-half' : x.off && !x.adj ? 'v-off' : ''} ${x.adj ? 'v-adj' : ''}`;
-          c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
+          c += `<td${date === d.today ? ' class="is-today"' : ''}>${fut || ownPay(r) ? `<span class="${cls}">${inner}</span>` : `<button type="button" onclick="openDayModal('${r.id}','${k}')" class="${cls}" aria-label="${esc(r.name)} ${date}">${inner}</button>`}</td>`;
         }
         return `<tr><th scope="row"><span class="flex items-center gap-1.5"><img src="${rowAvatar(r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span class="min-w-0"><span dir="auto" class="nm line-clamp-2 break-words text-[12px] leading-[14px]">${esc(r.name)}</span><span class="ltr-n block text-[12px] leading-tight font-mono text-gold-200">${num(r.days)}</span></span></span></th>${c}<td class="tot">${num(r.days)}</td><td class="tot ot">${num(r.ot)}</td></tr>`;
       }).join('');
@@ -3734,17 +3755,17 @@
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
           <div class="flex items-center gap-3 mb-4"><img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-2 ring-gold-400" />
-            <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), k + '/' + d.month.slice(5))}</div>
+            <div><div class="text-sm font-bold text-white">${L.dayTitle(esc(r.name), `<span class="inline-block">${dateFull(date)}</span>`)}</div>
             <div class="text-[12px] text-slate-300 mt-0.5">${x.s ? x.s.map(a => `<span class="block"><span class="font-mono text-gold-200">${esc(a[2]) || esc(x.site || '')}</span> <span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>${a[3] ? ` <span class="text-amber-400">${L.ckExtra}</span>` : ''}${x.miss && !a[1] ? ` <span class="text-orange-300">${L.ckMiss}</span>` : ''}</span>`).join('') : (x.site ? esc(x.site) + ' · ' : '') + L.noClock}</div></div></div>
           <div class="text-xs text-slate-300 mb-1.5">${L.manDayL}</div>
           <div id="dm-d" data-v="${cur}" class="grid grid-cols-5 gap-1.5 mb-4">${[0, 0.5, 1, 1.5, 2].map(v => `<button type="button" data-v="${v}" onclick="pickDay(this)" class="tactile py-2.5 rounded-xl text-sm font-bold font-mono border ${v === cur ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-300'}">${dayVal(v)}</button>`).join('')}</div>
           <label class="block text-xs text-slate-300 mb-1.5" for="dm-ot">${L.otL}</label>
           <input id="dm-ot" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="${num(x.ot)}" class="${inputCls('font-mono mb-5')}" />
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="saveDay('${id}','${date}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+            <button type="button" onclick="saveDay('${id}','${date}',false,${x.at || 0})" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
           </div>
-          ${x.adj ? `<button type="button" onclick="saveDay('${id}','${date}',true)" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-white/10 text-[12px] font-semibold text-slate-300">${L.backAuto}</button>` : ''}
+          ${x.adj ? `<button type="button" onclick="saveDay('${id}','${date}',true,${x.at || 0})" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-white/10 text-[12px] font-semibold text-slate-300">${L.backAuto}</button>` : ''}
         </div>`);
     }
     function pickDay(b) {
@@ -3752,9 +3773,10 @@
       box.dataset.v = b.dataset.v;
       box.querySelectorAll('button').forEach(x => { x.className = 'tactile py-2.5 rounded-xl text-sm font-bold font-mono border ' + (x === b ? 'btn-gold' : 'bg-white/[0.04] border-white/10 text-slate-300') });
     }
-    async function saveDay(user, day, clear) {
-      const data = clear ? { user, day, clear: 1 } : { user, day, d: Number(document.getElementById('dm-d').dataset.v), ot: Number(val('dm-ot') || 0) };
-      try { await api('/api/act', { type: 'adjust', ...data }) } catch (e) { showToast(errText(e), 'orange'); return }
+    async function saveDay(user, day, clear, at) { // at = the correction this window was opened with
+      const data = clear ? { user, day, at, clear: 1 } : { user, day, at, d: Number(document.getElementById('dm-d').dataset.v), ot: Number(val('dm-ot') || 0) };
+      if (saveDay.busy) return; saveDay.busy = true;
+      try { await api('/api/act', { type: 'adjust', ...data }) } catch (e) { showToast(errText(e), 'orange'); if (e.status === 409) { closeModal(); loadMonth() } return } finally { saveDay.busy = false }
       closeModal();
       showToast(t().daySaved, 'green');
       loadMonth();
@@ -3767,7 +3789,7 @@
       try { d = await api('/api/pay') } catch (e) { showToast(errText(e), 'orange'); return }
       const row = (scope, id, icon, name, x) => `<button type="button" onclick="openPaySheet('${scope}','${id}')" class="tactile w-full rounded-2xl bg-[#0c162b] border border-white/15 p-3 flex items-center gap-3 text-start">${icon}
         <span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-slate-100 truncate">${name}</span>
-        <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}OT ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
+        <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}${L.otW} ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
         ${x.next ? `<span class="block text-[12px] text-emerald-300">${nextText(x.next)}</span>` : ''}</span><span class="text-gold-200 text-xs font-bold shrink-0">${L.edit}</span></button>`;
       const dot = (c) => `<span class="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0"><span class="w-3 h-3 rounded-full ${c}"></span></span>`;
       const head = (x) => `<div class="text-xs font-bold text-slate-300 px-1 pt-2">${x}</div>`;
@@ -3859,7 +3881,7 @@
       try { await api('/api/act', { type: 'setPay', scope: ps.scope, id: ps.id, ...(A || B), then: A && B ? B : undefined }) } catch (e) { btn.disabled = false; showToast(errText(e), 'orange'); return }
       closeModal(); buzz(12); psReload(L.wasSaved);
     }
-    async function psDel(id) { try { await api('/api/act', { type: 'delPay', id }) } catch (e) { showToast(errText(e), 'orange'); return } const r = await psReload(); openPaySheet(r.scope, r.id) }
+    async function psDel(id) { try { await api('/api/act', { type: 'delPay', id }) } catch (e) { showToast(errText(e), 'orange'); return } const r = await psReload(); if (modalOpen()) openPaySheet(r.scope, r.id) }
     async function psFollow() { try { await api('/api/act', { type: 'followTeam', id: ps.id }) } catch (e) { showToast(errText(e), 'orange'); return } closeModal(); psReload(t().wasSaved) }
 
     function exportMonth() {
@@ -3891,16 +3913,16 @@
       for (let i = 0; i < lead; i++) cal += '<div></div>';
       for (let i = 1; i <= n; i++) {
         const k = pad2(i), x = r.cells[k] || {}, isT = d.month + '-' + k === d.today;
-        cal += `<div class="rounded-xl py-1.5 text-center border ${isT ? 'border-gold-300' : 'border-transparent'} ${x.d >= 1 ? 'bg-gold-500/25' : x.d ? 'bg-gold-500/10' : x.off ? 'bg-orange-500/10' : 'bg-white/[0.03]'}">
+        cal += `<div class="rounded-xl py-1.5 text-center border ${isT ? 'border-gold-300' : 'border-transparent'} ${x.d >= 1 ? 'bg-gold-500/25' : x.d || x.ot ? 'bg-gold-500/10' : x.off ? 'bg-orange-500/10' : 'bg-white/[0.03]'}">
           <div class="text-[12px] font-mono ${x.d ? 'text-white font-bold' : 'text-slate-400'}">${i}</div>
-          <div class="ltr-n text-[11px] h-3 leading-3 font-bold ${x.ot && x.d ? 'text-emerald-300' : x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d ? (x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : dayVal(x.d)) : x.off ? L.offMark : ''}</div></div>`;
+          <div class="ltr-n text-[11px] h-3 leading-3 font-bold ${x.ot && (x.d === 1 || !x.d) ? 'text-emerald-300' : x.d ? 'text-gold-200' : 'text-orange-300'}">${x.d === 1 ? (x.ot ? '+' + num(x.ot) : '✓') : x.d ? dayVal(x.d) + (x.ot ? `<span class="text-emerald-300">+${num(x.ot)}</span>` : '') : x.ot ? '+' + num(x.ot) : x.off ? L.offMark : ''}</div></div>`;
       }
       return `
         <div class="max-w-md mx-auto space-y-4 animate-pop">
           <div class="flex justify-center">${monthBar()}</div>
           <div class="glass-card rounded-3xl p-4">
             <div class="text-center text-xs text-slate-300">${L.payrollEst}</div>
-            <div class="flex flex-col items-center gap-0.5 mt-0.5"><span class="big-n hero-n text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-center">✓ ${L.paidL} <span class="ltr-n">${dm(r.paid.on)}</span></span>` : ''}</div>
+            <div class="flex flex-col items-center gap-0.5 mt-0.5"><span class="big-n hero-n text-gold-200"><span class="ltr-n whitespace-nowrap"><span class="cur font-sans">${L.currency}</span>${nTxt('mine' + d.month, r.pay, 'm')}</span></span>${r.paid ? `<span class="text-xs font-bold text-emerald-300 text-center">✓ ${L.paidL} <span class="ltr-n">${amt(r.paid.amount)} · ${dm(r.paid.on)}</span></span>${owed(r) > 0 ? `<span class="text-xs font-bold text-amber-400 text-center">${L.unpaidL} <span class="ltr-n">${amt(owed(r))}</span></span>` : ''}` : ''}</div>
             ${r.dayParts.length || r.otParts.length ? `<div class="mt-3 text-xs space-y-1">${calcLines(r)}</div>` : ''}
             <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-white/10 text-center">
               <div><div class="text-[12px] text-slate-300">${L.daysWorked}</div><div class="big-n text-lg text-white mt-0.5">${num(r.days)} ${L.dayUnit}</div></div>
@@ -3988,21 +4010,22 @@
         const p = parseRoster(document.getElementById('im-txt').value), g = matchRoster(p);
         if (!g.length) { prev.innerHTML = `<p class="text-xs font-semibold text-orange-300">${L.impNone}</p>`; return }
         roster = { date: p.date || curDate(), groups: g };
-        const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0), dm = roster.date.slice(8) + '/' + roster.date.slice(5, 7);
+        const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0);
         prev.innerHTML = g.map(x => `<div class="rounded-2xl bg-black/45 border border-white/10 p-3 text-xs">
           <div class="font-bold text-white"><span class="font-mono">${esc(x.site ? x.site.code : x.code)}</span> ${x.time ? `<span class="text-slate-300 font-normal">${esc(x.time)}</span>` : ''} ${x.site ? '' : `<span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[11px]">${L.impNewSite}</span>`}</div>
           ${x.note ? `<div class="text-slate-300 mt-0.5">${esc(x.note)}</div>` : ''}
           <div class="mt-1.5 leading-relaxed">${x.people.map(y => y.id ? `<span class="text-emerald-300">${esc(y.name)}</span>` : `<span class="text-orange-300">${esc(y.n)}</span>`).join('<span class="text-slate-600"> · </span>') || '—'}</div></div>`).join('')
           + (miss ? `<p class="text-xs text-orange-300">${L.impUnknown(miss)}</p>` : '');
-        document.getElementById('im-go').textContent = L.impApply(dm);
+        document.getElementById('im-go').textContent = L.impApply(dateFull(roster.date));
         return;
       }
       const r = roster;
       const body = { type: 'roster', date: r.date, groups: r.groups.map(x => ({ site: x.site ? x.site.id : null, code: x.code, name: x.name, time: x.time, note: x.note, missing: x.people.filter(y => !y.id).length, users: x.people.filter(y => y.id).map(y => y.id) })) };
-      closeModal();
+      const go = document.getElementById('im-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
       const off = Math.round((Date.parse(r.date) - Date.parse(state.today)) / 864e5);
       if (off >= DAY_MIN && off <= DAY_MAX) state.dateOffset = off;
-      await act('roster', body, x => L.impDone(x.count) + (x.away && x.away.length ? ' · ' + L.impAway(x.away.map(id => esc(loc((state.workers.find(w => w.id === id) || {}).name || ''))).filter(Boolean).join(', ')) : ''), x => x.away && x.away.length ? 'orange' : 'green');
+      const done = await act('roster', body, x => L.impDone(x.count) + (x.away && x.away.length ? ' · ' + L.impAway(x.away.map(id => loc((state.workers.find(w => w.id === id) || {}).name || '')).filter(Boolean).join(', ')) : ''), x => x.away && x.away.length ? 'orange' : 'green');
+      if (done) { if (document.getElementById('im-go')) closeModal() } else { go.disabled = false; go.style.opacity = ''; dayBack() } // no signal: the text is still there
     }
 
     // ---------- 指纹 / 人脸登录 ----------
@@ -4010,12 +4033,13 @@
     const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const ub64u = (x) => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((x.length + 3) % 4)), c => c.charCodeAt(0));
     async function pkSignIn() {
+      if (pkSignIn.busy) return; pkSignIn.busy = true;
       try {
         const o = await api('/api/pk/login-options', {});
         const a = await navigator.credentials.get({ publicKey: { challenge: ub64u(o.challenge), rpId: o.rpId, userVerification: 'required', timeout: 60000 } });
         await api('/api/pk/login', { cid: o.cid, id: b64u(a.rawId), cdj: b64u(a.response.clientDataJSON), ad: b64u(a.response.authenticatorData), sig: b64u(a.response.signature) });
         await enterWorkspace();
-      } catch (e) { showToast(e && e.message === 'net' ? t().errNet : t().pkLoginFail, 'orange') }
+      } catch (e) { showToast(e && ['net', 'locked'].includes(e.message) ? errText(e) : t().pkLoginFail, 'orange') } finally { pkSignIn.busy = false }
     }
     async function pkAdd() {
       const box = document.getElementById('pk-pin'), L = t(); let o;
@@ -4094,9 +4118,10 @@
 
     function onBubblePointerDown(e) {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || dragState) return;
       const el = e.currentTarget;
       dragState = {
+        id: e.pointerId, // a second finger or the palm must not move or drop anybody
         workerId: el.dataset.workerId,
         sourceSiteId: el.dataset.sourceSite || null,
         el,
@@ -4112,7 +4137,8 @@
       window.addEventListener('pointercancel', onPointerCancel);
     }
 
-    function onPointerCancel() {
+    function onPointerCancel(e) {
+      if (dragState && e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
       if (dragState) { dragState.isDragging = dragState.isDragging || false; dragState.cancelled = true; }
       onPointerUp();
     }
@@ -4120,14 +4146,14 @@
     function dragRoll() { // near the top or bottom edge the page scrolls by itself, so far-away sites can be reached
       const d = dragState; if (!d || !d.isDragging) return;
       const top = 120, low = innerHeight - 130, v = d.y < top ? -(top - d.y) : d.y > low ? d.y - low : 0;
-      if (v) { const y0 = scrollY; window.scrollBy(0, Math.max(-16, Math.min(16, v * .2))); if (scrollY !== y0) onPointerMove({ clientX: d.x, clientY: d.y }) }
+      if (v) { const y0 = scrollY; window.scrollBy(0, Math.max(-16, Math.min(16, v * .2))); if (scrollY !== y0) onPointerMove({ pointerId: d.id, clientX: d.x, clientY: d.y }) }
       requestAnimationFrame(dragRoll);
     }
     function onPointerMove(e) {
-      if (!dragState) return;
+      if (!dragState || e.pointerId !== dragState.id) return;
       if (!dragState.isDragging && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) {
         dragState.isDragging = true;
-        const w = getWorker(dragState.workerId);
+        const w = getWorker(dragState.workerId); if (!w) return onPointerCancel(e); // gone from the list a moment ago
         const ghost = document.createElement('div');
         ghost.className = 'drag-ghost flex flex-col items-center';
         ghost.innerHTML = `
@@ -4176,7 +4202,8 @@
       }
     }
 
-    function onPointerUp() {
+    function onPointerUp(e) {
+      if (dragState && e && e.pointerId !== undefined && e.pointerId !== dragState.id) return;
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
@@ -4190,6 +4217,7 @@
         el.style.opacity = '1';
         clearDropHighlights(true);
 
+        if (cancelled) return; // broken off by the phone (a call, the system's own gesture): nobody is moved
         if (!sourceSiteId && activeSiteId) assignWorker(workerId, activeSiteId);
         else if (sourceSiteId && activeSiteId) openTransferModal(workerId, sourceSiteId, activeSiteId);
         else if (sourceSiteId && overPool) openReturnPoolModal(workerId, sourceSiteId);
@@ -4324,7 +4352,7 @@
           <div class="space-y-2 mb-4">
             ${reasons.map(r => `
               <button type="button" onclick="confirmRemove('${siteId}', '${workerId}', '${r.key}', ${r.toPool})"
-                      class="tactile w-full py-2.5 px-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-left text-xs font-semibold text-orange-200">
+                      class="tactile w-full py-2.5 px-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-start text-xs font-semibold text-orange-200">
                 <span>${r.label}</span>
                 ${r.toPool ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200">${L.returnPoolTag}</span>` : ''}
               </button>
@@ -4353,7 +4381,7 @@
             <div class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto no-scrollbar mb-4">
               ${pool.map(w => `
                 <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${siteId}')"
-                        class="tactile p-2.5 rounded-2xl bg-black/50 border border-white/10 flex items-center gap-2.5 text-left">
+                        class="tactile p-2.5 rounded-2xl bg-black/50 border border-white/10 flex items-center gap-2.5 text-start">
                   <img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
                   <div class="leading-tight min-w-0">
                     <div class="text-xs font-bold text-white truncate">${loc(w.name)}</div>
@@ -4505,12 +4533,12 @@
           </div>
           <div class="space-y-2 mb-4">
             ${state.sites.map(s => `
-              <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${s.id}')" class="tactile w-full p-3 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between text-left">
+              <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${s.id}')" class="tactile w-full p-3 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between text-start">
                 <div>
                   <div class="text-sm font-bold text-white">${loc(s.code)} · ${loc(s.name)}</div>
-                  <div class="text-[12px] text-slate-300">${[s.time, s.assigned.length + '/' + s.req].filter(Boolean).join(' · ')}</div>
+                  <div class="text-[12px] text-slate-300">${[s.time, s.assigned.filter(id => !(getWorker(id) || {}).absent).length + '/' + s.req].filter(Boolean).join(' · ')}</div>
                 </div>
-                <span class="text-gold-200 text-xs font-bold">→</span>
+                <span class="text-gold-200 text-xs font-bold inline-block rtl:rotate-180">→</span>
               </button>
             `).join('')}
           </div>
@@ -4570,13 +4598,14 @@
     let locTimer = 0;
     function typeLoc(v) {
       clearTimeout(locTimer); v = v.trim(); sl.typed = v;
+      if (v && sl.busy) { sl.busy = null; drawLoc() } // an answer about the old text no longer counts
       if (!v) { if (sl.err || sl.busy) { sl.err = ''; sl.busy = null; drawLoc() } return }
       if (/(https?:\/\/|google\.|goo\.gl|waze\.com|g\.co\/)\S{4,}/i.test(v) || /^-?\d+\.\d{3,}\s*,\s*-?\d+\.\d{3,}$/.test(v)) locTimer = setTimeout(() => { if (sl.typed === v) readLoc(v) }, 400);
     }
     function readLoc(v) {
       clearTimeout(locTimer);
       const L = t(), job = api('/api/place', { text: v }).then(r => { if (sl.busy === job) setLoc({ lat: r.lat, lng: r.lng, place: r.place, link: r.link }, r.loose ? L.locLoose : r.approx || r.lat == null ? L.locApprox : '') })
-        .catch(e => { if (sl.busy === job) { sl = { loc: null, dirty: sl.dirty, busy: null, warn: '', note: '', err: errText(e), typed: '' }; drawLoc() } });
+        .catch(e => { if (sl.busy === job) { sl = { ...sl, busy: null, warn: '', note: '', err: errText(e), typed: '' }; drawLoc() } });
       sl.busy = job; sl.err = ''; sl.typed = ''; drawLoc();
       return job;
     }
@@ -4640,11 +4669,12 @@
       closeModal();
       act('addSite', data, t().siteSaved);
     }
+    let editWas = {};
     function openEditNoteModal(siteId) {
       const L = t();
       const s = getSite(siteId);
       if (!s) return;
-      const raw = state.raw.sites.find(x => x.id === siteId);
+      const raw = state.raw.sites.find(x => x.id === siteId); editWas = raw;
       const isBoss = state.user.role === 'boss';
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
@@ -4675,6 +4705,7 @@
     }
     async function confirmEditNote(siteId) {
       const data = await siteData(); if (!data) return;
+      for (const k of ['code', 'name', 'time', 'req', 'note']) if (String(data[k] ?? '').trim() === String(editWas[k] ?? '').trim()) delete data[k]; // only what was changed here, so nobody else's change is undone
       closeModal();
       act('editSite', { site: siteId, ...data }, t().siteSaved);
     }
@@ -4697,21 +4728,19 @@
 
     function confirmNewTeam() {
       const name = val('nt-name'), code = val('nt-code').toUpperCase();
-      if (!name || !code) return;
+      if (!name || !code) { document.getElementById(name ? 'nt-code' : 'nt-name').focus(); return }
       act('newTeam', { name, code }, t().teamCreated).then(r => { if (r && document.getElementById('nt-code')) closeModal() }); // a code that is taken can be corrected at once
     }
-    function copyTextFallback(text, okMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(okMsg, 'green');
-      } catch (_) {}
-      ta.remove();
+    async function copyTextFallback(text, okMsg) {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true } catch (_) { // older phones and in-app browsers
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.readOnly = true; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        try { ok = document.execCommand('copy') } catch (_) {}
+        ta.remove();
+      }
+      showToast(ok ? okMsg : errText({ message: 'copy' }), ok ? 'green' : 'orange');
     }
 
     function copyInviteLink(teamId) {
@@ -4726,8 +4755,8 @@
       const lines = [`*${L.brand} ${L.waHeader}*`, dateFull(curDate()), ''];
       state.sites.forEach(s => {
         const names = s.assigned.map(id => {
-          const w = getWorker(id);
-          return w ? `${loc(w.name)}${w.confirmed ? '✓' : ''}` : '';
+          const w = getWorker(id); // whoever cannot come is not in the list for the crew
+          return w && !w.absent ? `${loc(w.name)}${w.confirmed ? '✓' : ''}` : '';
         }).filter(Boolean);
         lines.push(`*${loc(s.code)} · ${loc(s.name)}*${s.time ? ` (${loc(s.time)})` : ''}`);
         lines.push(`${L.waCrewLabel}${names.length > 0 ? names.join(' / ') : L.waPending}`);
@@ -4769,8 +4798,13 @@
       `);
     }
 
-    function submitAvailability(canWork) {
-      closeModal();
+    async function submitAvailability(canWork) {
+      closeModal(); const was = state.today;
+      if (new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) !== was) { // midnight has passed (or the clock of the phone is wrong): only the server knows
+        try { await refresh() } catch (e) { showToast(errText(e), 'orange'); return }
+        if (!state.isLoggedIn) return;
+        if (state.today !== was) { openBookingModal(); return } // ask again for the right day
+      }
       act('avail', { date: addDays(state.today, 1), yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
     }
     const mySite = () => { const a = state.raw.assign.find(x => x.user === state.user.id); return a ? a.site : undefined };
@@ -4847,10 +4881,7 @@
       installEvt = null; closeModal();
       try { e.prompt(); await e.userChoice } catch (_) {}
     }
-    function copyLink() { copyText(location.href).then(() => showToast(t().insCopied, 'green')) }
-    async function copyText(x) {
-      try { await navigator.clipboard.writeText(x) } catch (_) { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy') } catch (_) {} a.remove() }
-    }
+    function copyLink() { copyTextFallback(location.href, t().insCopied) }
     window.onInstallReady = () => { if (document.getElementById('ins-box')) openInstall(); else if (!state.isLoggedIn && !modalOpen() && !/INPUT/.test((document.activeElement || {}).tagName || '')) renderAuthGate() };
     window.addEventListener('appinstalled', () => { installEvt = null; LS.set('zfInstall', '9999999999999'); showToast(t().insDone, 'green') });
     function maybeInstall() { // first visit on a phone; "later" keeps quiet for 7 days
