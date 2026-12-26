@@ -1,0 +1,202 @@
+4358:       if (!w || !s) return;
+4359:       act('unassign', { user: workerId, site: siteId, reason }, toPool ? t().toastReturned(loc(w.name), loc(s.code)) : t().toastRemoved(loc(w.name)), 'orange');
+4360:     }
+4361:     // 老板快速补人弹窗
+4362:     function openFillGapModal(siteId) {
+4363:       const L = t();
+4364:       const s = getSite(siteId);
+4365:       if (!s) return;
+4366:       const pool = getPool('ALL');
+4367:       openModal(`
+4368:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 animate-pop">
+4369:           <h3 class="text-base font-bold text-white mb-3">${L.fillModalTitle(loc(s.code))}</h3>
+4370:           ${pool.length === 0 ? `<div class="py-6 text-center text-xs text-slate-300">${L.noStandbyAvailable}</div>` : `
+4371:             <div class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto no-scrollbar mb-4">
+4372:               ${pool.map(w => `
+4373:                 <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${siteId}')"
+4374:                         class="tactile p-2.5 rounded-2xl bg-black/50 border border-white/10 flex items-center gap-2.5 text-left">
+4375:                   <img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
+4376:                   <div class="leading-tight min-w-0">
+4377:                     <div class="text-xs font-bold text-white truncate">${loc(w.name)}</div>
+4378:                     <div class="text-[11px] text-slate-300 truncate">${loc(w.skill)}</div>
+4379:                   </div>
+4380:                 </button>
+4381:               `).join('')}
+4382:             </div>
+4383:           `}
+4384:           <button type="button" onclick="closeModal()" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
+4385:         </div>
+4386:       `);
+4387:     }
+4388: 
+4389:     // 156×156 大图人脸点名卡（支持老板管理角色/团队/日薪 + 更换头像）
+4390:     function openFaceCard(workerId) {
+4391:       const L = t();
+4392:       const w = getWorker(workerId);
+4393:       if (!w) return;
+4394:       const tm = getTeam(w.teamId);
+4395:       const site = getWorkerSite(w.id);
+4396:       const isBoss = state.user.role === 'boss';
+4397:       const canManage = isBoss || state.user.role === 'manager';
+4398:       const isSelf = w.id === state.user.id;
+4399:       const roleOpts = [['worker', L.roleWorker], ['manager', L.roleManager], ['hr', L.roleHr], ['boss', L.roleBoss]];
+4400: 
+4401:       openModal(`
+4402:         <div class="w-full max-w-sm glass-card rounded-[32px] p-6 border border-gold-400/45 text-center animate-pop">
+4403:           <div class="text-[12px] font-bold tracking-widest text-gold-300 uppercase mb-3">${L.faceCardTitle}</div>
+4404:           <div class="relative w-[156px] h-[156px] mx-auto rounded-full p-[3px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-2xl mb-4">
+4405:             <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
+4406:             ${w.isNew ? `<span class="absolute top-1 right-1 px-2.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-xs font-extrabold shadow">${L.newBadge}</span>` : ''}
+4407:           </div>
+4408:           <h3 class="text-xl font-extrabold text-white">${loc(w.name)}</h3>
+4409:           <div class="text-xs text-slate-300 mt-1 font-mono">${[w.acc, w.phone].filter(Boolean).join(' · ')}</div>
+4410:           <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-200">
+4411:             <span class="w-2 h-2 rounded-full ${tm ? tm.dot : 'bg-slate-400'}"></span>
+4412:             <span>${tm ? loc(tm.name) : L.noTeam}${w.skill ? ` · ${loc(w.skill)}` : ''}</span>
+4413:           </div>
+4414: 
+4415:           <div class="mt-4 rounded-2xl bg-black/45 border border-white/10 p-3 flex flex-col items-center gap-0.5 text-xs">
+4416:             <span class="text-slate-300">${L.currentSite}</span>
+4417:             <span class="font-bold ${site ? 'text-emerald-400' : 'text-gold-200'}">${site ? `${loc(site.code)} · ${loc(site.name)}` : L.unassigned}</span>
+4418:           </div>
+4419: 
+4420:           ${isBoss ? `
+4421:             <div class="mt-4 pt-4 border-t border-white/10 space-y-2.5 text-start">
+4422:               ${w.role === 'worker' ? `<button type="button" onclick="openPaySheet('user','${w.id}')" class="tactile w-full h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>` : ''}
+4423:               <div class="grid grid-cols-2 gap-2">
+4424:                 <div>
+4425:                   <label class="block text-[12px] text-slate-300 mb-1">${L.teamLabel}</label>
+4426:                   <select id="fc-team" class="fc-in w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
+4427:                     <option value="" ${!w.teamId ? 'selected' : ''}>${L.noTeam}</option>
+4428:                     ${state.teams.map(x => `<option value="${x.id}" ${w.teamId === x.id ? 'selected' : ''}>${loc(x.name)}</option>`).join('')}
+4429:                   </select>
+4430:                 </div>
+4431:                 <div>
+4432:                   <label class="block text-[12px] text-slate-300 mb-1">${L.roleLabel}</label>
+4433:                   <select id="fc-role" ${isSelf ? 'disabled' : ''} class="fc-in w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">
+4434:                     ${roleOpts.map(([v, l]) => `<option value="${v}" ${w.role === v ? 'selected' : ''}>${l}</option>`).join('')}
+4435:                   </select>
+4436:                 </div>
+4437:                 <div class="col-span-2">
+4438:                   <label class="block text-[12px] text-slate-300 mb-1">${L.skillLabel}</label>
+4439:                   <input id="fc-skill" type="text" value="${w.trade}" class="fc-in w-full px-2.5 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+4440:                 </div>
+4441:               </div>
+4442:               <button type="button" onclick="saveBossStaffEdit('${w.id}')" class="tactile btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+4443:               ${isSelf ? '' : `
+4444:                 <label for="fc-pin" class="block text-center text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label><div data-phone="${String(w.phone || '').replace(/\D/g, '')}">${pinHTML('fc-pin', 'off')}</div>
+4445:                 <button type="button" onclick="bossResetPin('${w.id}')" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
+4446:                 <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.deactivate}</button>
+4447:               `}
+4448:             </div>
+4449:           ` : ''}
+4450: 
+4451:           ${canManage && w.role === 'worker' ? `
+4452:             <div class="mt-3 space-y-2">
+4453:               <div class="grid grid-cols-2 gap-2">
+4454:                 <button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.changePhoto}</button>
+4455:                 ${site
+4456:                   ? `<button type="button" onclick="closeModal(); openRemoveModal('${site.id}', '${w.id}')" class="tactile py-2.5 rounded-2xl bg-orange-500/15 border border-orange-500/40 text-xs font-bold text-orange-300">${L.removeFromSite}</button>`
+4457:                   : `<button type="button" onclick="closeModal(); openQuickAssignModal('${w.id}')" class="tactile py-2.5 rounded-2xl bg-gold-500/20 border border-gold-400/40 text-xs font-bold text-gold-200">${L.quickAssign}</button>`}
+4458:               </div>
+4459:             </div>
+4460:           ` : ''}
+4461: 
+4462:           <button type="button" onclick="closeModal()" class="tactile mt-3 w-full py-2.5 rounded-full bg-white/[0.05] text-xs text-slate-300 hover:text-white">${L.btnClose}</button>
+4463:         </div>
+4464:       `);
+4465:     }
+4466:     function saveBossStaffEdit(workerId) {
+4467:       const data = { id: workerId, team: val('fc-team'), skill: val('fc-skill') };
+4468:       const r = document.getElementById('fc-role');
+4469:       if (r && !r.disabled) data.role = r.value;
+4470:       closeModal();
+4471:       act('editUser', data, t().toastSavedProfile);
+4472:     }
+4473: 
+4474:     function bossResetPin(workerId) {
+4475:       const pin = val('fc-pin'), w = getWorker(workerId);
+4476:       if (!/^\d{6}$/.test(pin)) { showToast(t().errPin, 'orange'); return }
+4477:       if (weakPin(pin, w && w.phone)) { showToast(t().errWeak, 'orange'); pinBad('fc-pin'); return }
+4478:       closeModal();
+4479:       act('resetPin', { id: workerId, pin }, t().pinResetDone(w ? loc(w.name) : ''));
+4480:     }
+4481: 
+4482:     function confirmDeactivate(id) { const w = getWorker(id); closeModal(); act('deactivate', { id }, t().deactivated(w ? loc(w.name) : ''), 'orange') }
+4483: 
+4484:     function openDeactivateModal(workerId) {
+4485:       const L = t(), w = getWorker(workerId);
+4486:       if (!w) return;
+4487:       openModal(`
+4488:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
+4489:           <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${L.noticeTitle}</span></div>
+4490:           <p class="text-sm text-slate-200 leading-relaxed mb-5">${L.deactivateMsg(loc(w.name))}</p>
+4491:           <div class="grid grid-cols-2 gap-2.5">
+4492:             <button type="button" onclick="confirmDeactivate('${w.id}')" class="tactile py-2.5 rounded-2xl bg-orange-500 text-white text-xs font-bold">${L.deactivate}</button>
+4493:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+4494:           </div>
+4495:         </div>
+4496:       `);
+4497:     }
+4498:     function triggerAvatarEdit(workerId) {
+4499:       state.avatarEditTargetId = workerId;
+4500:       document.getElementById('global-avatar-input').click();
+4501:     }
+4502: 
+4503:     function handleGlobalAvatarChange(e) {
+4504:       const f = e.target.files && e.target.files[0];
+4505:       const id = state.avatarEditTargetId;
+4506:       if (!f || !id) return;
+4507:       const w = getWorker(id);
+4508:       e.target.value = '';
+4509:       compressPhoto(f, (url) => {
+4510:         closeModal();
+4511:         act('avatar', { id, data: url }, t().toastPhotoUpdated(w ? loc(w.name) : ''));
+4512:       });
+4513:     }
+4514:     function openQuickAssignModal(workerId) {
+4515:       const L = t();
+4516:       const w = getWorker(workerId);
+4517:       if (!w) return;
+4518:       openModal(`
+4519:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
+4520:           <div class="flex items-center gap-3 mb-4">
+4521:             <img src="${w.avatar}" class="w-11 h-11 rounded-full object-cover ring-2 ring-gold-400" />
+4522:             <div class="text-sm font-bold text-white">${loc(w.name)} · ${L.quickAssign}</div>
+4523:           </div>
+4524:           <div class="space-y-2 mb-4">
+4525:             ${state.sites.map(s => `
+4526:               <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${s.id}')" class="tactile w-full p-3 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between text-left">
+4527:                 <div>
+4528:                   <div class="text-sm font-bold text-white">${loc(s.code)} · ${loc(s.name)}</div>
+4529:                   <div class="text-[12px] text-slate-300">${[s.time, s.assigned.length + '/' + s.req].filter(Boolean).join(' · ')}</div>
+4530:                 </div>
+4531:                 <span class="text-gold-200 text-xs font-bold">→</span>
+4532:               </button>
+4533:             `).join('')}
+4534:           </div>
+4535:           <button type="button" onclick="closeModal()" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
+4536:         </div>
+4537:       `);
+4538:     }
+4539: 
+4540:     // 新增站点 / 编辑备注 / 新建团队 / WhatsApp 导出
+4541:     // ---------- 地点：跟着站点走，设一次就好 ----------
+4542:     const pinSVG = (c = 'w-4 h-4') => `<svg class="${c} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+4543:     const navSVG = `<svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M21.4 2.6a1 1 0 00-1.05-.23l-17 6.5a1 1 0 00.06 1.89l7 2.33 2.33 7a1 1 0 00.92.68h.03a1 1 0 00.93-.64l6.5-17a1 1 0 00-.23-1.05z"/></svg>`;
+4544:     const gm = 'https://www.google.com/maps/';
+4545:     const goHref = (l) => esc(l.lat != null ? `${gm}dir/?api=1&destination=${l.lat},${l.lng}&dir_action=navigate` : l.link || `${gm}dir/?api=1&destination=${encodeURIComponent(l.place)}`);
+4546:     const mapHref = (l) => l.lat != null ? `${gm}search/?api=1&query=${l.lat},${l.lng}` : l.link || `${gm}search/?api=1&query=${encodeURIComponent(l.place)}`;
+4547:     const wazeHref = (l) => l.lat != null ? `https://waze.com/ul?ll=${l.lat},${l.lng}&navigate=yes` : '';
+4548:     const locName = (l) => l.place || (l.lat != null ? `${l.lat.toFixed(5)}, ${l.lng.toFixed(5)}` : t().locSet);
+4549:     function goCardHTML() { // the one place to go to now; tomorrow never gets a big button
+4550:       const L = t(), { run, done } = shiftNow(), today = getSite(state.raw.siteToday);
+4551:       const site = run ? getSite(run.site) : today, urgent = !!(run && run.extra), dl = dm(state.raw.today);
+4552:       if (!run && done.length) return `<div class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-center text-sm font-bold text-emerald-300">✓ ${L.goOff(esc(done[done.length - 1].code || (today ? today.code : '')))}</div>`;
+4553:       if (!site) return run ? '' : `<div class="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 text-center text-sm text-slate-300">${L.today} <span class="ltr-n font-mono">${dl}</span> · ${L.noSiteT}</div>`;
+4554:       const l = site.loc, w = l && wazeHref(l);
+4555:       return `<section id="go-card" class="rounded-3xl p-4 text-center border-2 bg-[#0c162b] ${urgent ? 'border-amber-400' : 'border-gold-400'}">
+4556:         <div class="flex items-center justify-center gap-2.5"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold text-obsidian ${urgent ? 'bg-amber-400' : 'bg-gold-300'}">${urgent ? L.goUrgent : L.goToday}</span><span class="text-xs font-bold text-slate-200">${L.today} <span class="ltr-n font-mono">${dl}</span></span></div>
+4557:         <div class="cd sum-n text-white truncate mt-1.5">${site.code}</div>${site.time && !urgent ? `<div class="ltr-n text-sm font-bold text-gold-200">${site.time}</div>` : ''}
+4558:         ${site.name && site.name !== site.code ? `<div class="text-sm text-slate-200 mt-0.5">${site.name}</div>` : ''}
+4559:         <div class="flex items-start justify-center gap-1.5 mt-1.5 text-sm ${l ? 'text-gold-200' : 'text-amber-400'}">${pinSVG('w-4 h-4 mt-0.5')}<span dir="auto" class="min-w-0 break-words">${l ? esc(locName(l)) : L.noLocW}</span></div>

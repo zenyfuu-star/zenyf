@@ -1,0 +1,88 @@
+3592:     function headToday() { state.headDay = null; const m = state.today.slice(0, 7); if (state.month !== m) { state.monthData = null; loadMonth(m) } renderMain() }
+3593:     const clockSpan = (a) => `<span class="ltr-n font-mono">${fmtTime(a[0])} – ${a[1] ? fmtTime(a[1]) : '…'}</span>`;
+3594:     function renderHeadsView() {
+3595:       if (!state.month) state.month = state.today.slice(0, 7);
+3596:       const d = state.monthData, ok = d && d.month === state.month;
+3597:       return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div>${ok ? headsHTML(d) : `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${t().loadingL}</div>`}</div>`;
+3598:     }
+3599:     function headsHTML(d) {
+3600:       const L = t(), h = headData(d), day = headDay(d, h), iso = d.month + '-' + pad2(day), here = h.sites.filter(s => s.by[day]).sort((a, b) => b.by[day].length - a.by[day].length), total = daysIn(d.month);
+3601:       let bars = ''; for (let i = 1; i <= total; i++) { const c = i <= h.n ? h.days[i].size : 0; bars += `<button type="button" ${i > h.n ? 'disabled' : `onclick="pickHead(${i})"`} aria-label="${i}: ${c}" class="hbar ${c ? '' : 'is-off'} ${i === day ? 'is-pick' : ''}">${i === day ? `<b style="bottom:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%">${c}</b>` : ''}<span style="height:${c ? Math.max(8, Math.round(c / h.max * 84)) : 3}%"></span></button>` }
+3602:       const nowOn = (o) => o.s.some(a => !a[1]) && !o.x.miss && iso === d.today;
+3603:       const row = (s) => { const l = s.by[day]; return `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${day})" class="tactile w-full rounded-[20px] bg-[#0f1f3e] border border-white/15 px-3 py-2 flex items-center gap-3 text-start">
+3604:           ${tower(s.code || '?', l.map(o => nowOn(o) ? 'in' : 'done'), { w: 58, k: 'h' + s.code + iso, cls: 'shrink-0' })}
+3605:           <span class="min-w-0 flex-1"><span class="block cd text-lg text-white truncate">${siteLabel(s.code)}</span>${s.name && s.name !== s.code ? `<span dir="auto" class="nm block text-[13px] text-slate-300 truncate">${esc(s.name)}</span>` : ''}
+3606:             <span class="flex items-center mt-1">${l.slice(0, 4).map((o, i) => `<img src="${rowAvatar(o.r)}" alt="" draggable="false" class="w-6 h-6 rounded-full object-cover ring-2 ring-[#0f1f3e] ${i ? '-ms-2' : ''}" />`).join('')}${l.length > 4 ? `<span class="ms-1.5 text-[12px] font-bold text-slate-300 ltr-n">+${l.length - 4}</span>` : ''}</span></span>
+3607:           <span class="shrink-0 text-end"><span class="big-n sum-n block text-gold-200">${nTxt('hs' + s.code, l.length)}</span></span></button>` };
+3608:       const by = state.headBy === 'who', seg = (k, l) => `<button type="button" onclick="state.headBy='${k}'; renderMain()" class="tactile px-4 h-9 rounded-xl text-[13px] font-bold ${by === (k === 'who') ? 'btn-gold' : 'text-slate-300'}">${l}</button>`;
+3609:       return `<section class="glass-card rounded-[24px] p-4"><div class="text-center"><div><div class="text-[13px] font-semibold text-slate-200"><span class="ltr-n font-mono">${pad2(day)}/${d.month.slice(5)}</span> ${dayName(iso)}${iso === d.today ? ` · ${L.today}` : ''}</div><div class="big-n sum-n text-gold-200">${nTxt('ht', h.days[day] ? h.days[day].size : 0)}<span class="text-sm font-sans text-slate-300 ms-1.5" style="letter-spacing:0">${L.personUnit}</span></div></div>
+3610:           <div class="text-[13px] text-slate-300">${L.hMonth} <span class="ltr-n font-bold text-slate-100">${h.sum}</span></div></div>
+3611:         <div id="hbars" class="bars flex h-[104px] mt-3" data-k="${d.month}" style="direction:ltr">${bars}</div>
+3612:         <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(total / 2)}</span><span>${total}</span></div></section>
+3613:         <div class="space-y-2.5">${here.map(row).join('') || `<div class="glass-card rounded-[24px] py-6 px-4 flex flex-col items-center text-center gap-2">${tower('MY352', [], { w: 64 })}<div class="text-sm font-bold text-slate-200">${L.hNone}</div><div class="text-[13px] text-slate-400">${L.hNoneSub}</div>${iso === d.today ? '' : `<button type="button" onclick="headToday()" class="tactile mt-1 h-10 px-5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-[13px] font-bold text-gold-200">${L.hBack}</button>`}</div>`}</div>
+3614:         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1"><div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('site', L.hBySite)}${seg('who', L.hByWho)}</div>
+3615:           <button type="button" onclick="exportHeads()" class="tactile h-10 px-4 rounded-full bg-gold-500/15 border border-gold-400/40 text-[13px] font-semibold text-gold-200">${L.exportCsv}</button></div>
+3616:         ${by ? `<input type="search" value="${esc(state.headQ || '')}" oninput="state.headQ=this.value; findWho(this); this.closest('[data-page]').key=''" placeholder="${L.hFind}" class="w-full px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white" />` : ''}
+3617:         ${headTable(d, h, day, by)}`;
+3618:     }
+3619:     const jsq = (c) => String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+3620:     const whoHit = (r) => { const q = (state.headQ || '').trim().toLowerCase(); return !q || r.name.toLowerCase().includes(q) || r.acc.toLowerCase().includes(q) };
+3621:     function findWho(el) { el.closest('[data-page]').querySelectorAll('tr[data-who]').forEach(tr => { tr.hidden = !whoHit(state.monthData.rows.find(r => r.id === tr.dataset.who)) }) }
+3622:     function headTable(d, h, day, by) {
+3623:       const L = t(), wk = new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'narrow', timeZone: 'UTC' }), td = (i) => i === day ? ' class="is-pick"' : ''; let head = '';
+3624:       for (let i = 1; i <= h.n; i++) { const x = new Date(d.month + '-' + pad2(i) + 'T00:00:00Z'); head += `<th class="${i === day ? 'is-pick' : ''} ${d.month + '-' + pad2(i) === d.today ? 'is-today' : ''} ${x.getUTCDay() === 0 ? 'is-sun' : ''}"><span>${wk.format(x)}</span><b>${i}</b></th>` }
+3625:       const line = (first, cell, sum, attr = '') => { let c = ''; for (let i = 1; i <= h.n; i++) c += `<td${td(i)}>${cell(i)}</td>`; return `<tr${attr}><th scope="row">${first}</th>${c}<td class="tot">${sum}</td></tr>` };
+3626:       const body = by
+3627:         ? h.who.filter(w => w.r.active || w.n).map(w => line(`<button type="button" onclick="openWho('${w.r.id}')" class="tactile w-full flex items-center gap-2 text-start"><img src="${rowAvatar(w.r)}" class="w-7 h-7 rounded-full object-cover shrink-0" /><span dir="auto" class="nm min-w-0 truncate">${esc(w.r.name)}</span></button>`,
+3628:             i => w.by[i] ? `<button type="button" onclick="openWho('${w.r.id}', ${i})" class="h2"><b dir="auto">${siteLabel(w.by[i][0])}</b>${w.by[i].length > 1 ? `<i>+${w.by[i].length - 1}</i>` : ''}</button>` : '<span><u>·</u></span>', w.n, ` data-who="${w.r.id}"${whoHit(w.r) ? '' : ' hidden'}`)).join('')
+3629:         : h.sites.map(s => line(`<span dir="auto" class="nm block font-mono font-bold truncate">${siteLabel(s.code)}</span>`,
+3630:             i => { const c = s.by[i] ? s.by[i].length : 0; return c ? `<button type="button" onclick="openSiteDay('${esc(jsq(s.code))}', ${i})" class="${c > 5 ? 'h3' : c > 2 ? 'h2' : 'h1'}"><b>${c}</b></button>` : '<span><u>·</u></span>' }, s.sum)).join('')
+3631:           + line(`<span class="block font-bold text-gold-200">${L.hAll}</span>`, i => `<button type="button" onclick="pickHead(${i})"><b class="hsum" style="color:#f5dc93">${h.days[i].size || '·'}</b></button>`, h.sum);
+3632:       return `<div class="glass-card rounded-3xl overflow-hidden"><div id="sheet-scroll" class="sheet-scroll"><table class="sheet heads ${by ? 'by-who' : ''}"><thead><tr><th scope="col">${by ? L.roleWorker : L.hSite}</th>${head}<th class="tot">${by ? L.dayUnit : L.hTimes}</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+3633:     }
+3634:     const sheetTop = (title, sub, pic = '') => `<div class="flex items-center gap-3 ${pic ? 'is-start' : 'text-center'}">${pic || '<span class="w-10 shrink-0"></span>'}<div class="min-w-0 flex-1"><h3 dir="auto" class="nm text-lg font-extrabold text-white truncate">${title}</h3><div class="text-[13px] text-slate-300">${sub}</div></div><button type="button" onclick="closeModal()" aria-label="${t().btnCancel}" class="tactile w-10 h-10 shrink-0 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>`;
+3635:     function openSiteDay(code, day) { // who was on this site on that day
+3636:       const L = t(), d = state.monthData, s = headData(d).sites.find(x => x.code === code), l = s && s.by[day]; if (!l) return;
+3637:       const iso = d.month + '-' + pad2(day);
+3638:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(siteLabel(code), `<span class="inline-block text-gold-200">${dateFull(iso)}</span> · <b class="text-white">${L.ppl(l.length)}</b>`)}
+3639:         <div class="mt-3">${l.map(o => `<button type="button" onclick="openWho('${o.r.id}', ${day})" class="tactile w-full flex items-center gap-3 py-2.5 border-t border-white/10 text-start"><img src="${rowAvatar(o.r)}" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" /><span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-white truncate">${esc(o.r.name)}</span><span class="block text-[13px] text-slate-300">${o.s.map(clockSpan).join(' · ') || L.hManual}</span></span>${o.x.ot ? `<span class="shrink-0 text-[12px] font-bold text-emerald-300">OT ${num(o.x.ot)}</span>` : ''}</button>`).join('')}</div></div>`);
+3640:     }
+3641:     function openWho(id, day) { // one person's month: which site on which day
+3642:       const L = t(), d = state.monthData, w = d && headData(d).who.find(x => x.r.id === id); if (!w) return;
+3643:       const list = Object.keys(w.by).map(Number).sort((a, b) => b - a);
+3644:       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5">${sheetTop(esc(w.r.name), `${monthName(d.month)} · <b class="text-white">${w.n} ${L.dayUnit}</b>`, `<img src="${rowAvatar(w.r)}" alt="" class="w-12 h-12 rounded-full object-cover ring-2 ring-gold-400 shrink-0" />`)}
+3645:         <div class="flex flex-wrap gap-1.5 mt-3.5">${[...w.at].sort((a, b) => b[1] - a[1]).map(([c, n]) => `<span class="px-2.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/45 text-[13px] text-gold-200"><b class="font-mono">${siteLabel(c)}</b> ${n} ${L.dayUnit}</span>`).join('')}</div>
+3646:         <div class="mt-3">${list.map(i => { const x = w.r.cells[pad2(i)], iso = d.month + '-' + pad2(i); return `<div ${i === day ? 'id="who-day"' : ''} class="flex items-start gap-3 py-2.5 border-t border-white/10 ${i === day ? 'bg-gold-500/15 -mx-2 px-2 rounded-xl' : ''}"><span class="shrink-0 w-[74px] text-[13px] text-slate-300"><span class="ltr-n font-mono font-bold text-white">${dm(iso)}</span> ${dayName(iso)}</span>
+3647:           <span class="min-w-0 flex-1 space-y-0.5">${x.s && x.s.length ? x.s.map(a => `<span class="flex flex-wrap gap-x-2 text-[13px]"><b class="font-mono text-gold-200">${siteLabel(a[2] || x.site || '')}</b><span class="text-slate-200">${clockSpan(a)}</span></span>`).join('') : `<span class="block text-[13px]"><b class="font-mono text-gold-200">${siteLabel(x.site || '')}</b> <span class="text-slate-300">${L.hManual}</span></span>`}</span></div>` }).join('') || `<div class="py-8 text-center text-sm text-slate-300">${L.noRows}</div>`}</div></div>`);
+3648:       const el = document.getElementById('who-day'); if (el) el.scrollIntoView({ block: 'center' });
+3649:     }
+3650:     function exportHeads() { // both tables in one file: people per site and day, then who was where
+3651:       const L = t(), d = state.monthData, h = headData(d), days = Array.from({ length: h.n }, (_, i) => i + 1), name = (c) => c || L.hNoSite;
+3652:       saveCsv(`Zenyf ${d.month} sites.csv`, [
+3653:         [L.hSite, L.nameLabel, ...days, L.hTimes], ...h.sites.map(s => [name(s.code), s.name, ...days.map(i => s.by[i] ? s.by[i].length : ''), s.sum]), [L.hAll, '', ...days.map(i => h.days[i].size || ''), h.sum], [],
+3654:         [L.accountId, L.nameLabel, ...days, L.daysWorked], ...h.who.filter(w => w.r.active || w.n).map(w => [w.r.acc, w.r.name, ...days.map(i => (w.by[i] || []).map(name).join(' + ')), w.n])]);
+3655:     }
+3656:     function saveCsv(file, rows) {
+3657:       const q = (v) => { v = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' };
+3658:       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+3659:       a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); showToast(t().exported, 'green');
+3660:     }
+3661: 
+3662:     // Not sure when to look at someone's pay? Zenyf reminds: 3 weeks, 3 months, 6 months, then every 6 months.
+3663:     function reviewHTML() {
+3664:       const L = t(), list = (state.raw.reviews || []).filter(r => getWorker(r.user)); if (!list.length) return '';
+3665:       const n = list.length;
+3666:       return `<div><div class="text-xs font-bold text-slate-200 mb-2 px-1">${L.rvHead}</div><div id="rv-row" class="flex gap-2.5 overflow-x-auto no-scrollbar" style="scroll-snap-type:x mandatory">${list.map((r, i) => { const w = getWorker(r.user); return `
+3667:         <div class="shrink-0 rounded-[20px] bg-[#0c162b] border border-gold-500/45 p-3.5" style="scroll-snap-align:start;width:${n > 1 ? '84%' : '100%'};max-width:420px">
+3668:           <div class="flex items-center gap-2.5"><img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
+3669:             <div class="min-w-0 flex-1"><div dir="auto" class="nm text-sm font-bold text-slate-100 truncate">${w.name}</div><span class="inline-block px-2 rounded-full bg-gold-500/20 text-gold-200 text-[12px] leading-5 font-bold">${r.unit === 'w' ? L.rvW(r.n) : L.rvM(r.n)}</span></div>
+3670:             <div class="text-end shrink-0 text-[12px] text-slate-400">${n > 1 ? `<div class="font-mono ltr-n">${i + 1}/${n}</div>` : ''}<div>${r.last ? `${L.rvLast} <span class="ltr-n font-mono">${dm(r.last)}</span>` : L.rvNever}</div></div></div>
+3671:           <div class="text-xs text-slate-300 mt-2.5">${L.rateF} ${amt(r.rate)} · ${L.otW} ${amt(r.ot)}</div>
+3672:           <div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="openPaySheet('user','${r.user}')" class="tactile btn-gold h-11 rounded-xl text-xs font-bold">${L.raise}</button><button type="button" onclick="skipReview('${r.user}')" class="tactile h-11 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-semibold text-slate-200">${L.rvSkip}</button></div></div>` }).join('')}</div></div>`;
+3673:     }
+3674:     async function skipReview(id) {
+3675:       const old = state.raw.reviews; state.raw.reviews = old.filter(r => r.user !== id); buzz(8); renderMain(); renderBottomDock();
+3676:       try { await api('/api/act', { type: 'review', user: id }) } catch (e) { state.raw.reviews = old; renderMain(); showToast(errText(e), 'orange') }
+3677:     }
+3678:     function paySummaryHTML(d) {
+3679:       const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || (!r.rate && r.days > 0)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;

@@ -1,0 +1,190 @@
+4560:         ${l ? `<div class="flex gap-2.5 mt-3.5"><a href="${goHref(l)}" target="_blank" rel="noopener" class="tactile flex-1 h-[52px] rounded-2xl flex items-center justify-center gap-2 text-base font-extrabold ${urgent ? 'bg-amber-400 text-obsidian' : 'btn-gold'}">${navSVG}${L.goNav}</a>${w ? `<a href="${esc(w)}" target="_blank" rel="noopener" class="tactile w-[78px] h-[52px] rounded-2xl flex items-center justify-center text-sm font-bold text-cyan-400 border border-cyan-400/60 bg-cyan-400/10">Waze</a>` : ''}</div>` : ''}</section>`;
+4561:     }
+4562:     // --- location part of the site window (Gemini: three fixed rows, only the last one changes) ---
+4563:     let sl = null; // { loc, dirty, busy, warn, note, err, typed }
+4564:     function locBoxHTML() {
+4565:       const L = t(), b = 'tactile h-[42px] px-2 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-slate-200 flex items-center justify-center text-center leading-tight';
+4566:       return `<div class="flex items-center gap-1.5 text-sm font-bold text-gold-200">${pinSVG()}${L.locL}</div>
+4567:         <div class="flex gap-2"><input id="ns-loc" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${L.locPh}" oninput="typeLoc(this.value)" onchange="if (sl.typed) readLoc(sl.typed)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur() }" class="min-w-0 flex-1 h-[46px] px-3.5 rounded-xl bg-black/50 border border-white/15 focus:outline-none text-sm text-white" /><button type="button" onclick="pasteLoc()" class="tactile btn-gold h-[46px] px-4 rounded-xl text-xs font-bold shrink-0">${L.locPaste}</button></div>
+4568:         <div class="grid grid-cols-2 gap-2"><button type="button" onclick="hereLoc()" class="${b}">${L.locHere}</button><a href="${gm}" onclick="this.href='${gm}search/?api=1&query='+encodeURIComponent(val('ns-name')||val('ns-code')||'Malaysia')" target="_blank" rel="noopener" class="${b}">${L.locFind}</a></div>
+4569:         <div id="ns-slot" aria-live="polite">${locSlotHTML()}</div>`;
+4570:     }
+4571:     function locSlotHTML() {
+4572:       const L = t(), l = sl.loc, box = 'loc-slot rounded-xl border px-3 flex items-center gap-2 text-[12px] ';
+4573:       const x = `<button type="button" onclick="clearLoc()" aria-label="${L.locDel}" class="tactile w-9 h-10 rounded-xl bg-white/[0.08] text-slate-200 text-lg shrink-0">×</button>`;
+4574:       if (sl.busy) return `<div class="${box}border-white/15 text-gold-200"><span class="loc-spin shrink-0"></span>${L.locBusy}</div>`;
+4575:       if (sl.err) return `<div class="${box}border-rose-500/60 bg-[#200c14] text-rose-300"><span class="flex-1">${sl.err}</span>${x}</div>`;
+4576:       if (!l) return `<div class="${box}border-dashed border-white/20 text-slate-400">${L.locOnce}</div>`;
+4577:       return `<div class="${box}${sl.warn ? 'border-amber-400/60 bg-[#1e1608]' : 'border-emerald-500/60 bg-[#091e1a]'}"><span class="min-w-0 flex-1"><span dir="auto" class="${sl.warn ? 'block truncate' : 'loc-2'} text-sm font-bold text-white">${sl.warn ? '' : '✓ '}${esc(locName(l))}</span>${sl.warn || sl.note ? `<span class="block ${sl.warn ? 'text-amber-400' : 'text-slate-300'}">${sl.warn || sl.note}</span>` : ''}</span>
+4578:         <a href="${esc(mapHref(l))}" target="_blank" rel="noopener" class="tactile h-10 px-3 rounded-xl text-xs font-bold flex items-center shrink-0 ${sl.warn ? 'bg-amber-400 text-obsidian' : 'btn-gold'}">${L.locTest}</a>${x}</div>`;
+4579:     }
+4580:     function drawLoc() { // the input is never redrawn: the text stays, the keyboard stays, nothing jumps
+4581:       const el = document.getElementById('ns-slot'), i = document.getElementById('ns-loc'); if (!el) return;
+4582:       el.innerHTML = locSlotHTML();
+4583:       if (i) i.style.borderColor = sl.err ? '#f43f5e' : sl.busy || !sl.loc || !sl.dirty ? '' : sl.warn ? '#f59e0b' : '#10b981';
+4584:     }
+4585:     const fillLoc = (v) => { const i = document.getElementById('ns-loc'); if (i) i.value = v };
+4586:     function setLoc(l, warn = '', note = '') { sl = { loc: l, dirty: true, busy: null, warn, note, err: '', typed: '' }; drawLoc() }
+4587:     function clearLoc() { fillLoc(''); setLoc(null) }
+4588:     let locTimer = 0;
+4589:     function typeLoc(v) {
+4590:       clearTimeout(locTimer); v = v.trim(); sl.typed = v;
+4591:       if (v && sl.busy) { sl.busy = null; drawLoc() } // an answer about the old text no longer counts
+4592:       if (!v) { if (sl.err || sl.busy) { sl.err = ''; sl.busy = null; drawLoc() } return }
+4593:       if (/(https?:\/\/|google\.|goo\.gl|waze\.com|g\.co\/)\S{4,}/i.test(v) || /^-?\d+\.\d{3,}\s*,\s*-?\d+\.\d{3,}$/.test(v)) locTimer = setTimeout(() => { if (sl.typed === v) readLoc(v) }, 400);
+4594:     }
+4595:     function readLoc(v) {
+4596:       clearTimeout(locTimer);
+4597:       const L = t(), job = api('/api/place', { text: v }).then(r => { if (sl.busy === job) setLoc({ lat: r.lat, lng: r.lng, place: r.place, link: r.link }, r.loose ? L.locLoose : r.approx || r.lat == null ? L.locApprox : '') })
+4598:         .catch(e => { if (sl.busy === job) { sl = { loc: null, dirty: sl.dirty, busy: null, warn: '', note: '', err: errText(e), typed: '' }; drawLoc() } });
+4599:       sl.busy = job; sl.err = ''; sl.typed = ''; drawLoc();
+4600:       return job;
+4601:     }
+4602:     async function pasteLoc() {
+4603:       let v = ''; try { v = await navigator.clipboard.readText() } catch (_) {}
+4604:       if (v.trim()) { fillLoc(v.trim()); readLoc(v); return }
+4605:       const el = document.getElementById('ns-loc'); if (!el) return;
+4606:       el.focus(); sl.err = t().locLong; sl.busy = null; drawLoc(); // this browser does not let a button read the clipboard
+4607:     }
+4608:     function hereLoc() {
+4609:       const L = t(), sorry = () => { sl.busy = null; sl.err = L.locGeo; drawLoc() };
+4610:       if (!navigator.geolocation) return sorry();
+4611:       fillLoc(''); sl.typed = '';
+4612:       const mark = sl.busy = {}; sl.err = ''; drawLoc();
+4613:       navigator.geolocation.getCurrentPosition(p => { if (sl.busy !== mark) return; const m = Math.round(p.coords.accuracy); setLoc({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), place: '', link: '' }, m > 80 ? `${L.locAcc(m)} · ${L.locApprox}` : '', L.locAcc(m)) },
+4614:         () => { if (sl.busy === mark) sorry() }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+4615:     }
+4616:     async function siteData() { // what is in the window; null = stay open, there is something to look at first
+4617:       const wait = sl.typed ? readLoc(sl.typed) : sl.busy && sl.busy.then ? sl.busy : null;
+4618:       const look = () => { const el = document.getElementById('ns-slot'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('loc-look'); void el.offsetWidth; el.classList.add('loc-look') } buzz(20); return null };
+4619:       if (wait) { await wait; if (sl.warn) return look() }
+4620:       else if (sl.busy) return look();
+4621:       if (!document.getElementById('ns-code')) return null;
+4622:       if (sl.err) return look();
+4623:       return { code: val('ns-code'), name: val('ns-name'), time: val('ns-time'), req: val('ns-req'), note: val('ns-note'), loc: sl.dirty ? sl.loc : undefined };
+4624:     }
+4625: 
+4626:     function siteForm(s) {
+4627:       const L = t();
+4628:       const v = (x) => s ? x : '';
+4629:       sl = { loc: s ? s.loc || null : null, dirty: false, busy: null, warn: '', note: '', err: '', typed: '' };
+4630:       return `
+4631:           <div class="space-y-2.5 mb-5">
+4632:             <input id="ns-code" type="text" value="${v(s && s.code)}" placeholder="${L.siteCodePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+4633:             <input id="ns-name" type="text" value="${v(s && s.name)}" placeholder="${L.siteNamePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+4634:             <div class="grid grid-cols-2 gap-2">
+4635:               <input id="ns-time" type="text" value="${s ? s.time : L.siteTimeDefault}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+4636:               <input id="ns-req" type="number" min="1" max="200" value="${s ? s.req : 3}" placeholder="${L.siteReqPh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white font-mono focus:border-gold-400 focus:outline-none" />
+4637:             </div>
+4638:             <div id="ns-locbox" class="rounded-2xl border border-gold-500/40 bg-black/30 p-3 space-y-2">${locBoxHTML()}</div>
+4639:             <textarea id="ns-note" rows="2" placeholder="${L.siteNotePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none">${v(s && s.note)}</textarea>
+4640:           </div>`;
+4641:     }
+4642: 
+4643:     function openAddSiteModal() {
+4644:       const L = t();
+4645:       openModal(`
+4646:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
+4647:           <h3 class="text-base font-bold text-white mb-3.5">${L.addSiteTitle}</h3>
+4648:           ${siteForm(null)}
+4649:           <div class="grid grid-cols-2 gap-2.5">
+4650:             <button type="button" onclick="confirmAddSite()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.addSite}</button>
+4651:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
+4652:           </div>
+4653:         </div>
+4654:       `);
+4655:     }
+4656:     async function confirmAddSite() {
+4657:       if (!val('ns-code')) { document.getElementById('ns-code')?.focus(); return; }
+4658:       const data = await siteData(); if (!data) return;
+4659:       closeModal();
+4660:       act('addSite', data, t().siteSaved);
+4661:     }
+4662:     let editWas = {};
+4663:     function openEditNoteModal(siteId) {
+4664:       const L = t();
+4665:       const s = getSite(siteId);
+4666:       if (!s) return;
+4667:       const raw = state.raw.sites.find(x => x.id === siteId); editWas = raw;
+4668:       const isBoss = state.user.role === 'boss';
+4669:       openModal(`
+4670:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
+4671:           <h3 class="text-base font-bold text-white mb-3">${L.editSiteTitle(loc(s.code))}</h3>
+4672:           ${siteForm({ code: esc(raw.code), name: esc(raw.name), time: esc(raw.time), req: raw.req, note: esc(raw.note), loc: raw.loc })}
+4673:           <div class="grid grid-cols-2 gap-2.5">
+4674:             <button type="button" onclick="confirmEditNote('${siteId}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.saveAndNotify}</button>
+4675:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
+4676:           </div>
+4677:           ${isBoss ? `<button type="button" onclick="openRemoveSiteModal('${siteId}')" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.removeSite}</button>` : ''}
+4678:         </div>
+4679:       `);
+4680:     }
+4681: 
+4682:     function openRemoveSiteModal(siteId) {
+4683:       const L = t(), s = getSite(siteId);
+4684:       if (!s) return;
+4685:       openModal(`
+4686:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
+4687:           <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${L.noticeTitle}</span></div>
+4688:           <p class="text-sm text-slate-200 leading-relaxed mb-5">${L.removeSiteMsg(loc(s.code))}</p>
+4689:           <div class="grid grid-cols-2 gap-2.5">
+4690:             <button type="button" onclick="closeModal(); act('removeSite', { site: '${siteId}' }, t().siteRemoved, 'orange')" class="tactile py-2.5 rounded-2xl bg-orange-500 text-white text-xs font-bold">${L.removeSite}</button>
+4691:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+4692:           </div>
+4693:         </div>
+4694:       `);
+4695:     }
+4696:     async function confirmEditNote(siteId) {
+4697:       const data = await siteData(); if (!data) return;
+4698:       for (const k of ['code', 'name', 'time', 'req', 'note']) if (String(data[k] ?? '').trim() === String(editWas[k] ?? '').trim()) delete data[k]; // only what was changed here, so nobody else's change is undone
+4699:       closeModal();
+4700:       act('editSite', { site: siteId, ...data }, t().siteSaved);
+4701:     }
+4702:     function openNewTeamModal() {
+4703:       const L = t();
+4704:       openModal(`
+4705:         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/40 animate-pop">
+4706:           <h3 class="text-base font-bold text-white mb-3.5">${L.newTeamTitle}</h3>
+4707:           <div class="space-y-3 mb-5">
+4708:             <input id="nt-name" type="text" placeholder="${L.teamNamePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white focus:border-gold-400 focus:outline-none" />
+4709:             <input id="nt-code" type="text" placeholder="${L.teamCodePh}" class="w-full px-3.5 py-2.5 rounded-2xl bg-black/50 border border-white/10 text-xs text-white font-mono uppercase focus:border-gold-400 focus:outline-none" />
+4710:           </div>
+4711:           <div class="grid grid-cols-2 gap-2.5">
+4712:             <button type="button" onclick="confirmNewTeam()" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.btnSave}</button>
+4713:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
+4714:           </div>
+4715:         </div>
+4716:       `);
+4717:     }
+4718: 
+4719:     function confirmNewTeam() {
+4720:       const name = val('nt-name'), code = val('nt-code').toUpperCase();
+4721:       if (!name || !code) return;
+4722:       act('newTeam', { name, code }, t().teamCreated).then(r => { if (r && document.getElementById('nt-code')) closeModal() }); // a code that is taken can be corrected at once
+4723:     }
+4724:     function copyTextFallback(text, okMsg) {
+4725:       const ta = document.createElement('textarea');
+4726:       ta.value = text;
+4727:       ta.style.position = 'fixed';
+4728:       ta.style.opacity = '0';
+4729:       document.body.appendChild(ta);
+4730:       ta.select();
+4731:       try {
+4732:         document.execCommand('copy');
+4733:         showToast(okMsg, 'green');
+4734:       } catch (_) {}
+4735:       ta.remove();
+4736:     }
+4737: 
+4738:     function copyInviteLink(teamId) {
+4739:       const tm = getTeam(teamId);
+4740:       if (!tm) return;
+4741:       const link = `${location.origin}${location.pathname}?invite=${tm.code}`;
+4742:       copyTextFallback(link, t().toastCopiedInvite(loc(tm.name), tm.code));
+4743:     }
+4744: 
+4745:     function openWhatsAppModal() {
+4746:       const L = t();
+4747:       const lines = [`*${L.brand} ${L.waHeader}*`, dateFull(curDate()), ''];
+4748:       state.sites.forEach(s => {
+4749:         const names = s.assigned.map(id => {

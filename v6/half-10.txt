@@ -1,0 +1,153 @@
+4750:           const w = getWorker(id); // whoever cannot come is not in the list for the crew
+4751:           return w && !w.absent ? `${loc(w.name)}${w.confirmed ? '✓' : ''}` : '';
+4752:         }).filter(Boolean);
+4753:         lines.push(`*${loc(s.code)} · ${loc(s.name)}*${s.time ? ` (${loc(s.time)})` : ''}`);
+4754:         lines.push(`${L.waCrewLabel}${names.length > 0 ? names.join(' / ') : L.waPending}`);
+4755:         const need = siteWins(s).need; if (need > 0) lines.push(`${L.waGapLabel}${need} ${L.personUnit}`);
+4756:         if (s.note) lines.push(`${L.waNoteLabel}${loc(s.note)}`);
+4757:         if (s.loc) lines.push(`📍 ${s.loc.place ? esc(s.loc.place) + ' ' : ''}${esc(mapHref(s.loc))}`);
+4758:         lines.push('');
+4759:       });
+4760:       const txt = lines.join('\n').trim();
+4761:       openModal(`
+4762:         <div class="w-full max-w-md glass-card rounded-3xl p-5 border border-emerald-500/40 animate-pop">
+4763:           <h3 class="text-base font-bold text-white mb-3">${L.waTitle}</h3>
+4764:           <textarea id="wa-ta" rows="10" readonly class="w-full p-3 rounded-2xl bg-black/50 border border-white/10 text-xs text-slate-200 font-mono leading-relaxed focus:outline-none mb-4">${txt}</textarea>
+4765:           <div class="grid grid-cols-2 gap-2.5">
+4766:             <button type="button" onclick="copyTextFallback(document.getElementById('wa-ta').value, '${L.waCopied}'); closeModal()" class="tactile py-2.5 rounded-2xl bg-emerald-500 text-obsidian text-xs font-bold">${L.waCopy}</button>
+4767:             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnClose}</button>
+4768:           </div>
+4769:         </div>
+4770:       `);
+4771:     }
+4772: 
+4773:     // 工人端 21:00 报备弹窗 & 打卡
+4774:     function openBookingModal() {
+4775:       const L = t();
+4776:       const me = getWorker(state.user.id) || state.workers[0];
+4777:       openModal(`
+4778:         <div class="w-full max-w-md glass-card rounded-[32px] p-6 border border-gold-400/50 animate-pop">
+4779:           <div class="flex justify-center mb-3">
+4780:             <span class="px-3 py-1 rounded-full bg-gold-500/15 text-gold-200 text-xs font-bold">${L.availDeadline}</span>
+4781:           </div>
+4782:           <h3 class="text-xl font-extrabold text-white mb-2">${L.modalBookTitle}</h3>
+4783:           <p class="text-center text-sm text-slate-300 leading-relaxed mb-6">${L.modalBookDesc(loc(me.name))}</p>
+4784:           <div class="space-y-2.5">
+4785:             <button type="button" onclick="submitAvailability(true)" class="tactile btn-gold w-full py-3.5 rounded-2xl text-sm font-bold">${L.btnCanWork}</button>
+4786:             <button type="button" onclick="submitAvailability(false)" class="tactile w-full py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-300">${L.btnRestTomorrow}</button>
+4787:           </div>
+4788:           <button type="button" onclick="closeModal()" class="mt-1 h-11 w-full text-center text-sm text-slate-300">${L.btnLater}</button>
+4789:         </div>
+4790:       `);
+4791:     }
+4792: 
+4793:     function submitAvailability(canWork) {
+4794:       closeModal();
+4795:       if (new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) !== state.today) return refresh().then(() => { if (state.isLoggedIn) openBookingModal() }).catch(e => showToast(errText(e), 'orange')); // midnight has passed: ask again for the right day
+4796:       act('avail', { date: addDays(state.today, 1), yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
+4797:     }
+4798:     const mySite = () => { const a = state.raw.assign.find(x => x.user === state.user.id); return a ? a.site : undefined };
+4799:     function workerConfirmShift() {
+4800:       act('confirm', { site: mySite() }, t().toastConfirmed);
+4801:     }
+4802:     function workerReportAbsent(sure) {
+4803:       const L = t(); if (sure === true) { closeModal(); act('absent', { site: mySite() }, L.toastReportedAbsent, 'orange'); return }
+4804:       openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold leading-6 text-white mb-4">${L.abSure}</p><div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.abNo}</button><button type="button" onclick="workerReportAbsent(true)" class="tactile h-12 rounded-2xl bg-orange-500/15 border border-orange-500/45 text-orange-300 text-sm font-bold">${L.abYes}</button></div></div>`);
+4805:     }
+4806:     function updateLiveClock() {
+4807:       const el = document.getElementById('live-clock');
+4808:       if (el) el.textContent = new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 19);
+4809:       if (state.user && state.user.role === 'worker' && state.currentTab === 'dispatch') tickWork();
+4810:     }
+4811:     setInterval(updateLiveClock, 1000);
+4812:     wake();
+4813: 
+4814:     { let armed = false; const arm = () => { if (!armed) { armed = true; try { history.pushState({ zf: 1 }, '') } catch (_) {} } };
+4815:       document.addEventListener('pointerup', arm, { passive: true });
+4816:       addEventListener('popstate', () => { armed = false;
+4817:         if (modalOpen()) closeModal(); else if (menu.open) closeMenu();
+4818:         else if (state.isLoggedIn && state.currentTab !== homeTab(state.user.role)) switchTab(homeTab(state.user.role));
+4819:         else if (!state.isLoggedIn && state.authTab === 'signup' && !state.setupNeeded) { state.authTab = 'login'; renderAuthGate() } else return; // nothing open: the next press leaves
+4820:         arm() }) }
+4821: 
+4822:     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+4823: 
+4824:     // ---------- 安装到手机桌面 ----------
+4825:     const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
+4826:     const inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|WhatsApp|Telegram|TikTok|musical_ly|Snapchat/i.test(UA) || (isAndroid && /; wv\)/.test(UA)) || (isIOS && !/Safari\//.test(UA));
+4827:     const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+4828:     const canInstall = () => !standalone() && (isIOS || isAndroid || !!installEvt);
+4829:     const G = '#f5dc93', phone = (inner) => `<svg viewBox="0 0 96 132" class="w-full h-[118px]" fill="none"><rect x="14" y="4" width="68" height="124" rx="13" fill="#050b18" stroke="rgba(255,255,255,.45)" stroke-width="2"/>${inner}</svg>`;
+4830:     const icoShare = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${G}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2M7.5 6.2 12 1.8l4.5 4.4"/><path d="M8 9.5H5.5v13h13v-13H16"/></g>`;
+4831:     const ring = (x, y) => `<circle cx="${x}" cy="${y}" r="13" stroke="${G}" stroke-width="2"><animate attributeName="r" values="12;19" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.4s" repeatCount="indefinite"/></circle>`;
+4832:     const bar = (y) => `<rect x="20" y="${y}" width="56" height="16" rx="8" fill="rgba(255,255,255,.12)"/>`;
+4833:     const lines = (y) => `<rect x="24" y="${y}" width="34" height="4" rx="2" fill="rgba(255,255,255,.22)"/><rect x="24" y="${y + 9}" width="46" height="4" rx="2" fill="rgba(255,255,255,.14)"/>`;
+4834:     const insArt = {
+4835:       dotsIOS: phone(lines(20) + lines(42) + bar(104) + `<g fill="${G}"><circle cx="63" cy="112" r="1.9"/><circle cx="68" cy="112" r="1.9"/><circle cx="73" cy="112" r="1.9"/></g>` + ring(68, 112)),
+4836:       share: phone(lines(20) + lines(42) + bar(104) + icoShare(36, 100, 1) + ring(48, 112)),
+4837:       shareTop: phone(bar(12) + icoShare(58, 8, 0.95) + ring(69, 20) + lines(46) + lines(68)),
+4838:       add: phone(`<rect x="14" y="40" width="68" height="88" rx="13" fill="#101b33"/>` + lines(50) + `<rect x="19" y="76" width="58" height="22" rx="7" fill="rgba(212,165,49,.28)" stroke="${G}" stroke-width="1.8"/><rect x="26" y="80.5" width="13" height="13" rx="3.5" stroke="${G}" stroke-width="1.8"/><path d="M32.5 83.8v6.4M29.3 87h6.4" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/><rect x="45" y="85" width="26" height="4" rx="2" fill="${G}"/>` + lines(106)),
+4839:       menu: phone(bar(12) + `<g fill="${G}"><circle cx="69" cy="15" r="1.9"/><circle cx="69" cy="20" r="1.9"/><circle cx="69" cy="25" r="1.9"/></g>` + ring(69, 20) + lines(46) + lines(68)),
+4840:       out: phone(`<rect x="28" y="12" width="50" height="62" rx="8" fill="#101b33"/><rect x="32" y="40" width="42" height="18" rx="6" fill="rgba(212,165,49,.28)" stroke="${G}" stroke-width="1.8"/><circle cx="43" cy="49" r="5" stroke="${G}" stroke-width="1.6"/><path d="M38 49h10M43 44c3 3 3 7 0 10M43 44c-3 3-3 7 0 10" stroke="${G}" stroke-width="1.1"/><rect x="52" y="47" width="17" height="4" rx="2" fill="${G}"/>` + `<rect x="33" y="20" width="30" height="4" rx="2" fill="rgba(255,255,255,.22)"/><rect x="33" y="30" width="24" height="4" rx="2" fill="rgba(255,255,255,.14)"/>`),
+4841:     };
+4842:     function installSteps() {
+4843:       const L = t();
+4844:       if (inApp) return [['menu', isIOS ? L.insDots : L.insMenu], ['out', L.insOut]];
+4845:       if (isIOS) {
+4846:         if (/CriOS|EdgiOS|FxiOS/.test(UA)) return [['shareTop', L.insShare], ['add', L.insAdd]];
+4847:         const v = +((UA.match(/Version\/(\d+)/) || [])[1] || 0);
+4848:         return v >= 26 ? [['dotsIOS', L.insDots], ['share', L.insShare], ['add', L.insAdd]] : [[/iPad|Macintosh/.test(UA) ? 'shareTop' : 'share', L.insShare], ['add', L.insAdd]];
+4849:       }
+4850:       return [['menu', L.insMenu], ['add', L.insAdd]];
+4851:     }
+4852:     function openInstall() {
+4853:       const L = t(), one = !!installEvt && !inApp, st = installSteps();
+4854:       LS.set('zfInstall', String(Date.now()));
+4855:       openModal(`<div id="ins-box" class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/50 text-center">
+4856:         <div class="flex items-center gap-3 text-start">
+4857:           <img src="/apple-touch-icon.png" alt="" class="w-14 h-14 rounded-2xl shrink-0 border border-gold-400/50" />
+4858:           <div class="min-w-0 flex-1"><div class="text-lg font-extrabold text-white leading-tight">${L.insT}</div><div class="text-xs text-slate-300 mt-0.5">${L.insSub}</div></div>
+4859:           <button type="button" onclick="closeModal()" aria-label="${L.insLater}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg shrink-0">×</button></div>
+4860:         ${one ? `<div class="my-4 mx-auto w-[150px]"><div class="rounded-3xl border border-white/15 bg-[#050b18] p-3 grid grid-cols-3 gap-2.5">${[0, 1, 2, 3].map(() => '<span class="aspect-square rounded-xl bg-white/10"></span>').join('')}<span class="aspect-square rounded-xl border border-dashed border-gold-300"><img src="/apple-touch-icon.png" alt="" class="ins-drop w-full h-full rounded-xl" /></span><span class="aspect-square rounded-xl bg-white/10"></span></div></div>
+4861:           <button type="button" onclick="doInstall()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.insBtn}</button>`
+4862:         : `<div class="grid gap-2 my-4" style="grid-template-columns:repeat(${st.length},minmax(0,1fr))">${st.map(([a, l], i) => `<div class="relative rounded-[18px] bg-[#0a1428] border border-white/15 px-1 pt-3 pb-2.5"><span class="absolute top-2 start-2 w-6 h-6 rounded-full bg-gold-500 text-obsidian text-xs font-extrabold leading-6">${i + 1}</span>${insArt[a]}<div class="mt-1.5 text-xs font-bold text-gold-200 leading-snug px-1">${l}</div></div>`).join('')}</div>
+4863:           ${inApp ? `<button type="button" onclick="copyLink()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insCopy}</button>` : `<button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insOk}</button>`}`}
+4864:         ${one || inApp ? `<button type="button" onclick="closeModal()" class="tactile w-full h-11 mt-1.5 rounded-2xl text-xs font-semibold text-slate-300">${L.insLater}</button>` : ''}
+4865:       </div>`);
+4866:     }
+4867:     async function doInstall() {
+4868:       const e = installEvt; if (!e) return;
+4869:       installEvt = null; closeModal();
+4870:       try { e.prompt(); await e.userChoice } catch (_) {}
+4871:     }
+4872:     function copyLink() { copyText(location.href).then(() => showToast(t().insCopied, 'green')) }
+4873:     async function copyText(x) {
+4874:       try { await navigator.clipboard.writeText(x) } catch (_) { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy') } catch (_) {} a.remove() }
+4875:     }
+4876:     window.onInstallReady = () => { if (document.getElementById('ins-box')) openInstall(); else if (!state.isLoggedIn && !modalOpen() && !/INPUT/.test((document.activeElement || {}).tagName || '')) renderAuthGate() };
+4877:     window.addEventListener('appinstalled', () => { installEvt = null; LS.set('zfInstall', '9999999999999'); showToast(t().insDone, 'green') });
+4878:     function maybeInstall() { // first visit on a phone; "later" keeps quiet for 7 days
+4879:       if (standalone() || !(isIOS || isAndroid) || Date.now() - Number(LS.get('zfInstall') || 0) < 7 * 864e5) return;
+4880:       setTimeout(() => { if (!modalOpen() && !dragState) openInstall() }, 900);
+4881:     }
+4882: 
+4883:     window.addEventListener('DOMContentLoaded', async () => {
+4884:       applyLang();
+4885:       const params = new URLSearchParams(location.search);
+4886:       const inv = params.get('invite');
+4887:       loadDraft();
+4888:       if (inv && !LS.get('zfKnown')) { state.authTab = 'signup'; if (!draft.v['su-invite']) state.inviteCode = inv.toUpperCase(); }
+4889:       try {
+4890:         await loadState();
+4891:         LS.set('zfKnown', '1');
+4892:         renderAll();
+4893:         maybeInstall();
+4894:         return;
+4895:       } catch (_) {}
+4896:       try { state.setupNeeded = !!(await api('/api/setup')).needed } catch (_) {}
+4897:       renderAll();
+4898:       maybeInstall();
+4899:     });
+4900:   </script>
+4901: </body>
+4902: </html>

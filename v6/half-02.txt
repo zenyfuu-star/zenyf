@@ -1,0 +1,163 @@
+3429:       renderTopBar();
+3430:       renderBottomDock();
+3431:       renderMain();
+3432:     }
+3433:     async function handleAlertClick(id) {
+3434:       const n = state.notifications.find(x => x.id === id), staff = state.user.role === 'boss' || state.user.role === 'manager';
+3435:       if (!n) return;
+3436:       n.read = true;
+3437:       // the day the message is about comes first, or somebody would be sent on the wrong day
+3438:       if (staff && ['gap', 'absent', 'back', 'extra'].includes(n.kind) && n.day && n.day !== curDate()) {
+3439:         const o = offOf(n.day); if (o < DAY_MIN || o > DAY_MAX) return;
+3440:         state.dateOffset = o; dayWait(); document.getElementById('top-bar').key = ''; renderTopBar();
+3441:         try { await refresh() } catch (e) { showToast(errText(e), 'orange'); dayBack(); return }
+3442:         if (!state.isLoggedIn || state.raw.date !== n.day) return;
+3443:       }
+3444:       if (n.workerId && state.user.role === 'hr') { switchTab('heads'); openWho(n.workerId) }
+3445:       else if (n.workerId) openFaceCard(n.workerId);
+3446:       else if (n.siteId && state.user.role === 'boss') {
+3447:         switchTab('dispatch');
+3448:         const s = getSite(n.siteId);
+3449:         if (s && s.gaps.length > 0 && !(n.day && n.day < state.today)) openFillGapModal(n.siteId);
+3450:       }
+3451:     }
+3452: 
+3453:     // ---------- 考勤薪资：薪资列表 + 每月出勤表 ----------
+3454:     const LOCALE = { zh: 'zh-CN', en: 'en-GB', ms: 'ms-MY', bn: 'bn-BD', ur: 'ur-PK' };
+3455:     const monthName = (m) => new Intl.DateTimeFormat(LOCALE[state.lang] + '-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(m + '-01T00:00:00Z'));
+3456:     const money = (n) => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+3457:     const num = (n) => String(Math.round((n || 0) * 100) / 100);
+3458: 
+3459:     let monthRun = 0;
+3460:     async function loadMonth(m) {
+3461:       m = m || state.month || state.today.slice(0, 7);
+3462:       state.month = m; const who = epoch, run = ++monthRun;
+3463:       try {
+3464:         const d = await api('/api/month?m=' + m);
+3465:         if (who !== epoch || run !== monthRun) return; // another person, another month or a newer answer
+3466:         state.monthData = d;
+3467:       } catch (e) { if (who === epoch && run === monthRun) showToast(errText(e), 'orange'); return }
+3468:       if (state.currentTab === 'payroll' || state.currentTab === 'heads') renderMain();
+3469:     }
+3470:     function shiftMonth(n) {
+3471:       const [y, m] = state.month.split('-').map(Number), x = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+3472:       if (x > state.today.slice(0, 7)) return;
+3473:       state.monthData = null;
+3474:       renderMain();
+3475:       loadMonth(x);
+3476:     }
+3477:     function monthBar() {
+3478:       const last = state.month >= state.today.slice(0, 7);
+3479:       const arrow = (n, path, off) => `<button type="button" onclick="shiftMonth(${n})" ${off ? 'disabled' : ''} class="tactile w-9 h-9 rounded-full flex items-center justify-center text-slate-300 ${off ? 'opacity-25' : 'hover:text-white'}"><svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg></button>`;
+3480:       return `<div class="inline-flex items-center bg-black/45 rounded-full border border-white/10 px-1 py-0.5">${arrow(-1, 'M15 19l-7-7 7-7', false)}<span class="px-2 text-xs font-semibold text-slate-100 whitespace-nowrap">${monthName(state.month)}</span>${arrow(1, 'M9 5l7 7-7 7', last)}</div>`;
+3481:     }
+3482: 
+3483:     function renderPayrollView() {
+3484:       const L = t();
+3485:       if (!state.month) state.month = state.today.slice(0, 7);
+3486:       const d = state.monthData;
+3487:       if (!d || d.month !== state.month) return `<div class="space-y-4"><div class="flex justify-center">${monthBar()}</div><div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.loadingL}</div></div>`;
+3488:       if (state.user.role === 'worker') return renderMyMonth(d);
+3489:       const hr = state.user.role === 'hr', sheet = state.payTab === 'sheet', heads = !hr && state.payTab === 'heads';
+3490:       const seg = (k, label, on) => `<button type="button" onclick="state.payTab='${k}'; renderMain()" class="tactile px-3.5 sm:px-5 py-2 rounded-xl text-xs font-bold border ${on ? 'btn-gold' : 'border-transparent text-slate-300 hover:text-white'}">${label}</button>`;
+3491:       const days = d.rows.reduce((s, r) => s + r.days, 0), pay = d.rows.reduce((s, r) => s + r.pay, 0);
+3492:       return `
+3493:         <div class="space-y-4 animate-pop">
+3494:           <div class="flex flex-wrap items-center justify-center gap-2.5">
+3495:             <div class="flex gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet && !heads)}${seg('sheet', L.segSheet, sheet)}${hr ? '' : seg('heads', L.tabHeads, heads)}</div>
+3496:             ${monthBar()}
+3497:           </div>
+3498:           ${heads ? headsHTML(d) : ''}
+3499:           ${sheet || heads ? '' : reviewHTML() + paySummaryHTML(d) + barsHTML(d)}
+3500:           <div class="${sheet ? 'grid' : 'hidden'} grid-cols-3 gap-2.5 sm:gap-3">
+3501:             <div class="glass-card rounded-2xl px-1.5 py-3 sm:p-4 text-center"><div class="text-[12px] sm:text-xs text-slate-300">${L.teamCount}</div><div class="big-n text-xl sm:text-2xl text-white mt-1">${d.rows.length}</div></div>
+3502:             <div class="glass-card rounded-2xl px-1.5 py-3 sm:p-4 text-center"><div class="text-[12px] sm:text-xs text-slate-300">${L.totalManDays}</div><div class="big-n text-xl sm:text-2xl text-emerald-400 mt-1">${num(days)}</div></div>
+3503:             <div class="glass-card rounded-2xl px-1.5 py-3 sm:p-4 text-center"><div class="text-[12px] sm:text-xs text-slate-300 truncate">${L.totalPayroll}</div><div class="big-n text-xl sm:text-2xl text-gold-200 mt-1 whitespace-nowrap">${money(pay)}</div></div>
+3504:           </div>
+3505:           <div class="${heads ? 'hidden' : 'flex'} flex-wrap justify-center gap-2">
+3506:             <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
+3507:             <button type="button" onclick="exportMonth()" class="tactile px-4 py-2 rounded-full bg-gold-500/15 border border-gold-400/40 text-xs font-semibold text-gold-200">${L.exportCsv}</button>
+3508:           </div>
+3509:           ${heads ? '' : d.rows.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noRows}</div>` : sheet ? sheetHTML(d) : payListHTML(d)}
+3510:         </div>
+3511:       `;
+3512:     }
+3513: 
+3514:     const rowAvatar = (r) => avatarOf(r);
+3515:     // ---------- 付薪：每人一行，一点就付 ----------
+3516:     const rm = (n) => `${t().currency} ${money(n)}`;
+3517:     const amt = (n) => `<span class="ltr-n whitespace-nowrap">${rm(n)}</span>`;
+3518:     const dm = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
+3519:     const dmy = (d) => d.split('-').reverse().join('/');
+3520:     const owed = (r) => Math.round((r.pay - (r.paid ? r.paid.amount : 0)) * 100) / 100;
+3521:     const ruleText = (c) => { const L = t(), o = []; if (c.rate != null) o.push(`${L.rateF} ${rm(c.rate)}`); if (c.ot != null) o.push(`${L.otF} ${rm(c.ot)}`); if (c.hours != null) o.push(`${L.hoursF} ${num(c.hours)}`); if (c.half != null) o.push(`${L.halfF} ${num(c.half)}`); return o.join(' · ') };
+3522:     const nextText = (n) => n ? `${t().fromD(dmy(n.start))} · ${ruleText(n)}` : '';
+3523: 
+3524:     function payListHTML(d) {
+3525:       const L = t(), f = state.payFilter || 'all', keep = state.payKeep || new Set();
+3526:       const isPaid = (r) => !!r.paid && owed(r) <= 0, isDue = (r) => owed(r) > 0 || (!r.rate && r.days > 0);
+3527:       const need = d.rows.filter(isDue), done = d.rows.filter(isPaid);
+3528:       const list = f === 'due' ? d.rows.filter(r => isDue(r) || keep.has(r.id)) : f === 'paid' ? done : d.rows;
+3529:       const pill = (k, l, n) => `<button type="button" onclick="state.payFilter='${k}'; state.payKeep=new Set(); renderMain()" class="tactile px-4 h-9 rounded-full text-xs font-bold border whitespace-nowrap ${f === k ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-300'}">${l} ${n}</button>`;
+3530:       return `<div class="mid-row"><div class="gap-2">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div></div>
+3531:         <div class="space-y-2">${list.map(payRowHTML).join('') || `<div class="glass-card rounded-3xl py-10 text-center text-sm text-slate-400">${L.nobody}</div>`}</div>`;
+3532:     }
+3533:     const ownPay = (r) => state.user.role === 'hr' && r.id === state.user.id; // HR never touches the own pay
+3534:     function payRowHTML(r) {
+3535:       const L = t(), o = owed(r);
+3536:       let side;
+3537:       if (ownPay(r)) side = r.paid ? `<span class="shrink-0 text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span>` : '';
+3538:       else if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
+3539:       else if (r.paid && o < 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] text-amber-400 whitespace-nowrap">${L.over(rm(-o))}</span></span>`;
+3540:       else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(money(o))}</button>`;
+3541:       else if (!r.rate && state.user.role === 'hr') side = r.days ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : '';
+3542:       else if (!r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
+3543:       else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
+3544:       return `<div id="pay-${r.id}" class="rounded-[20px] border flex items-center gap-2 p-2.5 ${r.paid && o <= 0 ? 'bg-[#071120] border-emerald-500/30' : 'bg-[#0c162b] border-white/15'} ${r.active ? '' : 'opacity-70'}">
+3545:         <button type="button" onclick="openPayCard('${r.id}')" class="tactile min-w-0 flex-1 flex items-center gap-2.5 text-start rounded-xl">
+3546:           <img src="${rowAvatar(r)}" class="w-11 h-11 rounded-full object-cover ring-1 ring-gold-400/50 shrink-0" />
+3547:           <span class="min-w-0 flex-1">
+3548:             <span class="flex items-center gap-1.5"><span dir="auto" class="nm truncate text-sm font-bold text-slate-100">${esc(r.name)}</span>${r.own ? `<span class="shrink-0 px-1.5 rounded-full bg-gold-500/15 border border-gold-500/50 text-gold-200 text-[11px] leading-[17px]">${L.ownTag}</span>` : ''}</span>
+3549:             <span class="big-n block text-lg leading-6 ${r.paid && o <= 0 ? 'text-slate-300' : 'text-gold-200'}">${amt(r.paid && o < 0 ? r.paid.amount : r.pay)}</span>
+3550:             <span class="block text-[12px] text-slate-300 truncate">${num(r.days)} ${L.dayUnit}${r.ot ? ` · ${L.otW} ${num(r.ot)} ${L.hourUnit}` : ''}</span>
+3551:             ${r.next ? `<span class="block text-[11px] text-emerald-300 truncate">${L.fromD(dm(r.next.start))} · ${ruleText(r.next)}</span>` : ''}
+3552:           </span>
+3553:         </button>${side}</div>`;
+3554:     }
+3555:     // ---------- 站点人数：每个站点每天几个人、谁在哪一天在哪里（HR 和老板） ----------
+3556:     // Counted from the same month data as the wages, so the two pages can never disagree.
+3557:     function headData(d) {
+3558:       const n = d.month === d.today.slice(0, 7) ? +d.today.slice(8) : daysIn(d.month), sites = new Map(), who = [], days = Array.from({ length: n + 1 }, () => new Set());
+3559:       const at = (code) => sites.get(code) || sites.set(code, { code, name: (state.raw.sites.find(s => s.code === code) || {}).name || '', by: {}, sum: 0 }).get(code);
+3560:       state.raw.sites.forEach(s => at(s.code));
+3561:       for (const r of d.rows) {
+3562:         const w = { r, by: {}, n: 0, at: new Map() };
+3563:         for (let i = 1; i <= n; i++) {
+3564:           const x = r.cells[pad2(i)]; if (!x || !(x.d || x.ot)) continue; // the boss or HR may have set a day to 0
+3565:           const l = x.s && x.s.length ? [...new Set(x.s.map(a => a[2] || x.site || ''))] : [x.site || ''];
+3566:           days[i].add(r.id); w.n++; w.by[i] = l;
+3567:           for (const c of l) { const s = at(c); (s.by[i] = s.by[i] || []).push({ r, x, s: (x.s || []).filter(a => (a[2] || x.site || '') === c) }); s.sum++; w.at.set(c, (w.at.get(c) || 0) + 1) }
+3568:         }
+3569:         who.push(w);
+3570:       }
+3571:       return { n, sites: [...sites.values()], who, days, max: Math.max(1, ...days.map(x => x.size)), sum: days.reduce((a, x) => a + x.size, 0) };
+3572:     }
+3573:     const siteLabel = (c) => c ? esc(c) : t().hNoSite;
+3574:     const dayName = (iso) => new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z'));
+3575:     function headDay(d, h) { // the chosen day; today, or the last working day of an older month
+3576:       if (state.headDay && state.headDay.slice(0, 7) === d.month && +state.headDay.slice(8) <= h.n) return +state.headDay.slice(8);
+3577:       if (d.month === d.today.slice(0, 7)) return h.n;
+3578:       for (let i = h.n; i > 0; i--) if (h.days[i].size) return i;
+3579:       return h.n;
+3580:     }
+3581:     // the bars are thin: the finger may slide over them, the day under it counts when it is lifted
+3582:     document.addEventListener('pointerdown', e => {
+3583:       const box = e.target.closest && e.target.closest('#bars, #hbars'); if (!box || !e.isPrimary) return;
+3584:       const list = [...box.children], at = ev => { const r = box.getBoundingClientRect(); let i = Math.max(0, Math.min(list.length - 1, Math.floor((ev.clientX - r.left) / r.width * list.length))); while (i > 0 && list[i].disabled) i--; return i };
+3585:       let cur = -1; const show = ev => { const i = at(ev); if (i === cur) return; cur = i; if (box.id === 'bars') pickBar(i + 1); else { buzz(4); list.forEach((b, k) => b.classList.toggle('is-pick', k === i)) } };
+3586:       const end = ev => { for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.removeEventListener(n, f); if (box.id === 'hbars') { if (ev.type === 'pointerup') pickHead(cur + 1); else { state.sig = ''; renderMain() } } };
+3587:       try { box.setPointerCapture(e.pointerId) } catch (_) {}
+3588:       for (const [n, f] of [['pointermove', show], ['pointerup', end], ['pointercancel', end]]) box.addEventListener(n, f);
+3589:       show(e);
+3590:     });
+3591:     function pickHead(i) { buzz(6); state.headDay = state.month + '-' + pad2(i); renderMain() }
