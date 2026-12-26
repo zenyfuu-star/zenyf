@@ -1,0 +1,131 @@
+770:       const n = await db.prepare(`SELECT id FROM z3_notifs WHERE id = ? AND (user_id = ? OR (user_id IS NULL AND role = ?))`).bind(String(b.id || ''), me.id, me.role).first();
+771:       if (!n) return bad('value');
+772:       if (b.off) await db.prepare(`DELETE FROM z3_hide WHERE user_id = ? AND notif_id = ?`).bind(me.id, n.id).run();
+773:       else await db.prepare(`INSERT OR IGNORE INTO z3_hide (user_id, notif_id) VALUES (?, ?)`).bind(me.id, n.id).run();
+774:       return json({ ok: true });
+775:     }
+776:     case 'readAll': {
+777:       await db.prepare(`INSERT INTO z3_reads (user_id, ts) VALUES (?, ?) ON CONFLICT (user_id) DO UPDATE SET ts = excluded.ts`).bind(me.id, Date.now()).run();
+778:       return json({ ok: true });
+779:     }
+780:   }
+781:   return bad('unknown');
+782: }
+783: 
+784: /* ---------- passkeys (fingerprint / face unlock of the phone) ---------- */
+785: const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+786: const ub64u = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)), c => c.charCodeAt(0));
+787: const importKey = (alg, spki) => alg === -7
+788:   ? crypto.subtle.importKey('spki', spki, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+789:   : crypto.subtle.importKey('spki', spki, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+790: function derToRaw(der) { // ECDSA signatures arrive DER-encoded; WebCrypto wants r||s
+791:   let i = 2; if (der[1] & 0x80) i += der[1] & 0x7f;
+792:   const part = () => { i++; const len = der[i++]; let v = der.slice(i, i + len); i += len; while (v.length > 32 && v[0] === 0) v = v.slice(1); const o = new Uint8Array(32); o.set(v, 32 - v.length); return o };
+793:   const r = part(), s = part(); const out = new Uint8Array(64); out.set(r); out.set(s, 32); return out;
+794: }
+795: async function verifySig(alg, spki, sig, data) {
+796:   const key = await importKey(alg, spki);
+797:   return alg === -7 ? crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, derToRaw(sig), data) : crypto.subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, key, sig, data);
+798: }
+799: async function challenge(db, kind, userId) {
+800:   const cid = rand(12), ch = b64u(crypto.getRandomValues(new Uint8Array(32)));
+801:   await db.batch([db.prepare(`DELETE FROM z3_chal WHERE exp < ?`).bind(Date.now()), db.prepare(`INSERT INTO z3_chal (id, ch, user_id, kind, exp) VALUES (?, ?, ?, ?, ?)`).bind(cid, ch, userId, kind, Date.now() + 120e3)]);
+802:   return { cid, challenge: ch };
+803: }
+804: async function takeChallenge(db, cid, kind) { const c = await db.prepare(`DELETE FROM z3_chal WHERE id = ? AND kind = ? RETURNING ch, user_id, exp`).bind(String(cid || ''), kind).first(); return c && c.exp > Date.now() ? c : null }
+805: async function pkLogin(db, url, b) {
+806:   const c = await takeChallenge(db, b.cid, 'auth'); if (!c) return bad('passkey', 401);
+807:   const cred = await db.prepare(`SELECT c.*, u.active FROM z3_creds c JOIN z3_users u ON u.id = c.user_id WHERE c.id = ?`).bind(String(b.id || '')).first();
+808:   if (!cred || !cred.active) return bad('nocred', 401);
+809:   try {
+810:     const cdj = ub64u(b.cdj), ad = ub64u(b.ad), cd = JSON.parse(new TextDecoder().decode(cdj));
+811:     if (cd.type !== 'webauthn.get' || cd.challenge !== c.ch || cd.origin !== url.origin) return bad('passkey', 401);
+812:     const rp = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(url.hostname)));
+813:     if (!rp.every((v, i) => v === ad[i]) || !(ad[32] & 1) || !(ad[32] & 4)) return bad('passkey', 401);
+814:     const signed = new Uint8Array([...ad, ...new Uint8Array(await crypto.subtle.digest('SHA-256', cdj))]);
+815:     if (!(await verifySig(cred.alg, ub64u(cred.pk), ub64u(b.sig), signed))) return bad('passkey', 401);
+816:   } catch { return bad('passkey', 401) }
+817:   return json({ ok: true }, 200, { 'set-cookie': sessionCookie(await startSession(db, cred.user_id, false), SESSION_DAYS) });
+818: }
+819: 
+820: /* ---------- routes ---------- */
+821: async function api(req, env, url, later) {
+822:   const db = env.DB, p = url.pathname, post = req.method === 'POST', ip = req.headers.get('cf-connecting-ip') || '';
+823:   if (!post && req.method !== 'GET') return bad('method', 405);
+824:   if (post && req.headers.get('origin') && req.headers.get('origin') !== url.origin) return bad('origin', 403);
+825: 
+826:   if (p === '/api/setup' && !post) return json({ needed: !(await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) });
+827:   if (p === '/api/setup' && post) {
+828:     const b = await body(req);
+829:     if (await locked(db, 'setup')) return bad('locked', 429);
+830:     if (await db.prepare(`SELECT 1 FROM z3_users LIMIT 1`).first()) return bad('done', 409);
+831:     if (!same(await sha256(str(b.code, 64).toUpperCase()), SETUP_HASH)) { await fail(db, 'setup'); return bad('setupcode', 403) }
+832:     const acc = str(b.acc, 24), name = str(b.name, 60);
+833:     if (!ACC_RE.test(acc)) return bad('acc');
+834:     if (!name) return bad('name');
+835:     if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, b.phone)) return bad('weakpin');
+836:     const id = uid('u');
+837:     await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'boss', NULL, '', 0, 0, 1, ?, ?, ?)`)
+838:       .bind(id, acc, name, str(b.phone, 30), ...Object.values(await pinFields(b.pin)), Date.now()).run();
+839:     // Owner asked (2026-12-24) for a clean start: remove the tables of the older versions
+840:     // (Claude's v1/v2 and Gemini's 2.x). Cloudflare D1 Time Travel can still restore them for 7 days.
+841:     const old = (await db.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all()).results.map(r => r.name)
+842:       .filter(n => /^(z2_\w+|docs|meta|sessions|creds|challenges|fails)$/.test(n));
+843:     for (const n of old) await db.prepare(`DROP TABLE IF EXISTS "${n}"`).run();
+844:     const tok = await startSession(db, id);
+845:     return json({ ok: true, cleared: old.length }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+846:   }
+847:   if (p === '/api/login' && post) {
+848:     const b = await body(req), acc = str(b.acc, 24), key = 'acc:' + acc.toLowerCase();
+849:     if (await locked(db, 'ip:' + ip, 60) || !(await mayTry(db, key))) return bad('locked', 429);
+850:     const u = await db.prepare(`SELECT id, active, phone, pin_hash, pin_salt FROM z3_users WHERE acc = ?`).bind(acc).first();
+851:     if (!u || !u.active || !same(await pbkdf2(String(b.pin || ''), u.pin_salt), u.pin_hash)) { await fail(db, 'ip:' + ip); return bad('wrong', 401) }
+852:     await forgive(db, key); later(tidy(db));
+853:     const tok = await startSession(db, u.id);
+854:     return json({ ok: true, weak: weakPin(b.pin, u.phone) }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+855:   }
+856:   if (p === '/api/invite' && !post) {
+857:     const code = str(url.searchParams.get('code'), 16), key = 'inv:' + ip;
+858:     if (await locked(db, key, 40)) return bad('locked', 429); // nobody may try out codes until one fits
+859:     const t = code ? await db.prepare(`SELECT name FROM z3_teams WHERE code = ?`).bind(code).first() : null;
+860:     if (code && !t) await fail(db, key);
+861:     return t ? json({ team: t.name }) : bad('invite', 404);
+862:   }
+863:   if (p === '/api/signup' && post) {
+864:     const b = await body(req);
+865:     const ipKey = 'signup:' + ip;
+866:     if (await locked(db, ipKey, 20)) return bad('locked', 429);
+867:     const t = await db.prepare(`SELECT * FROM z3_teams WHERE code = ?`).bind(str(b.invite, 16)).first();
+868:     if (!t) { await fail(db, ipKey); return bad('invite') }
+869:     const acc = str(b.acc, 24), name = str(b.name, 60), avatar = String(b.avatar || '');
+870:     if (!ACC_RE.test(acc)) return bad('acc');
+871:     if (!name) return bad('name');
+872:     if (!PIN_RE.test(b.pin || '')) return bad('pin'); if (weakPin(b.pin, b.phone)) return bad('weakpin');
+873:     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar) || avatar.length > 200000) return bad('image');
+874:     if (await db.prepare(`SELECT 1 FROM z3_users WHERE acc = ?`).bind(acc).first()) return bad('acctaken', 409);
+875:     const id = uid('u');
+876:     await db.prepare(`INSERT INTO z3_users (id, acc, name, phone, role, team_id, skill, rate, avatar, avatar_v, is_new, active, pin_hash, pin_salt, created) VALUES (?, ?, ?, ?, 'worker', ?, '', 0, ?, 1, 1, 1, ?, ?, ?)`)
+877:       .bind(id, acc, name, str(b.phone, 30), t.id, avatar, ...Object.values(await pinFields(b.pin)), Date.now()).run();
+878:     await notify(db, { role: 'boss', kind: 'joined', data: { name, team: t.name }, worker: id });
+879:     const tok = await startSession(db, id);
+880:     return json({ ok: true, team: t.name }, 200, { 'set-cookie': sessionCookie(tok, SESSION_DAYS) });
+881:   }
+882: 
+883:   if ((p === '/api/pk/login-options' || p === '/api/pk/login') && post) { // no PIN here, so only the number of calls is limited (a whole crew may share one address)
+884:     if (await locked(db, 'pk:' + ip, 240)) return bad('locked', 429);
+885:     await fail(db, 'pk:' + ip);
+886:     return p === '/api/pk/login' ? pkLogin(db, url, await body(req)) : json({ ...(await challenge(db, 'auth', null)), rpId: url.hostname });
+887:   }
+888: 
+889:   const me = await whoami(req, db);
+890:   if (!me) return bad('auth', 401);
+891:   if (p === '/api/pk/reg-options' && post) { // a phone left open must not be enough to add a second key to the account
+892:     if (!(me.pin_ts && Date.now() - me.pin_ts < PIN_FRESH)) {
+893:       const pin = String((await body(req)).pin || ''); if (!pin) return bad('needpin', 403);
+894:       if (!(await mayTry(db, 'pin:' + me.id))) return bad('locked', 429);
+895:       if (!same(await pbkdf2(pin, me.pin_salt), me.pin_hash)) return bad('oldpin', 403);
+896:       await db.batch([db.prepare(`DELETE FROM z3_fails WHERE k = ?`).bind('pin:' + me.id), db.prepare(`UPDATE z3_sessions SET pin_ts = ? WHERE token = ?`).bind(Date.now(), me.tok)]);
+897:     }
+898:     const mine = (await db.prepare(`SELECT id FROM z3_creds WHERE user_id = ?`).bind(me.id).all()).results.map(r => r.id);
+899:     return json({ ...(await challenge(db, 'reg', me.id)), rp: { name: 'Zenyf', id: url.hostname }, user: { id: b64u(new TextEncoder().encode(me.id)), name: me.acc, displayName: me.name }, exclude: mine });
+900:   }

@@ -1,0 +1,85 @@
+901:   if (p === '/api/pk/register' && post) {
+902:     const b = await body(req), c = await takeChallenge(db, b.cid, 'reg');
+903:     if (!c || c.user_id !== me.id) return bad('passkey');
+904:     try {
+905:       const cd = JSON.parse(new TextDecoder().decode(ub64u(b.cdj)));
+906:       if (cd.type !== 'webauthn.create' || cd.challenge !== c.ch || cd.origin !== url.origin || ![-7, -257].includes(Number(b.alg))) return bad('passkey');
+907:       await importKey(Number(b.alg), ub64u(b.pk));
+908:     } catch { return bad('passkey') }
+909:     if (await db.prepare(`SELECT 1 FROM z3_creds WHERE id = ?`).bind(String(b.id)).first()) return bad('passkey', 409);
+910:     if (!b.id || String(b.id).length > 1400 || String(b.pk).length > 2000) return bad('passkey');
+911:     await db.prepare(`INSERT INTO z3_creds (id, user_id, pk, alg, label, created) VALUES (?, ?, ?, ?, ?, ?)`).bind(String(b.id), me.id, String(b.pk), Number(b.alg), str(b.label, 40), Date.now()).run();
+912:     return json({ ok: true });
+913:   }
+914:   if (p === '/api/pk/list' && !post) return json({ list: (await db.prepare(`SELECT id, label, created FROM z3_creds WHERE user_id = ? ORDER BY created`).bind(me.id).all()).results });
+915:   if (p === '/api/pk/delete' && post) { await db.prepare(`DELETE FROM z3_creds WHERE id = ? AND user_id = ?`).bind(String((await body(req)).id || ''), me.id).run(); return json({ ok: true }) }
+916:   if (p === '/api/month' && !post) {
+917:     if (me.role === 'manager') return bad('forbidden', 403);
+918:     const m = url.searchParams.get('m') || '';
+919:     return json(await month(db, me, /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : klDate().slice(0, 7)));
+920:   }
+921:   if (p === '/api/pay' && !post) {
+922:     if (me.role !== 'boss') return bad('forbidden', 403);
+923:     const r = await payInfo(db, url.searchParams.get('scope'), url.searchParams.get('id'));
+924:     return r ? json(r) : bad('notfound', 404);
+925:   }
+926:   if (p === '/api/habits' && !post) {
+927:     if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
+928:     const d = url.searchParams.get('date');
+929:     return json(await habits(db, isDay(d) ? d : addDays(klDate(), 1)));
+930:   }
+931:   if (p === '/api/place' && post) {
+932:     if (me.role !== 'boss' && me.role !== 'manager') return bad('forbidden', 403);
+933:     const l = await readPlace((await body(req)).text);
+934:     return !l ? bad('maplink') : l.wrong ? bad('searchlink') : json(l);
+935:   }
+936:   if (p === '/api/logout' && post) { await db.prepare(`DELETE FROM z3_sessions WHERE token = ?`).bind(me.tok).run(); return json({ ok: true }, 200, { 'set-cookie': sessionCookie('', 0) }) }
+937:   if (p === '/api/state' && !post) {
+938:     const d = url.searchParams.get('date');
+939:     const out = await state(db, me, isDay(d) ? d : addDays(klDate(), 1)), now = Date.now();
+940:     if (me.expires - now > (SESSION_DAYS - 7) * 86400e3) return json(out);
+941:     await db.prepare(`UPDATE z3_sessions SET expires = ? WHERE token = ?`).bind(now + SESSION_DAYS * 86400e3, me.tok).run(); // whoever uses the app stays signed in
+942:     return json(out, 200, { 'set-cookie': sessionCookie(me.cookie, SESSION_DAYS) });
+943:   }
+944:   const av = p.match(/^\/api\/avatar\/([A-Za-z0-9_]+)$/);
+945:   if (av && !post) {
+946:     const u = await db.prepare(`SELECT avatar FROM z3_users WHERE id = ?${me.role === 'worker' ? ' AND active = 1' : ''}`).bind(av[1]).first();
+947:     if (!u || !u.avatar) return new Response(null, { status: 404 });
+948:     const [, type, b64] = u.avatar.match(/^data:(image\/[a-z]+);base64,(.*)$/) || [];
+949:     if (!b64) return new Response(null, { status: 404 });
+950:     return new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'private, max-age=31536000, immutable' } });
+951:   }
+952:   if (p === '/api/act' && post) return act(db, me, await body(req));
+953:   return bad('notfound', 404);
+954: }
+955: 
+956: const inviteOf = url => { const c = (url.searchParams.get('invite') || '').toUpperCase(); return /^[A-Z0-9]{3,16}$/.test(c) ? c : '' };
+957: 
+958: // Only our own files may be loaded or contacted; nobody may put the app into a frame.
+959: const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+960: const SAFE = { 'x-content-type-options': 'nosniff', 'strict-transport-security': 'max-age=31536000', 'referrer-policy': 'same-origin', 'permissions-policy': 'camera=(), microphone=(), geolocation=(self)' };
+961: const safe = r => { for (const k in SAFE) r.headers.set(k, SAFE[k]); return r };
+962: const file = (b64, type, age) => new Response(Uint8Array.from(atob(b64), c => c.charCodeAt(0)), { headers: { 'content-type': type, 'cache-control': 'public, max-age=' + age } });
+963: 
+964: async function serve(req, env, ctx) {
+965:   if (!env.DB) return new Response('Zenyf: please bind a D1 database as DB in this Worker’s settings.', { status: 500 });
+966:   const url = new URL(req.url), p = url.pathname;
+967:   try {
+968:     if (p.startsWith('/api/')) {
+969:       ready = ready || init(env.DB).catch(e => { ready = null; throw e });
+970:       await ready;
+971:       return await api(req, env, url, job => { const j = job.catch(e => console.error(e)); if (ctx && ctx.waitUntil) ctx.waitUntil(j) });
+972:     }
+973:     if (ICONS[p]) return file(ICONS[p], 'image/png', 604800);
+974:     if (p === '/logo.png') return file(LOGO_B64, 'image/png', 86400);
+975:     if (p === '/manifest.webmanifest') return new Response(manifest(inviteOf(url)), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+976:     if (p === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache', 'service-worker-allowed': '/' } });
+977:     const inv = inviteOf(url);
+978:     return new Response(inv ? HTML.replace('/manifest.webmanifest', '/manifest.webmanifest?invite=' + inv) : HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'DENY', 'content-security-policy': CSP } });
+979:   } catch (e) {
+980:     console.error(e);
+981:     return bad('server', 500);
+982:   }
+983: }
+984: export default { fetch: async (req, env, ctx) => safe(await serve(req, env, ctx)) };
+985: 

@@ -1,0 +1,88 @@
+433:   const boss = me.role === 'boss';
+434:   const today = klDate();
+435:   if (b.date != null && !isDay(b.date)) return bad('value'); // never guess the day
+436:   const date = b.date || today, tell = date >= today; // nobody is told about a correction of a past day
+437:   const user = async id => id ? db.prepare(`SELECT ${UCOLS} FROM z3_users WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
+438:   const site = async id => id ? db.prepare(`SELECT * FROM z3_sites WHERE id = ? AND active = 1`).bind(String(id)).first() : null;
+439:   const siteInfo = s => ({ code: s.code, name: s.name, time: s.time, date });
+440:   const fillGap = async sid => !!(await db.prepare(`DELETE FROM z3_gaps WHERE id = (SELECT id FROM z3_gaps WHERE date = ? AND site_id = ? ORDER BY created LIMIT 1) RETURNING id`).bind(date, sid).first());
+441:   // the PM (or boss) who leads a site; tells that person when somebody else decided it
+442:   const setLead = async (s, id) => {
+443:     const w = id ? await user(id) : null; if (id && !(w && (w.role === 'manager' || w.role === 'boss'))) return false;
+444:     if ((s.lead || null) === (w ? w.id : null)) return true;
+445:     await db.prepare(`UPDATE z3_sites SET lead = ? WHERE id = ?`).bind(w ? w.id : null, s.id).run();
+446:     if (w && w.id !== me.id) await notify(db, { user: w.id, kind: 'lead', data: { code: s.code, by: me.name }, site: s.id });
+447:     return true;
+448:   };
+449:   switch (b.type) {
+450:     case 'assign': case 'move': {
+451:       if (!staff) return bad('forbidden', 403);
+452:       const w = await user(b.user), s = await site(b.to || b.site);
+453:       if (!w || !s || w.role !== 'worker') return bad('notfound', 404);
+454:       const was = await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id).first();
+455:       if (was && was.site_id === s.id && !was.absent) return json({ ok: true, same: true }); // already there: the confirmation stays
+456:       // somebody else moved this person in the meantime
+457:       if (b.type === 'move' ? b.from && (!was || was.site_id !== String(b.from)) : was && was.site_id !== s.id && !was.absent) return bad('stale', 409);
+458:       // written only if it still is what was read above: of two people at the same moment the second one is told
+459:       const put = await (was ? db.prepare(`UPDATE z3_assign SET site_id = ?, confirmed = 0, absent = 0 WHERE date = ? AND user_id = ? AND site_id = ? AND absent = ? RETURNING user_id`).bind(s.id, date, w.id, was.site_id, was.absent)
+460:         : db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) VALUES (?, ?, ?, 0, 0) ON CONFLICT (date, user_id) DO NOTHING RETURNING user_id`).bind(date, w.id, s.id)).first();
+461:       if (!put) return bad('stale', 409);
+462:       const filled = await fillGap(s.id);
+463:       if (tell) await notify(db, { user: w.id, kind: 'assigned', data: siteInfo(s), site: s.id });
+464:       return json({ ok: true, filled });
+465:     }
+466:     case 'fill': { // the smart plan, after the boss or manager looked it over: only people who are still free are placed
+467:       if (!staff) return bad('forbidden', 403);
+468:       if (date < today) return bad('value');
+469:       const want = (Array.isArray(b.pairs) ? b.pairs.slice(0, 300) : []).filter(Boolean).map(x => ({ u: String(x.user || ''), s: String(x.site || '') }));
+470:       const sites = new Map((await db.prepare(`SELECT * FROM z3_sites WHERE active = 1`).all()).results.map(x => [x.id, x]));
+471:       const free = new Set((await db.prepare(`SELECT id FROM z3_users WHERE active = 1 AND role = 'worker' AND id NOT IN (SELECT user_id FROM z3_assign WHERE date = ?) AND id NOT IN (SELECT user_id FROM z3_avail WHERE date = ? AND yes = 0)`).bind(date, date).all()).results.map(r => r.id));
+472:       let rows = []; for (const x of want) if (sites.has(x.s) && free.delete(x.u)) rows.push(x);
+473:       if (!rows.length) return json({ ok: true, count: 0 });
+474:       // whoever was placed by somebody else a moment ago is left alone, and only those really placed are told
+475:       rows = (await db.prepare(`INSERT INTO z3_assign (date, user_id, site_id, confirmed, absent) SELECT ?, json_extract(value,'$.u'), json_extract(value,'$.s'), 0, 0 FROM json_each(?) WHERE true ON CONFLICT (date, user_id) DO NOTHING RETURNING user_id AS u, site_id AS s`).bind(date, JSON.stringify(rows)).all()).results;
+476:       const per = {}; for (const x of rows) per[x.s] = (per[x.s] || 0) + 1;
+477:       const gone = []; for (const g of (await db.prepare(`SELECT id, site_id FROM z3_gaps WHERE date = ? ORDER BY created`).bind(date).all()).results) if (per[g.site_id] > 0) { per[g.site_id]--; gone.push(g.id) }
+478:       if (gone.length) await db.prepare(`DELETE FROM z3_gaps WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(gone)).run();
+479:       await notifyMany(db, rows.map(x => ({ user: x.u, kind: 'assigned', data: siteInfo(sites.get(x.s)), site: x.s })));
+480:       return json({ ok: true, count: rows.length });
+481:     }
+482:     case 'unassign': {
+483:       if (!staff) return bad('forbidden', 403);
+484:       const w = await user(b.user), s = await site(b.site);
+485:       if (!w || !s) return bad('notfound', 404);
+486:       const reason = REASONS.includes(b.reason) ? b.reason : 'reassign';
+487:       const was = await db.prepare(`SELECT site_id, absent FROM z3_assign WHERE date = ? AND user_id = ?`).bind(date, w.id).first();
+488:       if (!was || was.site_id !== s.id) return bad('stale', 409); // taken off or moved already, e.g. by a second tap
+489:       // all in one go, and only while this person is still there: a second tap or a second boss changes nothing any more
+490:       const here = `EXISTS (SELECT 1 FROM z3_assign WHERE date = ? AND user_id = ? AND site_id = ?)`, k = [date, w.id, s.id];
+491:       const [gap, , off] = await db.batch([
+492:         // one too many was taken off: nobody is missing
+493:         db.prepare(`INSERT INTO z3_gaps (id, date, site_id, prev_name, reason, time, created) SELECT ?, ?, ?, ?, ?, ?, ? WHERE ${here} AND (SELECT COUNT(*) FROM z3_assign WHERE date = ? AND site_id = ? AND absent = 0 AND user_id != ?) < (SELECT req FROM z3_sites WHERE id = ?) RETURNING id`).bind(uid('g'), date, s.id, w.name, reason, klTime(), Date.now(), ...k, date, s.id, w.id, s.id),
+494:         reason === 'reassign' // back to the pool; what the person said about this day stays
+495:           ? db.prepare(`INSERT INTO z3_avail (date, user_id, yes) SELECT ?, ?, 1 WHERE ${here} ON CONFLICT (date, user_id) DO NOTHING`).bind(date, w.id, ...k)
+496:           : db.prepare(`INSERT INTO z3_avail (date, user_id, yes) SELECT ?, ?, 0 WHERE ${here} ON CONFLICT (date, user_id) DO UPDATE SET yes = 0`).bind(date, w.id, ...k),
+497:         db.prepare(`DELETE FROM z3_assign WHERE date = ? AND user_id = ? AND site_id = ? RETURNING user_id`).bind(...k),
+498:       ]);
+499:       if (!off.results.length) return bad('stale', 409);
+500:       const short = gap.results.length > 0;
+501:       if (tell) {
+502:         if (short) await notify(db, { role: 'boss', kind: 'gap', data: { code: s.code, prev: w.name, reason, date }, site: s.id });
+503:         if (!was.absent) await notify(db, { user: w.id, kind: 'off', data: { code: s.code, date }, site: s.id }); // or he would still go there
+504:       }
+505:       return json({ ok: true });
+506:     }
+507:     case 'addSite': {
+508:       if (!staff) return bad('forbidden', 403);
+509:       const code = str(b.code, 40); if (!code) return bad('code');
+510:       const id = uid('s');
+511:       let l = locFields(b.loc); if (!l || !locOf(l)) l = (await oldLoc(db, code)) || { lat: null, lng: null, place: null, link: null };
+512:       await db.prepare(`INSERT INTO z3_sites (id, code, name, time, req, note, active, created, lat, lng, place, link) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`)
+513:         .bind(id, code, str(b.name, 80) || code, str(b.time, 40), Math.max(1, Math.min(200, parseInt(b.req, 10) || 1)), str(b.note, 300), Date.now(), l.lat, l.lng, l.place, l.link).run();
+514:       if (me.role === 'manager') await setLead({ id, code }, me.id); // a PM leads the sites he adds
+515:       return json({ ok: true, id });
+516:     }
+517:     case 'editSite': {
+518:       if (!staff) return bad('forbidden', 403);
+519:       const s = await site(b.site); if (!s) return bad('notfound', 404);
+520:       if (b.lead !== undefined && !(await setLead(s, b.lead ? String(b.lead) : null))) return bad('value');
