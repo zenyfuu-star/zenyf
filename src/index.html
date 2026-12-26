@@ -2249,7 +2249,10 @@
     const tbPlay = (b) => { if (!b) return; b.classList.remove('is-tap'); void b.offsetWidth; b.classList.add('is-tap'); setTimeout(() => b.classList.remove('is-tap'), 450) };
     document.addEventListener('pointerdown', (e) => { const r = e.target.closest && e.target.closest('.tb, .mn-row'); const b = r && (r.classList.contains('tb') ? r : r.querySelector('.tb')); if (b) { buzz(8); tbPlay(b) } }, { passive: true });
     const unreadN = () => state.notifications.filter(n => n.role === state.user.role && !n.read).length;
-    const dayWord = (o) => { const L = t(); return o === 0 ? L.today : o === 1 ? L.tomorrow : o === 2 ? L.dayAfter : new Intl.DateTimeFormat(LOCALE[state.lang], { weekday: 'long', timeZone: 'UTC' }).format(new Date(addDays(state.today, o) + 'T00:00:00Z')) };
+    // the day in the top bar: always the weekday, never "today / tomorrow" (owner's wish and spelling, 2026-12-26). Sunday first
+    const WEEK = { en: ['SUN', 'MON', 'TUES', 'WED', 'THURS', 'FRI', 'SAT'].map(x => `(${x})`), zh: [...'日一二三四五六'].map(x => `(${x})`), ms: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'],
+      bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };
+    const dayWord = (o) => WEEK[state.lang][new Date(addDays(state.today, o) + 'T00:00:00Z').getUTCDay()];
     const daysHTML = () => `<div id="days" role="button" tabindex="0" aria-haspopup="dialog" aria-label="${dateLabelStr()}"><div class="day-now"><span dir="auto">${dayWord(state.dateOffset)}</span><b class="ltr-n">${dm(addDays(state.today, state.dateOffset))}</b><svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div></div>`;
     function renderTopBar() {
       if (days.drag) return; // never redraw the strip under a finger
@@ -3290,7 +3293,7 @@
 
           <section class="glass-card rounded-3xl p-4">
             <div class="flex items-center justify-between mb-3.5">
-              <h3 class="text-sm font-bold text-white">${L.myTask} · <span class="font-mono text-gold-200">${dateLabelStr()}</span></h3>
+              <h3 class="text-sm font-bold text-white">${L.myTask} · <span dir="auto">${dayWord(state.dateOffset)}</span> <span class="ltr-n font-mono text-gold-200">${dm(curDate())}</span></h3>
               ${mySite ? `<span class="text-[12px] px-2.5 py-0.5 rounded-full font-semibold ${me.confirmed ? 'bg-emerald-500/20 text-emerald-300' : me.absent ? 'bg-orange-500/20 text-orange-300' : 'bg-gold-500/20 text-gold-200'}">${me.confirmed ? L.confirmedBadge : me.absent ? L.absentPendingBadge : L.pendingConfirmBadge}</span>` : ''}
             </div>
 
