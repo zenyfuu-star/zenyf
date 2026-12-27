@@ -11,7 +11,7 @@ for (const [c, req] of [['A1', 2], ['B1', 2]]) await act({ type: 'addSite', code
 let s = (await call('/api/state', null, boss)).j; const id = n => s.users.find(u => u.acc === 'w' + n).id, [A, Z] = s.sites.map(x => x.id), T = s.today, M = s.date;
 ok(s.live === undefined, 'tomorrow has no clock-in list'); ok(/^\d{4}-\d\d-\d\d$/.test(s.users[0].joined), 'join date is sent');
 await act({ type: 'editUser', id: id(5), role: 'manager' });
-db.prepare('insert into z3_assign values(?,?,?,0,0)').run(new Date(Date.parse(T) - 864e5).toISOString().slice(0, 10), id(1), Z);
+db.prepare('insert into z3_assign (date, user_id, site_id, confirmed, absent) values(?,?,?,0,0)').run(new Date(Date.parse(T) - 864e5).toISOString().slice(0, 10), id(1), Z);
 const h = await call('/api/habits?date=' + M, null, boss); ok(h.s === 200 && h.j.rows.length === 1 && h.j.rows[0][1] === Z, 'habits: last site');
 ok((await call('/api/habits', null, W[0])).s === 403, 'worker may not read habits'); ok((await call('/api/habits', null, W[5])).s === 200, 'manager may');
 await act({ type: 'assign', user: id(0), site: A, date: M }); await act({ type: 'avail', date: M, yes: false }, W[4]);

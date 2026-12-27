@@ -1875,7 +1875,7 @@
       Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' }); dayWait();
     }
     function act(type, data = {}, okMsg, okType = 'green') {
-      const body = { type, date: state.raw ? state.raw.date : curDate(), ...data }, key = JSON.stringify(body), who = epoch;
+      const body = { type, date: shown() ? shown().date : curDate(), ...data }, key = JSON.stringify(body), who = epoch;
       if (acting.has(key)) return Promise.resolve(null);
       acting.add(key);
       const job = line.then(async () => {
@@ -3206,7 +3206,7 @@
      */
     // ---------- 打卡：一天可以打很多次 ----------
     const hrs = (ms) => num(Math.round(ms / 360000) / 10);
-    const shiftNow = () => { const a = (state.raw && state.raw.shifts) || []; return { all: a, run: a.filter(s => !s.out && !s.miss).pop() || null, done: a.filter(s => s.out) } };
+    const shiftNow = (raw = state.raw) => { const a = (raw && raw.shifts) || []; return { all: a, run: a.filter(s => !s.out && !s.miss).pop() || null, done: a.filter(s => s.out) } };
     function clockCardHTML() {
       const L = t(), { run, done } = shiftNow(), again = !run && done.length > 0, m = state.raw.mine, pays = !!(m && m.rate > 0);
       const tot = done.reduce((s, x) => s + x.out - x.in, 0), site = getSite(state.raw.siteToday);
@@ -3236,7 +3236,7 @@
     }
     async function clockIn(extra = {}) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
     function clockOut(sure) {
-      const L = t(), { run } = shiftNow(); if (!run) return;
+      const L = t(), { run } = shiftNow(sure ? shown() : state.raw); if (!run) return; // sure = pressed in the "clock out?" window
       const m = Math.floor((Date.now() - run.in) / 6e4);
       if (!sure && m < 10) { // a second tap by accident must not end the shift
         openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold text-white mb-4">${L.ckSure(m)}</p>
@@ -3703,10 +3703,11 @@
     async function payNow(id) {
       const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), before = r.paid;
       if (!r || r.busy || !(owed(r) > 0)) return;
+      const old = seenMonth && seenMonth !== d && seenMonth.rows.find(x => x.id === id); if (old && old.pay !== r.pay) { closeModal(); showToast(L.errChanged, 'orange'); return } // the pop-up showed another amount
       r.busy = true; r.paid = { amount: r.pay, on: state.today }; (state.payKeep = state.payKeep || new Set()).add(id);
       closeModal(); buzz(12); renderMain();
-      let ok; try { ok = await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay }) }
-      catch (e) { r.paid = before; r.busy = false; if (state.monthData === d) renderMain(); showToast(e.message === 'changed' ? L.errChanged : errText(e), 'orange'); if (e.message === 'changed') loadMonth(); return }
+      let ok; try { ok = await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay, paid: before ? before.at : 0 }) }
+      catch (e) { r.paid = before; r.busy = false; if (state.monthData === d) renderMain(); showToast(e.message === 'changed' ? L.errChanged : errText(e), 'orange'); if (e.status === 409) loadMonth(); return }
       r.busy = false;
       if (ok.same) { showToast(L.paidBy(esc(r.name)), 'orange'); loadMonth(); return } // not this person's doing, so nothing to undo
       r.paid.at = ok.at;
@@ -3716,7 +3717,7 @@
       try { await api('/api/act', { type: 'pay', user: id, month: m, undo: 1, back: before ? before.amount : null, seen, at }) } catch (e) { showToast(errText(e), 'orange') }
       loadMonth();
     }
-    const calcLines = (r) => { const L = t(), line = (n, u, v) => `<div class="flex justify-between gap-3"><span class="ltr-n text-slate-300">${num(n)} ${u} × ${money(v)}</span><span class="font-mono text-slate-100">${amt(n * v)}</span></div>`; return r.dayParts.map(([v, n]) => line(n, L.dayUnit, v)).join('') + r.otParts.map(([v, n]) => line(n, L.otU, v)).join('') };
+    const calcLines = (r) => { const L = t(), line = (n, u, v) => `<div class="flex justify-between gap-3"><span class="ltr-n text-slate-300">${num(n)} ${u} × ${money(v)}</span><span class="font-mono text-slate-100">${amt(Math.round(+(n * v * 100).toFixed(4)) / 100)}</span></div>`; return r.dayParts.map(([v, n]) => line(n, L.dayUnit, v)).join('') + r.otParts.map(([v, n]) => line(n, L.otU, v)).join('') };
     function openPayCard(id) {
       const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), o = owed(r);
       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
@@ -4153,6 +4154,7 @@
       if (e.target.closest('button') || dragState) return;
       const el = e.currentTarget;
       dragState = {
+        raw: state.raw,
         id: e.pointerId, // a second finger or the palm must not move or drop anybody
         workerId: el.dataset.workerId,
         sourceSiteId: el.dataset.sourceSite || null,
@@ -4240,7 +4242,7 @@
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
       if (!dragState) return;
-      const { workerId, sourceSiteId, activeSiteId, overPool, isDragging, ghost, el, cancelled } = dragState;
+      const { workerId, sourceSiteId, activeSiteId, overPool, isDragging, ghost, el, cancelled, raw } = dragState;
       dragState = null;
       if (stale) setTimeout(() => { if (!dragState && state.isLoggedIn && stale) { stale = false; renderTopBar(); renderBottomDock(); renderMain() } }, 0);
 
@@ -4250,7 +4252,7 @@
         clearDropHighlights(true);
 
         if (cancelled) return; // broken off by the phone (a call, the system's own gesture): nobody is moved
-        if (!sourceSiteId && activeSiteId) assignWorker(workerId, activeSiteId);
+        if (!sourceSiteId && activeSiteId) { seenRaw = raw || null; try { assignWorker(workerId, activeSiteId) } finally { seenRaw = null } } // the list as it was when the finger picked him up
         else if (sourceSiteId && activeSiteId) openTransferModal(workerId, sourceSiteId, activeSiteId);
         else if (sourceSiteId && overPool) openReturnPoolModal(workerId, sourceSiteId);
       } else if (!cancelled) {
@@ -4276,7 +4278,12 @@
      * 15. 业务操作与精简弹窗（提示 / 左确认右取消）
      * ============================================================================
      */
+    // What a pop-up was drawn from. A refresh in the background (back from another app, midnight) must not change what its buttons mean:
+    // they send the day and the answers that were on the screen, and the server says so if something is different by now
+    let seenRaw = null, seenMonth = null;
+    const shown = () => seenRaw || state.raw;
     function openModal(html, opt = {}) {
+      seenRaw = state.raw; seenMonth = state.monthData;
       const m = document.getElementById('modal-root');
       paint(m, html);
       document.getElementById('toast-root').innerHTML = '';
@@ -4288,6 +4295,7 @@
 
     let afterModal = null; // something waiting for the current pop-up to close
     function closeModal() {
+      const was = seenRaw; Promise.resolve().then(() => { if (seenRaw === was && !modalOpen()) seenRaw = seenMonth = null }); // still valid for the rest of this very tap
       const m = document.getElementById('modal-root');
       m.classList.add('hidden');
       m.classList.remove('flex');
@@ -4304,7 +4312,7 @@
     }
 
     // what the screen said about this person: cannot come or not. The server refuses when he has said something else since then
-    const restOf = (w) => state.raw.assign.some(a => a.user === w.id) ? w.absent : w.available === false;
+    const restOf = (w) => { const d = shown(), a = d.assign.find(a => a.user === w.id); return a ? !!a.absent : d.avail.some(x => x.user === w.id && !x.yes) };
     function assignWorker(workerId, siteId) {
       const w = getWorker(workerId), s = getSite(siteId);
       if (!w || !s) return;
