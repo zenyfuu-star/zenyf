@@ -9,7 +9,7 @@ class Stmt { constructor(sql, args = []) { this.sql = sql; this.args = args }
   bind(...a) { return new Stmt(this.sql, a) }
   async first() { nQ++; return sq.prepare(this.sql).get(...this.args) ?? null }
   async all() { nQ++; return { results: sq.prepare(this.sql).all(...this.args) } }
-  async run() { nQ++; if (/\bRETURNING\b/.test(this.sql)) return { success: true, results: sq.prepare(this.sql).all(...this.args) }; const r = sq.prepare(this.sql).run(...this.args); return { success: true, results: [], meta: { changes: Number(r.changes) } } } }
+  async run() { nQ++; if (/\bRETURNING\b|^\s*SELECT\b/.test(this.sql)) return { success: true, results: sq.prepare(this.sql).all(...this.args) }; const r = sq.prepare(this.sql).run(...this.args); return { success: true, results: [], meta: { changes: Number(r.changes) } } } }
 const DB = { prepare: s => new Stmt(s), async batch(list) { sq.exec('BEGIN'); try { const r = []; for (const s of list) r.push(await s.run()); sq.exec('COMMIT'); return r } catch (e) { sq.exec('ROLLBACK'); throw e } } };
 if (process.env.MOCK_MAPS) { // stand-in for Google's short links, so tests need no internet
   const real = globalThis.fetch, to = {

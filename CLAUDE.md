@@ -90,9 +90,13 @@ Third deep check with Codex and Gemini (2026-12-27), rules that must stay:
 - Any text a person can type (name, phone, skill, clock-in place, site fields, notification data) goes through `esc()` before innerHTML, also as part of a key or attribute; use `hashOf()` for keys and `esc(jsq())` inside onclick. A typed clock-in place once ran code on the boss's headcount page.
 - `dayWait()` / `dayBack()`: while another day is loading the old list is locked (`body.day-wait`); without signal the page goes back to the day it really shows. The same for months: `monthWas`.
 - Notification kinds `time` (meeting time changed) and `back` (comes after all). `says()` = the only way a worker changes "absent"; bosses hear it once. Dates in `data.date` are ISO, the page writes them with `dateFull()`.
-- `adjust` sends `at` (ts of the correction the window was opened with, 0 = none), somebody faster = 409 `stale`. The month total is the sum of the rounded day lines.
+- `adjust` sends `at` (ts of the correction the window was opened with, 0 = none), somebody faster = 409 `stale` (a time only updates that very correction, 0 only inserts). The month total is the sum of the lines on the pay card (days x rate, rounded per line); `line()` spreads the sen so the days add up to the same figure.
 - The site form sends only fields that were changed (`editWas`). `placed` / `put` in `roster`: only people really placed are told.
 - Never compare the phone's clock with `state.today` to decide something for good: refresh first, the server knows the day.
+- Same second, two people (Codex, round 2): read and write of one decision belong in one `db.batch` or one statement. `roster` sends `p` = where the person was when the text was matched, answers `away` (off) and `late` (moved by somebody else), and closes open places only for people really placed. `assign` / `move` send `rest` = what the screen said (cannot come or not). `editSite` writes only the fields sent. Messages about a site are built from the site read AFTER the write (`sitesNow()`). `pay` checks the wage again after writing (`changed`), answers `same` when it was already marked; undo sends `at`.
+- The page sends the date of the list on the screen (`state.raw.date`), never the date in the bar. `dayRun`: only the last day change may go back.
+- `followTeam` writes the first own wage only for the days it really paid, not from 2000 on.
+- Test: `node --no-warnings test/race_test.mjs` (needs no server; holds one request just before its write while another runs).
 - `startOf()` prefers ":" or am/pm over "." (same line in server.js and in the page).
 Also copy `dist/worker.js` to the owner's Desktop\Zenyf folder as zenyf-worker.js / .txt when the device bridge is available.
 Planned but not started: ROADMAP.md (photo + GPS clock-in, Zeni voice). Only start when the owner asks.
