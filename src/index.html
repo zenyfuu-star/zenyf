@@ -2540,7 +2540,7 @@
       if (tab === 'alerts') {
         const had = state.notifications.some(n => !n.read); ntNew.clear(); state.notifications.forEach(n => { if (!n.read) ntNew.add(n.id) });
         state.notifications.forEach(n => n.read = true);
-        if (had) api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {});
+        if (had) sendRead();
       }
       renderTopBar();
       renderBottomDock();
@@ -3243,7 +3243,7 @@
           <div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.ckNoYet}</button><button type="button" onclick="closeModal(); clockOut(true)" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-sm font-semibold text-slate-200">${L.ckYes}</button></div></div>`);
         return;
       }
-      buzz(15); act('punch', { op: 'out' }, r => L.toastClockOut(r.time));
+      buzz(15); act('punch', { op: 'out', shift: run.id }, r => L.toastClockOut(r.time));
     }
     let shiftPick = null;
     function openShiftSheet() {
@@ -3271,7 +3271,12 @@
       if (shiftPick === '' && !place) { document.getElementById('shift-place').focus(); return }
       const data = shiftPick ? { site: shiftPick } : { place };
       const go = document.getElementById('shift-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
-      if (await clockIn(data)) closeModal(); else { go.disabled = false; go.style.opacity = '' } // not through: the window stays, with what was typed
+      if (await clockIn(data)) return closeModal();
+      go.disabled = false; go.style.opacity = ''; // not through: the window stays, with what was typed
+      const pick = shiftPick; if (!pick) return;
+      try { await refresh() } catch (_) { return }
+      if (shiftPick !== pick || document.getElementById('shift-go') !== go) return;
+      if (shiftNow().run) closeModal(); else if (!getSite(pick)) { openShiftSheet(); showToast(t().errStale, 'orange') } // running already (other phone), or that site is gone: show what there is now
     }
     function renderWorkerView() {
       const L = t();
@@ -3385,7 +3390,7 @@
     function ntEnter(page) {
       const rows = [...page.querySelectorAll('.nt-row')], add = rows.filter(r => !ntSeen.has(r.dataset.nt)), first = !page.ntDone; page.ntDone = true;
       add.forEach(r => ntSeen.add(r.dataset.nt)); ntTimes();
-      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {}); renderTopBar(); renderBottomDock() } // it arrived while the list was open
+      const fresh = state.notifications.filter(n => !n.read); if (fresh.length) { fresh.forEach(n => { ntNew.add(n.id); n.read = true }); sendRead(); renderTopBar(); renderBottomDock() } // it arrived while the list was open
       if (!add.length || still() || document.hidden || !page.animate) return;
       const wait = first ? 160 : 0, ease = 'cubic-bezier(.22, 1.15, .36, 1)', rtl = document.documentElement.dir === 'rtl';
       add.slice(0, 9).forEach((r, i) => {
@@ -3426,9 +3431,11 @@
       showToast(t().ntGone, 'gold', { label: t().undo, run: async () => { try { await send(true); ntSeen.delete(id); await refresh() } catch (e) { showToast(errText(e), 'orange') } } });
     }
 
+    // no signal: the next look at the server puts the dots back, so nothing counts as read that is not
+    function sendRead() { api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => { state.sig = '' }) }
     function markAllRead() {
       ntNew.clear(); state.notifications.forEach(n => n.read = true);
-      api('/api/act', { type: 'readAll', ts: Math.max(0, ...state.notifications.map(n => n.ts || 0)) }).catch(() => {});
+      sendRead();
       renderTopBar();
       renderBottomDock();
       renderMain();

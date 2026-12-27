@@ -812,13 +812,15 @@ async function act(db, me, b) {
       const h = await myShifts(db, me.id), now = h.now;
       if (b.op === 'out') {
         if (!h.running) return bad('noshift', 409);
-        await db.prepare(`UPDATE z3_shift SET t_out = ? WHERE id = ? AND t_out IS NULL`).bind(now, h.running.id).run();
+        if (b.shift && b.shift !== h.running.id) return bad('stale', 409); // an old screen: that shift is over, another one is running
+        if (!(await db.prepare(`UPDATE z3_shift SET t_out = ? WHERE id = ? AND t_out IS NULL RETURNING id`).bind(now, h.running.id).first())) return bad('noshift', 409);
         return json({ ok: true, time: klTime(now) });
       }
       if (b.op !== 'in') return bad('value');
-      if (h.running) return json({ ok: true, time: klTime(h.running.t_in), already: true });
-      const last = h.rows.filter(r => r.t_out).pop();
-      let s = await site(b.site), place = s ? '' : str(str(b.place, 200).replace(/[<>"`\u0000-\u001f]/g, ' ').replace(/\s+/g, ' '), 60); // typed by the crew, read by the boss: plain words only
+      const last = h.rows.filter(r => r.t_out).pop(), typed = str(b.place, 200) && !b.site;
+      let s = await site(b.site); if (h.running) return (b.site && b.site !== h.running.site_id) || (typed && h.running.site_id) ? bad('stale', 409) : json({ ok: true, time: klTime(h.running.t_in), already: true }); // running somewhere else already: never say "clocked in" for the place just chosen
+      if (b.site && !s) return bad('stale', 409); // the chosen site was removed a moment ago: choose again, do not take another one quietly
+      let place = s ? '' : str(str(b.place, 200).replace(/[<>"`\u0000-\u001f]/g, ' ').replace(/\s+/g, ' '), 60); // typed by the crew, read by the boss: plain words only
       if (!s && !place && last) { s = await site(last.site_id); place = s ? '' : last.place || '' }
       if (!s && !place) { const a = await db.prepare(`SELECT site_id FROM z3_assign WHERE date = ? AND user_id = ?`).bind(h.day, me.id).first(); if (a) s = await site(a.site_id) } // the plan of the day this clock-in belongs to
       // back on the same site within 2 hours = carried on after a break; anything else = extra call-out

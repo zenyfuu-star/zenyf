@@ -95,6 +95,7 @@ Third deep check with Codex and Gemini (2026-12-27), rules that must stay:
 - Never compare the phone's clock with `state.today` to decide something for good: refresh first, the server knows the day.
 - Same second, two people (Codex, round 2): read and write of one decision belong in one `db.batch` or one statement. `roster` sends `p` = where the person was when the text was matched, answers `away` (off) and `late` (moved by somebody else), and closes open places only for people really placed. `assign` / `move` send `rest` = what the screen said (cannot come or not). `editSite` writes only the fields sent. Messages about a site are built from the site read AFTER the write (`sitesNow()`). `pay` checks the wage again after writing (`changed`), answers `same` when it was already marked; undo sends `at`.
 - The page sends the date of the list on the screen (`state.raw.date`), never the date in the bar. `dayRun`: only the last day change may go back.
+- `punch` out sends `shift` (the one on the screen), another one running = 409; `punch` in with a site that is gone, or while running elsewhere = 409, never another site quietly. `openModal` clears the toasts: show a message after opening a window, not before. `sendRead()` for every readAll.
 - `followTeam` writes the first own wage only for the days it really paid, not from 2000 on.
 - Test: `node --no-warnings test/race_test.mjs` (needs no server; holds one request just before its write while another runs).
 - `startOf()` prefers ":" or am/pm over "." (same line in server.js and in the page).
