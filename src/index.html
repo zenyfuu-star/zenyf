@@ -1803,6 +1803,7 @@
         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: esc(reasonLabel(g.reason)), time: esc(g.time) }))
       }));
+      state.sites.forEach(s => { if (s.gaps.length) s.gaps = s.gaps.slice(0, siteWins(s).need) }); // never more open places than people missing
       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
@@ -2820,7 +2821,7 @@
       if (!smart || smart.busy) return;
       const pairs = smart.rows.filter(r => !smart.off.has(r.w.id)).map(r => ({ user: r.w.id, site: r.s.id })), date = smart.date;
       smart.busy = true; btn.style.opacity = '.6'; spark(btn); buzz(15);
-      const r = await act('fill', { date, pairs }, x => t().zFilled(x.count)); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
+      const r = await act('fill', { date, pairs }, x => t().zFilled(x.count) + (x.count < pairs.length ? ' · ' + t().errStale : ''), x => x.count < pairs.length ? 'orange' : 'green'); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
     }
 
     // ---------- 全息员工证 ----------
@@ -3029,7 +3030,7 @@
     function renderSiteCard(site, isBoss) {
       const L = t();
       const assigned = site.assigned.map(getWorker).filter(Boolean);
-      const shortage = siteWins(site).need, gaps = site.gaps.slice(0, shortage), hasGaps = gaps.length > 0; // people who called off do not count, as in the overview on top
+      const shortage = siteWins(site).need, gaps = site.gaps, hasGaps = gaps.length > 0; // people who called off do not count, as in the overview on top
       const hasAbsent = assigned.some(w => w.absent);
       const barColor = (hasGaps || hasAbsent) ? 'border-s-orange-500' : shortage === 0 ? 'border-s-emerald-500' : 'border-s-gold-400';
 
@@ -3234,7 +3235,7 @@
             <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
             ${s.out ? `<span class="shrink-0 min-w-[48px] whitespace-nowrap text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
     }
-    async function clockIn(extra = {}) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
+    async function clockIn(extra = { plan: state.raw.siteToday || '' }) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
     function clockOut(sure) {
       const L = t(), { run } = shiftNow(sure ? shown() : state.raw); if (!run) return; // sure = pressed in the "clock out?" window
       const m = Math.floor((Date.now() - run.in) / 6e4);
@@ -3268,7 +3269,7 @@
     }
     async function startShift() {
       const place = val('shift-place'); if (shiftPick === null) return;
-      if (shiftPick === '' && !place) { document.getElementById('shift-place').focus(); return }
+      if (shiftPick === '' && !place.replace(/[<>"`]/g, '').trim()) { document.getElementById('shift-place').focus(); return }
       const data = shiftPick ? { site: shiftPick } : { place };
       const go = document.getElementById('shift-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
       if (await clockIn(data)) return closeModal();
@@ -3703,7 +3704,7 @@
     async function payNow(id) {
       const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), before = r.paid;
       if (!r || r.busy || !(owed(r) > 0)) return;
-      const old = seenMonth && seenMonth !== d && seenMonth.rows.find(x => x.id === id); if (old && old.pay !== r.pay) { closeModal(); showToast(L.errChanged, 'orange'); return } // the pop-up showed another amount
+      const old = seenMonth && seenMonth !== d && seenMonth.rows.find(x => x.id === id); const paidAt = x => x.paid ? x.paid.at : 0; if (old && (old.pay !== r.pay || paidAt(old) !== paidAt(r))) { closeModal(); showToast(L.errChanged, 'orange'); return } // the pop-up showed another amount or another payment
       r.busy = true; r.paid = { amount: r.pay, on: state.today }; (state.payKeep = state.payKeep || new Set()).add(id);
       closeModal(); buzz(12); renderMain();
       let ok; try { ok = await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay, paid: before ? before.at : 0 }) }
@@ -3733,7 +3734,7 @@
         <div class="grid ${state.user.role === 'hr' ? '' : 'grid-cols-2'} gap-2.5 mt-4">
           <button type="button" ${state.user.role === 'hr' ? 'hidden' : ''} onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
           <button type="button" onclick="closeModal(); state.payTab='sheet'; renderMain()" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-slate-200 text-sm font-semibold">${L.seeDays}</button></div>
-        ${ownPay(r) ? '' : o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : r.paid ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL})</button>` : ''}
+        ${ownPay(r) ? '' : `${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : ''}${r.paid && r.paid.at ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount},${r.paid.at})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL} ${dm(r.paid.on)})</button>` : ''}`}
       </div>`);
     }
 
@@ -4252,9 +4253,13 @@
         clearDropHighlights(true);
 
         if (cancelled) return; // broken off by the phone (a call, the system's own gesture): nobody is moved
-        if (!sourceSiteId && activeSiteId) { seenRaw = raw || null; try { assignWorker(workerId, activeSiteId) } finally { seenRaw = null } } // the list as it was when the finger picked him up
-        else if (sourceSiteId && activeSiteId) openTransferModal(workerId, sourceSiteId, activeSiteId);
-        else if (sourceSiteId && overPool) openReturnPoolModal(workerId, sourceSiteId);
+        // the list as it was when the finger picked him up: its day and its answers count, also when new data came in during the drag
+        seenRaw = raw || null;
+        try {
+          if (!sourceSiteId && activeSiteId) assignWorker(workerId, activeSiteId);
+          else if (sourceSiteId && activeSiteId) openTransferModal(workerId, sourceSiteId, activeSiteId);
+          else if (sourceSiteId && overPool) openReturnPoolModal(workerId, sourceSiteId);
+        } finally { if (!modalOpen()) seenRaw = null }
       } else if (!cancelled) {
         openFaceCard(workerId);
       }
@@ -4283,7 +4288,7 @@
     let seenRaw = null, seenMonth = null;
     const shown = () => seenRaw || state.raw;
     function openModal(html, opt = {}) {
-      seenRaw = state.raw; seenMonth = state.monthData;
+      seenRaw = opt.raw || state.raw; seenMonth = state.monthData;
       const m = document.getElementById('modal-root');
       paint(m, html);
       document.getElementById('toast-root').innerHTML = '';
@@ -4313,10 +4318,10 @@
 
     // what the screen said about this person: cannot come or not. The server refuses when he has said something else since then
     const restOf = (w) => { const d = shown(), a = d.assign.find(a => a.user === w.id); return a ? !!a.absent : d.avail.some(x => x.user === w.id && !x.yes) };
-    function assignWorker(workerId, siteId) {
+    function assignWorker(workerId, siteId, gap) { // gap = pressed on an open place: only while it is still open
       const w = getWorker(workerId), s = getSite(siteId);
       if (!w || !s) return;
-      act('assign', { user: workerId, site: siteId, rest: restOf(w) }, r => r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)), 'gold').then(r => {
+      act('assign', { user: workerId, site: siteId, rest: restOf(w), ...(gap ? { gap: 1 } : {}) }, r => r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)), 'gold').then(r => {
         if (r) showZeni(r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)));
       });
     }
@@ -4339,7 +4344,7 @@
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
           </div>
         </div>
-      `);
+      `, { raw: shown() });
     }
 
     function confirmTransfer(workerId, fromId, toId, rest) {
@@ -4366,7 +4371,7 @@
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
           </div>
         </div>
-      `);
+      `, { raw: shown() });
     }
 
     function confirmReturnPool(workerId, fromId) {
@@ -4422,7 +4427,7 @@
           ${pool.length === 0 ? `<div class="py-6 text-center text-xs text-slate-300">${L.noStandbyAvailable}</div>` : `
             <div class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto no-scrollbar mb-4">
               ${pool.map(w => `
-                <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${siteId}')"
+                <button type="button" onclick="closeModal(); assignWorker('${w.id}', '${siteId}', true)"
                         class="tactile p-2.5 rounded-2xl bg-black/50 border border-white/10 flex items-center gap-2.5 text-start">
                   <img src="${w.avatar}" class="w-10 h-10 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
                   <div class="leading-tight min-w-0">
@@ -4829,7 +4834,8 @@
           <div class="flex justify-center mb-3">
             <span class="px-3 py-1 rounded-full bg-gold-500/15 text-gold-200 text-xs font-bold">${L.availDeadline}</span>
           </div>
-          <h3 class="text-xl font-extrabold text-white mb-2">${L.modalBookTitle}</h3>
+          <h3 class="text-xl font-extrabold text-white mb-1">${L.modalBookTitle}</h3>
+          <div class="text-center text-sm font-bold text-gold-200 mb-2">${dateFull(addDays(state.today, 1))}</div>
           <p class="text-center text-sm text-slate-300 leading-relaxed mb-6">${L.modalBookDesc(loc(me.name))}</p>
           <div class="space-y-2.5">
             <button type="button" onclick="submitAvailability(true)" class="tactile btn-gold w-full py-3.5 rounded-2xl text-sm font-bold">${L.btnCanWork}</button>
@@ -4841,20 +4847,20 @@
     }
 
     async function submitAvailability(canWork) {
-      closeModal(); const was = state.today;
-      if (new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) !== was) { // midnight has passed (or the clock of the phone is wrong): only the server knows
+      const was = shown().today; closeModal(); // the day the question was asked on
+      if (state.today !== was || new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) !== was) { // midnight has passed (or the clock of the phone is wrong): only the server knows
         try { await refresh() } catch (e) { showToast(errText(e), 'orange'); return }
         if (!state.isLoggedIn) return;
         if (state.today !== was) { openBookingModal(); return } // ask again for the right day
       }
       act('avail', { date: addDays(state.today, 1), yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
     }
-    const mySite = () => { const a = state.raw.assign.find(x => x.user === state.user.id); return a ? a.site : undefined };
+    const mySite = () => { const a = shown().assign.find(x => x.user === state.user.id); return a ? a.site : undefined };
     function workerConfirmShift() {
       act('confirm', { site: mySite() }, t().toastConfirmed);
     }
     function workerReportAbsent(sure) {
-      const L = t(); if (sure === true) { closeModal(); act('absent', { site: mySite() }, L.toastReportedAbsent, 'orange'); return }
+      const L = t(); if (sure === true) { const site = mySite(); closeModal(); act('absent', { site }, L.toastReportedAbsent, 'orange'); return }
       openModal(`<div class="w-full max-w-xs glass-card rounded-3xl p-5 text-center animate-pop"><p class="text-sm font-bold leading-6 text-white mb-4">${L.abSure}</p><div class="grid gap-2.5"><button type="button" onclick="closeModal()" class="tactile btn-gold h-12 rounded-2xl text-sm font-bold">${L.abNo}</button><button type="button" onclick="workerReportAbsent(true)" class="tactile h-12 rounded-2xl bg-orange-500/15 border border-orange-500/45 text-orange-300 text-sm font-bold">${L.abYes}</button></div></div>`);
     }
     function updateLiveClock() {
