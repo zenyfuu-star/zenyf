@@ -1803,7 +1803,7 @@
         assigned: r.assign.filter(a => a.site === s.id).map(a => a.user),
         gaps: r.gaps.filter(g => g.site === s.id).map(g => ({ id: g.id, prevName: esc(g.prevName), reasonKey: g.reason, reason: esc(reasonLabel(g.reason)), time: esc(g.time) }))
       }));
-      state.sites.forEach(s => { if (s.gaps.length) s.gaps = s.gaps.slice(0, siteWins(s).need) }); // never more open places than people missing
+      state.sites.forEach(s => { if (s.gaps.length) { const n = siteWins(s).need; s.gaps = n ? s.gaps.slice(-n) : [] } }); // never more open places than people missing, the latest ones stay
       if (state.user.role === 'manager') state.sites = [...state.sites.filter(s => s.lead === state.user.id), ...state.sites.filter(s => s.lead !== state.user.id)]; // a PM sees his own sites first
       state.notifications = r.notifs.map(n => {
         const tx = notifText(n);
@@ -2702,15 +2702,15 @@
       site.assigned.map(getWorker).filter(Boolean).forEach(w => { const c = cameTo(w.id, site.id); (c.length ? (c.some(isOn) ? o.in : o.done) : w.absent ? o.bad : o.on).push(w.id) });
       const extra = [...new Set(liveOf().filter(x => x.site === site.id && !site.assigned.includes(x.user)).map(x => x.user))];
       extra.forEach(u => (liveOf().some(x => x.user === u && x.site === site.id && isOn(x)) ? o.in : o.done).push(u));
-      const need = Math.max(0, site.req - (site.assigned.length - o.bad.length)), all = (k) => o[k].map(() => k);
-      return { ...o, need, wins: [...all('in'), ...all('done'), ...all('on'), ...all('bad'), ...Array(need).fill('need')] };
+      const plan = site.assigned.filter(u => { const w = getWorker(u); return w && !w.absent }).length, need = Math.max(0, site.req - plan), all = (k) => o[k].map(() => k);
+      return { ...o, plan, need, wins: [...all('in'), ...all('done'), ...all('on'), ...all('bad'), ...Array(need).fill('need')] };
     }
     function dayBoard() {
       const date = state.raw.date, past = date <= state.today, isToday = date === state.today, now = new Date(Date.now() + 8 * 3600e3), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
       const b = { date, past, isToday, need: 0, req: 0, plan: 0, ok: 0, in: [], done: [], wait: [], away: [], walk: [], shut: 0 };
       state.sites.forEach(s => {
         const o = siteWins(s), st = startOf(s.time);
-        b.need += o.need; b.req += s.req; b.plan += s.assigned.length - o.bad.length;
+        b.need += o.need; b.req += s.req; b.plan += o.plan;
         s.assigned.map(getWorker).filter(Boolean).forEach(w => {
           const c = cameTo(w.id, s.id), row = { w, s, c }; if (w.confirmed) b.ok++;
           if (c.length) (c.some(isOn) ? b.in : b.done).push(row); else if (w.absent) b.away.push(row);
@@ -2798,7 +2798,7 @@
     // 勾选框（外观：Uiverse.io, 00Kubi）。用在一行里：<label class="nc-row">…${checkHTML(checked, 'code run on change')}</label>
     const checkHTML = (on, run, label = '') => `<span class="nc nc-quiet"><input type="checkbox" ${on ? 'checked' : ''} aria-label="${label}" onchange="this.parentNode.classList.remove('nc-quiet'); buzz(8); ${run}"><span class="nc-frame"><span class="nc-box"><span class="nc-hold"><svg viewBox="0 0 24 24" class="nc-check"><path d="M3,12.5l7,7L21,5"/></svg></span><span class="nc-glow"></span><span class="nc-lines">${'<i></i>'.repeat(4)}</span></span><span class="nc-dots">${'<i></i>'.repeat(12)}</span><span class="nc-rings">${'<i></i>'.repeat(3)}</span><span class="nc-sparks">${'<i></i>'.repeat(4)}</span></span></span>`;
     function smartSite(s) { // the head of one site: its building and what is still missing with the present ticks
-      const L = t(), o = siteWins(s), add = smart.rows.filter(r => r.s.id === s.id && !smart.off.has(r.w.id)).length, left = o.need - add;
+      const L = t(), o = siteWins(s), add = smart.rows.filter(r => r.s.id === s.id && !smart.off.has(r.w.id)).length, left = Math.max(0, o.need - add);
       return `${tower(s.code, [...o.wins.filter(x => x !== 'need'), ...Array(add).fill('me'), ...Array(left).fill('need')], { w: 54, cls: 'shrink-0' })}<div class="min-w-0 flex-1 pb-1"><div class="cd text-lg text-white truncate">${s.code}</div><div class="text-[13px] font-bold ${left ? 'text-amber-400' : 'text-emerald-300'}">${left ? `${L.shortBy} ${left} ${L.personUnit}` : '✓ ' + L.fullCrew}</div></div>`;
     }
     function drawSmart() {
@@ -2812,6 +2812,7 @@
     }
     function tickSmart(box, uid, sid) { // only this line, its site and the button change; the other boxes stay as they are
       if (box.checked) smart.off.delete(uid); else smart.off.add(uid);
+      if (smart.rows.filter(r => r.s.id === sid && !smart.off.has(r.w.id)).length > siteWins(getSite(sid) || { req: 0, assigned: [], id: '' }).need) { smart = null; closeModal(); openSmart().then(() => { if (state.isLoggedIn) showToast(t().errStale, 'orange') }); return } // somebody sent people there meanwhile: a new plan
       const row = box.closest('label'), n = smart.rows.length - smart.off.size, go = document.getElementById('sm-go');
       row.style.opacity = box.checked ? '' : '.55'; row.querySelector('.nm').style.textDecoration = box.checked ? '' : 'line-through';
       document.getElementById('sm-' + sid).innerHTML = smartSite(getSite(sid));
@@ -3702,9 +3703,11 @@
         <div class="flex justify-between gap-2 mt-2 text-xs"><span class="text-emerald-300">${L.paidL} ${amt(paid)} (${nPaid})</span><span class="text-slate-300">${L.unpaidL} ${L.ppl(nDue)}</span></div></div>`;
     }
     async function payNow(id) {
-      const L = t(), d = state.monthData, r = d.rows.find(x => x.id === id), before = r.paid;
-      if (!r || r.busy || !(owed(r) > 0)) return;
-      const old = seenMonth && seenMonth !== d && seenMonth.rows.find(x => x.id === id); const paidAt = x => x.paid ? x.paid.at : 0; if (old && (old.pay !== r.pay || paidAt(old) !== paidAt(r))) { closeModal(); showToast(L.errChanged, 'orange'); return } // the pop-up showed another amount or another payment
+      const L = t(), d = state.monthData, r = d && d.rows.find(x => x.id === id), paidAt = x => x.paid ? x.paid.at : 0;
+      const old = seenMonth && seenMonth !== d && seenMonth.rows.find(x => x.id === id);
+      if (!r || old && (old.pay !== r.pay || paidAt(old) !== paidAt(r))) { closeModal(); showToast(L.errChanged, 'orange'); return } // the pop-up showed another amount or another payment
+      if (r.busy || !(owed(r) > 0)) return;
+      const before = r.paid;
       r.busy = true; r.paid = { amount: r.pay, on: state.today }; (state.payKeep = state.payKeep || new Set()).add(id);
       closeModal(); buzz(12); renderMain();
       let ok; try { ok = await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay, paid: before ? before.at : 0 }) }
@@ -4848,12 +4851,12 @@
 
     async function submitAvailability(canWork) {
       const was = shown().today; closeModal(); // the day the question was asked on
-      if (state.today !== was || new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) !== was) { // midnight has passed (or the clock of the phone is wrong): only the server knows
-        try { await refresh() } catch (e) { showToast(errText(e), 'orange'); return }
-        if (!state.isLoggedIn) return;
-        if (state.today !== was) { openBookingModal(); return } // ask again for the right day
-      }
-      act('avail', { date: addDays(state.today, 1), yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
+      if (state.today !== was) { openBookingModal(); return } // midnight has passed: ask again for the right day
+      // sent at once, so the last answer he taps is the last one that counts; the server knows the day and refuses an old question
+      const r = await act('avail', { date: addDays(was, 1), next: 1, yes: canWork }, canWork ? t().toastLockedAvail : t().toastRestAvail, canWork ? 'green' : 'gold');
+      if (r || !state.isLoggedIn) return;
+      try { await refresh() } catch (_) { return }
+      if (state.isLoggedIn && state.today !== was && !modalOpen()) openBookingModal();
     }
     const mySite = () => { const a = shown().assign.find(x => x.user === state.user.id); return a ? a.site : undefined };
     function workerConfirmShift() {
