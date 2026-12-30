@@ -291,6 +291,13 @@
     .worker-bubble.is-soon:not([data-source-site=""])::before { top: calc(50% - 19px); inset-inline-start: 1px; width: 38px; height: 38px; }
     html.day .worker-bubble.is-soon::before { border-color: rgba(168, 122, 20, .22); border-top-color: #a87a14; }
     .worker-bubble.is-fly img { opacity: 0; }
+    /* 金色块滑到新的按钮；数字像里程表一位一位滚（只在动的时候存在） */
+    [data-seg] { position: relative; } [data-seg] > button { z-index: 1; }
+    [data-seg] > .seg-pill { position: absolute; z-index: 2; pointer-events: none; } [data-seg] > .seg-pill::after { display: none; }
+    .seg-wait { background: var(--sg, transparent) !important; border-color: var(--sb, transparent) !important; box-shadow: none !important; transition: none !important; } .seg-wait::after { display: none !important; } .seg-pill > div { position: absolute; display: flex !important; width: auto; background: none !important; border-color: transparent !important; margin: 0; }
+    .od { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+    .od-c { display: inline-block; position: relative; clip-path: inset(0 -.08em); -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+    .od-c > b { visibility: hidden; font-weight: inherit; } .od-c > span { position: absolute; inset: 0; will-change: transform; } .od-c i { display: block; height: 100%; font-style: normal; text-align: center; }
     .fly { position: fixed; z-index: 92; border-radius: 9999px; object-fit: cover; pointer-events: none; box-shadow: 0 0 0 2px #f5dc93, 0 14px 30px -6px rgba(0, 0, 0, .6); }
     /* 窗口从点到的地方长出来，关掉再缩回去 */
     #modal-root::before, #modal-out > i { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .8); }
@@ -2227,8 +2234,16 @@
       const r = im.getBoundingClientRect(), c = document.createElement('img'); if (!r.width || r.bottom < 0 || r.top > innerHeight) return Promise.resolve();
       c.src = im.src; c.className = 'fly'; Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(c);
       airborne.add(id); el.classList.add('is-fly'); // also when the page is drawn again before he is there
-      const dx = from.left + from.width / 2 - r.left - r.width / 2, dy = from.top + from.height / 2 - r.top - r.height / 2, ms = Math.min(460, 260 + Math.hypot(dx, dy) * .35);
-      c.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / r.width})` }, { transform: 'none' }], { duration: ms, easing: SPRING, fill: 'forwards' });
+      const dx = from.left + from.width / 2 - r.left - r.width / 2, dy = from.top + from.height / 2 - r.top - r.height / 2, far = Math.hypot(dx, dy), ms = Math.min(560, 300 + far * .4);
+      // an arc like a thrown ball: up over a move to the side, towards the middle of the screen when it goes up or down
+      const bend = Math.min(96, far * .3), s0 = from.width / r.width, mx = r.left + r.width / 2 + dx / 2;
+      let nx = far ? -dy / far : 0, ny = far ? dx / far : 0; if (Math.abs(ny) > .5 ? ny > 0 : (nx > 0) !== (mx < innerWidth / 2)) { nx = -nx; ny = -ny }
+      const cx = dx / 2 + nx * bend * 2, cy = dy / 2 + ny * bend * 2, path = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16, e = t < .5 ? 2 * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2, q = 1 - e, x = q * q * dx + 2 * q * e * cx, y = q * q * dy + 2 * q * e * cy;
+        path.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(s0 + (1 - s0) * e + Math.sin(Math.PI * e) * .16).toFixed(3)})` });
+      }
+      c.animate(path, { duration: ms, easing: 'linear', fill: 'forwards' });
       el.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300, easing: OUT });
       return nap(ms).then(() => { airborne.delete(id); const now = faceAt(id); if (now) now.classList.remove('is-fly'); c.remove() });
     }
@@ -2924,13 +2939,14 @@
       const html = tab === 'wall' ? renderCrewWall() : tab === 'alerts' ? renderAlertsView() : tab === 'payroll' ? renderPayrollView() : tab === 'heads' ? renderHeadsView() : state.user.role === 'worker' ? renderWorkerView() : renderDispatchView();
       const key = plain(html);
       if (page.key === key) return page;
-      const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft;
+      const sh = page.querySelector('#sheet-scroll'), sx = sh && sh.scrollLeft, rv = page.querySelector('#rv-row'), rx = rv && rv.scrollLeft, rows = [...page.querySelectorAll('.mid-row > [data-seg]')].map(x => [x.dataset.seg, x.parentElement.scrollLeft]);
       const day = state.raw.date, turned = !page.hidden && page.day && page.day !== day && (tab === 'dispatch' || tab === 'wall');
       let ghost = null; if (turned && !still() && !slowPhone) { turnEnd(); turnAt = scrollY; ghost = page.cloneNode(true); ghost.dataset.page = ''; ghost.setAttribute('aria-hidden', 'true'); page.parentNode.appendChild(ghost) }
       const back = page.day > day; // like a book: the next day turns to the left, the day before comes back from the left
       paint(page, html);
       page.key = key; page.day = day;
       if (ghost) turnPage(ghost, page, back, true);
+      for (const [k, x] of rows) { const e = x && page.querySelector(`[data-seg="${k}"]`); if (e) e.parentElement.scrollLeft = x }
       if (rx && page.querySelector('#rv-row')) page.querySelector('#rv-row').scrollLeft = rx;
       page.toX = sh && !page.hidden && page.month === state.month && page.lang === state.lang ? sx : 'today'; // where the attendance sheet should stand
       page.month = state.month; page.lang = state.lang;
@@ -3085,6 +3101,11 @@
         ${canFill ? `<button type="button" onclick="openSmart()" class="tactile star-btn w-full"><span class="items-center gap-3 w-full px-4 py-2.5 text-center"><svg class="w-6 h-6 shrink-0 text-gold-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9zM18 14l1 2.6 2.6 1-2.6 1L18 21l-1-2.4-2.6-1 2.6-1z"/></svg><span class="min-w-0 flex-1"><span class="block text-base font-extrabold text-gold-200">${L.zSmart}</span><span class="block text-[12px] text-slate-200">${L.zSmartSub(pool.length, b.need)}</span></span><svg class="w-5 h-5 shrink-0 text-gold-200 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></span></button>` : ''}
       </section>`;
     }
+    const telText = (p) => { // Malaysian numbers in groups, easier to read out; anything else as it was typed
+      if (!/^[+\d\s()-]+$/.test(p)) return p; let d = p.replace(/\D/g, ''); if (d.startsWith('60')) d = d.slice(1);
+      const m = d.match(/^(01\d)(\d{3})(\d{4})$/) || d.match(/^(01\d)(\d{4})(\d{4})$/) || d.match(/^(03)(\d{4})(\d{4})$/) || d.match(/^(08\d)(\d{3})(\d{3})$/) || d.match(/^(0[4-79])(\d{3})(\d{4})$/);
+      return m ? `${m[1]}-${m[2]} ${m[3]}` : p;
+    };
     const waNum = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length < 8 ? '' : d.startsWith('0') ? '6' + d : d };
     function openLive() { // everyone of that day in one list; people who are not here yet come first, one tap away
       const L = t(), b = dayBoard();
@@ -3181,7 +3202,7 @@
     function tickWork() {
       const el = document.getElementById('live-money'), ring = document.getElementById('work-ring'); if (!el && !ring) return;
       const e = earnNow(); if (!e) return;
-      if (el) { const s = e.sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (el.textContent !== s) el.textContent = s }
+      if (el) { const s = e.sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); const old = el.odZ || el.textContent; if (old !== s) roll(el, old, s, parseFloat(s.replace(/,/g, '')) > parseFloat(old.replace(/,/g, ''))) }
       if (ring) { ring.style.strokeDashoffset = (553 * (1 - Math.min(1, e.h / e.full))).toFixed(1); ring.style.opacity = e.h > 0 ? 1 : 0; ring.classList.toggle('is-ot', e.h > e.full) }
     }
     function spark(el) {
@@ -3209,15 +3230,55 @@
 
     // ---------- 让新画好的一页动起来：数字滚动、圆环、亮灯 ----------
     const was = new Map();
+    // every digit is a little wheel, like the kilometre counter of a car; the text itself is back as soon as the wheels stand still
+    function roll(el, a, z, up) {
+      clearTimeout(el.odT); el.textContent = z; if (!el.animate || !smooth() || a === z || z.length > 14) return;
+      const cut = x => { const i = x.indexOf('.'); return i < 0 ? [x, ''] : [x.slice(0, i), x.slice(i + 1)] }, [ai, af] = cut(a), [zi, zf] = cut(z), dig = x => /\d/.test(x || '') ? +x : 0;
+      const ad = ai.replace(/\D/g, ''), n = zi.replace(/\D/g, '').length + zf.length, box = document.createDocumentFragment(); let k = 0, p = 0, end = 0;
+      for (let i = 0; i < z.length; i++) {
+        const ch = z[i]; if (!/\d/.test(ch)) { box.append(ch); continue }
+        const whole = i < zi.length, left = whole ? zi.slice(i + 1).replace(/\D/g, '').length : 0, old = whole ? dig(ad[ad.length - 1 - left]) : dig(af[p++]), now = +ch; k++;
+        let steps = up ? (now - old + 10) % 10 : (old - now + 10) % 10; if (!steps && !box.moved) { box.append(ch); continue }
+        if (box.moved && !steps && n - k < 2) steps = 10; // a wheel further right has turned at least once
+        if (!steps) { box.append(ch); continue }
+        box.moved = 1; const c = document.createElement('span'), w = document.createElement('span'), b = document.createElement('b'); c.className = 'od-c'; b.textContent = ch; c.append(b, w);
+        for (let j = 0; j <= steps; j++) { const d = document.createElement('i'); d.textContent = (old + (up ? j : -j) + 20) % 10; w.append(d) }
+        const ms = 420 + Math.min(steps, 10) * 26, late = Math.min(k, 6) * 45; end = Math.max(end, ms + late);
+        w.animate([{ transform: 'none' }, { transform: `translateY(${-steps * 100}%)` }], { duration: ms, delay: late, easing: 'cubic-bezier(.25,.9,.25,1)', fill: 'both' });
+        box.append(c);
+      }
+      if (!box.moved) return;
+      el.classList.add('od'); el.setAttribute('aria-label', z); el.replaceChildren(box); el.odZ = z;
+      el.odT = setTimeout(() => { el.odZ = ''; el.textContent = z; el.classList.remove('od'); el.removeAttribute('aria-label') }, end + 30);
+    }
+    // the gold block slides (and stretches) from the old button of a row to the new one
+    function segs(page, quiet) {
+      page.querySelectorAll('[data-seg]').forEach(row => {
+        const b = [...row.children].filter(x => x.tagName === 'BUTTON'), i = b.findIndex(x => x.classList.contains('btn-gold')), k = 'seg' + row.dataset.seg, old = was.get(k); was.set(k, i);
+        if (i < 0 || old === undefined || old === i || !b[old]) return;
+        const go = b[i], from = b[old], box = row.parentElement;
+        if (box.classList.contains('mid-row')) { const g = go.getBoundingClientRect(), r = box.getBoundingClientRect(), by = g.left < r.left + 24 ? g.left - r.left - 24 : g.right > r.right - 24 ? g.right - r.right + 24 : 0; if (by) box.scrollBy({ left: by, behavior: quiet ? 'auto' : 'smooth' }) }
+        if (quiet || !smooth() || !row.animate) return;
+        const x0 = from.offsetLeft, w0 = from.offsetWidth, x1 = go.offsetLeft, w1 = go.offsetWidth, px = (l, w) => ({ left: l + 'px', width: w + 'px' }), l = Math.min(x0, x1), wide = Math.max(x0 + w0, x1 + w1) - l;
+        const p = document.createElement('div'), cs = getComputedStyle(from); p.className = 'seg-pill btn-gold'; Object.assign(p.style, { position: 'absolute', top: go.offsetTop + 'px', height: go.offsetHeight + 'px', borderRadius: getComputedStyle(go).borderRadius, ...px(x1, w1) });
+        // inside the block lies a dark copy of the row that stands still: the words change colour exactly at its edge
+        const ink = getComputedStyle(go).color, copy = row.cloneNode(true); copy.removeAttribute('data-seg'); copy.setAttribute('aria-hidden', 'true'); [...copy.children].forEach(x => { x.classList.remove('btn-gold'); x.classList.add('seg-wait'); x.style.color = ink; x.tabIndex = -1 });
+        copy.style.setProperty('width', row.offsetWidth + 'px', 'important'); copy.style.top = -go.offsetTop - 1 - row.clientTop + 'px'; p.append(copy);
+        go.classList.add('seg-wait'); go.style.color = cs.color; go.style.setProperty('--sg', cs.backgroundColor); go.style.setProperty('--sb', cs.borderTopColor); from.style.transition = 'none'; row.append(p);
+        const mid = Math.abs(old - i) > 1 ? [x1 > x0 ? x0 + (x1 - x0) * .4 : x1 + (x0 - x1) * .1, wide * .5] : [l, wide], ease = ['cubic-bezier(.5,0,.7,.6)', 'cubic-bezier(.2,.8,.3,1.1)'], opt = { duration: 340, fill: 'both' };
+        const a = p.animate([{ ...px(x0, w0), easing: ease[0] }, { ...px(...mid), offset: .4, easing: ease[1] }, px(x1, w1)], opt), lie = x => ({ left: -x - 1 - row.clientLeft + 'px' });
+        copy.animate([{ ...lie(x0), easing: ease[0] }, { ...lie(mid[0]), offset: .4, easing: ease[1] }, lie(x1)], opt);
+        const done = () => { p.remove(); go.classList.remove('seg-wait'); go.removeAttribute('style'); from.style.transition = '' }; a.onfinish = a.oncancel = done;
+      });
+    }
     function liven(page) {
       const quiet = still() || document.hidden;
       page.querySelectorAll('[data-n]').forEach(el => {
         const k = page.dataset.page + el.dataset.k, to = +el.dataset.n, from = was.has(k) ? was.get(k) : 0; was.set(k, to);
         if (quiet || from === to) return;
-        const f = el.dataset.f ? money : String, end = el.textContent, t0 = performance.now(), dec = to % 1 !== 0;
-        const step = () => { if (!el.isConnected) return; const p = Math.min(1, (performance.now() - t0) / 650), v = from + (to - from) * (1 - Math.pow(1 - p, 4)); el.textContent = p < 1 ? f(dec ? Math.round(v * 100) / 100 : Math.round(v)) : end; if (p < 1) setTimeout(() => requestAnimationFrame(step), 24) };
-        el.textContent = f(from); requestAnimationFrame(step);
+        const f = el.dataset.f ? money : String; roll(el, f(from), el.textContent, to > from);
       });
+      segs(page, quiet);
       page.querySelectorAll('[data-ring]').forEach(el => {
         const k = el.dataset.k, to = +el.dataset.ring, from = was.has(k) ? was.get(k) : 251.3; was.set(k, to);
         if (!quiet && from !== to && el.animate) el.animate([{ strokeDashoffset: from }, { strokeDashoffset: to }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
@@ -3246,7 +3307,7 @@
         <div class="space-y-5 animate-pop">
           ${boardHTML()}
           <!-- 团队筛选胶囊 -->
-          <div class="mid-row pb-1"><div class="items-center gap-2">
+          <div class="mid-row pb-1"><div data-seg="plan" class="items-center gap-2">
             <button type="button" onclick="state.selectedDispatchTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedDispatchTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams}
             </button>
@@ -3511,7 +3572,7 @@
             </button>
           </div>
 
-          <div class="mid-row pb-1"><div class="items-center gap-2">
+          <div class="mid-row pb-1"><div data-seg="crew" class="items-center gap-2">
             <button type="button" onclick="state.selectedWallTeam='ALL'; renderMain()" class="tactile shrink-0 px-4 h-10 rounded-full text-xs font-bold whitespace-nowrap border ${state.selectedWallTeam === 'ALL' ? 'btn-gold' : 'bg-white/[0.04] text-slate-300 border-white/10'}">
               ${L.allTeams} (${state.people.length})
             </button>
@@ -3854,7 +3915,7 @@
       return `
         <div class="space-y-4 animate-pop">
           <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <div class="flex gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet && !heads)}${seg('sheet', L.segSheet, sheet)}${hr ? '' : seg('heads', L.tabHeads, heads)}</div>
+            <div data-seg="pay" class="flex gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('pay', L.segPay, !sheet && !heads)}${seg('sheet', L.segSheet, sheet)}${hr ? '' : seg('heads', L.tabHeads, heads)}</div>
             ${monthBar()}
           </div>
           ${heads ? headsHTML(d) : ''}
@@ -3889,7 +3950,7 @@
       const need = d.rows.filter(isDue), done = d.rows.filter(isPaid);
       const list = f === 'due' ? d.rows.filter(r => isDue(r) || keep.has(r.id)) : f === 'paid' ? done : d.rows;
       const pill = (k, l, n) => `<button type="button" onclick="state.payFilter='${k}'; state.payKeep=new Set(); renderMain()" class="tactile px-4 h-9 rounded-full text-xs font-bold border whitespace-nowrap ${f === k ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-300'}">${l} ${n}</button>`;
-      return `<div class="mid-row"><div class="gap-2">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div></div>
+      return `<div class="mid-row"><div data-seg="paid" class="gap-2">${pill('all', L.allL, d.rows.length)}${pill('due', L.unpaidL, need.length)}${pill('paid', L.paidL, done.length)}</div></div>
         <div class="space-y-2">${list.map(payRowHTML).join('') || `<div class="glass-card rounded-3xl py-10 text-center text-sm text-slate-400">${L.nobody}</div>`}</div>`;
     }
     const ownPay = (r) => state.user.role === 'hr' && r.id === state.user.id; // HR never touches the own pay
@@ -4820,7 +4881,7 @@
             ${w.isNew ? `<span class="absolute top-1 right-1 px-2.5 py-0.5 rounded-full bg-gold-400 text-obsidian text-xs font-extrabold shadow">${L.newBadge}</span>` : ''}
           </div>
           <h3 class="text-xl font-extrabold text-white">${loc(w.name)}</h3>
-          <div class="text-xs text-slate-300 mt-1 font-mono">${[w.acc, w.phone].filter(Boolean).join(' · ')}</div>
+          <div class="text-xs text-slate-300 mt-1 font-mono">${[w.acc, w.phone && `<span class="ltr-n whitespace-nowrap">${telText(w.phone)}</span>`].filter(Boolean).join(' · ')}</div>
           <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-200">
             <span class="w-2 h-2 rounded-full ${tm ? tm.dot : 'bg-slate-400'}"></span>
             <span>${tm ? loc(tm.name) : L.noTeam}${w.skill ? ` · ${loc(w.skill)}` : ''}</span>
