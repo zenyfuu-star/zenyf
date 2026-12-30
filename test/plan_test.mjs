@@ -16,7 +16,7 @@ const h = await call('/api/habits?date=' + M, null, boss); ok(h.s === 200 && h.j
 ok((await call('/api/habits', null, W[0])).s === 403, 'worker may not read habits'); ok((await call('/api/habits', null, W[5])).s === 200, 'manager may');
 await act({ type: 'assign', user: id(0), site: A, date: M }); await act({ type: 'avail', date: M, yes: false }, W[4]);
 db.prepare('insert or replace into z3_avail values(?,?,0)').run(M, id(4));
-db.prepare('insert into z3_gaps values(?,?,?,?,?,?,?)').run('g1', M, A, 'x', 'sick', '08:00', 1); db.prepare('insert into z3_gaps values(?,?,?,?,?,?,?)').run('g2', M, A, 'y', 'sick', '08:00', 2);
+db.prepare('insert into z3_gaps (id, date, site_id, prev_name, reason, time, created) values(?,?,?,?,?,?,?)').run('g1', M, A, 'x', 'sick', '08:00', 1); db.prepare('insert into z3_gaps (id, date, site_id, prev_name, reason, time, created) values(?,?,?,?,?,?,?)').run('g2', M, A, 'y', 'sick', '08:00', 2);
 ok((await act({ type: 'fill', date: M, pairs: [{ user: id(1), site: Z }] }, W[0])).s === 403, 'worker may not fill');
 const f = await act({ type: 'fill', date: M, pairs: [{ user: id(0), site: Z }, { user: id(1), site: Z }, { user: id(1), site: A }, { user: id(2), site: A }, { user: id(4), site: A }, { user: 'nobody', site: A }, { user: id(3), site: 'nowhere' }, { user: id(5), site: A }] });
 s = (await call('/api/state', null, boss)).j; const at = n => (s.assign.find(a => a.user === id(n)) || {}).site;

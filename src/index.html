@@ -1762,8 +1762,8 @@
         delTeamBtn: '确认删除团队', teamDeleted: '团队已删除',
         inactiveSec: n => `已停用账号 (${n})`, purgeBtn: '彻底删除账号',
         purgeMsg: (n, a) => `彻底删除「${n}（${a}）」？测试记录会清空，工号可重新注册，且无法恢复。`,
-        purgeDays: n => `有 ${n} 天出勤记录，还没标记已付。删除后这些记录也会消失。`, purgeLocked: '有历史发薪记录，已锁定保留（不可彻底删除）', purgeTag: '账目保护', purged: n => `已彻底删除 ${n}`,
-        errHasPaid: '该成员已有发薪记录，不能彻底删除', errMustDeact: '请先停用该账号再彻底删除', errTeamUsers: '请先确认移出队内成员'
+        purgeDays: n => `有 ${n} 天出勤记录，还没标记已付。删除后这些记录也会消失。`, purgeLocked: '有历史发薪记录，已锁定保留（不可彻底删除）', purgeBoss: '老板的账号不能彻底删除', purgeTag: '账目保护', purged: n => `已彻底删除 ${n}`,
+        noWageL: '有几天还没有设日薪，请先设好', errHasPaid: '该成员已有发薪记录，不能彻底删除', errMustDeact: '请先停用该账号再彻底删除', errTeamUsers: '请先确认移出队内成员'
       },
       en: {
         rmPhoto: 'Remove Photo', rmPhotoSub: 'Switch back to default avatar. You can upload again anytime.', photoCleared: 'Face photo removed',
@@ -1772,8 +1772,8 @@
         delTeamBtn: 'Delete Team', teamDeleted: 'Team deleted',
         inactiveSec: n => `Deactivated (${n})`, purgeBtn: 'Delete Permanently',
         purgeMsg: (n, a) => `Permanently delete ${n} (${a})? Test records are cleared and the Account ID is freed. This cannot be undone.`,
-        purgeDays: n => `${n} worked day(s) are not marked as paid. They will be deleted too.`, purgeLocked: 'Has payment history — locked to protect payroll records', purgeTag: 'Protected', purged: n => `${n} permanently deleted`,
-        errHasPaid: 'Cannot permanently delete: payment history exists', errMustDeact: 'Deactivate this account before deleting permanently', errTeamUsers: 'Confirm moving team members first'
+        purgeDays: n => `${n} worked day(s) are not marked as paid. They will be deleted too.`, purgeLocked: 'Has payment history — locked to protect payroll records', purgeBoss: 'A boss account cannot be deleted for good', purgeTag: 'Protected', purged: n => `${n} permanently deleted`,
+        noWageL: 'Some worked days have no wage yet, set it first', errHasPaid: 'Cannot permanently delete: payment history exists', errMustDeact: 'Deactivate this account before deleting permanently', errTeamUsers: 'Confirm moving team members first'
       },
       ms: {
         rmPhoto: 'Buang Foto', rmPhotoSub: 'Kembali ke avatar asal. Boleh muat naik semula bila-bila masa.', photoCleared: 'Foto wajah dibuang',
@@ -1782,8 +1782,8 @@
         delTeamBtn: 'Padam Pasukan', teamDeleted: 'Pasukan dipadam',
         inactiveSec: n => `Dinyahaktif (${n})`, purgeBtn: 'Padam Kekal',
         purgeMsg: (n, a) => `Padam kekal ${n} (${a})? Rekod ujian akan dipadam dan ID boleh didaftar semula. Tidak boleh dibatalkan.`,
-        purgeDays: n => `${n} hari kerja belum ditanda dibayar. Rekod itu akan dipadam juga.`, purgeLocked: 'Ada rekod bayaran gaji — dikunci untuk lindungi akaun', purgeTag: 'Dilindungi', purged: n => `${n} dipadam kekal`,
-        errHasPaid: 'Tidak boleh padam kekal: ada rekod bayaran', errMustDeact: 'Nyahaktifkan akaun ini dahulu sebelum padam kekal', errTeamUsers: 'Sahkan pemindahan ahli dahulu'
+        purgeDays: n => `${n} hari kerja belum ditanda dibayar. Rekod itu akan dipadam juga.`, purgeLocked: 'Ada rekod bayaran gaji — dikunci untuk lindungi akaun', purgeBoss: 'Akaun bos tidak boleh dipadam terus', purgeTag: 'Dilindungi', purged: n => `${n} dipadam kekal`,
+        noWageL: 'Ada hari kerja belum ada gaji, tetapkan dahulu', errHasPaid: 'Tidak boleh padam kekal: ada rekod bayaran', errMustDeact: 'Nyahaktifkan akaun ini dahulu sebelum padam kekal', errTeamUsers: 'Sahkan pemindahan ahli dahulu'
       },
       bn: {
         rmPhoto: 'ছবি সরান', rmPhotoSub: 'আগের ছবিতে ফিরবে। যেকোনো সময় আবার দেওয়া যাবে।', photoCleared: 'মুখের ছবি সরানো হয়েছে',
@@ -1792,8 +1792,8 @@
         delTeamBtn: 'দল মুছুন', teamDeleted: 'দল মোছা হয়েছে',
         inactiveSec: n => `বন্ধ অ্যাকাউন্ট (${n})`, purgeBtn: 'স্থায়ীভাবে মুছুন',
         purgeMsg: (n, a) => `${n} (${a}) স্থায়ীভাবে মুছবেন? সব টেস্ট ডেটা মুছে যাবে এবং আইডি আবার ব্যবহার করা যাবে।`,
-        purgeDays: n => `${n} দিনের কাজের বেতন এখনও পরিশোধ চিহ্নিত হয়নি। এগুলোও মুছে যাবে।`, purgeLocked: 'বেতনের রেকর্ড আছে — হিসাব রক্ষার জন্য লক করা', purgeTag: 'সুরক্ষিত', purged: n => `${n} স্থায়ীভাবে মোছা হয়েছে`,
-        errHasPaid: 'বেতনের রেকর্ড আছে, স্থায়ীভাবে মোছা যাবে না', errMustDeact: 'আগে অ্যাকাউন্ট বন্ধ করুন', errTeamUsers: 'আগে সদস্যদের সরানোর সম্মতি দিন'
+        purgeDays: n => `${n} দিনের কাজের বেতন এখনও পরিশোধ চিহ্নিত হয়নি। এগুলোও মুছে যাবে।`, purgeLocked: 'বেতনের রেকর্ড আছে — হিসাব রক্ষার জন্য লক করা', purgeBoss: 'বসের অ্যাকাউন্ট পুরোপুরি মোছা যায় না', purgeTag: 'সুরক্ষিত', purged: n => `${n} স্থায়ীভাবে মোছা হয়েছে`,
+        noWageL: 'কিছু কাজের দিনের মজুরি নেই, আগে ঠিক করুন', errHasPaid: 'বেতনের রেকর্ড আছে, স্থায়ীভাবে মোছা যাবে না', errMustDeact: 'আগে অ্যাকাউন্ট বন্ধ করুন', errTeamUsers: 'আগে সদস্যদের সরানোর সম্মতি দিন'
       },
       ur: {
         rmPhoto: 'تصویر ہٹائیں', rmPhotoSub: 'عام تصویر واپس آ جائے گی۔ کسی بھی وقت دوبارہ لگا سکتے ہیں۔', photoCleared: 'چہرے کی تصویر ہٹا دی گئی',
@@ -1802,8 +1802,8 @@
         delTeamBtn: 'ٹیم حذف کریں', teamDeleted: 'ٹیم حذف ہو گئی',
         inactiveSec: n => `بند اکاؤنٹ (${n})`, purgeBtn: 'ہمیشہ کے لیے حذف کریں',
         purgeMsg: (n, a) => `کیا ${n} (${a}) کو ہمیشہ کے لیے حذف کریں؟ ٹیسٹ ریکارڈ مٹ جائے گا اور آئی ڈی دوبارہ مل سکے گی۔`,
-        purgeDays: n => `${n} دن کے کام کی تنخواہ ابھی ادا شدہ نہیں۔ یہ ریکارڈ بھی مٹ جائے گا۔`, purgeLocked: 'تنخواہ کا ریکارڈ موجود ہے — حساب بچانے کے لیے لاک ہے', purgeTag: 'محفوظ', purged: n => `${n} ہمیشہ کے لیے حذف ہو گئے`,
-        errHasPaid: 'تنخواہ کا ریکارڈ موجود ہے، مستقل حذف نہیں ہو سکتا', errMustDeact: 'مستقل حذف کرنے سے پہلے اکاؤنٹ بند کریں', errTeamUsers: 'پہلے ارکان کو الگ کرنے کی تصدیق کریں'
+        purgeDays: n => `${n} دن کے کام کی تنخواہ ابھی ادا شدہ نہیں۔ یہ ریکارڈ بھی مٹ جائے گا۔`, purgeLocked: 'تنخواہ کا ریکارڈ موجود ہے — حساب بچانے کے لیے لاک ہے', purgeBoss: 'باس کا اکاؤنٹ مستقل حذف نہیں ہو سکتا', purgeTag: 'محفوظ', purged: n => `${n} ہمیشہ کے لیے حذف ہو گئے`,
+        noWageL: 'کچھ کام کے دنوں کی اجرت نہیں، پہلے طے کریں', errHasPaid: 'تنخواہ کا ریکارڈ موجود ہے، مستقل حذف نہیں ہو سکتا', errMustDeact: 'مستقل حذف کرنے سے پہلے اکاؤنٹ بند کریں', errTeamUsers: 'پہلے ارکان کو الگ کرنے کی تصدیق کریں'
       }
     })) Object.assign(I18N[k], v);
     const IC_SVG = {
@@ -2002,6 +2002,7 @@
       }
     }
 
+    let written = 0; // changes the server has answered: a list that was asked for before the last one may be older than what is on the screen
     async function api(path, body) {
       let res; const stop = new AbortController(), wait = setTimeout(() => stop.abort(), path === '/api/signup' ? 60000 : 30000); // a dead line must not hold up everything behind it
       try {
@@ -2011,26 +2012,32 @@
       try { j = await res.json() } catch (_) { cut = res.ok }
       clearTimeout(wait);
       if (cut) { const e = new Error('net'); e.status = 0; throw e } // the answer broke off half way
+      if (body && path === '/api/act') { written++; if (res.ok) Object.defineProperty(j, 'at$', { value: written }) }
       if (!res.ok) { const e = new Error(j.error || 'generic'); e.status = res.status; throw e }
       return j;
     }
 
     function errText(e) {
       const L = t();
-      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale, haspaid: L.errHasPaid, mustdeactivate: L.errMustDeact, teamhasusers: L.errTeamUsers })[e && e.message] || L.errGeneric;
+      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale, haspaid: L.errHasPaid, nowage: L.noWageL, mustdeactivate: L.errMustDeact, teamhasusers: L.errTeamUsers })[e && e.message] || L.errGeneric;
     }
 
+    let base = null, baseAt = 0, asks = 0, got = 0; const pend = new Set(), soonOf = new Set(); // base = the plan as the server has it; pend = changes shown before the server has answered
+    const withPend = () => { const l = [...pend].filter(p => base && p.date === base.date); return l.length ? { ...base, assign: l.reduce((x, p) => p.change(x), base.assign) } : base };
     let epoch = 0, stale = false; // epoch: goes up at every sign-out; stale: new data came in while a finger was dragging
     async function loadState() {
-      const want = curDate(), who = epoch;
+      const want = curDate(), who = epoch, since = written, n = ++asks;
       const r = await api('/api/state?date=' + want);
       if (who !== epoch) return false; // signed out (or somebody else signed in) while this was on its way
+      if (n < got) return false; // a newer answer was faster
+      if (since !== written) return loadState(); // something was saved meanwhile: this answer may be from before
+      got = n;
       if (state.today && want !== curDate()) return false; // the date was changed meanwhile
       state.isLoggedIn = true;
-      const sig = JSON.stringify(r);
+      const sig = JSON.stringify(r); base = r; baseAt = since;
       if (sig === state.sig && state.raw) return false;
       state.sig = sig;
-      buildModel(r);
+      buildModel(withPend());
       if (r.date !== curDate()) { state.sig = ''; return loadState() } // midnight has passed: "tomorrow" is another day now
       warmPhotos();
       return true;
@@ -2053,27 +2060,30 @@
     }
 
     // Changes are sent one after the other, so two quick moves both count; the same change twice (a shaky thumb) is sent once.
-    const acting = new Set(); let line = Promise.resolve();
+    const acting = new Set(), fxs = new Set(); let line = Promise.resolve();
     const seeNew = async () => { if (acting.size) return; await refresh().catch(() => {}); if (state.isLoggedIn && (state.currentTab === 'payroll' || state.currentTab === 'heads')) loadMonth() };
     // nothing of the person who was signed in may stay for the next one, also when the server ended the session
     function forget() {
-      epoch++; acting.clear(); smart = null; monthWas = null; stale = false; ntNew.clear(); ntSeen.clear();
+      epoch++; acting.clear(); fxs.forEach(f => f.off()); fxs.clear(); pend.clear(); soonOf.clear(); soon.clear(); airborne.clear(); paying.clear(); base = null; document.querySelectorAll('.fly').forEach(x => x.remove()); smart = null; monthWas = null; stale = false; ntNew.clear(); ntSeen.clear();
       Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', showInactive: false, isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' }); dayWait();
     }
     // quiet: the page shows the change by itself already (a face that is moved), so "saving" is only said when it takes long
     function act(type, data = {}, okMsg, okType = 'green', quiet = false) {
       const body = { type, date: shown() ? shown().date : curDate(), ...data }, key = JSON.stringify(body), who = epoch;
-      if (acting.has(key)) return Promise.resolve(null);
-      acting.add(key);
-      const fx = feel(type, data, quiet); // the button answers at once, the tick only comes when the server has it
+      const mark = { key }; // only a second tap on the very last thing is a shaky thumb: "yes, no, yes" means yes
+      if (acting.size && [...acting].pop().key === key) return Promise.resolve(null);
+      acting.add(mark);
+      const fx = feel(type, data, quiet); fxs.add(fx); // the button answers at once, the tick only comes when the server has it
       const job = line.then(async () => {
         if (who !== epoch) return {};
         try { return { r: await api('/api/act', body) } } catch (e) { return { e } }
       });
       line = job.catch(() => {});
-      return job.then(async ({ r, e }) => {
-        acting.delete(key);
-        if (who !== epoch) { fx.end(); return null }
+      const out = job.then(async ({ r, e }) => {
+        fxs.delete(fx);
+        if (who !== epoch) return null; // forget() has cleaned up already, the same change may be on its way for the next person
+        acting.delete(mark);
+        if (r && out.saved) out.saved(r); // in the order they were sent, before anything is read again
         if (r) {
           if (okMsg) { const kind = typeof okType === 'function' ? okType(r) : okType; showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, kind, null, kind !== 'orange' || typeof okType !== 'function') } else fx.gone();
           await fx.ok();
@@ -2086,6 +2096,7 @@
         else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = '' } seeNew() } // somebody else was faster, or the line broke: show how it is now
         return null;
       });
+      return out;
     }
 
     // 后台每 20 秒同步一次（有弹窗或正在拖拽时不打扰）
@@ -2206,6 +2217,7 @@
       }
       return {
         gone: drop,
+        off() { stop(); drop(); clear() },
         async ok() {
           stop(); if (!b || !b.isConnected) return;
           feeling++;
@@ -2247,15 +2259,15 @@
       el.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300, easing: OUT });
       return nap(ms).then(() => { airborne.delete(id); const now = faceAt(id); if (now) now.classList.remove('is-fly'); c.remove() });
     }
-    function ahead(id, change) {
+    function ahead(go, id, change) { // go = the promise of act()
       if (!state.raw || shown() !== state.raw && shown().date !== state.raw.date) return () => {};
-      const old = faceAt(id), was = state.raw, next = { ...was, assign: change(was.assign) }, im = old && old.querySelector('img'), from = handFrom || (im && im.getBoundingClientRect()); handFrom = null;
-      soon.add(id); state.sig = ''; buildModel(next); renderMain(); const there = fly(id, from);
-      return async ok => {
-        await there; if (!state.raw) return;
-        soon.delete(id);
-        if (state.raw === next) { if (!ok) { const b = faceAt(id), i = b && b.querySelector('img'), back = i && i.getBoundingClientRect(); state.sig = ''; buildModel(was); renderMain(); fly(id, back) } else renderMain() }
-        else renderMain();
+      const old = faceAt(id), im = old && old.querySelector('img'), from = handFrom || (im && im.getBoundingClientRect()), who = epoch, p = { id, date: base.date, change }; handFrom = null;
+      soon.add(id); pend.add(p); state.sig = ''; buildModel(withPend()); renderMain(); const there = fly(id, from);
+      go.saved = r => { if (who !== epoch || !base) return; if (base.date === p.date && baseAt < r.at$) base = { ...base, assign: change(base.assign) }; pend.delete(p); p.open = true; soonOf.add(p) }; // saved: part of the plan from now on, whatever happens to the next reading
+      return async ok => { // ok = the server's answer, null = it did not work: only this one change goes back, others that are still on their way stay
+        await there; if (who !== epoch || !state.raw) return;
+        const b = faceAt(id), i = b && b.querySelector('img'), back = i && i.getBoundingClientRect(); pend.delete(p); soonOf.delete(p); if (![...pend, ...soonOf].some(x => x.id === id)) soon.delete(id);
+        state.sig = ''; buildModel(withPend()); renderMain(); if (!ok) fly(id, back);
         const el = ok && faceAt(id); if (el) { const i = el.querySelector('img'); if (i) halo(i) }
       };
     }
@@ -2287,7 +2299,7 @@
       for (const c of p.children) c.animate([{ opacity: 0 }, { opacity: 0, offset: .22 }, { opacity: 1 }], { duration: 340, easing: 'ease-out', fill: 'backwards' });
     }
     function shrink(m) {
-      const p = m.firstElementChild; if (panelOut) { panelOut.box.remove(); panelOut = null } if (!p || !p.animate || m.classList.contains('hidden') || !smooth()) return;
+      const p = m.firstElementChild; if (panelOut) { panelOut.box.remove(); panelOut = null } if (!p || !p.animate || !p.getAnimations || m.classList.contains('hidden') || !smooth()) return;
       const r = p.getBoundingClientRect(), top = p.scrollTop, box = document.createElement('div'); box.id = 'modal-out'; box.innerHTML = '<i></i>'; box.setAttribute('aria-hidden', 'true');
       p.getAnimations().forEach(a => a.cancel()); [p, ...p.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id')); p.classList.remove('sheet-up', 'animate-pop'); Object.assign(p.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', transformOrigin: '0 0' });
       box.appendChild(p); document.body.appendChild(box); p.scrollTop = top;
@@ -2305,7 +2317,7 @@
       const set = x => { off = x; main.style.transform = x ? `translate3d(0, ${x.toFixed(1)}px, 0)` : '' };
       const home = () => { const x = off; if (!x) return; set(0); if (main.animate) main.animate([{ transform: `translate3d(0, ${x}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { duration: 420, easing: 'cubic-bezier(.25,1.1,.35,1)' }) };
       const free = () => state.isLoggedIn && smooth() && !dragState && !modalOpen() && !menu.open && !turn;
-      addEventListener('touchstart', e => { finger = performance.now(); g = e.touches.length === 1 && free() && !e.target.closest('header, #dock-nav, #sheet-scroll, input, textarea') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, from: null } : null }, { passive: true });
+      addEventListener('touchstart', e => { finger = performance.now(); if (off) home(); g = e.touches.length === 1 && free() && !e.target.closest('header, #dock-nav, #sheet-scroll, input, textarea') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, from: null } : null }, { passive: true });
       addEventListener('touchmove', e => {
         finger = performance.now(); if (!g) return; if (dragState && dragState.isDragging) { g = null; home(); return }
         const y = e.touches[0].clientY, x = e.touches[0].clientX; if (!g.on) { if (Math.hypot(x - g.x, y - g.y) < 8) return; if (Math.abs(x - g.x) > Math.abs(y - g.y)) { g = null; return } g.on = true }
@@ -2314,7 +2326,7 @@
         else if (g.top ? d > 0 && up : d < 0 && down) set(soft(d)); else { g.from = null; set(0) }
         g.last = y;
       }, { passive: true });
-      for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { finger = performance.now(); if (g) home(); g = null }, { passive: true });
+      for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { finger = performance.now(); if (off) home(); g = null }, { passive: true });
       addEventListener('scroll', () => { // a quick flick that runs into the edge
         const now = performance.now(), y = scrollY, dt = now - at; if (dt > 0 && dt < 80) v = (y - last) / dt; else v = 0; last = y; at = now;
         if (g || off || now - finger > 1600 || Math.abs(v) < .7 || !(y <= 0 && v < 0 || y >= end() - 1 && v > 0) || !free() || !main.animate) return;
@@ -3058,6 +3070,8 @@
         b.need += o.need; b.req += s.req; b.plan += o.plan;
         s.assigned.map(getWorker).filter(Boolean).forEach(w => {
           const c = cameTo(w.id, s.id), row = { w, s, c }; if (w.confirmed) b.ok++;
+          const now = c.length && !c.some(isOn) && liveOf().find(x => x.user === w.id && isOn(x)); // finished here, at work on the next site: that is where he is
+          if (now) { b.in.push({ w, s: getSite(now.site) || { code: esc(now.code || '') }, c: [now] }); return }
           if (c.length) (c.some(isOn) ? b.in : b.done).push(row); else if (w.absent) b.away.push(row);
           else b.wait.push({ ...row, late: date < state.today || (isToday && st != null && mins > st + 10) });
         });
@@ -3232,7 +3246,7 @@
     const was = new Map();
     // every digit is a little wheel, like the kilometre counter of a car; the text itself is back as soon as the wheels stand still
     function roll(el, a, z, up) {
-      clearTimeout(el.odT); el.textContent = z; if (!el.animate || !smooth() || a === z || z.length > 14) return;
+      clearTimeout(el.odT); el.odZ = ''; el.classList.remove('od'); el.removeAttribute('aria-label'); el.textContent = z; if (!el.animate || !smooth() || a === z || z.length > 14) return;
       const cut = x => { const i = x.indexOf('.'); return i < 0 ? [x, ''] : [x.slice(0, i), x.slice(i + 1)] }, [ai, af] = cut(a), [zi, zf] = cut(z), dig = x => /\d/.test(x || '') ? +x : 0;
       const ad = ai.replace(/\D/g, ''), n = zi.replace(/\D/g, '').length + zf.length, box = document.createDocumentFragment(); let k = 0, p = 0, end = 0;
       for (let i = 0; i < z.length; i++) {
@@ -3600,7 +3614,7 @@
                     <span dir="auto" class="nm block text-sm font-bold text-slate-200 truncate">${esc(u.name)}</span>
                     <span class="block text-[12px] text-slate-400 font-mono truncate">${esc(u.acc)} · ${roleOf(u.role)}</span>
                   </span>
-                  ${u.hasPaid
+                  ${u.hasPaid || u.role === 'boss'
                     ? `<span class="inact-lock">${IC_SVG.lock}<span>${L.purgeTag}</span></span>`
                     : `<span class="ic-btn ic-del" aria-hidden="true">${IC_SVG.del}</span>`}
                 </button>`).join('')}</div>` : ''}
@@ -3881,10 +3895,11 @@
     async function loadMonth(m) {
       m = m || state.month || state.today.slice(0, 7);
       if (state.monthData && state.monthData.month !== m) { monthWas = state.monthData; state.monthData = null }
-      state.month = m; const who = epoch, run = ++monthRun;
+      state.month = m; const who = epoch, run = ++monthRun, since = written;
       try {
         const d = await api('/api/month?m=' + m);
         if (who !== epoch || run !== monthRun) return; // another person, another month or a newer answer
+        if (since !== written) return loadMonth(m); // something was saved meanwhile: this answer may be from before
         state.monthData = d;
         monthWas = null;
       } catch (e) { if (who !== epoch || run !== monthRun) return; showToast(errText(e), 'orange'); if (!monthWas || state.monthData) return; state.monthData = monthWas; state.month = monthWas.month; monthWas = null }
@@ -3941,12 +3956,14 @@
     const dm = (d) => d.slice(8, 10) + '/' + d.slice(5, 7);
     const dmy = (d) => d.split('-').reverse().join('/');
     const owed = (r) => Math.round((r.pay - (r.paid ? r.paid.amount : 0)) * 100) / 100;
+    const noRate = (r) => r.noWage > 0; // worked days without any wage: set it first, the month is not settled before (the wage of today does not matter)
+    const paying = new Set(), payKey = (id, m) => m + ' ' + id; // marks on their way: "paid" is only said when the server has it
     const ruleText = (c) => { const L = t(), o = []; if (c.rate != null) o.push(`${L.rateF} ${rm(c.rate)}`); if (c.ot != null) o.push(`${L.otF} ${rm(c.ot)}`); if (c.hours != null) o.push(`${L.hoursF} ${num(c.hours)}`); if (c.half != null) o.push(`${L.halfF} ${num(c.half)}`); return o.join(' · ') };
     const nextText = (n) => n ? `${t().fromD(dmy(n.start))} · ${ruleText(n)}` : '';
 
     function payListHTML(d) {
       const L = t(), f = state.payFilter || 'all', keep = state.payKeep || new Set();
-      const isPaid = (r) => !!r.paid && owed(r) <= 0, isDue = (r) => owed(r) > 0 || (!r.rate && r.days > 0);
+      const isPaid = (r) => !!r.paid && owed(r) <= 0 && !noRate(r), isDue = (r) => owed(r) > 0 || noRate(r);
       const need = d.rows.filter(isDue), done = d.rows.filter(isPaid);
       const list = f === 'due' ? d.rows.filter(r => isDue(r) || keep.has(r.id)) : f === 'paid' ? done : d.rows;
       const pill = (k, l, n) => `<button type="button" onclick="state.payFilter='${k}'; state.payKeep=new Set(); renderMain()" class="tactile px-4 h-9 rounded-full text-xs font-bold border whitespace-nowrap ${f === k ? 'btn-gold' : 'bg-white/[0.05] border-white/15 text-slate-300'}">${l} ${n}</button>`;
@@ -3957,12 +3974,14 @@
     function payRowHTML(r) {
       const L = t(), o = owed(r);
       let side;
-      if (ownPay(r)) side = r.paid ? `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}${o > 0 ? ' ' + amt(r.paid.amount) : ''}</span>${o > 0 ? `<span class="block text-[12px] text-amber-400 whitespace-nowrap">${L.unpaidL} ${amt(o)}</span>` : ''}</span>` : '';
+      if (paying.has(payKey(r.id, state.month))) side = `<span class="shrink-0 h-11 px-3 inline-flex items-center gap-2 text-xs font-bold text-gold-200 whitespace-nowrap"><span class="ts-ic">${RING(false)}</span>${L.mvWait}</span>`;
+      else if (ownPay(r)) side = r.paid ? `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}${o > 0 ? ' ' + amt(r.paid.amount) : ''}</span>${o > 0 ? `<span class="block text-[12px] text-amber-400 whitespace-nowrap">${L.unpaidL} ${amt(o)}</span>` : ''}</span>` : '';
+      else if (noRate(r)) side = state.user.role === 'hr' ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
       else if (r.paid && o === 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] font-mono text-slate-400">${dm(r.paid.on)}</span></span>`;
       else if (r.paid && o < 0) side = `<span class="shrink-0 text-end"><span class="block text-xs font-bold text-emerald-300 whitespace-nowrap">✓ ${L.paidL}</span><span class="block text-[11px] text-amber-400 whitespace-nowrap">${L.over(rm(-o))}</span></span>`;
       else if (r.paid) side = `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-3 rounded-xl bg-amber-400/15 border border-amber-400/50 text-amber-400 text-xs font-bold whitespace-nowrap">${L.topUp(rm(o))}</button>`;
-      else if (!r.rate && state.user.role === 'hr') side = r.days ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : '';
-      else if (!r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
+      else if (!(o > 0) && !r.rate && state.user.role === 'hr') side = r.days ? `<span class="shrink-0 max-w-[104px] text-end text-[12px] leading-4 text-amber-400">${L.hAsk}</span>` : '';
+      else if (!(o > 0) && !r.rate) side = `<button type="button" onclick="openPaySheet('user','${r.id}')" class="tactile btn-gold shrink-0 h-11 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">${L.setRate}</button>`;
       else side = o > 0 ? `<button type="button" onclick="payNow('${r.id}')" class="tactile shrink-0 h-11 px-4 rounded-xl bg-gold-500/20 border border-gold-500/70 text-gold-200 text-xs font-bold whitespace-nowrap">${L.markPaid}</button>` : '';
       return `<div id="pay-${r.id}" class="rounded-[20px] border flex items-center gap-2 p-2.5 ${r.paid && o <= 0 ? 'bg-[#071120] border-emerald-500/30' : 'bg-[#0c162b] border-white/15'} ${r.active ? '' : 'opacity-70'}">
         <button type="button" onclick="openPayCard('${r.id}')" class="tactile min-w-0 flex-1 flex items-center gap-2.5 text-start rounded-xl">
@@ -4103,7 +4122,7 @@
       try { await api('/api/act', { type: 'review', user: id }) } catch (e) { if (!state.raw) return; state.raw.reviews = old; renderMain(); renderBottomDock(); showToast(errText(e), 'orange') }
     }
     function paySummaryHTML(d) {
-      const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || (!r.rate && r.days > 0)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0).length;
+      const L = t(), due = d.rows.reduce((s, r) => s + Math.max(0, owed(r)), 0), paid = d.rows.reduce((s, r) => s + (r.paid ? r.paid.amount : 0), 0), nDue = d.rows.filter(r => owed(r) > 0 || noRate(r)).length, nPaid = d.rows.filter(r => r.paid && owed(r) <= 0 && !noRate(r)).length;
       const pc = paid + due > 0 ? Math.round(paid / (paid + due) * 100) : 0;
       return `<div class="glass-card rounded-3xl p-4 sm:p-5 border-gold-400/40 text-center">
         <div class="text-xs text-slate-300">${monthName(d.month)} · ${L.due}</div>
@@ -4115,16 +4134,17 @@
       const L = t(), d = state.monthData, r = d && d.rows.find(x => x.id === id), paidAt = x => x.paid ? x.paid.at : 0;
       const old = seenMonth && seenMonth !== d && seenMonth.rows.find(x => x.id === id);
       if (!r || old && (old.pay !== r.pay || paidAt(old) !== paidAt(r))) { closeModal(); showToast(L.errChanged, 'orange'); return } // the pop-up showed another amount or another payment
-      if (r.busy || !(owed(r) > 0)) return;
-      const before = r.paid;
-      r.busy = true; r.paid = { amount: r.pay, on: state.today }; (state.payKeep = state.payKeep || new Set()).add(id);
+      const m = d.month, key = payKey(id, m), sum = r.pay, before = r.paid, who = epoch, now = () => state.monthData && state.monthData.month === m && state.monthData.rows.find(x => x.id === id), draw = () => { if (state.currentTab === 'payroll') renderMain() };
+      if (paying.has(key) || noRate(r) || !(owed(r) > 0)) return;
+      paying.add(key); (state.payKeep = state.payKeep || new Set()).add(id);
       closeModal(); buzz(12); renderMain();
-      let ok; try { ok = await api('/api/act', { type: 'pay', user: id, month: d.month, amount: r.pay, paid: before ? before.at : 0 }) }
-      catch (e) { r.paid = before; r.busy = false; if (state.monthData === d) renderMain(); showToast(e.message === 'changed' ? L.errChanged : errText(e), 'orange'); if (e.status === 409) loadMonth(); return }
-      r.busy = false;
-      if (ok.same) { showToast(L.paidBy(esc(r.name)), 'orange'); loadMonth(); return } // not this person's doing, so nothing to undo
-      r.paid.at = ok.at;
-      showToast(L.paidToast(esc(r.name), rm(r.pay - (before ? before.amount : 0))), 'green', { label: L.undo, run: () => payUndo(id, d.month, before, r.pay, ok.at) });
+      let ok; try { ok = await api('/api/act', { type: 'pay', user: id, month: m, amount: sum, paid: before ? before.at : 0 }) }
+      catch (e) { if (who !== epoch) return; paying.delete(key); if (e.status === 401) { forget(); renderAll(); return } draw(); showToast(e.message === 'changed' ? L.errChanged : errText(e), 'orange'); if (e.status === 409) loadMonth(); return }
+      if (who !== epoch) return;
+      paying.delete(key);
+      if (ok.same) { const y = now(); if (y) y.paid = { amount: ok.amount, on: ok.on || state.today, at: ok.at }; draw(); showToast(L.paidBy(esc(r.name)), 'orange'); loadMonth(); return } // not this person's doing, so nothing to undo
+      const x = now(); if (x && !(x.paid && x.paid.at >= ok.at)) x.paid = { amount: sum, on: state.today, at: ok.at };
+      draw(); showToast(L.paidToast(esc(r.name), rm(sum - (before ? before.amount : 0))), 'green', { label: L.undo, run: () => payUndo(id, m, before, sum, ok.at) }, true);
     }
     async function payUndo(id, m, before, seen, at) { // seen = the amount on this screen; if somebody else has marked a newer one it stays
       try { await api('/api/act', { type: 'pay', user: id, month: m, undo: 1, back: before ? before.amount : null, seen, at }) } catch (e) { showToast(errText(e), 'orange') }
@@ -4146,7 +4166,7 @@
         <div class="grid ${state.user.role === 'hr' ? '' : 'grid-cols-2'} gap-2.5 mt-4">
           <button type="button" ${state.user.role === 'hr' ? 'hidden' : ''} onclick="openPaySheet('user','${id}')" class="tactile h-12 rounded-2xl bg-gold-500/20 border border-gold-500/60 text-gold-200 text-sm font-bold">${L.raise}</button>
           <button type="button" onclick="closeModal(); state.payTab='sheet'; renderMain()" class="tactile h-12 rounded-2xl bg-white/[0.06] border border-white/15 text-slate-200 text-sm font-semibold">${L.seeDays}</button></div>
-        ${ownPay(r) ? '' : `${o > 0 && r.rate ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : ''}${r.paid && r.paid.at ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount},${r.paid.at})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL} ${dm(r.paid.on)})</button>` : ''}`}
+        ${ownPay(r) ? '' : `${noRate(r) ? `<p class="mt-2.5 text-center text-xs font-bold text-amber-400">${L.noWageL}</p>` : o > 0 && !paying.has(payKey(id, d.month)) ? `<button type="button" onclick="payNow('${id}')" class="tactile btn-gold w-full h-12 mt-2.5 rounded-2xl text-sm font-bold">${r.paid ? L.topUp(rm(o)) : `${L.markPaid} ${rm(o)}`}</button>` : ''}${r.paid && r.paid.at ? `<button type="button" onclick="closeModal(); payUndo('${id}','${d.month}',null,${r.paid.amount},${r.paid.at})" class="tactile w-full h-11 mt-2.5 rounded-2xl border border-white/15 text-xs font-semibold text-slate-300">${L.undo} (${L.paidL} ${dm(r.paid.on)})</button>` : ''}`}
       </div>`);
     }
 
@@ -4388,7 +4408,7 @@
         m = line.match(/^([^:：]{1,20})\s*[:：]\s*(.*)$/);
         if (m && cur) {
           const k = m[1].trim().toLowerCase();
-          if (crewL.includes(k)) { if (!none.includes(m[2].trim().toLowerCase())) cur.names.push(...m[2].split(/\s*[\/、,，]\s*/).filter(Boolean)); continue }
+          if (crewL.includes(k)) { if (!none.includes(m[2].trim().toLowerCase())) cur.names.push(...crewNames(m[2])); continue }
           if (gapL.includes(k)) continue;
           if (noteL.includes(k)) { cur.note = m[2].trim(); continue }
         }
@@ -4402,6 +4422,11 @@
         if (cur && !cur.names.length) cur.note = (cur.note ? cur.note + ' ' : '') + line;
       }
       return out;
+    }
+    function crewNames(x) { // "Kumar A/L Raj / Siti A/P Devi": the stroke inside a name is no separator
+      x = x.replace(/(^|[^A-Za-z])([A-Za-z])\/([A-Za-z])(?![A-Za-z])/g, '$1$2\u2215$3');
+      const flat = n => String(n).normalize('NFKC').toLowerCase().replace(/✓/g, '').replace(/\s+/g, ' ').trim(), known = new Set(((state.raw || {}).users || []).map(u => flat(u.name)).filter(n => n.includes('/'))), back = n => n.replace(/\u2215/g, '/').trim();
+      return x.split(/\s+\/\s+|\s*[、,，]\s*/).flatMap(n => known.has(flat(back(n))) ? [n] : n.split('/')).map(back).filter(Boolean);
     }
     function matchRoster(p) {
       const sites = new Map();
@@ -4441,7 +4466,13 @@
       if (!roster) {
         const p = parseRoster(document.getElementById('im-txt').value), g = matchRoster(p);
         if (!g.length) { prev.innerHTML = `<p class="text-xs font-semibold text-orange-300">${L.impNone}</p>`; return }
-        roster = { date: p.date || curDate(), groups: g };
+        const date = p.date || curDate(), txt = document.getElementById('im-txt').value, go = document.getElementById('im-go'); let plan = state.raw;
+        if (plan.date !== date) { // the text is for another day: see who stands where on that day, so a change made while the boss reads this is noticed
+          if (go.disabled) return; go.disabled = true;
+          try { plan = await api('/api/state?date=' + date) } catch (e) { showToast(errText(e), 'orange'); return } finally { go.disabled = false }
+          const box = document.getElementById('im-txt'); if (!box || box.value !== txt || document.getElementById('im-go') !== go) return; // closed, opened again or another text meanwhile
+        }
+        roster = { date, groups: g, was: Object.fromEntries(plan.assign.map(a => [a.user, `${a.site} ${a.absent ? 1 : 0} ${a.confirmed ? 1 : 0}`])) };
         const miss = g.reduce((s, x) => s + x.people.filter(y => !y.id).length, 0);
         prev.innerHTML = g.map(x => `<div class="rounded-2xl bg-black/45 border border-white/10 p-3 text-xs">
           <div class="font-bold text-white"><span class="font-mono">${esc(x.site ? x.site.code : x.code)}</span> ${x.time ? `<span class="text-slate-300 font-normal">${esc(x.time)}</span>` : ''} ${x.site ? '' : `<span class="px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-200 text-[11px]">${L.impNewSite}</span>`}</div>
@@ -4453,7 +4484,7 @@
         return;
       }
       const r = roster;
-      const body = { type: 'roster', date: r.date, groups: r.groups.map(x => ({ site: x.site ? x.site.id : null, code: x.code, name: x.name, time: x.time, note: x.note, missing: x.people.filter(y => !y.id).length, users: x.people.filter(y => y.id).map(y => y.id) })) };
+      const body = { type: 'roster', date: r.date, was: r.was, groups: r.groups.map(x => ({ site: x.site ? x.site.id : null, code: x.code, name: x.name, time: x.time, note: x.note, missing: x.people.filter(y => !y.id).length, users: x.people.filter(y => y.id).map(y => y.id) })) };
       const go = document.getElementById('im-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
       const off = Math.round((Date.parse(r.date) - Date.parse(state.today)) / 864e5);
       if (off >= DAY_MIN && off <= DAY_MAX) { state.dateOffset = off; dayRun++; dayWait(); document.getElementById('top-bar').key = ''; renderTopBar() }
@@ -4715,7 +4746,7 @@
     function closeModal() {
       const was = seenRaw; Promise.resolve().then(() => { if (seenRaw === was && !modalOpen()) seenRaw = seenMonth = null }); // still valid for the rest of this very tap
       const m = document.getElementById('modal-root');
-      shrink(m);
+      try { shrink(m) } catch (_) {} // an effect must never keep a window open
       m.classList.add('hidden');
       m.classList.remove('flex');
       m.innerHTML = '';
@@ -4736,9 +4767,9 @@
       const w = getWorker(workerId), s = getSite(siteId);
       if (!w || !s) return;
       const off = restOf(w), go = act('assign', { user: workerId, site: siteId, rest: off, ...(gap ? { gap: 1 } : {}) }, r => r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)), 'gold', true);
-      const done = ahead(workerId, list => [...list.filter(a => a.user !== workerId), { user: workerId, site: siteId, confirmed: false, absent: off }]);
+      const done = ahead(go, workerId, list => [...list.filter(a => a.user !== workerId), { user: workerId, site: siteId, confirmed: false, absent: false }]);
       go.then(r => {
-        done(!!r);
+        done(r);
         if (r) showZeni(r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)));
       });
     }
@@ -4768,8 +4799,8 @@
       closeModal();
       const w = getWorker(workerId), toS = getSite(toId);
       if (!w || !toS) return;
-      const go = act('move', { user: workerId, from: fromId, to: toId, rest }, t().toastMoved(loc(w.name), loc(toS.code)), 'gold', true), done = ahead(workerId, list => list.map(a => a.user === workerId ? { ...a, site: toId, confirmed: false } : a));
-      go.then(r => { done(!!r); if (r) showZeni(t().zeniMoved(loc(w.name), loc(toS.code))) });
+      const go = act('move', { user: workerId, from: fromId, to: toId, rest }, t().toastMoved(loc(w.name), loc(toS.code)), 'gold', true), done = ahead(go, workerId, list => list.map(a => a.user === workerId ? { ...a, site: toId, confirmed: false, absent: false } : a));
+      go.then(r => { done(r); if (r) showZeni(t().zeniMoved(loc(w.name), loc(toS.code))) });
     }
     // 精简版「提示」弹窗 2：移回待命队员池（左确认右取消）
     function openReturnPoolModal(workerId, fromId) {
@@ -4796,7 +4827,7 @@
       closeModal();
       const w = getWorker(workerId), s = getSite(fromId);
       if (!w || !s) return;
-      const go = act('unassign', { user: workerId, site: fromId, reason: 'reassign' }, t().toastReturned(loc(w.name), loc(s.code)), 'orange', true), done = ahead(workerId, list => list.filter(a => a.user !== workerId)); go.then(r => done(!!r));
+      const go = act('unassign', { user: workerId, site: fromId, reason: 'reassign' }, t().toastReturned(loc(w.name), loc(s.code)), 'orange', true), done = ahead(go, workerId, list => list.filter(a => a.user !== workerId)); go.then(r => done(r));
     }
     // 点击 × 突发移除弹窗（「现场人手调整」放回待命池）
     function openRemoveModal(siteId, workerId) {
@@ -4831,7 +4862,7 @@
       closeModal();
       const w = getWorker(workerId), s = getSite(siteId);
       if (!w || !s) return;
-      const go = act('unassign', { user: workerId, site: siteId, reason }, toPool ? t().toastReturned(loc(w.name), loc(s.code)) : t().toastRemoved(loc(w.name)), 'orange', true), done = ahead(workerId, list => list.filter(a => a.user !== workerId)); go.then(r => done(!!r));
+      const go = act('unassign', { user: workerId, site: siteId, reason }, toPool ? t().toastReturned(loc(w.name), loc(s.code)) : t().toastRemoved(loc(w.name)), 'orange', true), done = ahead(go, workerId, list => list.filter(a => a.user !== workerId)); go.then(r => done(r));
     }
     // 老板快速补人弹窗
     function openFillGapModal(siteId) {
@@ -4987,45 +5018,47 @@
           <p class="text-xs text-slate-300 mb-4">${L.rmPhotoSub}</p>
           <div class="space-y-2.5">
             <button type="button" onclick="closeModal(); pickAvatarFile('${w.id}')" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.changePhoto}</button>
-            <button type="button" onclick="confirmClearAvatar('${w.id}')" class="tactile ic-btn ic-del w-full h-12 rounded-2xl text-sm">${IC_SVG.del}<span>${L.rmPhoto}</span></button>
+            <button type="button" onclick="confirmClearAvatar('${w.id}',${w.avatarV})" class="tactile ic-btn ic-del w-full h-12 rounded-2xl text-sm">${IC_SVG.del}<span>${L.rmPhoto}</span></button>
           </div>
         </div>
       `);
     }
-    function confirmClearAvatar(workerId) {
+    function confirmClearAvatar(workerId, v) { // v = the photo that was on the screen
       closeModal();
-      act('avatar', { id: workerId, clear: true }, t().photoCleared, 'gold');
+      act('avatar', { id: workerId, clear: true, v }, t().photoCleared, 'gold');
     }
+    let delTeam = null;
+    function confirmDeleteTeam() { closeModal(); act('deleteTeam', delTeam, t().teamDeleted, 'orange') }
     function openDeleteTeamModal(teamId) {
       const L = t(), tm = getTeam(teamId);
       if (!tm) return;
-      const cnt = state.people.filter(w => w.teamId === tm.id).length;
+      const seen = state.people.filter(w => w.teamId === tm.id).map(w => w.id), cnt = seen.length; delTeam = { team: tm.id, ...(cnt ? { detach: true, seen } : {}) }; // exactly the people the boss is told about
       openModal(`
         <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
           <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${L.delTeam}</span></div>
           <p class="text-sm text-slate-200 leading-relaxed mb-5">${cnt > 0 ? L.delTeamBusy(loc(tm.name), cnt) : L.delTeamMsg(loc(tm.name))}</p>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="closeModal(); act('deleteTeam', { team: '${tm.id}'${cnt > 0 ? ', detach: true' : ''} }, t().teamDeleted, 'orange')" class="tactile ic-btn ic-del h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.delTeamBtn}</span></button>
+            <button type="button" onclick="confirmDeleteTeam()" class="tactile ic-btn ic-del h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.delTeamBtn}</span></button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
           </div>
         </div>
       `);
     }
-    function confirmPurge(userId) {
+    function confirmPurge(userId, rev) { // rev = what the window was opened with: work that was added since then must be seen first
       const u = (state.raw && state.raw.inactive || []).find(x => x.id === userId);
       closeModal();
       if (!u) return;
-      act('purgeUser', { id: u.id }, t().purged(esc(u.name)), 'orange');
+      act('purgeUser', { id: u.id, rev }, t().purged(esc(u.name)), 'orange');
     }
     function openPurgeModal(userId) {
       const L = t(), u = (state.raw && state.raw.inactive || []).find(x => x.id === userId);
       if (!u) return;
-      if (u.hasPaid) {
+      if (u.hasPaid || u.role === 'boss') {
         openModal(`
           <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 text-center animate-pop">
             <h3 class="text-base font-bold text-white mb-2">${esc(u.name)}</h3>
             <p class="text-xs font-mono text-slate-400 mb-3">${esc(u.acc)} · ${roleOf(u.role)}</p>
-            <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 text-xs text-slate-200 leading-relaxed mb-4">${L.purgeLocked}</div>
+            <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 text-xs text-slate-200 leading-relaxed mb-4">${u.hasPaid ? L.purgeLocked : L.purgeBoss}</div>
             <button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.btnClose}</button>
           </div>
         `);
@@ -5037,7 +5070,7 @@
           <p class="text-sm text-slate-200 leading-relaxed ${u.days ? 'mb-3' : 'mb-5'}">${L.purgeMsg(esc(u.name), esc(u.acc))}</p>
           ${u.days ? `<p class="text-[13px] font-bold text-orange-300 leading-relaxed mb-5">${L.purgeDays(u.days)}</p>` : ''}
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="confirmPurge('${u.id}')" class="tactile ic-btn ic-del h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.purgeBtn}</span></button>
+            <button type="button" onclick="confirmPurge('${u.id}','${esc(u.rev || '')}')" class="tactile ic-btn ic-del h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.purgeBtn}</span></button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
           </div>
         </div>
