@@ -147,6 +147,68 @@
       transform: scale(0.95) !important;
     }
 
+    /* ==================== Minimalist Tech Action Buttons (del / copy / edit / exp) & Inactive Fold ==================== */
+    .ic-btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-width: 40px; min-height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12);
+      color: #cbd5e1; font-size: 13px; font-weight: 700;
+      transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--spring);
+    }
+    .ic-btn svg, .ic-copy svg { width: 17px; height: 17px; flex-shrink: 0; overflow: visible; }
+    .ic-btn:active { transform: scale(.94); }
+    html.day .ic-btn { background: #f2ede2; border-color: rgba(11, 22, 48, .14); color: #2b3e60; }
+    .ic-corner { position: absolute; top: 6px; inset-inline-end: 6px; }
+    .tm-head { padding-inline: 34px; }
+
+    /* 1) Delete: hinged trash lid */
+    .ic-del .lid { transform-origin: 5px 7px; transition: transform .26s var(--spring); }
+    .ic-del .bars { transform-origin: 12px 15px; transition: transform .22s var(--ease); }
+    .ic-del:hover, .ic-del:active, .ic-del.is-go {
+      color: #fb7185; border-color: rgba(251, 113, 133, .55); background: rgba(244, 63, 94, .14);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, .22);
+    }
+    .ic-del:hover .lid, .ic-del:active .lid, .ic-del.is-go .lid { transform: rotate(-22deg) translateY(-1px); }
+    .ic-del:hover .bars, .ic-del:active .bars, .ic-del.is-go .bars { transform: scaleY(.85); }
+    html.day .ic-del:hover, html.day .ic-del:active, html.day .ic-del.is-go {
+      color: #be123c; border-color: rgba(190, 18, 60, .48); background: #fff1f2;
+    }
+
+    /* 2) Copy: dual-sheet morph to check */
+    .ic-copy .cp-doc, .ic-copy .cp-ok { transition: opacity .2s var(--ease), transform .28s var(--spring); transform-origin: center; }
+    .ic-copy .cp-ok { opacity: 0; transform: scale(.45) rotate(-14deg); }
+    .ic-copy.is-ok .cp-doc { opacity: 0; transform: scale(.55); }
+    .ic-copy.is-ok .cp-ok { opacity: 1; transform: none; }
+    .ic-btn.ic-copy:hover, .ic-btn.ic-copy:active { color: #f5dc93; border-color: rgba(245, 220, 147, .52); background: rgba(212, 165, 49, .14); }
+    .ic-btn.ic-copy.is-ok { color: #f5dc93 !important; border-color: rgba(245, 220, 147, .75) !important; background: rgba(212, 165, 49, .2) !important; }
+    html.day .ic-btn.ic-copy:hover, html.day .ic-btn.ic-copy:active, html.day .ic-btn.ic-copy.is-ok {
+      color: #855a06 !important; border-color: rgba(168, 122, 20, .6) !important; background: #fbf3dc !important;
+    }
+
+    /* 3) Edit: precision steel pen */
+    .ic-edit .pen { transform-origin: 6px 18px; transition: transform .24s var(--spring); }
+    .ic-edit:hover .pen, .ic-edit:active .pen { transform: rotate(-10deg) translate(-1px, 1px); }
+    .ic-edit-tag { display: inline-flex; align-items: center; gap: 4px; color: #ebd07c; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .ic-edit-tag svg { width: 15px; height: 15px; overflow: visible; }
+    html.day .ic-edit-tag { color: #855a06; }
+
+    /* 4) Export: tray drop arrow */
+    .ic-exp .arr { transition: transform .24s var(--spring); }
+    .ic-exp:hover, .ic-exp:active, .ic-exp.is-go { color: #6ee7b7; border-color: rgba(52, 211, 153, .55); background: rgba(16, 185, 129, .14); }
+    .ic-exp:hover .arr, .ic-exp:active .arr, .ic-exp.is-go .arr { transform: translateY(2.5px); }
+    html.day .ic-exp:hover, html.day .ic-exp:active, html.day .ic-exp.is-go { color: #03694a; border-color: rgba(3, 105, 74, .45); background: #ecfdf5; }
+
+    /* Deactivated accounts fold (Boss only) */
+    .inact-bar { width: 100%; min-height: 46px; padding: 10px 16px; border-radius: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 255, 255, .04); border: 1px dashed rgba(255, 255, 255, .16); color: #cbd5e1; font-size: 13px; font-weight: 700; }
+    .inact-bar svg { width: 16px; height: 16px; transition: transform .22s var(--ease); }
+    .inact-bar.is-open svg { transform: rotate(180deg); }
+    html.day .inact-bar { background: #f7f3e9; border-color: rgba(11, 22, 48, .22); color: #2b3e60; }
+    .inact-row { width: 100%; min-height: 54px; padding: 10px 14px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; background: rgba(0, 0, 0, .38); border: 1px solid rgba(255, 255, 255, .1); }
+    html.day .inact-row { background: #fffefa; border-color: rgba(11, 22, 48, .14); }
+    .inact-lock { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, .06); color: #cbd5e1; flex-shrink: 0; }
+    html.day .inact-lock { background: #ece6d8; color: #2b3e60; }
+
+
     /* 触点香槟金径向水波纹 */
     .ripple-wave {
       position: absolute;
@@ -509,7 +571,7 @@
     html.day .sheet th { color: #2b3e60; } html.day .sheet thead th { border-bottom-color: rgba(11, 22, 48, .14); }
     html.day .sheet thead th.is-sun { color: #c2410c; } html.day .sheet thead th.is-today { color: #855a06; }
     html.day .sheet tr > th:first-child { background: #fffefa; color: #0b1630; border-inline-end-color: rgba(184, 146, 46, .4); box-shadow: none; }
-    html.day .sheet td > button, html.day .sheet td > span { background: #f1ede2; } html.day .sheet td u { color: #52637d; }
+    html.day .sheet td > button, html.day .sheet td > span { background: #f1ede2; color: #4b5d7a; } html.day .sheet td u { color: #52637d; }
     html.day .sheet td i { color: #065f46; background: #d1fae5; border-color: rgba(4, 120, 87, .35); } html.day .sheet td em { color: #92400e; }
     html.day .sheet .v-full { background: #f3dfa6; border-color: #dcbb63; color: #5c3d02; }
     html.day .sheet .v-half { background: linear-gradient(135deg, #f3dfa6 50%, #f1ede2 50%); color: #0b1630; }
@@ -687,7 +749,7 @@
     html.day .cs-slot { box-shadow: inset 0 0 0 1px rgba(11, 22, 48, .1); }
     .cs-slot.is-active { background: color-mix(in srgb, var(--cs-ink) 13%, var(--cs-slot)); }
     .cs-dash { position: absolute; top: 50%; left: 50%; width: 22%; height: 2px; margin: -1px 0 0 -11%; border-radius: 2px; background: var(--cs-ink); opacity: .34; } .cs-slot.is-active .cs-dash, .cs-slot.is-in .cs-dash { display: none; }
-    .cs-digit { position: absolute; inset: 0; display: grid; place-items: center; font: 600 22px/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--cs-digit); opacity: 0; transform: translateY(8px); transition: transform .3s cubic-bezier(.3, 1.45, .6, 1), opacity .18s ease; }
+    .cs-digit { position: absolute; inset: 0; display: grid; place-items: center; font: 600 22px/1 var(--f-num), system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--cs-digit); opacity: 0; transform: translateY(8px); transition: transform .3s cubic-bezier(.3, 1.45, .6, 1), opacity .18s ease; }
     .cs-slot.is-in .cs-digit { opacity: 1; transform: none; }
     .cs-caret { position: absolute; top: 28%; left: calc((100% + var(--cs-gap)) / 12 - var(--cs-gap) / 2 - .75px); width: 1.5px; height: 44%; background: var(--cs-ink); opacity: 0; pointer-events: none; } .is-focus .cs-caret.is-on { animation: csBlink 1s linear infinite; }
     @keyframes csBlink { 0%, 42%, 100% { opacity: 1; } 56%, 86% { opacity: 0; } }
@@ -986,7 +1048,7 @@
         setupCode: '开通码',
         setupBtn: '创建并进入',
         nameLabel: '姓名',
-        skillLabel: '工种',
+        skillLabel: '专业技能',
         roleWorkerLabel: '队员',
         errWrong: '账号或密码不正确',
         errLocked: '尝试次数太多，请 10 分钟后再试',
@@ -1217,7 +1279,7 @@
         setupCode: 'Setup Code',
         setupBtn: 'Create & Enter',
         nameLabel: 'Name',
-        skillLabel: 'Trade',
+        skillLabel: 'Professional',
         roleWorkerLabel: 'Crew',
         errWrong: 'Wrong account or PIN',
         errLocked: 'Too many tries. Please wait 10 minutes.',
@@ -1620,7 +1682,7 @@
     for (const [k, v] of Object.entries({"zh": "日 / 夜", "en": "Day / Night", "ms": "Siang / Malam", "bn": "দিন / রাত", "ur": "دن / رات"})) I18N[k].dnMode = v;
     for (const [k, v] of Object.entries({"zh": {"auForgot": "忘记密码？", "auForgotM": "请老板在「团队」里点你的头像，帮你设一个新密码。", "auNo": "还没有账号？", "auYes": "已经有账号？"}, "en": {"auForgot": "Forgot PIN?", "auForgotM": "Ask your boss to open Crew, tap your photo and set a new PIN for you.", "auNo": "Don't have an account?", "auYes": "Already have an account?"}, "ms": {"auForgot": "Lupa PIN?", "auForgotM": "Minta bos buka Pasukan, ketik foto anda dan tetapkan PIN baharu.", "auNo": "Belum ada akaun?", "auYes": "Sudah ada akaun?"}, "bn": {"auForgot": "পিন ভুলে গেছেন?", "auForgotM": "বসকে বলুন: দলের পাতায় আপনার ছবিতে চাপ দিয়ে নতুন পিন দিতে।", "auNo": "অ্যাকাউন্ট নেই?", "auYes": "অ্যাকাউন্ট আছে?"}, "ur": {"auForgot": "پن بھول گئے؟", "auForgotM": "باس سے کہیں کہ ٹیم میں آپ کی تصویر دبا کر نیا پن لگا دیں۔", "auNo": "اکاؤنٹ نہیں ہے؟", "auYes": "پہلے سے اکاؤنٹ ہے؟"}})) Object.assign(I18N[k], v);
     for (const [k, v] of Object.entries({"zh": {"mnMenu": "菜单"}, "en": {"mnMenu": "Menu"}, "ms": {"mnMenu": "Menu"}, "bn": {"mnMenu": "মেনু"}, "ur": {"mnMenu": "مینو"}})) Object.assign(I18N[k], v);
-    for (const [k, v] of Object.entries({"zh": {"langSetting": "语言", "changePin": "重设密码", "qkT": "快速登录", "qkM": "开启后，下次用指纹或人脸就能进来，不用再输密码。用哪一种由你的手机决定。", "expBtn": "导出文字", "pkLoginFail": "登录没有成功。请先用密码登录，再到左上角菜单的「快速登录」开启"}, "en": {"langSetting": "Language", "changePin": "Reset PIN", "qkT": "Quick Sign-In", "qkM": "Turn this on to open Zenyf with your fingerprint or face, no PIN needed. Your phone decides which one it uses.", "expBtn": "Export Text", "pkLoginFail": "That did not work. Sign in with your PIN first, then turn on Quick Sign-In in the menu."}, "ms": {"langSetting": "Bahasa", "changePin": "Tetapkan Semula PIN", "qkT": "Log Masuk Pantas", "qkM": "Aktifkan untuk buka Zenyf dengan cap jari atau wajah, tanpa PIN. Telefon anda yang menentukan cara mana.", "expBtn": "Eksport Teks", "pkLoginFail": "Tidak berjaya. Log masuk dengan PIN dahulu, kemudian aktifkan Log Masuk Pantas dalam menu."}, "bn": {"langSetting": "ভাষা", "changePin": "পিন রিসেট", "qkT": "দ্রুত লগ ইন", "qkM": "চালু করলে আঙুলের ছাপ বা মুখ দিয়ে Zenyf খুলবে, পিন লাগবে না। কোনটি হবে তা আপনার ফোন ঠিক করে।", "expBtn": "টেক্সট পাঠান", "pkLoginFail": "হয়নি। আগে পিন দিয়ে লগ ইন করুন, তারপর মেনুতে দ্রুত লগ ইন চালু করুন।"}, "ur": {"langSetting": "زبان", "changePin": "پن ری سیٹ", "qkT": "فوری لاگ ان", "qkM": "اسے چالو کریں تو Zenyf فنگر پرنٹ یا چہرے سے کھلے گا، پن کی ضرورت نہیں۔ کون سا طریقہ ہو، یہ آپ کا فون طے کرتا ہے۔", "expBtn": "ٹیکسٹ بھیجیں", "pkLoginFail": "نہیں ہوا۔ پہلے پن سے لاگ ان کریں، پھر مینو میں فوری لاگ ان چالو کریں۔"}})) Object.assign(I18N[k], v);
+    for (const [k, v] of Object.entries({"zh": {"langSetting": "语言", "qkT": "快速登录", "qkM": "开启后，下次用指纹或人脸就能进来，不用再输密码。用哪一种由你的手机决定。", "expBtn": "导出文字", "pkLoginFail": "登录没有成功。请先用密码登录，再到左上角菜单的「快速登录」开启"}, "en": {"langSetting": "Language", "qkT": "Quick Sign-In", "qkM": "Turn this on to open Zenyf with your fingerprint or face, no PIN needed. Your phone decides which one it uses.", "expBtn": "Export Text", "pkLoginFail": "That did not work. Sign in with your PIN first, then turn on Quick Sign-In in the menu."}, "ms": {"langSetting": "Bahasa", "qkT": "Log Masuk Pantas", "qkM": "Aktifkan untuk buka Zenyf dengan cap jari atau wajah, tanpa PIN. Telefon anda yang menentukan cara mana.", "expBtn": "Eksport Teks", "pkLoginFail": "Tidak berjaya. Log masuk dengan PIN dahulu, kemudian aktifkan Log Masuk Pantas dalam menu."}, "bn": {"langSetting": "ভাষা", "qkT": "দ্রুত লগ ইন", "qkM": "চালু করলে আঙুলের ছাপ বা মুখ দিয়ে Zenyf খুলবে, পিন লাগবে না। কোনটি হবে তা আপনার ফোন ঠিক করে।", "expBtn": "টেক্সট পাঠান", "pkLoginFail": "হয়নি। আগে পিন দিয়ে লগ ইন করুন, তারপর মেনুতে দ্রুত লগ ইন চালু করুন।"}, "ur": {"langSetting": "زبان", "qkT": "فوری لاگ ان", "qkM": "اسے چالو کریں تو Zenyf فنگر پرنٹ یا چہرے سے کھلے گا، پن کی ضرورت نہیں۔ کون سا طریقہ ہو، یہ آپ کا فون طے کرتا ہے۔", "expBtn": "ٹیکسٹ بھیجیں", "pkLoginFail": "نہیں ہوا۔ پہلے پن سے لاگ ان کریں، پھر مینو میں فوری لاگ ان چالو کریں۔"}})) Object.assign(I18N[k], v);
     // 带队 PM
     for (const [k, v] of Object.entries({
       zh: { ldBy: "带队", ldNone: "选谁带队", ldMine: "我带队的站点", ldOther: "其他站点", ldMe: "我", ldClear: "先不选", ldPick: (c) => `谁带队 ${c}？`, nLeadT: (d) => `由你带队：${d.code}`, nLeadM: (d) => `${d.by} 安排你带 ${d.code}` },
@@ -1637,6 +1699,72 @@
       bn: { zLive: "সরাসরি", zIn: "এসেছে", zPlan: "ঠিক করা", zNotIn: "এখনও আসেনি", zNoShow: "আসেনি", zLate: "দেরি", zAllIn: "সবাই এসেছে", zNobody: "কাউকে দেওয়া হয়নি", zNone: "এখনও কেউ হাজিরা দেয়নি", zLeft: "কাজ শেষ", zGot: "এসেছে", zFree: "পাঠানো যাবে", zNeed: "লোক কম", zSmart: "স্মার্ট বণ্টন", zSmartHow: "আগের সাইট ও দলের সাথী দেখে সাজানো। কাউকে বাদ দিতে চাপ দিন। নিশ্চিত করার আগে কেউ জানবে না।", zLast: "গতবার এখানে ছিল", zOften: "প্রায়ই এখানে", zSame: "একই দল", zFreeOne: "খালি আছে", zList: "লোকজন", zOnSite: "সাইটে আছে", zWalk: "তালিকায় নেই, হাজিরা দিয়েছে", zCall: "কল", zJoined: "যোগ দিয়েছে", zEarn: "আজকের আয়, প্রায়", zEarned: "আজকের আয়", zBars: "প্রতিদিন কতজন কাজে", zSmartSub: (n, m) => `${n} জন খালি, ${m} জন দরকার`, zApply: (n) => `নিশ্চিত, ${n} জন`, zFilled: (n) => `${n} জনকে কাজ দেওয়া হয়েছে`, zShut: (n) => `${n}টি সাইটের কাজ শেষ`, zDays: (n) => `এই মাসে ${n} দিন`, zAsk: (n, s, l) => l ? `${n}, আপনি কি ${s} পৌঁছেছেন?` : `${n}, আপনার কাজ ${s} এ। আসতে পারবেন?` },
       ur: { zLive: "ابھی", zIn: "پہنچے", zPlan: "طے شدہ", zNotIn: "ابھی نہیں آئے", zNoShow: "نہیں آئے", zLate: "دیر", zAllIn: "سب پہنچ گئے", zNobody: "ابھی کوئی طے نہیں", zNone: "ابھی کوئی حاضری نہیں", zLeft: "کام ختم", zGot: "پہنچ گئے", zFree: "بھیجے جا سکتے ہیں", zNeed: "کمی", zSmart: "سمارٹ تقسیم", zSmartHow: "پچھلی سائٹ اور ٹیم کے ساتھیوں کے حساب سے۔ کسی کو نکالنے کے لیے دبائیں۔ تصدیق سے پہلے کسی کو اطلاع نہیں جائے گی۔", zLast: "پچھلی بار یہیں تھے", zOften: "اکثر یہاں", zSame: "ایک ہی ٹیم", zFreeOne: "فارغ", zList: "لوگ", zOnSite: "سائٹ پر", zWalk: "فہرست میں نہیں، حاضری لگائی", zCall: "کال", zJoined: "شمولیت", zEarn: "آج کی کمائی، تقریباً", zEarned: "آج کی کمائی", zBars: "روزانہ کتنے لوگ کام پر", zSmartSub: (n, m) => `${n} فارغ، ${m} درکار`, zApply: (n) => `تصدیق، ${n} لوگ`, zFilled: (n) => `${n} لوگوں کو کام دے دیا`, zShut: (n) => `تمام ${n} سائٹس کا کام ختم`, zDays: (n) => `اس مہینے ${n} دن`, zAsk: (n, s, l) => l ? `${n}، کیا آپ ${s} پہنچ گئے؟` : `${n}، آپ کا کام ${s} پر ہے۔ آ سکتے ہیں؟` },
     })) Object.assign(I18N[k], v);
+    // v8: safe deletion (photo clear, team delete, purge deactivated test accounts) + tech icon buttons
+    for (const [k, v] of Object.entries({
+      zh: {
+        rmPhoto: '移除照片', rmPhotoSub: '恢复为默认头像，随时可以重新上传', photoCleared: '已移除人脸照片',
+        delTeam: '删除团队', delTeamMsg: n => `确定删除团队「${n}」吗？邀请码会立刻失效。`,
+        delTeamBusy: (n, c) => `「${n}」还有 ${c} 位在职成员。删除后他们会改为「未分组」，过去薪资不受影响。`,
+        delTeamBtn: '确认删除团队', teamDeleted: '团队已删除',
+        inactiveSec: n => `已停用账号 (${n})`, purgeBtn: '彻底删除账号',
+        purgeMsg: (n, a) => `彻底删除「${n}（${a}）」？测试记录会清空，工号可重新注册，且无法恢复。`,
+        purgeDays: n => `有 ${n} 天出勤记录，还没标记已付。删除后这些记录也会消失。`, purgeLocked: '有历史发薪记录，已锁定保留（不可彻底删除）', purgeTag: '账目保护', purged: n => `已彻底删除 ${n}`,
+        errHasPaid: '该成员已有发薪记录，不能彻底删除', errMustDeact: '请先停用该账号再彻底删除', errTeamUsers: '请先确认移出队内成员'
+      },
+      en: {
+        rmPhoto: 'Remove Photo', rmPhotoSub: 'Switch back to default avatar. You can upload again anytime.', photoCleared: 'Face photo removed',
+        delTeam: 'Delete Team', delTeamMsg: n => `Delete team "${n}"? Its invite code stops working at once.`,
+        delTeamBusy: (n, c) => `"${n}" still has ${c} active member(s). Deleting moves them to No team; past pay stays intact.`,
+        delTeamBtn: 'Delete Team', teamDeleted: 'Team deleted',
+        inactiveSec: n => `Deactivated (${n})`, purgeBtn: 'Delete Permanently',
+        purgeMsg: (n, a) => `Permanently delete ${n} (${a})? Test records are cleared and the Account ID is freed. This cannot be undone.`,
+        purgeDays: n => `${n} worked day(s) are not marked as paid. They will be deleted too.`, purgeLocked: 'Has payment history — locked to protect payroll records', purgeTag: 'Protected', purged: n => `${n} permanently deleted`,
+        errHasPaid: 'Cannot permanently delete: payment history exists', errMustDeact: 'Deactivate this account before deleting permanently', errTeamUsers: 'Confirm moving team members first'
+      },
+      ms: {
+        rmPhoto: 'Buang Foto', rmPhotoSub: 'Kembali ke avatar asal. Boleh muat naik semula bila-bila masa.', photoCleared: 'Foto wajah dibuang',
+        delTeam: 'Padam Pasukan', delTeamMsg: n => `Padam pasukan "${n}"? Kod jemputan tidak sah serta-merta.`,
+        delTeamBusy: (n, c) => `"${n}" masih ada ${c} ahli aktif. Mereka akan dipindah ke Tiada pasukan; rekod gaji lama kekal.`,
+        delTeamBtn: 'Padam Pasukan', teamDeleted: 'Pasukan dipadam',
+        inactiveSec: n => `Dinyahaktif (${n})`, purgeBtn: 'Padam Kekal',
+        purgeMsg: (n, a) => `Padam kekal ${n} (${a})? Rekod ujian akan dipadam dan ID boleh didaftar semula. Tidak boleh dibatalkan.`,
+        purgeDays: n => `${n} hari kerja belum ditanda dibayar. Rekod itu akan dipadam juga.`, purgeLocked: 'Ada rekod bayaran gaji — dikunci untuk lindungi akaun', purgeTag: 'Dilindungi', purged: n => `${n} dipadam kekal`,
+        errHasPaid: 'Tidak boleh padam kekal: ada rekod bayaran', errMustDeact: 'Nyahaktifkan akaun ini dahulu sebelum padam kekal', errTeamUsers: 'Sahkan pemindahan ahli dahulu'
+      },
+      bn: {
+        rmPhoto: 'ছবি সরান', rmPhotoSub: 'আগের ছবিতে ফিরবে। যেকোনো সময় আবার দেওয়া যাবে।', photoCleared: 'মুখের ছবি সরানো হয়েছে',
+        delTeam: 'দল মুছুন', delTeamMsg: n => `"${n}" দলটি মুছবেন? আমন্ত্রণ কোড সঙ্গে সঙ্গে বন্ধ হবে।`,
+        delTeamBusy: (n, c) => `"${n}" দলে এখনও ${c} জন আছে। মুছলে তারা "দল নেই" হবে; আগের বেতন ঠিক থাকবে।`,
+        delTeamBtn: 'দল মুছুন', teamDeleted: 'দল মোছা হয়েছে',
+        inactiveSec: n => `বন্ধ অ্যাকাউন্ট (${n})`, purgeBtn: 'স্থায়ীভাবে মুছুন',
+        purgeMsg: (n, a) => `${n} (${a}) স্থায়ীভাবে মুছবেন? সব টেস্ট ডেটা মুছে যাবে এবং আইডি আবার ব্যবহার করা যাবে।`,
+        purgeDays: n => `${n} দিনের কাজের বেতন এখনও পরিশোধ চিহ্নিত হয়নি। এগুলোও মুছে যাবে।`, purgeLocked: 'বেতনের রেকর্ড আছে — হিসাব রক্ষার জন্য লক করা', purgeTag: 'সুরক্ষিত', purged: n => `${n} স্থায়ীভাবে মোছা হয়েছে`,
+        errHasPaid: 'বেতনের রেকর্ড আছে, স্থায়ীভাবে মোছা যাবে না', errMustDeact: 'আগে অ্যাকাউন্ট বন্ধ করুন', errTeamUsers: 'আগে সদস্যদের সরানোর সম্মতি দিন'
+      },
+      ur: {
+        rmPhoto: 'تصویر ہٹائیں', rmPhotoSub: 'عام تصویر واپس آ جائے گی۔ کسی بھی وقت دوبارہ لگا سکتے ہیں۔', photoCleared: 'چہرے کی تصویر ہٹا دی گئی',
+        delTeam: 'ٹیم حذف کریں', delTeamMsg: n => `کیا "${n}" ٹیم حذف کریں؟ دعوتی کوڈ فوراً بند ہو جائے گا۔`,
+        delTeamBusy: (n, c) => `"${n}" میں ابھی ${c} کارکن ہیں۔ حذف کرنے پر وہ "ٹیم نہیں" ہو جائیں گے؛ پچھلی تنخواہ محفوظ رہے گی۔`,
+        delTeamBtn: 'ٹیم حذف کریں', teamDeleted: 'ٹیم حذف ہو گئی',
+        inactiveSec: n => `بند اکاؤنٹ (${n})`, purgeBtn: 'ہمیشہ کے لیے حذف کریں',
+        purgeMsg: (n, a) => `کیا ${n} (${a}) کو ہمیشہ کے لیے حذف کریں؟ ٹیسٹ ریکارڈ مٹ جائے گا اور آئی ڈی دوبارہ مل سکے گی۔`,
+        purgeDays: n => `${n} دن کے کام کی تنخواہ ابھی ادا شدہ نہیں۔ یہ ریکارڈ بھی مٹ جائے گا۔`, purgeLocked: 'تنخواہ کا ریکارڈ موجود ہے — حساب بچانے کے لیے لاک ہے', purgeTag: 'محفوظ', purged: n => `${n} ہمیشہ کے لیے حذف ہو گئے`,
+        errHasPaid: 'تنخواہ کا ریکارڈ موجود ہے، مستقل حذف نہیں ہو سکتا', errMustDeact: 'مستقل حذف کرنے سے پہلے اکاؤنٹ بند کریں', errTeamUsers: 'پہلے ارکان کو الگ کرنے کی تصدیق کریں'
+      }
+    })) Object.assign(I18N[k], v);
+    const IC_SVG = {
+      del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="lid"><path d="M4 7h16"/><path d="M9 7V5a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 5v2"/></g><path d="M6.5 7l.8 11.6A2 2 0 009.3 20.5h5.4a2 2 0 002-1.9L17.5 7"/><g class="bars"><path d="M10.2 11.2v5.4"/><path d="M13.8 11.2v5.4"/></g></svg>',
+      copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="cp-doc"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 013 13.5v-9A1.5 1.5 0 014.5 3h9A1.5 1.5 0 0115 4.5V5"/></g><path class="cp-ok" d="M5 13l4.5 4.5L19 7.5"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="pen" d="M15.8 4.2a2.1 2.1 0 013 3L9.4 16.6 5 18l1.4-4.4 9.4-9.4z"/><path d="M13.6 6.4l3 3"/></svg>',
+      exp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><g class="arr"><path d="M12 4v10.5"/><path d="M8 11l4 4 4-4"/></g><path d="M4.5 16.5v2a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5v-2"/></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'
+    };
+    function icFlash(btn, cls = 'is-ok', ms = 1500) {
+      if (!btn) return;
+      btn.classList.add(cls);
+      clearTimeout(btn._icT);
+      btn._icT = setTimeout(() => btn.classList.remove(cls), ms);
+    }
     const LANGS = [['zh', '中文', '中'], ['en', 'English', 'EN'], ['ms', 'Melayu', 'MS'], ['bn', 'বাংলা', 'বাং'], ['ur', 'اردو', 'اردو']];
 
     const t = () => I18N[state.lang] || I18N.zh;
@@ -1723,6 +1851,7 @@
       selectedWallTeam: 'ALL',
       wallQuery: '',
       wallOnlyNew: false,
+      showInactive: false,
       signupAvatar: '',
       avatarEditTargetId: null,
       hasPromptedBooking: false,
@@ -1786,6 +1915,8 @@
       if (wasRole && wasRole !== r.me.role) { state.monthData = null; dropPages() } // the boss gave this person another job
       if (state.currentTab !== 'alerts' && !tabsOf(r.me.role).includes(state.currentTab)) state.currentTab = homeTab(r.me.role);
       state.teams = r.teams.map(tm => ({ id: tm.id, name: esc(tm.name), short: esc(tm.name), code: tm.code || '', dot: tm.dot || 'bg-slate-400' }));
+      if (state.selectedDispatchTeam !== 'ALL' && !state.teams.some(x => x.id === state.selectedDispatchTeam)) state.selectedDispatchTeam = 'ALL';
+      if (state.selectedWallTeam !== 'ALL' && !state.teams.some(x => x.id === state.selectedWallTeam)) state.selectedWallTeam = 'ALL';
       const av = new Map(r.avail.map(a => [a.user, a.yes]));
       const asg = new Map(r.assign.map(a => [a.user, a]));
       state.people = r.users.map(u => {
@@ -1794,7 +1925,7 @@
           id: u.id, acc: esc(u.acc), role: u.role, name: esc(u.name), teamId: u.teamId, skill: esc(u.skill || (u.role === 'worker' ? '' : roleOf(u.role))), trade: esc(u.skill),
           phone: esc(u.phone), isNew: u.isNew,
           available: av.has(u.id) ? av.get(u.id) : undefined, booked: av.has(u.id),
-          confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u)
+          confirmed: !!a.confirmed, absent: !!a.absent, avatar: avatarOf(u), avatarV: u.avatarV || 0
         };
       });
       state.workers = state.people.filter(w => w.role === 'worker');
@@ -1832,7 +1963,7 @@
 
     function errText(e) {
       const L = t();
-      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale })[e && e.message] || L.errGeneric;
+      return ({ ownpay: L.errOwnPay, wrong: L.errWrong, locked: L.errLocked, acc: L.errAcc, acctaken: L.errAccTaken, pin: L.errPin, weakpin: L.errWeak, image: L.errImage, invite: L.errInvite, setupcode: L.errSetupCode, net: L.errNet, oldpin: L.errOldPin, codetaken: L.errCodeTaken, noshift: L.errNoShift, maplink: L.locBad, searchlink: L.locSearch, changed: L.errChanged, team: L.errTeam, value: L.errValue, stale: L.errStale, notfound: L.errStale, haspaid: L.errHasPaid, mustdeactivate: L.errMustDeact, teamhasusers: L.errTeamUsers })[e && e.message] || L.errGeneric;
     }
 
     let epoch = 0, stale = false; // epoch: goes up at every sign-out; stale: new data came in while a finger was dragging
@@ -1873,7 +2004,7 @@
     // nothing of the person who was signed in may stay for the next one, also when the server ended the session
     function forget() {
       epoch++; acting.clear(); smart = null; monthWas = null; stale = false; ntNew.clear(); ntSeen.clear();
-      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' }); dayWait();
+      Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', showInactive: false, isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' }); dayWait();
     }
     function act(type, data = {}, okMsg, okType = 'green') {
       const body = { type, date: shown() ? shown().date : curDate(), ...data }, key = JSON.stringify(body), who = epoch;
@@ -3056,9 +3187,9 @@
             </div>
 
             ${leadHTML(site)}
-            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile w-full text-start text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
+            <button type="button" onclick="openEditNoteModal('${site.id}')" class="tactile ic-edit w-full text-start text-[12px] text-slate-300 bg-black/40 rounded-xl px-3 py-2 mb-3.5 border border-white/[0.06] flex items-center justify-between gap-2">
               <span class="truncate ${site.note ? '' : 'text-slate-400'}">${loc(site.note) || L.siteNotePh}</span>
-              <span class="text-[12px] text-gold-300 font-semibold shrink-0">${L.edit}</span>
+              <span class="ic-edit-tag">${IC_SVG.edit}<span>${L.edit}</span></span>
             </button>
 
             <div class="flex flex-wrap justify-center gap-2 items-center">
@@ -3160,10 +3291,11 @@
                 ${state.teams.map(tm => {
                   const cnt = state.workers.filter(w => w.teamId === tm.id).length;
                   return `
-                    <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 flex flex-col items-center text-center gap-1.5">
-                      <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${tm.dot}"></span><span class="text-xs font-bold text-white">${loc(tm.name)}</span><span class="text-[12px] text-slate-300">· ${cnt} ${L.personUnit}</span></div>
+                    <div class="relative rounded-2xl bg-black/45 border border-white/10 p-3.5 flex flex-col items-center text-center gap-1.5">
+                      <button type="button" onclick="openDeleteTeamModal('${tm.id}')" aria-label="${L.delTeam}" class="tactile ic-btn ic-del ic-corner">${IC_SVG.del}</button>
+                      <div class="tm-head flex flex-wrap items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0 ${tm.dot}"></span><span class="text-xs font-bold text-white">${loc(tm.name)}</span><span class="text-[12px] text-slate-300">· ${cnt} ${L.personUnit}</span></div>
                       <div class="cd text-xl text-gold-200" style="letter-spacing:.12em">${tm.code}</div>
-                      <button type="button" onclick="copyInviteLink('${tm.id}')" class="tactile mt-1 px-5 h-10 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-200 text-[12px] font-semibold">${L.copyLink}</button>
+                      <button type="button" onclick="copyInviteLink('${tm.id}', this)" class="tactile ic-btn ic-copy mt-1 px-4 h-10 rounded-full text-[12px]">${IC_SVG.copy}<span>${L.copyLink}</span></button>
                     </div>
                   `;
                 }).join('')}
@@ -3197,6 +3329,24 @@
           <div id="wall-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
             ${wallGridHTML()}
           </div>
+          ${isBoss && (state.raw.inactive || []).length > 0 ? `
+            <section class="pt-2 space-y-2.5">
+              <button type="button" onclick="state.showInactive=!state.showInactive; renderMain()" class="tactile inact-bar ${state.showInactive ? 'is-open' : ''}">
+                <span>${L.inactiveSec(state.raw.inactive.length)}</span>
+                <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+              </button>
+              ${state.showInactive ? `<div class="space-y-2">${state.raw.inactive.map(u => `
+                <button type="button" onclick="openPurgeModal('${u.id}')" class="tactile inact-row">
+                  <span class="min-w-0 flex-1">
+                    <span dir="auto" class="nm block text-sm font-bold text-slate-200 truncate">${esc(u.name)}</span>
+                    <span class="block text-[12px] text-slate-400 font-mono truncate">${esc(u.acc)} · ${roleOf(u.role)}</span>
+                  </span>
+                  ${u.hasPaid
+                    ? `<span class="inact-lock">${IC_SVG.lock}<span>${L.purgeTag}</span></span>`
+                    : `<span class="ic-btn ic-del" aria-hidden="true">${IC_SVG.del}</span>`}
+                </button>`).join('')}</div>` : ''}
+            </section>
+          ` : ''}
         </div>
       `;
     }
@@ -3518,7 +3668,7 @@
           </div>
           <div class="${heads ? 'hidden' : 'flex'} flex-wrap justify-center gap-2">
             <button type="button" ${hr ? 'hidden' : ''} onclick="openRulesModal()" class="tactile px-4 py-2 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold text-slate-200">${L.payRules}</button>
-            <button type="button" onclick="exportMonth()" class="tactile px-4 py-2 rounded-full bg-gold-500/15 border border-gold-400/40 text-xs font-semibold text-gold-200">${L.exportCsv}</button>
+            <button type="button" onclick="icFlash(this,'is-go',650); exportMonth()" class="tactile ic-btn ic-exp px-4 py-2 rounded-full text-xs">${IC_SVG.exp}<span>${L.exportCsv}</span></button>
           </div>
           ${heads ? '' : d.rows.length === 0 ? `<div class="glass-card rounded-3xl py-14 text-center text-sm text-slate-400">${L.noRows}</div>` : sheet ? sheetHTML(d) : payListHTML(d)}
         </div>
@@ -3630,7 +3780,7 @@
         <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1" style="direction:ltr"><span>1</span><span>${Math.round(total / 2)}</span><span>${total}</span></div></section>
         <div class="space-y-2.5">${here.map(row).join('') || `<div class="glass-card rounded-[24px] py-6 px-4 flex flex-col items-center text-center gap-2">${tower('MY352', [], { w: 64 })}<div class="text-sm font-bold text-slate-200">${L.hNone}</div><div class="text-[13px] text-slate-400">${L.hNoneSub}</div>${iso === d.today ? '' : `<button type="button" onclick="headToday()" class="tactile mt-1 h-10 px-5 rounded-xl bg-gold-500/15 border border-gold-500/50 text-[13px] font-bold text-gold-200">${L.hBack}</button>`}</div>`}</div>
         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1"><div class="grid grid-cols-2 gap-1 bg-black/50 p-1 rounded-2xl border border-white/10">${seg('site', L.hBySite)}${seg('who', L.hByWho)}</div>
-          <button type="button" onclick="exportHeads()" class="tactile h-10 px-4 rounded-full bg-gold-500/15 border border-gold-400/40 text-[13px] font-semibold text-gold-200">${L.exportCsv}</button></div>
+          <button type="button" onclick="icFlash(this,'is-go',650); exportHeads()" class="tactile ic-btn ic-exp h-10 px-4 rounded-full text-[13px]">${IC_SVG.exp}<span>${L.exportCsv}</span></button></div>
         ${by ? `<input type="search" value="${esc(state.headQ || '')}" oninput="state.headQ=this.value; findWho(this); this.closest('[data-page]').key=''" placeholder="${L.hFind}" class="w-full px-4 py-2.5 rounded-full bg-black/45 border border-white/10 focus:border-gold-400 focus:outline-none text-sm text-white" />` : ''}
         ${headTable(d, h, day, by)}`;
     }
@@ -3806,10 +3956,10 @@
     async function openRulesModal() {
       const L = t(); let d;
       try { d = await api('/api/pay') } catch (e) { showToast(errText(e), 'orange'); return }
-      const row = (scope, id, icon, name, x) => `<button type="button" onclick="openPaySheet('${scope}','${id}')" class="tactile w-full rounded-2xl bg-[#0c162b] border border-white/15 p-3 flex items-center gap-3 text-start">${icon}
+      const row = (scope, id, icon, name, x) => `<button type="button" onclick="openPaySheet('${scope}','${id}')" class="tactile ic-edit w-full rounded-2xl bg-[#0c162b] border border-white/15 p-3 flex items-center gap-3 text-start">${icon}
         <span class="min-w-0 flex-1"><span dir="auto" class="nm block text-sm font-bold text-slate-100 truncate">${name}</span>
         <span class="block text-[12px] text-slate-300">${x.cur.rate ? `${L.rateF} ${rm(x.cur.rate)} · ` : ''}${L.otW} ${rm(x.cur.ot)} · ${num(x.cur.hours)} ${L.hourUnit}</span>
-        ${x.next ? `<span class="block text-[12px] text-emerald-300">${nextText(x.next)}</span>` : ''}</span><span class="text-gold-200 text-xs font-bold shrink-0">${L.edit}</span></button>`;
+        ${x.next ? `<span class="block text-[12px] text-emerald-300">${nextText(x.next)}</span>` : ''}</span><span class="ic-edit-tag">${IC_SVG.edit}<span>${L.edit}</span></span></button>`;
       const dot = (c) => `<span class="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0"><span class="w-3 h-3 rounded-full ${c}"></span></span>`;
       const head = (x) => `<div class="text-xs font-bold text-slate-300 px-1 pt-2">${x}</div>`;
       openModal(`<div class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">
@@ -3879,7 +4029,7 @@
           <div class="space-y-2.5">${trio('lv')}</div>` : ''}
         <div class="mt-3" id="ps-prev"></div>
         <button id="ps-save" type="button" onclick="psSave()" class="tactile btn-gold w-full h-[52px] mt-3 rounded-2xl text-sm font-extrabold">${L.btnSave}</button>
-        ${rules.length ? `<div class="text-xs font-bold text-slate-300 mt-5 mb-2">${L.planned}</div><div class="space-y-1.5">${rules.map(r => { const back = r.rate === -1, x = { rate: r.rate < 0 ? null : r.rate, ot: r.ot < 0 ? null : r.ot, hours: r.hours < 0 ? null : r.hours, half: r.half < 0 ? null : r.half }, tx = ruleText(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? undefined : v]))); return `<div class="flex items-center gap-2 rounded-xl border ${r.start > today ? 'border-emerald-500/35' : 'border-white/10'} px-3 py-2 text-xs"><span class="min-w-0 flex-1"><span class="block font-bold ${r.start > today ? 'text-emerald-300' : 'text-slate-200'}">${r.start === '2000-01-01' ? L.fromStart : L.fromD(dmy(r.start))}</span><span class="block text-slate-300">${[back ? L.backTeam : '', tx].filter(Boolean).join(' · ')}</span></span><button type="button" onclick="psDel('${r.id}')" class="tactile h-9 px-3 rounded-lg border border-orange-500/40 text-orange-300 text-xs shrink-0">${L.del}</button></div>` }).join('')}</div>` : ''}`;
+        ${rules.length ? `<div class="text-xs font-bold text-slate-300 mt-5 mb-2">${L.planned}</div><div class="space-y-1.5">${rules.map(r => { const back = r.rate === -1, x = { rate: r.rate < 0 ? null : r.rate, ot: r.ot < 0 ? null : r.ot, hours: r.hours < 0 ? null : r.hours, half: r.half < 0 ? null : r.half }, tx = ruleText(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? undefined : v]))); return `<div class="flex items-center gap-2 rounded-xl border ${r.start > today ? 'border-emerald-500/35' : 'border-white/10'} px-3 py-2 text-xs"><span class="min-w-0 flex-1"><span class="block font-bold ${r.start > today ? 'text-emerald-300' : 'text-slate-200'}">${r.start === '2000-01-01' ? L.fromStart : L.fromD(dmy(r.start))}</span><span class="block text-slate-300">${[back ? L.backTeam : '', tx].filter(Boolean).join(' · ')}</span></span><button type="button" onclick="psDel('${r.id}')" aria-label="${L.del}" class="tactile ic-btn ic-del shrink-0">${IC_SVG.del}</button></div>` }).join('')}</div>` : ''}`;
       if (first || !box) openModal(`<div id="ps-box" class="sheet-up w-full max-w-md glass-card rounded-[28px] p-5 border-gold-400/45">${html}</div>`, { keep: true });
       else { paint(box, html); box.scrollTop = top }
       psPreview();
@@ -4097,7 +4247,7 @@
       try {
         const r = await api('/api/pk/list');
         const L = t(), own = LS.get('zfPk'), sure = r.list.length && (own === 'here' || r.list.some(c => c.id === own)), like = r.list.some(c => c.label === pkLabel());
-        el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center gap-3 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-start"><span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-100">${esc(c.label || '—')} <span class="text-emerald-300" role="img" aria-label="${L.pkOn}">✓</span></span><span class="block text-[12px] font-mono text-slate-300">${dateFull(new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10))}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" class="tactile shrink-0 px-3 h-10 rounded-full border border-orange-500/35 text-[12px] text-orange-300">${L.pkDel}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${L.pkNone}</p>`;
+        el.innerHTML = r.list.length ? r.list.map(c => `<div class="flex items-center gap-3 rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-start"><span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-100">${esc(c.label || '—')} <span class="text-emerald-300" role="img" aria-label="${L.pkOn}">✓</span></span><span class="block text-[12px] font-mono text-slate-300">${dateFull(new Date(c.created + 8 * 3600e3).toISOString().slice(0, 10))}</span></span><button type="button" data-id="${esc(c.id)}" onclick="pkDel(this.dataset.id)" aria-label="${L.pkDel}" class="tactile ic-btn ic-del shrink-0">${IC_SVG.del}</button></div>`).join('') : `<p class="text-[12px] text-slate-400">${L.pkNone}</p>`;
         // already turned on: no gold button that can only fail; the same kind of phone may still be another one
         document.getElementById('pk-go').innerHTML = sure || like ? `<p class="text-sm leading-6 text-slate-200 text-center" style="text-wrap:balance">${L.pkHere}</p>${sure ? '' : `<button type="button" onclick="pkAdd()" class="tactile w-full h-11 mt-2 text-[13px] font-semibold text-slate-300 underline underline-offset-4">${L.pkMore}</button>`}` : pkBtn();
       } catch (_) { el.innerHTML = ''; const go = document.getElementById('pk-go'); if (go) go.innerHTML = pkBtn() }
@@ -4503,7 +4653,7 @@
               ${isSelf ? '' : `
                 <label for="fc-pin" class="block text-center text-[12px] text-slate-300 pt-1">${L.resetPinPh}</label><div data-phone="${String(w.phone || '').replace(/\D/g, '')}">${pinHTML('fc-pin', 'off')}</div>
                 <button type="button" onclick="bossResetPin('${w.id}')" class="tactile w-full py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.resetPin}</button>
-                <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile w-full py-2 rounded-2xl bg-transparent border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.deactivate}</button>
+                <button type="button" onclick="openDeactivateModal('${w.id}')" class="tactile ic-btn ic-del w-full h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.deactivate}</span></button>
               `}
             </div>
           ` : ''}
@@ -4517,6 +4667,8 @@
                   : `<button type="button" onclick="closeModal(); openQuickAssignModal('${w.id}')" class="tactile py-2.5 rounded-2xl bg-gold-500/20 border border-gold-400/40 text-xs font-bold text-gold-200">${L.quickAssign}</button>`}
               </div>
             </div>
+          ` : (isBoss || isSelf) ? `
+            <button type="button" onclick="triggerAvatarEdit('${w.id}')" class="tactile mt-3 w-full py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-semibold text-slate-200">${L.changePhoto}</button>
           ` : ''}
 
           <button type="button" onclick="closeModal()" class="tactile mt-3 w-full py-2.5 rounded-full bg-white/[0.05] text-xs text-slate-300 hover:text-white">${L.btnClose}</button>
@@ -4555,9 +4707,76 @@
         </div>
       `);
     }
-    function triggerAvatarEdit(workerId) {
+    function pickAvatarFile(workerId) {
       state.avatarEditTargetId = workerId;
       document.getElementById('global-avatar-input').click();
+    }
+    function triggerAvatarEdit(workerId) {
+      const w = getWorker(workerId);
+      if (!w || !w.avatarV) { pickAvatarFile(workerId); return }
+      const L = t();
+      openModal(`
+        <div class="sheet-up w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 text-center">
+          <div class="mh flex items-center mb-3"><h3 class="text-base font-bold text-white">${L.changePhoto}</h3><button type="button" onclick="closeModal()" aria-label="${L.btnCancel}" class="tactile w-10 h-10 rounded-full bg-white/[0.06] text-slate-300 text-lg">×</button></div>
+          <div class="w-24 h-24 mx-auto rounded-full p-[2.5px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 mb-3"><img src="${w.avatar}" alt="" class="w-full h-full rounded-full object-cover bg-obsidian" /></div>
+          <p class="text-xs text-slate-300 mb-4">${L.rmPhotoSub}</p>
+          <div class="space-y-2.5">
+            <button type="button" onclick="closeModal(); pickAvatarFile('${w.id}')" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.changePhoto}</button>
+            <button type="button" onclick="confirmClearAvatar('${w.id}')" class="tactile ic-btn ic-del w-full h-12 rounded-2xl text-sm">${IC_SVG.del}<span>${L.rmPhoto}</span></button>
+          </div>
+        </div>
+      `);
+    }
+    function confirmClearAvatar(workerId) {
+      closeModal();
+      act('avatar', { id: workerId, clear: true }, t().photoCleared, 'gold');
+    }
+    function openDeleteTeamModal(teamId) {
+      const L = t(), tm = getTeam(teamId);
+      if (!tm) return;
+      const cnt = state.people.filter(w => w.teamId === tm.id).length;
+      openModal(`
+        <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
+          <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${L.delTeam}</span></div>
+          <p class="text-sm text-slate-200 leading-relaxed mb-5">${cnt > 0 ? L.delTeamBusy(loc(tm.name), cnt) : L.delTeamMsg(loc(tm.name))}</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="closeModal(); act('deleteTeam', { team: '${tm.id}'${cnt > 0 ? ', detach: true' : ''} }, t().teamDeleted, 'orange')" class="tactile ic-btn ic-del h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.delTeamBtn}</span></button>
+            <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+          </div>
+        </div>
+      `);
+    }
+    function confirmPurge(userId) {
+      const u = (state.raw && state.raw.inactive || []).find(x => x.id === userId);
+      closeModal();
+      if (!u) return;
+      act('purgeUser', { id: u.id }, t().purged(esc(u.name)), 'orange');
+    }
+    function openPurgeModal(userId) {
+      const L = t(), u = (state.raw && state.raw.inactive || []).find(x => x.id === userId);
+      if (!u) return;
+      if (u.hasPaid) {
+        openModal(`
+          <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-gold-400/45 text-center animate-pop">
+            <h3 class="text-base font-bold text-white mb-2">${esc(u.name)}</h3>
+            <p class="text-xs font-mono text-slate-400 mb-3">${esc(u.acc)} · ${roleOf(u.role)}</p>
+            <div class="rounded-2xl bg-black/45 border border-white/10 p-3.5 text-xs text-slate-200 leading-relaxed mb-4">${L.purgeLocked}</div>
+            <button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.btnClose}</button>
+          </div>
+        `);
+        return;
+      }
+      openModal(`
+        <div class="w-full max-w-sm glass-card rounded-3xl p-5 border border-orange-500/45 animate-pop">
+          <div class="flex items-center gap-2 text-orange-400 text-xs font-bold mb-2"><span class="w-2 h-2 rounded-full bg-orange-400"></span><span>${L.purgeBtn}</span></div>
+          <p class="text-sm text-slate-200 leading-relaxed ${u.days ? 'mb-3' : 'mb-5'}">${L.purgeMsg(esc(u.name), esc(u.acc))}</p>
+          ${u.days ? `<p class="text-[13px] font-bold text-orange-300 leading-relaxed mb-5">${L.purgeDays(u.days)}</p>` : ''}
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="confirmPurge('${u.id}')" class="tactile ic-btn ic-del h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.purgeBtn}</span></button>
+            <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs font-semibold text-slate-300">${L.btnCancel}</button>
+          </div>
+        </div>
+      `);
     }
 
     function handleGlobalAvatarChange(e) {
@@ -4734,7 +4953,7 @@
             <button type="button" onclick="confirmEditNote('${siteId}')" class="tactile btn-gold py-2.5 rounded-2xl text-xs font-bold">${L.saveAndNotify}</button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnCancel}</button>
           </div>
-          ${isBoss ? `<button type="button" onclick="openRemoveSiteModal('${siteId}')" class="tactile mt-2.5 w-full py-2 rounded-2xl border border-orange-500/35 text-[12px] font-semibold text-orange-300">${L.removeSite}</button>` : ''}
+          ${isBoss ? `<button type="button" onclick="openRemoveSiteModal('${siteId}')" class="tactile ic-btn ic-del mt-2.5 w-full h-12 rounded-2xl text-xs">${IC_SVG.del}<span>${L.removeSite}</span></button>` : ''}
         </div>
       `);
     }
@@ -4781,7 +5000,7 @@
       if (!name || !code) { document.getElementById(name ? 'nt-code' : 'nt-name').focus(); return }
       act('newTeam', { name, code }, t().teamCreated).then(r => { if (r && document.getElementById('nt-code')) closeModal() }); // a code that is taken can be corrected at once
     }
-    async function copyTextFallback(text, okMsg) {
+    async function copyTextFallback(text, okMsg, btn) {
       let ok = false;
       try { await navigator.clipboard.writeText(text); ok = true } catch (_) { // older phones and in-app browsers
         const ta = document.createElement('textarea');
@@ -4790,14 +5009,16 @@
         try { ok = document.execCommand('copy') } catch (_) {}
         ta.remove();
       }
+      if (ok && btn) icFlash(btn, 'is-ok', 1500);
       showToast(ok ? okMsg : errText({ message: 'copy' }), ok ? 'green' : 'orange');
+      return ok;
     }
 
-    function copyInviteLink(teamId) {
+    function copyInviteLink(teamId, btn) {
       const tm = getTeam(teamId);
       if (!tm) return;
       const link = `${location.origin}${location.pathname}?invite=${tm.code}`;
-      copyTextFallback(link, t().toastCopiedInvite(loc(tm.name), tm.code));
+      copyTextFallback(link, t().toastCopiedInvite(loc(tm.name), tm.code), btn);
     }
 
     function openWhatsAppModal() {
@@ -4821,7 +5042,7 @@
           <h3 class="text-base font-bold text-white mb-3">${L.waTitle}</h3>
           <textarea id="wa-ta" rows="10" readonly class="w-full p-3 rounded-2xl bg-black/50 border border-white/10 text-xs text-slate-200 font-mono leading-relaxed focus:outline-none mb-4">${txt}</textarea>
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="copyTextFallback(document.getElementById('wa-ta').value, '${L.waCopied}'); closeModal()" class="tactile py-2.5 rounded-2xl bg-emerald-500 text-obsidian text-xs font-bold">${L.waCopy}</button>
+            <button type="button" onclick="copyTextFallback(document.getElementById('wa-ta').value, '${L.waCopied}', this).then(ok => { if (ok) setTimeout(closeModal, 420) })" class="tactile ic-copy py-2.5 rounded-2xl bg-emerald-500 text-obsidian text-xs font-bold inline-flex items-center justify-center gap-1.5">${IC_SVG.copy}<span>${L.waCopy}</span></button>
             <button type="button" onclick="closeModal()" class="tactile py-2.5 rounded-2xl bg-white/[0.06] text-xs text-slate-300">${L.btnClose}</button>
           </div>
         </div>
@@ -4923,7 +5144,7 @@
         ${one ? `<div class="my-4 mx-auto w-[150px]"><div class="rounded-3xl border border-white/15 bg-[#050b18] p-3 grid grid-cols-3 gap-2.5">${[0, 1, 2, 3].map(() => '<span class="aspect-square rounded-xl bg-white/10"></span>').join('')}<span class="aspect-square rounded-xl border border-dashed border-gold-300"><img src="/apple-touch-icon.png" alt="" class="ins-drop w-full h-full rounded-xl" /></span><span class="aspect-square rounded-xl bg-white/10"></span></div></div>
           <button type="button" onclick="doInstall()" class="tactile btn-gold w-full h-[52px] rounded-2xl text-base font-extrabold">${L.insBtn}</button>`
         : `<div class="grid gap-2 my-4" style="grid-template-columns:repeat(${st.length},minmax(0,1fr))">${st.map(([a, l], i) => `<div class="relative rounded-[18px] bg-[#0a1428] border border-white/15 px-1 pt-3 pb-2.5"><span class="absolute top-2 start-2 w-6 h-6 rounded-full bg-gold-500 text-obsidian text-xs font-extrabold leading-6">${i + 1}</span>${insArt[a]}<div class="mt-1.5 text-xs font-bold text-gold-200 leading-snug px-1">${l}</div></div>`).join('')}</div>
-          ${inApp ? `<button type="button" onclick="copyLink()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insCopy}</button>` : `<button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insOk}</button>`}`}
+          ${inApp ? `<button type="button" onclick="copyLink(this)" class="tactile ic-copy btn-gold w-full h-12 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-2">${IC_SVG.copy}<span>${L.insCopy}</span></button>` : `<button type="button" onclick="closeModal()" class="tactile btn-gold w-full h-12 rounded-2xl text-sm font-bold">${L.insOk}</button>`}`}
         ${one || inApp ? `<button type="button" onclick="closeModal()" class="tactile w-full h-11 mt-1.5 rounded-2xl text-xs font-semibold text-slate-300">${L.insLater}</button>` : ''}
       </div>`);
     }
@@ -4932,7 +5153,7 @@
       installEvt = null; closeModal();
       try { e.prompt(); await e.userChoice } catch (_) {}
     }
-    function copyLink() { copyTextFallback(location.href, t().insCopied) }
+    function copyLink(btn) { copyTextFallback(location.href, t().insCopied, btn) }
     window.onInstallReady = () => { if (document.getElementById('ins-box')) openInstall(); else if (!state.isLoggedIn && !modalOpen() && !/INPUT/.test((document.activeElement || {}).tagName || '')) renderAuthGate() };
     window.addEventListener('appinstalled', () => { installEvt = null; LS.set('zfInstall', '9999999999999'); showToast(t().insDone, 'green') });
     function maybeInstall() { // first visit on a phone; "later" keeps quiet for 7 days
