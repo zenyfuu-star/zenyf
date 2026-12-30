@@ -175,10 +175,10 @@
     }
 
     /* 2) Copy: dual-sheet morph to check */
-    .ic-copy .cp-doc, .ic-copy .cp-ok { transition: opacity .2s var(--ease), transform .28s var(--spring); transform-origin: center; }
-    .ic-copy .cp-ok { opacity: 0; transform: scale(.45) rotate(-14deg); }
-    .ic-copy.is-ok .cp-doc { opacity: 0; transform: scale(.55); }
-    .ic-copy.is-ok .cp-ok { opacity: 1; transform: none; }
+    .ic-copy .cp-doc, .ic-copy .cp-ok { transition: opacity .2s var(--ease), transform .28s var(--spring), filter .2s linear; transform-origin: center; }
+    .ic-copy .cp-ok { opacity: 0; transform: scale(.45) rotate(-14deg); filter: blur(3px); }
+    .ic-copy.is-ok .cp-doc { opacity: 0; transform: scale(.55); filter: blur(3px); }
+    .ic-copy.is-ok .cp-ok { opacity: 1; transform: none; filter: none; }
     .ic-btn.ic-copy:hover, .ic-btn.ic-copy:active { color: #f5dc93; border-color: rgba(245, 220, 147, .52); background: rgba(212, 165, 49, .14); }
     .ic-btn.ic-copy.is-ok { color: #f5dc93 !important; border-color: rgba(245, 220, 147, .75) !important; background: rgba(212, 165, 49, .2) !important; }
     html.day .ic-btn.ic-copy:hover, html.day .ic-btn.ic-copy:active, html.day .ic-btn.ic-copy.is-ok {
@@ -260,6 +260,46 @@
         0 18px 42px -8px rgba(212, 165, 49, 0.58);
     }
 
+    /* ==================== 动效（2026-12-30）：按下去马上有反应 → 转圈 → 打勾。只动 transform / opacity ==================== */
+    .bz { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; animation: bzIn .2s var(--ease) both; }
+    @keyframes bzIn { from { opacity: 0; transform: scale(.6); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+    .bz svg, .ts-ic svg { width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+    .rg-s { transform-origin: 50% 50%; transform-box: view-box; animation: rgTurn .8s linear infinite; }
+    @keyframes rgTurn { to { transform: rotate(360deg); } }
+    .rg { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: .68; transition: stroke-dashoffset .3s var(--ease); }
+    .tk { stroke-width: 2.8; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .3s .12s var(--ease), opacity .05s .12s; }
+    .is-ok > .bz .rg, .ts-ic.is-ok .rg, .oz.is-ok .rg { stroke-dashoffset: 0; } .is-ok > .bz .tk, .ts-ic.is-ok .tk, .oz-c.is-ok .tk { stroke-dashoffset: 0; opacity: 1; }
+    .is-busy { pointer-events: none; transition: color .16s linear, transform .26s var(--spring); }
+    .is-busy, .is-busy * { cursor: default; } button.is-busy { color: transparent !important; }
+    button.is-busy > *:not(.bz):not(.oz-c):not(.ripple-wave) { opacity: 0; transform: scale(.8); filter: blur(4px); transition: opacity .16s linear, transform .2s var(--ease), filter .16s linear; }
+    .halo { position: fixed; z-index: 90; pointer-events: none; border: 2px solid #34d399; }
+    html.day .halo { border-color: #059669; }
+    .ts-ic { width: 20px; height: 20px; flex-shrink: 0; display: grid; place-items: center; } .ts-ic svg { width: 20px; height: 20px; }
+    /* 打卡大按钮：外圈跑一圈金光，记录好了变绿、打大勾 */
+    .oz { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; pointer-events: none; animation: bzIn .2s linear both; }
+    .oz .rg { stroke: #f5dc93; stroke-width: 9; stroke-linecap: round; stroke-dashoffset: .74; transition: stroke-dashoffset .42s var(--ease), stroke .3s linear; } .oz .rg-s { animation-duration: 1.1s; }
+    .oz.is-ok .rg { stroke: #34d399; } .oz.is-bad .rg { stroke: #fb923c; stroke-dashoffset: 1; }
+    html.day .oz .rg { stroke: #b8860b; } html.day .oz.is-ok .rg { stroke: #059669; }
+    .oz-c { position: absolute; inset: 0; display: grid; place-items: center; font-size: 16px; line-height: 1.25; font-weight: 800; pointer-events: none; animation: bzIn .22s var(--ease) both; }
+    .oz-c::before { content: ''; position: absolute; inset: -1px; border-radius: 9999px; background: linear-gradient(to bottom right, #6ee7b7, #10b981, #0f766e); opacity: 0; transition: opacity .34s linear; } .oz-c.to-out::before { background: #0a1326; } html.day .oz-c.to-out::before { background: #f7f0df; }
+    .oz-c.is-ok::before { opacity: 1; } .oz-c.to-out svg { color: #f5dc93; } html.day .oz-c.to-out svg { color: #855a06; } /* the colour the button will have afterwards */
+    .oz-c > * { grid-area: 1 / 1; position: relative; } .oz-c span { padding: 0 14px; transition: opacity .16s linear, transform .2s var(--ease), filter .16s linear; }
+    .oz-c.is-ok span { opacity: 0; transform: scale(.7); filter: blur(5px); } .oz-c svg { width: 68px; height: 68px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } .oz-c .tk { stroke-width: 2.6; transition-duration: .38s, .05s; transition-delay: .16s, .16s; }
+    /* 排班：放手马上排好，头像外圈转着就是还在存 */
+    .worker-bubble.is-soon::before { content: ''; position: absolute; border-radius: 9999px; border: 2px solid rgba(245, 220, 147, .22); border-top-color: #f5dc93; animation: rgTurn .8s linear infinite; pointer-events: none; }
+    .worker-bubble.is-soon[data-source-site=""]::before { top: -4px; left: calc(50% - 32px); width: 64px; height: 64px; }
+    .worker-bubble.is-soon:not([data-source-site=""])::before { top: calc(50% - 19px); inset-inline-start: 1px; width: 38px; height: 38px; }
+    html.day .worker-bubble.is-soon::before { border-color: rgba(168, 122, 20, .22); border-top-color: #a87a14; }
+    .worker-bubble.is-fly img { opacity: 0; }
+    .fly { position: fixed; z-index: 92; border-radius: 9999px; object-fit: cover; pointer-events: none; box-shadow: 0 0 0 2px #f5dc93, 0 14px 30px -6px rgba(0, 0, 0, .6); }
+    /* 窗口从点到的地方长出来，关掉再缩回去 */
+    #modal-root::before, #modal-out > i { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .8); }
+    #modal-root::before { z-index: -1; animation: dimIn .26s var(--ease) both; } #modal-root.is-swap::before { animation: none; }
+    @keyframes dimIn { from { opacity: 0; } to { opacity: 1; } }
+    #modal-root.is-grow > div { animation: none; transform-origin: 0 0; }
+    #modal-out { position: fixed; inset: 0; z-index: 64; pointer-events: none; overflow: hidden; }
+    #modal-out > div { position: fixed; margin: 0; max-height: none; overflow: hidden; animation: none !important; }
+
     /* 拖拽人头泡泡与悬浮幽灵 */
     .worker-bubble {
       touch-action: none;
@@ -270,9 +310,9 @@
     .worker-bubble img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
     .drag-ghost {
       position: fixed;
+      left: 0; top: 0; will-change: transform;
       z-index: 9999;
       pointer-events: none;
-      transform: translate(-50%, -50%) scale(1.16);
       filter: drop-shadow(0 0 22px rgba(245, 220, 147, 0.8));
     }
 
@@ -805,7 +845,7 @@
   <div id="menu" role="dialog" aria-modal="true" aria-hidden="true"><div class="mn-dim"></div><aside class="mn-panel"><div class="mn-page"></div></aside></div>
 
   <!-- 通用弹窗容器 -->
-  <div id="modal-root" class="fixed inset-x-0 z-[65] hidden items-center justify-center bg-black/80"></div>
+  <div id="modal-root" class="fixed inset-x-0 z-[65] hidden items-center justify-center"></div>
 
   <!-- Zeni 3.1 被动纯视觉陪伴（无互动、无按钮、自动淡出） -->
   <div id="zeni-companion" style="bottom:calc(env(safe-area-inset-bottom, 0px) + 88px)" class="fixed right-4 z-30 flex items-end gap-2.5 zeni-hidden" aria-hidden="true">
@@ -1699,6 +1739,13 @@
       bn: { zLive: "সরাসরি", zIn: "এসেছে", zPlan: "ঠিক করা", zNotIn: "এখনও আসেনি", zNoShow: "আসেনি", zLate: "দেরি", zAllIn: "সবাই এসেছে", zNobody: "কাউকে দেওয়া হয়নি", zNone: "এখনও কেউ হাজিরা দেয়নি", zLeft: "কাজ শেষ", zGot: "এসেছে", zFree: "পাঠানো যাবে", zNeed: "লোক কম", zSmart: "স্মার্ট বণ্টন", zSmartHow: "আগের সাইট ও দলের সাথী দেখে সাজানো। কাউকে বাদ দিতে চাপ দিন। নিশ্চিত করার আগে কেউ জানবে না।", zLast: "গতবার এখানে ছিল", zOften: "প্রায়ই এখানে", zSame: "একই দল", zFreeOne: "খালি আছে", zList: "লোকজন", zOnSite: "সাইটে আছে", zWalk: "তালিকায় নেই, হাজিরা দিয়েছে", zCall: "কল", zJoined: "যোগ দিয়েছে", zEarn: "আজকের আয়, প্রায়", zEarned: "আজকের আয়", zBars: "প্রতিদিন কতজন কাজে", zSmartSub: (n, m) => `${n} জন খালি, ${m} জন দরকার`, zApply: (n) => `নিশ্চিত, ${n} জন`, zFilled: (n) => `${n} জনকে কাজ দেওয়া হয়েছে`, zShut: (n) => `${n}টি সাইটের কাজ শেষ`, zDays: (n) => `এই মাসে ${n} দিন`, zAsk: (n, s, l) => l ? `${n}, আপনি কি ${s} পৌঁছেছেন?` : `${n}, আপনার কাজ ${s} এ। আসতে পারবেন?` },
       ur: { zLive: "ابھی", zIn: "پہنچے", zPlan: "طے شدہ", zNotIn: "ابھی نہیں آئے", zNoShow: "نہیں آئے", zLate: "دیر", zAllIn: "سب پہنچ گئے", zNobody: "ابھی کوئی طے نہیں", zNone: "ابھی کوئی حاضری نہیں", zLeft: "کام ختم", zGot: "پہنچ گئے", zFree: "بھیجے جا سکتے ہیں", zNeed: "کمی", zSmart: "سمارٹ تقسیم", zSmartHow: "پچھلی سائٹ اور ٹیم کے ساتھیوں کے حساب سے۔ کسی کو نکالنے کے لیے دبائیں۔ تصدیق سے پہلے کسی کو اطلاع نہیں جائے گی۔", zLast: "پچھلی بار یہیں تھے", zOften: "اکثر یہاں", zSame: "ایک ہی ٹیم", zFreeOne: "فارغ", zList: "لوگ", zOnSite: "سائٹ پر", zWalk: "فہرست میں نہیں، حاضری لگائی", zCall: "کال", zJoined: "شمولیت", zEarn: "آج کی کمائی، تقریباً", zEarned: "آج کی کمائی", zBars: "روزانہ کتنے لوگ کام پر", zSmartSub: (n, m) => `${n} فارغ، ${m} درکار`, zApply: (n) => `تصدیق، ${n} لوگ`, zFilled: (n) => `${n} لوگوں کو کام دے دیا`, zShut: (n) => `تمام ${n} سائٹس کا کام ختم`, zDays: (n) => `اس مہینے ${n} دن`, zAsk: (n, s, l) => l ? `${n}، کیا آپ ${s} پہنچ گئے؟` : `${n}، آپ کا کام ${s} پر ہے۔ آ سکتے ہیں؟` },
     })) Object.assign(I18N[k], v);
+    for (const [k, v] of Object.entries({
+      zh: { mvIn: '打卡中…', mvOut: '收工中…', mvWait: '处理中…', mvSlow: '信号慢，还在送，请稍等…' },
+      en: { mvIn: 'Clocking in…', mvOut: 'Clocking out…', mvWait: 'Saving…', mvSlow: 'Weak signal, still sending…' },
+      ms: { mvIn: 'Merekod masuk…', mvOut: 'Merekod keluar…', mvWait: 'Menyimpan…', mvSlow: 'Isyarat lemah, masih menghantar…' },
+      bn: { mvIn: 'হাজিরা হচ্ছে…', mvOut: 'কাজ শেষ হচ্ছে…', mvWait: 'সংরক্ষণ হচ্ছে…', mvSlow: 'সিগনাল দুর্বল, পাঠানো হচ্ছে…' },
+      ur: { mvIn: 'حاضری لگ رہی ہے…', mvOut: 'چھٹی لگ رہی ہے…', mvWait: 'محفوظ ہو رہا ہے…', mvSlow: 'سگنل کمزور ہے، بھیجا جا رہا ہے…' }
+    })) Object.assign(I18N[k], v);
     // v8: safe deletion (photo clear, team delete, purge deactivated test accounts) + tech icon buttons
     for (const [k, v] of Object.entries({
       zh: {
@@ -2006,34 +2053,37 @@
       epoch++; acting.clear(); smart = null; monthWas = null; stale = false; ntNew.clear(); ntSeen.clear();
       Object.assign(state, { hasPromptedBooking: false, notifications: [], wallQuery: '', headQ: '', showInactive: false, isLoggedIn: false, user: null, raw: null, sig: '', monthData: null, month: '', dateOffset: 1, authTab: 'login' }); dayWait();
     }
-    function act(type, data = {}, okMsg, okType = 'green') {
+    // quiet: the page shows the change by itself already (a face that is moved), so "saving" is only said when it takes long
+    function act(type, data = {}, okMsg, okType = 'green', quiet = false) {
       const body = { type, date: shown() ? shown().date : curDate(), ...data }, key = JSON.stringify(body), who = epoch;
       if (acting.has(key)) return Promise.resolve(null);
       acting.add(key);
+      const fx = feel(type, data, quiet); // the button answers at once, the tick only comes when the server has it
       const job = line.then(async () => {
-        if (who !== epoch) { acting.delete(key); return null }
-        try {
-          const r = await api('/api/act', body);
-          if (okMsg) showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, typeof okType === 'function' ? okType(r) : okType);
-          acting.delete(key);
-          if (who !== epoch) return null;
-          await seeNew();
-          return r;
-        } catch (e) {
-          acting.delete(key);
-          if (who !== epoch) return null;
-          if (e.status === 401) { forget(); renderAll() }
-          else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = '' } seeNew() } // somebody else was faster, or the line broke: show how it is now
-          return null;
-        }
+        if (who !== epoch) return {};
+        try { return { r: await api('/api/act', body) } } catch (e) { return { e } }
       });
       line = job.catch(() => {});
-      return job;
+      return job.then(async ({ r, e }) => {
+        acting.delete(key);
+        if (who !== epoch) { fx.end(); return null }
+        if (r) {
+          if (okMsg) { const kind = typeof okType === 'function' ? okType(r) : okType; showToast(typeof okMsg === 'function' ? okMsg(r) : okMsg, kind, null, kind !== 'orange' || typeof okType !== 'function') } else fx.gone();
+          await fx.ok();
+          if (who !== epoch) return null;
+          await seeNew(); fx.end();
+          return r;
+        }
+        fx.bad();
+        if (e.status === 401) { forget(); renderAll() }
+        else { showToast(errText(e), 'orange'); if (e.status === 409 || e.status === 404) { state.sig = '' } seeNew() } // somebody else was faster, or the line broke: show how it is now
+        return null;
+      });
     }
 
     // 后台每 20 秒同步一次（有弹窗或正在拖拽时不打扰）
     setInterval(() => {
-      if (!state.isLoggedIn || document.hidden || dragState) return;
+      if (!state.isLoggedIn || document.hidden || dragState || acting.size || feeling) return;
       const m = document.getElementById('modal-root');
       if (!m.classList.contains('hidden')) return;
       const a = document.activeElement;
@@ -2117,7 +2167,152 @@
     }
 
 
-    function showToast(message, type = 'gold', action) {
+    // ==================== 动效 ====================
+    const smooth = () => !still() && !slowPhone && !document.hidden;
+    const SPRING = 'cubic-bezier(.3,1.22,.4,1)', OUT = 'cubic-bezier(.22,1,.36,1)', nap = ms => new Promise(r => setTimeout(r, ms));
+    const RING = (tick = true) => `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="rg-s"><circle class="rg" cx="12" cy="12" r="10.4" pathLength="1"/></g>${tick ? '<path class="tk" d="M7.4 12.4l3.1 3.1 6.2-6.6" pathLength="1"/>' : ''}</svg>`;
+    let tap = null, feeling = 0; // tap = what the finger touched last: the tick appears there, and windows grow out of it
+    const touched = (e, q) => { const el = e.target.closest && e.target.closest(q); if (el) tap = { el, at: performance.now(), key: el.getAttribute('onclick') || el.dataset.workerId || '' } };
+    document.addEventListener('click', e => touched(e, 'button, [onclick]'), true);
+    document.addEventListener('pointerup', e => touched(e, '.worker-bubble'), true);
+    function halo(el, colour) { // one ring that runs outwards
+      if (!smooth() || !el.animate) return; const r = el.getBoundingClientRect(), h = document.createElement('div'); h.className = 'halo'; if (colour) h.style.borderColor = colour;
+      Object.assign(h.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: getComputedStyle(el).borderRadius });
+      document.body.appendChild(h); h.animate([{ transform: 'none', opacity: .9 }, { transform: `scale(${1 + 22 / r.width}, ${1 + 22 / r.height})`, opacity: 0 }], { duration: 520, easing: OUT, fill: 'forwards' }); setTimeout(() => h.remove(), 540);
+    }
+    const shake = el => { if (el.animate && !still()) el.animate([0, -7, 6, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 340, easing: 'ease-out' }) };
+    // the answer to a tap: ring at once, tick when it is really saved. Three places: the big clock button, the button itself, or a pill on top when the window is closed already
+    function feel(type, data, quiet) {
+      const L = t(), orb = document.getElementById('clock-orb'), at = performance.now(), hit = tap && at - tap.at < 500 && tap.el.isConnected && tap.el.tagName === 'BUTTON' && !tap.el.closest('#modal-out') ? tap.el : null;
+      const big = type === 'punch' && orb && orb.offsetParent && !(hit && hit.id === 'shift-go') && !orb.classList.contains('is-busy'), b = big ? orb : hit, parts = [];
+      let pill = null, over = false; const say = text => { if (!over && !modalOpen()) pill = waitToast(text) };
+      const late = setTimeout(() => { if (big && !over) { const x = parts[1] && parts[1].querySelector('span'); if (x) x.textContent = L.mvSlow } else say(L.mvSlow) }, 5000), soon = b || quiet ? 0 : setTimeout(() => say(L.mvWait), 280);
+      const stop = () => { if (over) return; over = true; clearTimeout(late); clearTimeout(soon) }, clear = () => { parts.forEach(x => x.remove()); if (b) b.classList.remove('is-busy', 'is-ok') };
+      const drop = () => { if (pill) pill.remove() };
+      if (b) {
+        const col = getComputedStyle(b).color; b.classList.add('is-busy');
+        if (big) {
+          b.insertAdjacentHTML('beforebegin', '<svg class="oz" viewBox="0 0 196 196" aria-hidden="true"><g class="rg-s"><circle class="rg" cx="98" cy="98" r="88" pathLength="1"/></g></svg>'); parts.push(b.previousElementSibling);
+          b.insertAdjacentHTML('beforeend', `<span class="oz-c ${data.op === 'out' ? 'to-out' : 'to-in'}"><span>${data.op === 'out' ? L.mvOut : L.mvIn}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tk" d="M5.6 12.6l4.3 4.3 8.6-9.4" pathLength="1"/></svg></span>`); parts.push(b.lastElementChild);
+        } else { b.insertAdjacentHTML('beforeend', `<span class="bz">${RING()}</span>`); parts.push(b.lastElementChild) }
+        parts[parts.length - 1].style.color = col;
+      }
+      return {
+        gone: drop,
+        async ok() {
+          stop(); if (!b || !b.isConnected) return;
+          feeling++;
+          try {
+            await nap(Math.max(0, (big ? 420 : 240) - (performance.now() - at))); // so the ring is seen as a ring, not as a flash
+            if (!b.isConnected) return;
+            if (big) parts.forEach(x => x.classList.add('is-ok')); else b.classList.add('is-ok');
+            await nap(big ? 150 : 110); if (!b.isConnected) return;
+            halo(b); buzz(big ? [12, 40, 22] : 12); if (big) spark(b);
+            if (b.animate && !still()) b.animate([{ transform: 'scale(1)' }, { transform: `scale(${big ? 1.07 : 1.04})`, offset: .4 }, { transform: 'scale(1)' }], { duration: big ? 460 : 320, easing: OUT });
+            await nap(big ? 760 : 420);
+          } finally { feeling-- }
+        },
+        bad() { stop(); if (pill) drop(); if (!b) return; if (big && parts[0]) parts[0].classList.add('is-bad'); if (b.isConnected) { shake(b); buzz([20, 50, 20]) } setTimeout(clear, big ? 260 : 60) },
+        end() {
+          stop(); clear();
+          if (big && smooth()) { const o = document.getElementById('clock-orb'); if (o && o !== b && o.animate) for (const c of o.children) c.animate([{ transform: 'translateY(8px) scale(.9)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'none' }], { duration: 340, easing: OUT }) }
+        }
+      };
+    }
+    // ---- a face goes to its new place at once; the server may still say no, then it goes back ----
+    const soon = new Set(), airborne = new Set(); let handFrom = null; // handFrom = where the finger let go
+    const faceAt = id => document.querySelector(`#app-main [data-page]:not([hidden]) .worker-bubble[data-worker-id="${id}"]`);
+    function fly(id, from) { // answers when he has landed
+      const el = faceAt(id), im = el && el.querySelector('img'); if (!im || !from || !smooth() || !el.animate) return Promise.resolve();
+      const r = im.getBoundingClientRect(), c = document.createElement('img'); if (!r.width || r.bottom < 0 || r.top > innerHeight) return Promise.resolve();
+      c.src = im.src; c.className = 'fly'; Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(c);
+      airborne.add(id); el.classList.add('is-fly'); // also when the page is drawn again before he is there
+      const dx = from.left + from.width / 2 - r.left - r.width / 2, dy = from.top + from.height / 2 - r.top - r.height / 2, ms = Math.min(460, 260 + Math.hypot(dx, dy) * .35);
+      c.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${from.width / r.width})` }, { transform: 'none' }], { duration: ms, easing: SPRING, fill: 'forwards' });
+      el.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 300, easing: OUT });
+      return nap(ms).then(() => { airborne.delete(id); const now = faceAt(id); if (now) now.classList.remove('is-fly'); c.remove() });
+    }
+    function ahead(id, change) {
+      if (!state.raw || shown() !== state.raw && shown().date !== state.raw.date) return () => {};
+      const old = faceAt(id), was = state.raw, next = { ...was, assign: change(was.assign) }, im = old && old.querySelector('img'), from = handFrom || (im && im.getBoundingClientRect()); handFrom = null;
+      soon.add(id); state.sig = ''; buildModel(next); renderMain(); const there = fly(id, from);
+      return async ok => {
+        await there; if (!state.raw) return;
+        soon.delete(id);
+        if (state.raw === next) { if (!ok) { const b = faceAt(id), i = b && b.querySelector('img'), back = i && i.getBoundingClientRect(); state.sig = ''; buildModel(was); renderMain(); fly(id, back) } else renderMain() }
+        else renderMain();
+        const el = ok && faceAt(id); if (el) { const i = el.querySelector('img'); if (i) halo(i) }
+      };
+    }
+    // ---- windows grow out of what was tapped and shrink back into it ----
+    let panelOut = null, panelSrc = null;
+    const seenRect = r => r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    const into = (r, r0) => `translate(${r0.left - r.left}px, ${r0.top - r.top}px) scale(${r0.width / r.width}, ${r0.height / r.height})`;
+    function panelNow() { // where the window stands that is open, or was closed in this very tap
+      const m = document.getElementById('modal-root'), p = m.firstElementChild;
+      if (!m.classList.contains('hidden') && p) return p.getBoundingClientRect();
+      if (panelOut && performance.now() - panelOut.at < 60) { panelOut.box.remove(); const r = panelOut.r; panelOut = null; return r }
+      return null;
+    }
+    function grow(m, was) {
+      const p = m.firstElementChild; m.classList.remove('is-grow', 'is-swap'); if (was) m.classList.add('is-swap'); else panelSrc = null;
+      if (!p || !p.animate || !smooth() || p.classList.contains('cal')) return;
+      let r0 = was, src = null;
+      if (!was) { if (!tap || performance.now() - tap.at > 900 || !tap.el.isConnected) return; src = tap.el; r0 = src.getBoundingClientRect(); if (!seenRect(r0)) return; panelSrc = { el: src, key: tap.key } }
+      m.classList.add('is-grow'); const r = p.getBoundingClientRect(); if (!r.width) return;
+      if (was && Math.abs(r.left - was.left) + Math.abs(r.top - was.top) + Math.abs(r.width - was.width) + Math.abs(r.height - was.height) < 6) return; // the same window drawn again
+      const o = { duration: 360, easing: SPRING, fill: 'backwards' };
+      // the face that was tapped becomes the big face
+      const i0 = src && (src.closest('.worker-bubble') || src).querySelector('img'), i1 = i0 && [...p.querySelectorAll('img')].find(x => x.src === i0.src);
+      if (i1) {
+        const a = i0.getBoundingClientRect(), b = i1.getBoundingClientRect();
+        if (seenRect(a) && seenRect(b)) { const c = document.createElement('img'); c.src = i1.src; c.className = 'fly'; Object.assign(c.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', boxShadow: 'none' }); document.body.appendChild(c); i1.style.opacity = '0'; const x = c.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: 380, easing: SPRING }), end = () => { c.remove(); i1.style.opacity = '' }; x.onfinish = end; setTimeout(end, 460) }
+      }
+      p.animate([{ transform: into(r, r0), opacity: was ? 1 : 0 }, { opacity: 1, offset: .22 }, { transform: 'none', opacity: 1 }], o);
+      for (const c of p.children) c.animate([{ opacity: 0 }, { opacity: 0, offset: .22 }, { opacity: 1 }], { duration: 340, easing: 'ease-out', fill: 'backwards' });
+    }
+    function shrink(m) {
+      const p = m.firstElementChild; if (panelOut) { panelOut.box.remove(); panelOut = null } if (!p || !p.animate || m.classList.contains('hidden') || !smooth()) return;
+      const r = p.getBoundingClientRect(), top = p.scrollTop, box = document.createElement('div'); box.id = 'modal-out'; box.innerHTML = '<i></i>'; box.setAttribute('aria-hidden', 'true');
+      p.getAnimations().forEach(a => a.cancel()); [p, ...p.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id')); p.classList.remove('sheet-up', 'animate-pop'); Object.assign(p.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', transformOrigin: '0 0' });
+      box.appendChild(p); document.body.appendChild(box); p.scrollTop = top;
+      let el = panelSrc && panelSrc.el; if (el && !el.isConnected && panelSrc.key) el = [...document.querySelectorAll('#app-main [data-page]:not([hidden]) [onclick], #app-main [data-page]:not([hidden]) .worker-bubble')].find(x => (x.getAttribute('onclick') || x.dataset.workerId) === panelSrc.key);
+      const r0 = el && el.isConnected && !el.closest('#modal-out') ? el.getBoundingClientRect() : null, home = r0 && seenRect(r0), o = { duration: home ? 260 : 170, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' };
+      p.animate(home ? [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .55 }, { transform: into(r, r0), opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: `translate(${r.width * .025}px, ${r.height * .025 + 6}px) scale(.95)`, opacity: 0 }], o);
+      if (home) for (const c of p.children) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
+      box.firstChild.animate([{ opacity: 1 }, { opacity: 0 }], o);
+      const me = panelOut = { box, r, at: performance.now() }; setTimeout(() => { box.remove(); if (panelOut === me) panelOut = null }, o.duration + 20);
+    }
+    // ---- the page gives a little at its top and bottom, and springs back ----
+    (function rubber() {
+      const main = document.getElementById('app-main'), soft = x => { const h = innerHeight * .9; return Math.sign(x) * (1 - 1 / (Math.abs(x) * .5 / h + 1)) * h }, end = () => document.documentElement.scrollHeight - innerHeight;
+      let g = null, off = 0, last = 0, v = 0, at = 0, finger = 0;
+      const set = x => { off = x; main.style.transform = x ? `translate3d(0, ${x.toFixed(1)}px, 0)` : '' };
+      const home = () => { const x = off; if (!x) return; set(0); if (main.animate) main.animate([{ transform: `translate3d(0, ${x}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { duration: 420, easing: 'cubic-bezier(.25,1.1,.35,1)' }) };
+      const free = () => state.isLoggedIn && smooth() && !dragState && !modalOpen() && !menu.open && !turn;
+      addEventListener('touchstart', e => { finger = performance.now(); g = e.touches.length === 1 && free() && !e.target.closest('header, #dock-nav, #sheet-scroll, input, textarea') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, from: null } : null }, { passive: true });
+      addEventListener('touchmove', e => {
+        finger = performance.now(); if (!g) return; if (dragState && dragState.isDragging) { g = null; home(); return }
+        const y = e.touches[0].clientY, x = e.touches[0].clientX; if (!g.on) { if (Math.hypot(x - g.x, y - g.y) < 8) return; if (Math.abs(x - g.x) > Math.abs(y - g.y)) { g = null; return } g.on = true }
+        const up = scrollY <= 0, down = scrollY >= end() - 1, d = g.from == null ? 0 : y - g.from;
+        if (g.from == null) { if (up && y > g.last || down && y < g.last) { g.from = y; g.top = up && y > g.last } }
+        else if (g.top ? d > 0 && up : d < 0 && down) set(soft(d)); else { g.from = null; set(0) }
+        g.last = y;
+      }, { passive: true });
+      for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { finger = performance.now(); if (g) home(); g = null }, { passive: true });
+      addEventListener('scroll', () => { // a quick flick that runs into the edge
+        const now = performance.now(), y = scrollY, dt = now - at; if (dt > 0 && dt < 80) v = (y - last) / dt; else v = 0; last = y; at = now;
+        if (g || off || now - finger > 1600 || Math.abs(v) < .7 || !(y <= 0 && v < 0 || y >= end() - 1 && v > 0) || !free() || !main.animate) return;
+        const k = -Math.sign(v) * Math.min(26, Math.abs(v) * 11); v = 0; main.animate([{ transform: 'none' }, { transform: `translate3d(0, ${k}px, 0)`, offset: .3, easing: 'cubic-bezier(.3,.9,.4,1)' }, { transform: 'none' }], { duration: 460, easing: OUT });
+      }, { passive: true });
+    })();
+
+    function waitToast(text) { // the pill that says "saving"; the next message grows out of it
+      const root = document.getElementById('toast-root'), el = document.createElement('div');
+      el.className = 'is-wait pointer-events-auto glass-island px-4 py-2.5 rounded-full border text-xs sm:text-sm font-semibold flex items-center gap-2 animate-pop border-gold-400/50 text-gold-200';
+      el.innerHTML = `<span class="ts-ic">${RING(false)}</span><span>${text}</span>`; root.replaceChildren(el); return el;
+    }
+    function showToast(message, type = 'gold', action, tick) {
       const root = document.getElementById('toast-root');
       const styles = {
         gold: 'border-gold-400/50 text-gold-200',
@@ -2126,15 +2321,18 @@
       };
       const el = document.createElement('div');
       el.className = `pointer-events-auto glass-island px-4 py-2.5 rounded-full border text-xs sm:text-sm font-semibold flex items-center gap-2 animate-pop ${styles[type] || styles.gold}`;
-      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${message}</span>`;
+      el.innerHTML = `${tick ? `<span class="ts-ic">${RING()}</span>` : '<span class="w-2 h-2 rounded-full bg-current shrink-0"></span>'}<span>${message}</span>`;
       if (action) {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'tactile ms-1 -my-1 px-3.5 h-10 rounded-full bg-gold-500/25 border border-gold-400/60 text-gold-200 text-xs font-bold shrink-0'; b.textContent = action.label;
         b.onclick = () => { el.remove(); action.run() };
         el.appendChild(b);
       }
+      const wait = root.querySelector('.is-wait'), w0 = wait && wait.offsetWidth;
       while (root.firstChild) root.firstChild.remove();
       root.appendChild(el);
+      if (tick) requestAnimationFrame(() => requestAnimationFrame(() => el.firstElementChild.classList.add('is-ok')));
+      if (w0 && smooth() && el.animate) { el.classList.remove('animate-pop'); const w1 = el.offsetWidth; el.animate([{ transform: `scaleX(${w0 / w1})` }, { transform: 'none' }], { duration: 300, easing: SPRING }); el.lastElementChild.animate([{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'none' }], { duration: 260 }) }
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(-8px)';
@@ -2952,7 +3150,7 @@
     async function applySmart(btn) {
       if (!smart || smart.busy) return;
       const pairs = smart.rows.filter(r => !smart.off.has(r.w.id)).map(r => ({ user: r.w.id, site: r.s.id })), date = smart.date;
-      smart.busy = true; btn.style.opacity = '.6'; spark(btn); buzz(15);
+      smart.busy = true; buzz(15);
       const r = await act('fill', { date, pairs }, x => t().zFilled(x.count) + (x.count < pairs.length ? ' · ' + t().errStale : ''), x => x.count < pairs.length ? 'orange' : 'green'); if (r) { smart = null; closeModal() } else if (smart) { smart.busy = false; btn.style.opacity = '' }
     }
 
@@ -3112,7 +3310,7 @@
                 ${pool.map(w => {
                   const tm = getTeam(w.teamId);
                   return `
-                    <div class="worker-bubble flex flex-col items-center gap-1.5 cursor-grab active:cursor-grabbing group"
+                    <div class="worker-bubble relative ${soon.has(w.id) ? 'is-soon' : ''} ${airborne.has(w.id) ? 'is-fly' : ''} flex flex-col items-center gap-1.5 cursor-grab active:cursor-grabbing group"
                          data-worker-id="${w.id}" data-source-site="" data-draggable="true">
                       <div class="relative w-14 h-14 rounded-full p-[2px] bg-gradient-to-br from-gold-200 via-gold-500 to-gold-600 shadow-lg group-hover:scale-105 transition-transform">
                         <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-full h-full rounded-full object-cover bg-obsidian" />
@@ -3194,7 +3392,7 @@
 
             <div class="flex flex-wrap justify-center gap-2 items-center">
               ${assigned.map(w => `
-                <div class="worker-bubble animate-pop relative flex items-center gap-1.5 ps-1 pe-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
+                <div class="worker-bubble ${soon.has(w.id) ? 'is-soon' : ''} ${airborne.has(w.id) ? 'is-fly' : ''} relative flex items-center gap-1.5 ps-1 pe-2 py-1 rounded-full border cursor-grab active:cursor-grabbing ${w.absent ? 'bg-orange-500/20 border-orange-500/60' : 'bg-black/50 border-white/10 hover:border-gold-400/50'}"
                      data-worker-id="${w.id}" data-source-site="${site.id}" data-draggable="true">
                   <img src="${w.avatar}" alt="${loc(w.name)}" draggable="false" class="w-8 h-8 rounded-full object-cover ring-1 ring-gold-400/60 shrink-0" />
                   <div class="leading-tight pr-0.5">
@@ -3386,7 +3584,7 @@
             <span class="ms-auto shrink-0 text-slate-100"><span class="ltr-n font-mono">${fmtTime(s.in)}${s.out ? ' – ' + fmtTime(s.out) : ''}</span>${s.out ? '' : ` <span class="${s.miss ? 'text-orange-300' : 'text-emerald-300'} font-bold">${s.miss ? L.ckMiss : L.ckRun}</span>`}</span>
             ${s.out ? `<span class="shrink-0 min-w-[48px] whitespace-nowrap text-end text-slate-300">${hrs(s.out - s.in)} ${L.hourUnit}</span>` : ''}</div>` }).join('')}</section>`;
     }
-    async function clockIn(extra = { plan: state.raw.siteToday || '' }) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r) spark(document.getElementById('clock-orb')); return r }
+    async function clockIn(extra = { plan: state.raw.siteToday || '' }) { buzz(15); const r = await act('punch', { op: 'in', ...extra }, r => t().toastClockIn(r.time)); if (r && !('plan' in extra)) spark(document.getElementById('clock-orb')); return r }
     function clockOut(sure) {
       const L = t(), { run } = shiftNow(sure ? shown() : state.raw); if (!run) return; // sure = pressed in the "clock out?" window
       const m = Math.floor((Date.now() - run.in) / 6e4);
@@ -3422,7 +3620,7 @@
       const place = val('shift-place'); if (shiftPick === null) return;
       if (shiftPick === '' && !place.replace(/[<>"`]/g, '').trim()) { document.getElementById('shift-place').focus(); return }
       const data = shiftPick ? { site: shiftPick } : { place };
-      const go = document.getElementById('shift-go'); if (go.disabled) return; go.disabled = true; go.style.opacity = '.6';
+      const go = document.getElementById('shift-go'); if (go.disabled) return; go.disabled = true;
       if (await clockIn(data)) return closeModal();
       go.disabled = false; go.style.opacity = ''; // not through: the window stays, with what was typed
       const pick = shiftPick; if (!pick) return;
@@ -4361,8 +4559,7 @@
       if (dragState.isDragging && dragState.ghost) {
         dragState.x = e.clientX; dragState.y = e.clientY;
         if (!dragState.roll) { dragState.roll = true; requestAnimationFrame(dragRoll) }
-        dragState.ghost.style.left = e.clientX + 'px';
-        dragState.ghost.style.top = e.clientY + 'px';
+        dragState.ghost.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%) scale(1.16)`;
 
         const hit = document.elementFromPoint(e.clientX, e.clientY);
         const siteZone = hit ? hit.closest('.site-drop-zone') : null;
@@ -4401,6 +4598,7 @@
       if (stale) setTimeout(() => { if (!dragState && state.isLoggedIn && stale) { stale = false; renderTopBar(); renderBottomDock(); renderMain() } }, 0);
 
       if (isDragging) {
+        const hold = ghost && ghost.querySelector('img'); handFrom = hold && !cancelled && !sourceSiteId ? hold.getBoundingClientRect() : null; // he flies on from the finger, not from where he stood
         if (ghost) ghost.remove();
         el.style.opacity = '1';
         clearDropHighlights(true);
@@ -4412,7 +4610,7 @@
           if (!sourceSiteId && activeSiteId) assignWorker(workerId, activeSiteId);
           else if (sourceSiteId && activeSiteId) openTransferModal(workerId, sourceSiteId, activeSiteId);
           else if (sourceSiteId && overPool) openReturnPoolModal(workerId, sourceSiteId);
-        } finally { if (!modalOpen()) seenRaw = null }
+        } finally { handFrom = null; if (!modalOpen()) seenRaw = null }
       } else if (!cancelled) {
         openFaceCard(workerId);
       }
@@ -4442,19 +4640,21 @@
     const shown = () => seenRaw || state.raw;
     function openModal(html, opt = {}) {
       seenRaw = opt.raw || state.raw; seenMonth = state.monthData;
-      const m = document.getElementById('modal-root');
+      const m = document.getElementById('modal-root'), was = panelNow();
       paint(m, html);
       document.getElementById('toast-root').innerHTML = '';
       m.classList.remove('hidden');
       m.classList.add('flex');
       m.dataset.keep = opt.keep ? '1' : '';
       document.body.classList.add('modal-open');
+      grow(m, was);
     }
 
     let afterModal = null; // something waiting for the current pop-up to close
     function closeModal() {
       const was = seenRaw; Promise.resolve().then(() => { if (seenRaw === was && !modalOpen()) seenRaw = seenMonth = null }); // still valid for the rest of this very tap
       const m = document.getElementById('modal-root');
+      shrink(m);
       m.classList.add('hidden');
       m.classList.remove('flex');
       m.innerHTML = '';
@@ -4474,7 +4674,10 @@
     function assignWorker(workerId, siteId, gap) { // gap = pressed on an open place: only while it is still open
       const w = getWorker(workerId), s = getSite(siteId);
       if (!w || !s) return;
-      act('assign', { user: workerId, site: siteId, rest: restOf(w), ...(gap ? { gap: 1 } : {}) }, r => r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)), 'gold').then(r => {
+      const off = restOf(w), go = act('assign', { user: workerId, site: siteId, rest: off, ...(gap ? { gap: 1 } : {}) }, r => r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)), 'gold', true);
+      const done = ahead(workerId, list => [...list.filter(a => a.user !== workerId), { user: workerId, site: siteId, confirmed: false, absent: off }]);
+      go.then(r => {
+        done(!!r);
         if (r) showZeni(r.filled ? t().zeniFilled(loc(s.code)) : t().zeniAssigned(loc(w.name), loc(s.code)));
       });
     }
@@ -4504,7 +4707,8 @@
       closeModal();
       const w = getWorker(workerId), toS = getSite(toId);
       if (!w || !toS) return;
-      act('move', { user: workerId, from: fromId, to: toId, rest }, t().toastMoved(loc(w.name), loc(toS.code)), 'gold').then(r => { if (r) showZeni(t().zeniMoved(loc(w.name), loc(toS.code))) });
+      const go = act('move', { user: workerId, from: fromId, to: toId, rest }, t().toastMoved(loc(w.name), loc(toS.code)), 'gold', true), done = ahead(workerId, list => list.map(a => a.user === workerId ? { ...a, site: toId, confirmed: false } : a));
+      go.then(r => { done(!!r); if (r) showZeni(t().zeniMoved(loc(w.name), loc(toS.code))) });
     }
     // 精简版「提示」弹窗 2：移回待命队员池（左确认右取消）
     function openReturnPoolModal(workerId, fromId) {
@@ -4531,7 +4735,7 @@
       closeModal();
       const w = getWorker(workerId), s = getSite(fromId);
       if (!w || !s) return;
-      act('unassign', { user: workerId, site: fromId, reason: 'reassign' }, t().toastReturned(loc(w.name), loc(s.code)), 'orange');
+      const go = act('unassign', { user: workerId, site: fromId, reason: 'reassign' }, t().toastReturned(loc(w.name), loc(s.code)), 'orange', true), done = ahead(workerId, list => list.filter(a => a.user !== workerId)); go.then(r => done(!!r));
     }
     // 点击 × 突发移除弹窗（「现场人手调整」放回待命池）
     function openRemoveModal(siteId, workerId) {
@@ -4566,7 +4770,7 @@
       closeModal();
       const w = getWorker(workerId), s = getSite(siteId);
       if (!w || !s) return;
-      act('unassign', { user: workerId, site: siteId, reason }, toPool ? t().toastReturned(loc(w.name), loc(s.code)) : t().toastRemoved(loc(w.name)), 'orange');
+      const go = act('unassign', { user: workerId, site: siteId, reason }, toPool ? t().toastReturned(loc(w.name), loc(s.code)) : t().toastRemoved(loc(w.name)), 'orange', true), done = ahead(workerId, list => list.filter(a => a.user !== workerId)); go.then(r => done(!!r));
     }
     // 老板快速补人弹窗
     function openFillGapModal(siteId) {
