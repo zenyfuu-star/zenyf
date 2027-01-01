@@ -374,7 +374,7 @@ async function myDay(db, me, h) { // own wage terms and what today is worth so f
   // counted through the month like the payroll page: the odd sen falls on the same day there and here
   const raw = {}, fix = new Map(ad.results.map(x => [x.date, x])), parts = new Map(), ots = new Map(); let earned = 0; for (const x of sh.results) (raw[x.date] = raw[x.date] || []).push(x);
   for (const d of [...new Set([...Object.keys(raw), ...fix.keys()])].sort()) { const q = rb.on(me, null, d), x = fix.get(d) || dayOf(raw[d], q, h.now); earned = cents(line(parts, q.rate, x.d) + line(ots, q.ot, x.ot)); if (d !== h.day) earned = 0 }
-  return { rate: r.rate, ot: r.ot, hours: r.hours, fixed: fix.has(h.day), earned, month: Object.keys(raw).length };
+  return { rate: r.rate, ot: r.ot, hours: r.hours, fixed: fix.has(h.day), earned, month: h.day.slice(0, 7) === klDate(h.now).slice(0, 7) ? Object.keys(raw).length : 0 }; // "this month" = the month of today, also while a night shift of the last one is still running
 }
 /* ---------- read: everything the signed-in person may see for one date ---------- */
 async function state(db, me, date) {
@@ -422,6 +422,7 @@ async function state(db, me, date) {
     avail: avail.map(a => ({ user: a.user_id, yes: !!a.yes })),
     availTomorrow: tAvail ? !!tAvail.yes : null,
     shifts: sh ? sh.rows.map(r => ({ id: r.id, in: r.t_in, out: r.t_out, site: r.site_id, code: r.code, extra: !!r.extra, miss: !r.t_out && sh.now - r.t_in > FORGOT })) : [],
+    shiftDay: sh ? sh.day : null, // the day the clock-ins below belong to: yesterday while a night shift goes on
     siteToday: siteToday ? siteToday.site_id : null,
     live,
     mine: sh ? await myDay(db, me, sh) : undefined,
@@ -709,7 +710,7 @@ async function act(db, me, b) {
         await (old ? db.prepare(`UPDATE z3_paid SET amount = ?, prev = ?, hist = ?, day = ?, by_id = ?, ts = ? WHERE user_id = ? AND month = ? AND ts = ?`).bind(old.amount, old.prev ?? null, old.hist ?? null, old.day ?? null, old.by_id, old.ts, row.id, m, ts) : db.prepare(`DELETE FROM z3_paid WHERE user_id = ? AND month = ? AND ts = ?`).bind(row.id, m, ts)).run();
         return bad('changed', 409);
       }
-      return json({ ok: true, amount: row.pay, at: ts });
+      return json({ ok: true, amount: row.pay, at: ts, on: klDate(ts) });
     }
     case 'newTeam': {
       if (!boss) return bad('forbidden', 403);
